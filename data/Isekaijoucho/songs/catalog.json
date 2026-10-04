@@ -1,5 +1,5 @@
 {
-  "metadata_only": true,
+  "metadata_only": false,
   "created_at": "2026-10-04T09:17:14.937322+00:00",
   "songs": [
     {
@@ -10,8 +10,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "行き場の失われた\n衝動をまたいなして\n洞窟の奥深くへと\n灯りも持たずに\n\n「痛みなど、要らない」と\n障壁をまた灰にする\n朝が来ても関係ない\n眠りを知らない\n\n僕が僕であるための掟とは\n絶えることなく耐え抜くこと\n\n背を向けながら　はらりと散った\n花弁に想い馳せて\n嗚呼　何が為強く\n在るのかと自問して\n\n自傷のような努力を重ね\n靄を意識にかける\n嗚呼　目の奥に宿す\n蒼の炎は誰にも見せない\n\n何かを成し遂げるとき\n必ず人は孤独だと\n気付いたその瞬間\n凍り付いて割れた無垢\n\n残像が、消えない！\n闇を、拭えない！\n故に心閉ざして\n寡欲な肌\n不可侵を貫く生き様\n\n繭の中で育て上げた闘志が\n心臓を動かし続けてる\n\n「信じる」なんて恐ろしいこと\n深く海へ沈む\nでも　手を引いてくれた\n君の誠意は　嗚呼\n\n機械のように生きられたなら\n身を穿つ想いも\n嗚呼　知らずに済んだのか\n情けなく笑ってしまう\n\n誰かが呼ぶ自分の声に\n何故か涙が出る\n嗚呼　何が為強く在るのかなんて\n分からなくて、良い",
+      "input_origin": "user_supplied_file",
+      "source_filename": "深海のフレイム_isekaijoucho_202610041859.txt",
+      "lyrics_path": "lyrics/incoming/深海のフレイム_isekaijoucho_202610041859.txt",
+      "original_sha256": "219aa4dad8a0b3cb23a343fe53645de413761a8d6283acfee15cd7682199a995",
+      "version_id": "d1b4db2e5a7fd71a953969f1e9537a3e22f18b32cbab85d35b4fba855e029530"
     },
     {
       "work_id": "DaG4",
@@ -21,8 +26,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "手招きされてふわりと香る\nどこか懐かしい乾いた匂い\n秘密主義者の心の奥に\n隠されているのは絶望じゃないのかも\n\n今日は影の中\n明日は光源へ\n目覚めるたび生まれ変われるの\n袖を通す感触\n本質は魔法だと気付いた\n\nどきどきしているの\nもうすぐ会えるかな\nまだ見ぬ新たなわたしの色に\n\n降り注ぐ幸せはファンタジー\n眠れないほどに焼き付くメモリー\n手に入れたかったもの一つ\n掬い上げてみた　そのときから\n止まらない想いは隠さずに\n二度とない今この瞬間のために\n惹かれ合って咲いた初恋のように\n失くしたくないときめきで溢れた夢\n\n柔らかな切望に飲まれている\nゆりかごの中眠る熱\n悪夢の最中に現れる淡い\n不確かな希望みたいでしょう？\n\nあなたを遠くへ\n手を引いて遠くへ\nひらりフリルを靡かせて\n恐怖なんてものは、捨てて来たら良い\n飾らない意志のままに\n迎えに来るから\n\n「幸せ」は“在る”って知る　その愛で\n\n秘密にしたいことばかりを\nしてるの　大人になれないね\n心臓に従って選び取る\n選択肢はきっと間違いじゃない！\n\n壊れない宝石を手にした\nあの日からずっとずっと前を見てる\n剝き出しになった歪な願いが\nあなたと共鳴して叶えられてゆく\n\nLaLaLa……\nふと立ち止まっている君に、捧ぐ",
+      "input_origin": "user_supplied_file",
+      "source_filename": "永久に枯れぬ花_isekaijoucho_202610041900.txt",
+      "lyrics_path": "lyrics/incoming/永久に枯れぬ花_isekaijoucho_202610041900.txt",
+      "original_sha256": "34af2da0111b5edf727a41a2b9f3b20390bf8a8ecc5adf61f2a0dc40a28cac66",
+      "version_id": "2144193ca63c8df4796af260c362bcbb20c7a99416549532d969af2782ced463"
     },
     {
       "work_id": "7zgH",
@@ -32,8 +42,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "どこかに置き去りにされてる手鏡\n退屈凌ぎの映画　もう見飽きてる\n静かな海の中穏やかな波に揺られそっと \n漂うだけの日々　空の色もくすんでしまった\n\n窮屈な未来　少しだけ変えたくて\n新しい靴で今踏み出した\n\n鮮やかな世界をずっと心が求めてたんだ\n五線譜に描いた自分だけの物語\n瞳から溢れた涙は悲しいからじゃなくて\nあまりに綺麗に輝く星の所為だよ\n \n浅葱色の糸柔く結んで\n小指を立ててほほ笑みを\n交わしたなら出かけよう\n\nSunday's breeze, cools skin\n切なく揺れる白のスカート\n花びらよさあ導いて\n\n鮮烈な期待　胸躍るカーテンコール\n懐かしい匂いのした夏の夜\n\nとりどりの旅路の中で変わり続ける\n正体の不明なこの疼きが\n希望であってほしい\n\nどこまでも伸びて行く\n道の先に待つ未知の運命\n走り出す心に歌うんだ\n「そう、そのままに」\n\n爽やかな朝日を浴びたらもう全て許せるんだ\n泣き出しそうなほどに美しい日々重ねてく\n遥か高くそびえ立つあの塔まであとどれくらい？\n「ねえほら、聞こえる？」\n世界は今、輝き出す！",
+      "input_origin": "user_supplied_file",
+      "source_filename": "FARAWAY_isekaijoucho_202610041900.txt",
+      "lyrics_path": "lyrics/incoming/FARAWAY_isekaijoucho_202610041900.txt",
+      "original_sha256": "98b48b79505d61002deaf9a2ee6f4e1b8d36ea7d2f858e98fd0f4254882007b2",
+      "version_id": "7d6f862e2e0b19a038ed4effa38b1b3f94607d762fba12c019a93414d7396df5"
     },
     {
       "work_id": "lsLH",
@@ -43,8 +58,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "もしも当たり前の事が当たり前じゃなかったら\nもしもキミのいない世界だとしたなら　見ていた夢も違うね\n\nどうしたらいいかな　毎日が輝いて\n伸ばしたキミの手で　物語が動き出す\n\nキミがいる世界が一番　色を落とした夢も鮮やかになって\nただキミにだけ届いていてほしい　交わした指切り　大切にしてるよ\n今ここに立って歌を歌って　キミのために踊れているよ\nいつもココにいてほしい　いつもそのココロにいさせて\n\nもしも眺めていた夢が一言で叶うとしたら\nもしも俯くほど空っぽだとしたら　輝く星も泣きそう\n\n一人じゃ見えない　折れて挫けそうでも\n何度も何度だって　想うままに選ぶだけ\n\n信じてるよ ココロ道しるべ　不安定だとしたって出来るよなんだって\n星空いっぱいに海底も照らす　作り物じゃない本当に本当の笑顔で\n\nAh キミがいるから　Ah また明日\n\nキミがいない時は空っぽで　色のない世界が当たり前で\nでもキミがいる\n\nやっぱキミがいる世界が一番　色を落とした夢も鮮やかになって\nただキミにだけ届いていてほしい　交わした指切り　大切にしてるよ\n今ここに立って歌を歌って　キミのために踊れているよ\nいつもココにいてほしい　いつもそのココロにいさせて",
+      "input_origin": "user_supplied_file",
+      "source_filename": "モシモノセカイ_isekaijoucho_202610041900.txt",
+      "lyrics_path": "lyrics/incoming/モシモノセカイ_isekaijoucho_202610041900.txt",
+      "original_sha256": "37a8ba6befb3ef244ac611a39b691a53ca41f7a6c215afc618e1da2bfd89d9a5",
+      "version_id": "8d8c7fe844f023230b4226be93addfb74455292d74bd21a29427457bf26a0d33"
     },
     {
       "work_id": "pdHW",
@@ -54,8 +74,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "あなたとわたしの境界線\n見当たらないのは何故だろう\n分からない 解らないよ\n誰か教えて\n優しい魔法なんかじゃない\n暗くて醜い呪いなの\n人間らしく生きた\n幼い捨て猫\n\n飲み込まれて\n痛みを知って\n崩れかけた明日を直して\n今日がまた終わる\nもう少しだけ眠っていたいの\n\n歪みだした残像祓って\n狂いだした運命を返して\n嘘も真実(ほんとう)も関係ないの\n耳鳴りも眩暈も恐怖も\n全部誰かのせいなの\n迷子になっても 見つけて欲しい\nねえ\n\nあなたとわたしはモノクロ\n混ざり合っても灰色ね\n願っても祈っても変わらないのに\n怯えた香りのする方へ\n震えた声が聞こえたの\nこの小さな手が\n救いになるなら\n\n引き寄せられ\n何度も目が合って\n冷たくて脆くて\n孤独な影は泣いている\n\n動き出した秒針を今日も\n巻き戻して間違い正すよ\n羽根を持って生まれた代償だね\n過去も今も未来でも\n心の在処はずっと\n誰かのそばで\n消えてしまわないように\n\n地を這った鳥は\nいつか空を舞って\n楽園を探す旅をするの\n\n雨の雫が触れる\n形のない心臓\n何者かになってしまう前に\nまた誰かの臆病を\n肩代わりして\n安堵する\n満たされることなんてないのに\n\n歪みだした残像祓って\n狂いだした運命を返して\n嘘も真実(ほんとう)も関係ないの\n耳鳴りも眩暈も恐怖も\n全部誰かのせいなの\n迷子になっても 見つけて欲しい\nねえ まぼろしはどこへ向かうの？\n教えて\n足跡が消える前に",
+      "input_origin": "user_supplied_file",
+      "source_filename": "まぼろしの行方_isekaijoucho_202610041900.txt",
+      "lyrics_path": "lyrics/incoming/まぼろしの行方_isekaijoucho_202610041900.txt",
+      "original_sha256": "a7145608ac061a59f08f051ef8cfa9e3cb278d1a6bf5195305e35a0deec3e5d5",
+      "version_id": "57684788ce147a9e476cffedd483c9b736270ab2899be662a57f972a1ae26ca4"
     },
     {
       "work_id": "dWTd",
@@ -65,8 +90,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "どことなく昨日とは違った\n真昼の景色も秒針も\n傷痕の導きに任せ描いた絵画\n静かに闘志が覗いていた\n\n本来の輝きに　愛情の眼差しに\n何遍も焦がれていた\n（焦燥は、道すがら）\n淡々と名前を書く　才はきっと裏切る\n永久に向き合うべき、自分自身\n\nUnder the moonlight\n感情は奇怪　時に牙を向いたって良い\nHow many chains must I break?\n苦渋の先に光があるなら\n\n何もかも全て　壊れた日の\n空が晴れていたことの意味を知った\n僕と貴方の相当おかしな机上論に\n価値があるって確かめたいから\n歩むことなく嘆いていた\n悲しいほどに愚かな自分を超えて\n鮮やかな時代を見たい\n\n空虚な日常を埋めるのは\n愛しいという感情らしい\n過去に引きずられて呻くのは\nもう嫌なんだ　変わらなくちゃ\n悪戯に咲いたラケナリアが\n背中を押してくれる気がした\n何も持たずに歩いてきた\nそんな日々も間違いじゃない、と——\n\n閃光の眩しさに\n巧妙な指先に\n何遍も焦がれていた\n（混沌は意志のまま）\n段々と期待になる　解はずっと先にある\n理不尽に絞められ猜疑心\n\nUnder the moonlight\n崇高な異才　後に何を残すのか\nHow many chains must I break?\n無我夢中で切り裂いては走った\n\nただ知りたかった\n無知は時に凶器になるから\n上手くいかないことばかり\n増えていくけど\n君という名の希望にちゃんと気付いたら\n止まれはしないよ\n\n涙は強さの証だから\n誇りを捨ててはいけないと知った\n何も顧みずにひたすら不器用に\n生きて良いって確かめたいから\n誰も邪魔などできないこの\n笑えるほどに自由な命のため\n何一つ諦めない",
+      "input_origin": "user_supplied_file",
+      "source_filename": "ラケナリアの夢_isekaijoucho_202610041900.txt",
+      "lyrics_path": "lyrics/incoming/ラケナリアの夢_isekaijoucho_202610041900.txt",
+      "original_sha256": "a0b8dab6f2243e9decd7a680c273788fe5937b2d383b341da6ad0b5853272819",
+      "version_id": "2533ead65b83f6390fe8c418418dd16b73a783851c26aa077ace1eab905f36b5"
     },
     {
       "work_id": "eIzE",
@@ -76,8 +106,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "史上最悪な日も\n史上最高な日も\n君と手を繋いでね\n手繰り寄せた青春\n\n怖い夜も　美しい朝も\n目を覚ませば君がいた\nLOVEすぎる\n些細な喧嘩も遠回り\n近道を知っているのに\n\n単調なリズムも\n君と踊れば　複雑に\n猫みたいに Endless ゴロゴロ (nyan)\n\n似合いそうな言葉も全部\n唇の先へ　夢の中へ\n物語は終わらない　終わらせない\n横並び　胸鳴る　愛の足音\nまるでふたり　異世界空間\n君と迎える暖かな春\nズッキュン　バッキュン\nラブラブ LOVEぃよ\n\n気になって壊れちゃって\n錆び付いて欠けちゃって\n羅列した文字数は\n私の不安の種でした\n\n単純な景色も\n君と眺めたら一生の\n記憶に Timeless 想いで\n\n不安そうな言葉も全部\n唇の先へ　胸の中へ\n物語は終わらない　終わらせない\n横並び　高鳴る　明日の足跡\nまるでふたり　異世界空間\n君と迎える暖かな春\nズッキュン　バッキュン\nラブラブ LOVEぃよ\n\n似合いそうな言葉も全部\n不安そうな言葉も全部\n\n似合いそうな言葉も全部\n唇の先へ　夢の中へ\n物語は終わらない　終わらせない\n横並び　胸鳴る　愛の足音\nまるでふたり　異世界空間\n君と迎える暖かな春\nズッキュン　バッキュン\nラブラブ LOVEぃよ",
+      "input_origin": "user_supplied_file",
+      "source_filename": "LOVEぃ_isekaijoucho_202610041900.txt",
+      "lyrics_path": "lyrics/incoming/LOVEぃ_isekaijoucho_202610041900.txt",
+      "original_sha256": "8cdc93ffc25a1c98cffee56aa760b985958c321d5bcaf51e31af430488e1cf16",
+      "version_id": "3ef416b7c94a7f5d098ca7178478827e86cd590ef48750d565f7ef1497f67af0"
     },
     {
       "work_id": "bmeD",
@@ -87,8 +122,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "切望の雨　濡れた髪の雫冷たくて\n有形の光求め彷徨っていた\n最後に、さよなら。\n粉々に砕かれても\n硝子の輝きが消えることはない\n\nもう二度とこの声が\n届くことはないこと\n海原に影を落として\n項垂れた空を見た\n寂しいよ\n（明滅する臙脂のライト　沈黙した星空に）\n守りたいよ\n（凪いでいるかな　バス停のそば　氷が溶ける音がした）\n\n冷血な風　なびく髪に引かれ振り向いた\n失くしたものばかり心に浮かぶ\nその温度に、触れている\nこんな力（モノ）要らなかった？\nわたしは何に怯えているのだろう\n分からない\n\nどこに居たって帰れないよ\nそれでも見つけたんだよ　\nここにいたい\nねえここにいても良いですか？\n痛くても\n未来図など描けなくても\n\nそっと降る雪のように\n儚い命だから\nあなたとも繋がれるのね\n抱き寄せた　不安ごと\n\nIt's so precious\n（亡霊の庭　雨曝しの背　視線を下に落として）\nGod bless you, my friend\n（手を伸ばすのも憚られるの　ただ願うよ、眠れるように）",
+      "input_origin": "user_supplied_file",
+      "source_filename": "BREATHE_isekaijoucho_202610041900.txt",
+      "lyrics_path": "lyrics/incoming/BREATHE_isekaijoucho_202610041900.txt",
+      "original_sha256": "7f2b96e15b656cbc36a485cef6937799b788f1f33cfd7305ba0d33c2c747a17e",
+      "version_id": "3441559753f603abd3fa78b092c29bca057bfbfe4051cc66ceab899fd2ae2725"
     },
     {
       "work_id": "YFZq",
@@ -98,8 +138,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "どこかで見失った君をまだ探してる\n空も飛べない、大きな声も出ないけど\nここで、歌い続けてる。\n\n手のひらからこぼれる\n砂をただ見つめてた\n変わらないものを求めて\n彷徨ってる瞳が悲しい\n\n歪みを愛せたら良かった？\nどこか遠い目をしていた頃の\nあなたを何故か、\nわたしが救うんだ、などと\n意気込んでしまったの\n\n導かれるようにここに立っている\nそれがあまりにも奇跡で\n触れることすらも恐れてしまうような\n喜びに震えているの\n今日の日が最期ならと\n思うほどの晴天だった\n君がまだ知らずに生きているなら\n手を引いて指し示そう\n栄と光\n\n「君の理想は、正しい道？」\n得体の知れない正義が問う\nどうだっていいよ\nこの手で作ったものだけだから\n“確かなもの”は\n\n貴方の火を預けてほしい\n熱に焼かれても構わないのよ\n何故ならそれが幸せの形だから\n目を逸らさないでね\n\n目の前広がる絶望の零を\n希望に変える　その過程で\nもしかしたら君を突き放してしまうかも\nわたしにはそれだけだから\n\n強さとは凌ぐことで\n弱さとは立ち止まることだ\n背筋を伸ばしたらまた、前を向く\nその様が曇らぬままありますように\n\n永久に　嗚呼",
+      "input_origin": "user_supplied_file",
+      "source_filename": "ETERNAL_isekaijoucho_202610041900.txt",
+      "lyrics_path": "lyrics/incoming/ETERNAL_isekaijoucho_202610041900.txt",
+      "original_sha256": "66dd22b530b57aec320b06b610dce387878a564db6b3e50568bbf5018c231531",
+      "version_id": "357430241e269e4a5800d615853868527519dc7c68742f73c13247799f05cb97"
     },
     {
       "work_id": "XwRC",
@@ -109,8 +154,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "夢見てた　あの日の隙間から\n目を閉じて　縁をなぞる　\nあの影が　今は眩しいと　\nひとり　手を振って\n\n実らない苦節にも　意味を与えて\n解いてく身体には　望みを託して\n月影に照らされた　饒舌な夢がまた指をさす\n行けど暮らせど　名の無い旅路\n\n声に宿し　紡ぎだす　\nその先に　あなたがいるから\n透けた指　刹那の表情に　\n描き出して絶えぬ炎　果てまで　\n何も敵わない　阻めなどしない　\n強く強く　普遍の白い花　\nそれが　わたしの生き方なの　\n迷いを立つ　何度でも\n\n今日こそはって　後悔だらけの日々\n言い放ち　終止符を打つ　\n守りたいよ　差し伸べられた手のひらの　優しさを\n\n遍いた幻影に　袖を引かれて\n感情の輪郭も　掴めないけれど\n伸びてゆく光より　一度でいい明日に進みたい\n残されたものを　愛と信じて\n\n朧に見た　わたしの声　あなたの宙\n探していたの　息吹く　みらいのかたち\n重ねた景色を見たいから\n\nどう生きてくのか　どう死んでくのか\n青く青く　描き続けていく\nこれが　命の証明なの　魂の産声よ\n\n響いて",
+      "input_origin": "user_supplied_file",
+      "source_filename": "みらいのかたち_isekaijoucho_202610041900.txt",
+      "lyrics_path": "lyrics/incoming/みらいのかたち_isekaijoucho_202610041900.txt",
+      "original_sha256": "c766b21cb3c4db26ecbe050902a2347d6d46b719dabc5df67f1bbbf8f2b9ccc9",
+      "version_id": "a8468cb60b3b903e9efb99d921a413e20c9c392fa4bb9c71a11df8fb48e10ffd"
     },
     {
       "work_id": "i-46",
@@ -120,8 +170,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "繰り返すだけの日々に \n不意に胸が疼く\n扉開けた世界は\nどんな景色広がるかな \n何処にだって行けるの\n自由に描くから\nこれが私の絵の具 \n\n顔を上げた空の下には \n花が咲いていたの \nどれひとつ同じ色はなくて \n寄り添いながら 手を離さないで \nもし一人きりじゃ 超えられない夢でも \n花束を光にかざそう\n\nねえ いま 歌うよ\n\nお願い どうか気づいて\n心が叫ぶ歌\n鎖を解きはなって\n君が望む方へ\nねえ いま 綺麗な眼をしてる\n忘れたくない瞬間\n心に 刻むよ\n\n「いつか誰かが迎えにきたら \nきっと 世界 変わる」 \n私が扉を開けなくちゃ \n何も変わらないって気づいた \n毎日が未知で 心は震えるけど \n旅人の証を誇ろう\n\nねえ いま 祈るよ\n\n虹色に あふれだす 鮮やかな景色を\n抱きしめていたいから\nただ ただ もがくよ\n\nほとばしる情熱を\n大空に はなって\n歌え歌え 私は歌を届けるよ\nねえ いま 鮮やかな世界を\n抱きしめていたいから\nただ ただ もがくよ",
+      "input_origin": "user_supplied_file",
+      "source_filename": "果てなきソラへ_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/果てなきソラへ_isekaijoucho_202610041901.txt",
+      "original_sha256": "3b3bc9a2a89c5e906bc55b9d6a9ee6321b89a782dbb4e3f9b00e1e3664fba01d",
+      "version_id": "1795b4a6e44ef37b807aed98b1334c4fc268c8d2553586999a4f83c9a654adc5"
     },
     {
       "work_id": "Yapr",
@@ -131,8 +186,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "どうかしてる\n愛想ないセンテンス\n\nねぇ　貸して\nきれいな細胞を\n\nたった一度の皆勤賞\n帰り道にどうか気をつけて\nきっとあなたの人生が素敵なものでありますように！\n告白の途中\n\n飽きもせずに生きてクレイジー\nその歴史に混ぜてよ\n\n目が回るような人生相談\nその呪文は無詠唱\n\n誰にも\nいえないことをしよう\n気が狂ったフリして恋をしよう\n\nまた　は　破裂しそうな\n心のときめき\n\n１０００年先でも\nきっとずっと踊りましょう\n再着火不能な愛はない\n\n不幸せじゃないのです\n何もないのは\n\n育ちきった悪夢の放物線\n夜風に洗われて、深呼吸\nきっとわたしの人生も素敵なものでありますように！\n\nデジタルの天国へ行こうね\n思い出がパスポート\n見えちゃった\n見えちゃいけないものだけが登る塔\n\n「悪魔のささやき！ふりだしにもどる」\n\n目が醒めるのはいつも零時\n二人きりでキスしよ\n\nこれが最後の太陽信仰\nその光を見せてよ\n\nどこにも\nいけない気がしてる\nその青が喚んだ夏の悲鳴\n\nまた　き　聞こえちゃった\n気の毒な運命が\n\nどうかしている\nどうかしている?\n\nNo!\n\nいえないことをしよう\nためらった傷跡舐めて\n\nまた　は　破裂しそうな\n心のときめき\n\n１０００年先でも\nどきどきさせていて\n吐いちゃったもんはしょうがない\n\n不幸せじゃないのです\n何もないのは　\n\n間違ったそのきもちに\nさよならしようね。。。",
+      "input_origin": "user_supplied_file",
+      "source_filename": "アンビバレント_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/アンビバレント_isekaijoucho_202610041901.txt",
+      "original_sha256": "dbebd108dabfc7e2b62eb1c8acf02d6009fee08787840fc497cefd07dd8f9c9e",
+      "version_id": "e2407ebadcd0ab7f84b9050c188f6dce4252964baef052325b5c6df47e9893fa"
     },
     {
       "work_id": "C7HQ",
@@ -142,8 +202,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "託された花は\nいつでも傍にいるの\n偽りでも\n心の傷を癒せたら\n愛が届かなくても\n言葉は消え入れずに\n答えが見えない\n遺す道は色づいて\n\n重ねた想いはひとひらの\n花に咲くメロディ\n振り返る過去も逃げずに\n追いかけて紡ぐから\n\n未来に声よ咲いてゆけ\n明日に溶ける希望も\n悲しみも運命も導く光\n君の描いた風景は\nいつか春に芽吹くだろう\n離さないで\nRest in my heart\n\n飾られた花の\n理由は消えないのに\n霞んでいく\nあの日の声は遠くから\n何が正しい世界だって\n涙は嘘をつかずに\n明日を見せるの\n約束は果たせないで\n\n（風に唄う）\n記憶は揺らいで\n(空に寄せる)\n羽でまた飛ぶから\n形のない想いと\n夢が命灯すだろう\n\n願いごと咲いてゆけ\n君に送るこの詩を\n旅の終わりまで\nいつか話そう\n集めた思い出に\nさよならは言えなくとも\nきっと\n今日も歌うよ\n\n未来に声よ咲いてゆけ\n明日を生きる希望も\n誓いも愛も間違いも導く光\n君の描いた風景は\nいつか春に芽吹くだろう\nずっと\n離さないで\nRest in my heart",
+      "input_origin": "user_supplied_file",
+      "source_filename": "眠りゆく芽吹き_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/眠りゆく芽吹き_isekaijoucho_202610041901.txt",
+      "original_sha256": "99743e3c49a79122eb5f453c664eaab8a42935c33541b4eddf18399fb2023336",
+      "version_id": "85457ce1cc222d2eee17cee425dc022a0a0f6b9106166b3f477dba52b4d14b4c"
     },
     {
       "work_id": "kR4Z",
@@ -153,8 +218,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "異常数値が生み出す自我のFAKEを誰かが望んだんだ\n無抵抗では消えてく自我の選別\nあぁ　理想数値に拘る人の程度が誰かを奪ったんだ　\n無責任だと踏み出す心が揺らいだ\n\n限られた未来の寿命を求め　私は機体と駆け抜ける\n\n突き進め　正義　全部身に纏って　この命守る為\n似せられたFAKEだって？　いや無関係　この心は冷たく無いんだよ\n穿つ定義　全部を覆せ　未来開花　装填　戦場を駆け抜ける\n私定義　LOCK ON RAID\n\n軌道上から外れたREAL　選択　心を焦がしたんだ\n理想A to Zまで欲張るんだね\nさぁ　起点　360°視界良好　塵一つも逃さないで\n狙い定め　撃つはENEMY　一瞬の迷いなんて許されはしない\n　\n所詮AI？　うんざり　閉じられてしまった心の温度\n自分勝手生み出して　求めてないって私を捨てる\n未曾有展開　すんなり頷きはしないよ私の人生だ\nただ未来を見たかった\n\n突き進め　正義　全部身に纏って　この命守る為\n似せられたFAKEだって？　いや無関係　この心は冷たく無いんだよ\n穿つ定義　全部を覆せ　未来開花　装填　戦場を駆け抜ける\nまだ終われない　この心を肯定　未来は譲れない\n\n起点　360°視界良好　塵一つも逃さないで\n狙い定め　撃つはENEMY　一瞬の迷いなんて許されはしない",
+      "input_origin": "user_supplied_file",
+      "source_filename": "システムズコア_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/システムズコア_isekaijoucho_202610041901.txt",
+      "original_sha256": "59c557c2d6e9f08abe780975497f9ae21b07c0dbb84d2c39d6abd43410363b4c",
+      "version_id": "454743673d330f0fbe68fb6c6e54f21de2aaf26c92bea781903b7f704308e951"
     },
     {
       "work_id": "g8x9",
@@ -164,8 +234,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "揺らぐ瞳の奥深く\n許されたわたしがいて\n堪らず泣いてしまいそうになる\n愛を、愛を。\n\nささめく絵空事だって\n笑わずに聞いてくれたから\nそうだね。生きるよ、明日も。\n\n寧日の歓びと\n陽の恵みに祝福を\n悲しみは抱き締めるよ\nあなたはわたしだから\n少しだけれど命を共に\n\n選び疲れた手の平に\n確かな魂を見て\n海のような人になりたいと思う\n愛を、愛を。\n\nゼロになるのは、どうして？\nだらしがないと、そう言うの？\nまるで鎖で繋がった砂時計\nわたしに何が出来るのだろう\n\n灯す黄の色\n\n手紙に秘密したためたら　\n雲の中に隠しておくから\nネメシスの夜に見つけてね\nすべてが眩しい世界、\n\nあなたと。\nこの先に続く果てまで\n生き抜いて笑いたいの\n地平線描く足取り\nあなたがわたしだから\n迷いは捨てて信じた道へ",
+      "input_origin": "user_supplied_file",
+      "source_filename": "ANGELIC_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/ANGELIC_isekaijoucho_202610041901.txt",
+      "original_sha256": "37fb8512de791b85f5549e3feb3f137e71b09bff074de75e5e273134aae22157",
+      "version_id": "53d685f770dd48e4860a0038640fbc4c2d32e4fa27f3189b648263ee1f7991eb"
     },
     {
       "work_id": "mxZx",
@@ -175,8 +250,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "託された数多の時間に想い馳せる\n貴方の命がこの胸で呼吸する\n初めて生まれた気持ちに名はなくて一つ一つに問うよ\n君はどこへ向かう？\n\nこの世界が愛しいのに息が詰まるよ\n波打つ悲喜の緊迫感を\n包んでくれた無限のアニマ\n\nどうか自由なヰ世界に連れ出して\n広い未来に解き放って内なる全てを\n君の一部でありたいと気付いて生まれた想いや願いが\n確かに届く、届いている\n強く刻み込む、日々に脈打つ意志を今\n\n雷轟く東の空目を逸らす\n坂続きの道端揺れたガーベラは\n旅立つあの日の自分自身そのもので\n枯れさせてはいけない　再び歩むの\n\n目立つ痛み\n何故に人は空白を嫌い\n流れ行くことを罪と疑い逆らうのだろう？\n教えてアニマ\n\nどうか自由なヰ世界に連れ出して\n幼気な喜びだって隠してしまえば失うと同義\n何一つ諦めないのが綺麗なら\n傷にまみれても構わない\nずっと見ている　あの場所から光\n辿り着く日は来るよ、と\n\n深層に残された疼く憧憬を救い出してくれた\n汚させない何にも\n貴方がくれた淡い優しさと眼差しを\n\n今抱いた祈り誓い未来消せぬ絆\n確と握る大切を幾多\n最後なんて無い　そんな夢なんだ\n至って異常な愛\n人はそれを楽園と呼ぶだろう\n焦る必要はもうないだろう\nもう一度、もう一度と紡ぐ様は美しいのだから",
+      "input_origin": "user_supplied_file",
+      "source_filename": "描き続けた君へ_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/描き続けた君へ_isekaijoucho_202610041901.txt",
+      "original_sha256": "a91deb9c232f1ccf612192eb2380161e6a99a3ef5ac82a92165ddfe4fc709492",
+      "version_id": "4d6b796d702994b36608e5148956789530f287bd1de2b34cca51cb39a3129341"
     },
     {
       "work_id": "yJ2e",
@@ -186,8 +266,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "わたしは眠る白\n一人きりのこの箱庭の中は静か\n鳥も鳴かず風も吹かず\nただ呼吸だけを繰り返す\n\nきらいなこと数えていた\n「どうして。なにもない？せかいは。」\n堪え切れずに喉奥から\n哀切のうたが流れた\n\n旋律はひとりまたひとりと\n感情を揺らし\n激情に駆られた者達は\n筆を執り、描いた。\n\n染まりましょう　心朽ちぬ為に\n愛も悲しみも悠久に残り、輝く！\n隠された扉が今開かれる\n一歩踏み出せば一面に広がる\n生彩（COLOR）\n\nわたしは憂う白\n君は言った「僕の心臓は檻の中」\n何も出来ない、\nそう寂しく笑った顔が離れないのだ\n\n投函されて行く人の声\n不自由に嘆く声\n何も変わらない現実に呆れて。\n反復する日々に\n慈しみが消えて\n攻撃の言葉が生まれてしまった\n\nそれならば\nそれならば\n\nわたしの色を与えよう\n君が為りたい君に為れる魔法のようなものだよ\n\nどうか恐れないで\nそして譲らないで\n「自分」という名のまっさらな選択肢を\nここに今証明を残しましょう\n息を止めたなら\n強く想うの！\n\n（Pray for You）\n\n代償の濁り襲い掛かる\n叫び　もう誰にも聞こえない場所にいるようだ\n慈悲の心が消えるその前に\n一目君の笑う姿が見たかった、なんて",
+      "input_origin": "user_supplied_file",
+      "source_filename": "そして白に還る_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/そして白に還る_isekaijoucho_202610041901.txt",
+      "original_sha256": "b1b9379393c612356e18f4b414f1eb0d8d9f5840daf8ad75c60fef00c44e6ba9",
+      "version_id": "2c1d5aaeb171736b72c046dcd69beea9763ca952dbfabeabaadbe1b5d41c93a9"
     },
     {
       "work_id": "mk3w",
@@ -197,8 +282,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "こわれるまでだきしめて\n眠りにつくまで\n\n水無月の雨すら\n流しきれない\n私のほほにこびりついた\n深い碧色\n\nはやくはやく手を綱いで\n日暮れ前に瞳を見せて\n人形遊ははじめてですか？\n\nこわれるまでだきしめて\nただ人つだけの逢で\nあなたの両手に\nラピスの命を\n神は隠した\n\n有り余る時間の\n人つ人つが\n茨のつるの檻のように\n私を視てた\n\nこれはこれは綺麗なドレス\nまるで海を着ているみたい\n人形心に明るいですね\n\nおなじいろでそろえましょ\n教科書に書いてあった\n真面目なあなたは\nラピスの希を\n今も知らない\n\n私の本当の色は\n\nこわれててもそこにいて\n何も知らなくて良いから\n大人になるまで\n馬鹿げた遊に\n付き合ってくれる？\n\nあなたの記憶で\n私は愛しき\nラピスのお人形",
+      "input_origin": "user_supplied_file",
+      "source_filename": "ラピスのお人形_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/ラピスのお人形_isekaijoucho_202610041901.txt",
+      "original_sha256": "e4ef74f583c2677554c343899e67df8fe44a99057dde6f652054ad2163682802",
+      "version_id": "dfe530ff3d5321b35a3d8828ba30b62ef520c16ab4b030698cb8fb7478731819"
     },
     {
       "work_id": "04e1",
@@ -208,8 +298,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "理想セカイ　『私、こんな筈じゃ無い』って\n美粧などいつか枯れるもの\n昨日とは違うセカイに憧れてた\n偽装だらけの言葉に何か壊れた\n\nLindo　Lindo　憐れみ憂う\nLindo　Lindo　くだり滲む\nLindo　Lindo　憐れみ憂う \nLindo　Lindo　静かにキミの手を離す\n\nセカイはキミ無しで進んでく　\nあんなにも必要としてたのに\n私　独り　キミの居ない　キミ消失セカイを生きてく\n未完成のパズルは埋まらない　\nその空白を埋める価値も無い\n無慈悲はただ俯瞰する嗤笑　忘れられたセカイへ\n\nブラックアウトする電脳画面　\nバラバラに崩れたいつかの理想郷\nバッドエンドに畏怖するセカイ　\n誰かにとって価値ある構成\nCrack　Crack　気付けないメロウ　\n巧みなTrapで果実を売るの\n混濁する　洗脳？　自我？　ボロボロになって明日を夢見たんだ\n『何故…』と雨が哭く\n\nまた最初から歩もうか　今度こそ見失わぬように\n\nセカイはもう一度進んでく　もう間違えることのないように\nキミは私　同じ一人　キミ消失セカイを生きてく\n不完全なパズルは埋まらない　目を逸らしたセカイに価値は無い\nセカイはまた針を刻む　忘れられたミライへ\n\n後悔に囚われた　愚かな日々を抜け出して\n上書きする凜と証明　不明世界線　私だけの魔法だ",
+      "input_origin": "user_supplied_file",
+      "source_filename": "キミ消失セカイ_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/キミ消失セカイ_isekaijoucho_202610041901.txt",
+      "original_sha256": "a691d00528d913367a3ff31c072b3d61dd91010a772968e2d37a697a44e4c687",
+      "version_id": "460192f164d22b9c374076ecedff70e07721301102f9b7b79aad811205676041"
     },
     {
       "work_id": "g1l9",
@@ -219,8 +314,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "嫌々、私の本心を\n嘘で塗り固めないで\n曖昧な態度　虚実の愛を\n飲み込んで　夜の狭間へ\n\nわがままに踊る心臓\n愉快な心情　止まる赤信号\n張り詰めた謎の緊張\n悟る数秒の出来事、陰謀\n\nありふれた喜びや希望\n忘れていた昔の絶望\n尊厳と、愛情を、\n消し去らないで\n\n嫌々と苦しめた\n蝕む後悔　追えない脳内\n私の叫びが\n夜風を切り裂く刃になって\n降りしきる哀しみが\n私を濡らして染めて\nそれでも生きる意味を\n肯定する　描く未来へ歩く\n\n愛して君の中へ\nドロドロに溶けたキャンドルを\n愛して君のままで\nボロボロに壊れた惨状を\n\n高々に踊る心臓\n愉快な心情　響く藁人形\n見る夢や謎の緊張\n悟る数秒の出来事、真相\n\nありふれた喜びや希望\n忘れていた昔の絶望\n根源と、敗北を、\n胸に閉まって\n\n嫌々と苦しめた\n蝕む後悔　追えない脳内\n私の叫びが\n夜風を切り裂く刃になって\n降りしきる哀しみが\n私を濡らして染めて\nそれでも生きる意味を\n肯定する　笑う未来へ変える\n\n進め",
+      "input_origin": "user_supplied_file",
+      "source_filename": "生存_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/生存_isekaijoucho_202610041901.txt",
+      "original_sha256": "400c1c9a64f0fb0c1efc8b4fc3d35c460c3c4d61e767ef973d8659825bc66477",
+      "version_id": "ad1319c2fc3ae892e5727438693be859c673f4d7e95981577161864f51e0bde5"
     },
     {
       "work_id": "cUV9",
@@ -230,8 +330,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "あの日二人\n仄かな灯りに照らされていた\n今も残るこの心に\n譲れない想いが\n\n「正しいこと」の本性は\n意外にも煩わしい\n(ほらまただ)\n徹底的にやってくる\n本当どっか行ってくれ\n\nもう限界！\nいつものように\nただ当然に\nどうもそういう気持ちらしい\n何もしないで\nいられないんだ\nそう弱い僕のこの手がさ\n\nメーデー\nこの道は決して\n平らじゃないね\n嗚呼\n連れ出しておくれ\n\nこの時代\n風のように\n僕ら痛み拭って走り出す\n最後に勝てば正義だ\n(立ち上がれ)\nSo High!\nここでピース\n今よりもずっと強くなるために\n悪の囁き屈しない\n(まだ進みたい)\n光の戦士でいたい\n\n劣勢で厳しいときは\nそこで撤退しても良い\n(ただ待つんだ)\n絶対なんてないのだと\n僕はそっと頷いた\n\nどうなんだ！\n何で僕ら魅力的で\n美味なものに手を伸ばす？\n理性と本能\n吊るされ天秤が\nどちらかを示すのだ\n\n嗚呼ねえ\n天の神様が見ているんだ\nなあ\nこの手を淘汰して\n\n今だけは奏でたい\n緑に染まる証\nこのまま二人でどこまでも\n歩いて行けたなら\n\nあの未来\n待ってるんだ\n僕らの願い叶って「愛してる」\n何度も君に言うのさ\n(星の下)\nSo High!\n負けぬように\n強く手を取って一歩踏み込んだ\n名前ほら呼び合っては\n(もう一度だ)\n明日へと駆け出すのさ",
+      "input_origin": "user_supplied_file",
+      "source_filename": "暮れなずむ約束_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/暮れなずむ約束_isekaijoucho_202610041901.txt",
+      "original_sha256": "8a84c05cd88837568b0aebcf964f71274ffc35e1a477daa32bf36212b933a4a8",
+      "version_id": "85f4436c295aefb8338262d8bfaa48c172fbc98d59ad29089ffc73276db5104a"
     },
     {
       "work_id": "G8D0",
@@ -241,8 +346,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "過ぎ去ってくあなたのかげ\n白昼の中見つめて\n遠くで響く声に心で触れる\n\n小さな背にうつるのは\n健やかなふたりの夢\n赴くままに　迷わないように\n\nここにはぐくむもの\n名前はまだない息吹と\n覚えているその秘密\n\n色めく世界どこまでも\n増えていく色彩に\n高鳴るほら子どものままに\n大事な約束の彼方\n柔らかな光を抱いて\nまっすぐ歩いていけるように\n指の隙間に願いをひとつ\n\n木漏れ日はただ甘やかに\n影法師が永久にゆらり\nあなたと刻む\nかたちなきあい\nしるべとなり道を照らす\n\nそっと息を止めている\n思い出の中深く落ち\nひび割れた痛みに密か問いかける\n\n繋がった手は熱を帯び\n浮かぶあの日の言葉達\nあふれ出してく気持ちをほら\n\n旅立ちの朝には\n瞳に映る世界が\n眩しくありますように　祈って\n\n届けようただ声を\n\nいつか　どこか遠くに\n消えていってしまっても\n大丈夫だよ知ってるよ\n続いてくいつまでも\n月が僕らを見放しても\nねえ　きいていてわたしね　すきよ\n\n街灯り掠める\n浅い眠りに\nひとり冷えた傷\n閉じ込めた明日に\n背を押す体温が\nまるで祝福の開花\nあなたの隣で眠ること\nあなたと笑い合ったこと\n送る言葉は少ないけれど\nずっとそばで歌を歌おう",
+      "input_origin": "user_supplied_file",
+      "source_filename": "かたちなきもの_isekaijoucho_202610041901.txt",
+      "lyrics_path": "lyrics/incoming/かたちなきもの_isekaijoucho_202610041901.txt",
+      "original_sha256": "0a5b3e0708796deac1650f3621ae2e4f130270d34574d289b53d940aadc7ed24",
+      "version_id": "792dc9b6fcbd167e56cd2c878e9da621525899fc730354b9b8bb58da616bf4d2"
     },
     {
       "work_id": "Qh9F",
@@ -252,8 +362,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "ゆらゆら歪んでいく　泡沫　霞んでいく\n夢の灯火　理想の戦果\nゆらゆら歪んでいく　泡沫　沈んでいく\n君の淘汰　理想の所為か\n\n穿つ戦姫　災厄の日々が奪うのなら\n死灰　戦場に朽ち果てる灯火\n\n消えないで　まだ消えないで　貴女よ \n（壊して　繋いで）\n夢の下へ　義体　精巧に錆び喰らうようだ\n醒めないで　まだ醒めないで　貴女よ\n（歪んだ　世界に）\n魔女は祈る　視界　栄光に\n君の詩を\n\n消えないで　まだ消えないで　貴女よ \n望んでた　でも分かってた　日々の歯車　腐って見えた\n\n支配　抵抗も叶わないの　或の日々にだって戻れないや\n未完成ストーリー　『私と行こうか』\n\nゆらゆら歪んでいく　泡沫　霞んでいく\n夢の灯火　理想の戦果\nゆらゆら歪んでいく　泡沫　沈んでいく\n君の淘汰　理想の所為か\n\n消えないで　まだ消えないで　貴女よ \n（壊して　繋いで）\n夢の下へ　義体　精巧に錆び喰らうようだ\n醒めないで　まだ醒めないで貴女よ\n（歪んだ　世界に）\n魔女は祈る　視界　栄光に\n君の詩を",
+      "input_origin": "user_supplied_file",
+      "source_filename": "泡沫_isekaijoucho_202610041902.txt",
+      "lyrics_path": "lyrics/incoming/泡沫_isekaijoucho_202610041902.txt",
+      "original_sha256": "b61b112a6e1f3ac72187efe01e40397278cd0424e77a7274b8b6cf11efe96087",
+      "version_id": "579594201e979e1827915497ff4adb96ac37a5d6f0b31b29f46b6505f0573757"
     },
     {
       "work_id": "aSt1",
@@ -263,8 +378,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "愛　mistake?　偏愛　不可知の世界\n理解　旋律を前に\n廃　escape?　迷言　無価値の中\n世界　旋律の糧となれ\n\n廃世界　閑散な夜が　可笑しな旋律に触れる\n愛　世界　精巧な音の罠　まだ　貴方は気付かない\n散々と踊りましょう　影が揺れる甘美な夜\nさあ　全部忘れましょう　貴方は触れる　災厄をどうぞ\n\n飾られた言葉も見抜けぬ　世界さへ愚かで愛しい\nわたしから貴方へと送るの　生まれ行く災厄を\n散々と踊りましょう　偏愛に壊れる　貴方の世界\nさあ　全部忘れましょう　誰も邪魔させない　わたしだけの世界\n\nmisty　calling　dreaming　Violet　愛　罠　deep inside\nmistake　calling　killing　parade　曖昧なdreaming night\nmisty　calling　dreaming　Violet　愛　罠　deep inside\nmistake　calling　killing　parade　曖昧なdreaming night\n\n廃世界　閑散な夜が　可笑しな旋律に触れる\n愛　世界　精巧な音の罠　まだ　貴方は気付かない\n\n飾られた言葉も見抜けぬ　世界さへ愚かで愛しい\nわたしから貴方へと送るの　生まれ行く災厄を\n散々と踊りましょう　偏愛に壊れる　貴方の世界\nさあ　全部忘れましょう　誰も邪魔させない　わたしだけの世界\n\nmisty　calling　dreaming　Violet　愛　罠　deep inside\nmistake　calling　killing　parade　曖昧なdreaming night\nmisty　calling　dreaming　Violet　愛　罠　deep inside\nmistake　calling　killing　parade　曖昧なdreaming night\n\n愛　mistake?　偏愛　不可知の世界\n理解　旋律を前に\n廃　escape?　迷言　無価値の中\n世界　旋律の糧となれ",
+      "input_origin": "user_supplied_file",
+      "source_filename": "パンドラコール_isekaijoucho_202610041902.txt",
+      "lyrics_path": "lyrics/incoming/パンドラコール_isekaijoucho_202610041902.txt",
+      "original_sha256": "e9a5c968541400bcd892073e0abaf50b8dfaf15b5cac9c46fef68551b3bc0472",
+      "version_id": "1aefb60f328648caa80a14dbfa4f191756ea5bbde87bc902633bfda2399c4a29"
     },
     {
       "work_id": "mFFg",
@@ -274,8 +394,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "触れる右手 最期\n残した振動は微かに伝わる\n「これで終わり」だなんて\n言われなくたって いいよもう\n追憶と迷走 震えている\n\n構わないで 何も言わないでって 意図を縫う\n振り返った瞬間知った\n\n愛を失った世界は\n何処へ行ってしまったのだろう？\n\n襲う凶悪と闘争本能！\n拡がっていくような感覚に\n痕を遺したロッド\n何かを捨ててしまったボクは\n密かに笑う魔女のように\nただそこにいた\n\n黒く黒く染まってしまう自分がいる\n戸惑い どうすれば？\n「これで全部」だなんて\n思われたくない いいよ、もう\n呟いた瞬間知った\n\n愛を失った世界は\n何処へ行ってしまったのだろう？\n\n刻一刻と朦朧朦朧\n色を失っていったランダムに\n偽りを正していく\n何かを捨ててしまったボクを\n拾ってしまう現実（リアル）を憂いている\n罰を受けよう\n\n襲う倒錯と暴走本能！\n拡がっていくような感覚に\n創を遺したロッド\n何かを捨ててしまったボクは\n密かに笑う魔女のように\nただそこにいた",
+      "input_origin": "user_supplied_file",
+      "source_filename": "刻印_isekaijoucho_202610041902.txt",
+      "lyrics_path": "lyrics/incoming/刻印_isekaijoucho_202610041902.txt",
+      "original_sha256": "4deba9606ecf6a80ff0b2ccc67870e92d65b9a6b021f3ad10e26141ccc6bdded",
+      "version_id": "fa2d227e62ca4adceae298f5bdd01a0cd45c020c2350d7a18bfcba586a0cf3ff"
     },
     {
       "work_id": "GAj2",
@@ -285,8 +410,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "描いたあの日の空は\n真っ青な海底のようで\n狂おしい程に宝物になった\n\n大事なものが溢れて\n手のひらでは足りないの\nあなたがまだ見ぬ光\n届けたい\n\n木漏れ日が踊るベンチ\n綴られた文字を追って\n美しい小鳥の囀りに\n耳を澄ませた\n\nわたしはここにいるよ\n世界は繋がっている\n心まで届くようにと\n願いを込めて\n愛を歌うよ\n\n誰もがきっとどこかで\n言葉にできない憂いを抱えて\n痛みを隠して\nしまうのでしょう？\n\nここに種を蒔きましょう\n水をあげ育ちを待つの\nいつしか全てを照らす\n花が咲く\n\n雨の日は傘をさして\n弾む水のオーケストラ\nほのかに纏うペトリコール\nほらね、見つけた\n\nあなたと探したいんだ\n世界の愛しい法則\n煌めきはすぐそばにある\n命は燃えて深緋に染まる\n\n嫌いも好きも全部\nあなたの自由よ、ありのままの。\nいつだって扉はノックするものよ\n閉じ切りの日もあっていいのよ\nそんな風に静かな\n凪いだ瞳で\n\n「ありがとう」、そして「さよなら」\n世界の秩序はここに\nこの目でこの手で\n息吹の在る限り\n\n（Endless Story）\n\nわたしはここにいるよ\n絶えることのないように\n寂しくて言葉を忘れないように\nここに奏でよう\n続く未来を",
+      "input_origin": "user_supplied_file",
+      "source_filename": "ARCADIA_isekaijoucho_202610041902.txt",
+      "lyrics_path": "lyrics/incoming/ARCADIA_isekaijoucho_202610041902.txt",
+      "original_sha256": "8f33c490ae7d876f79f5d0c2530aa551bb283f2fda0f4dec6a6a75a91260b465",
+      "version_id": "0aca5b07b18d0fb82c95f0a0cf67e91a9832206599cc270aa5f5dea366a38918"
     },
     {
       "work_id": "7zBL",
@@ -296,8 +426,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "幽霊屋敷の窓からひとつ\n知らない誰かの声がする\n「眼を向けたら戻れはしない」\nお筆のせんせが言っていた\nはじめはなんだかわからなかった\nもやもやがかったお友達\n一人でいるのを赦してくれた\n静かな交差点\n\n青空は深い青　到底ここらで買える絵の具じゃ\n描ききるったって無理だよ　だからみんな空を見てる\n\n黒か白か問われないこと\nそれがなんだか心地良かった\n君の顔も(るるるる)君の声も\n霞がついてくる\n\n行雲淑女の秘密を隠せ\n非のあるところに煙あり\n「あなたにどこかで触れた気がする」\n輪廻のおままごと\n\nそれもそうかこの街じゃ　今更人で居ようとするのも\n馬鹿みたいだって思うんだよ　だから僕は君を見てる\n\n黒と黒が混ざり合うこと\nそれは大概意味がなかった\n好きなとこも(るるるる)それ以外も\n同じになったから　\n\n春風のうららに満ちて　この街の霞が消えてしまったら\nまた逃げてしまおう　その時選ぶのは\n\nどんな色かわからないけど\n受け入れてあげられるように \n僕たちは旅をしている\n顔を隠したまま\n霞がついてくる",
+      "input_origin": "user_supplied_file",
+      "source_filename": "霞がついてくる_isekaijoucho_202610041902.txt",
+      "lyrics_path": "lyrics/incoming/霞がついてくる_isekaijoucho_202610041902.txt",
+      "original_sha256": "f055759b8801e564375e29b2af3a0d8ec3f865c506e90cf5ea595c80f747f9d4",
+      "version_id": "a74d62b3f7e233e505f6f4e1546e83e4905f5fbfaf4451ea12c6261ba9d6981c"
     },
     {
       "work_id": "ctmb",
@@ -307,8 +442,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "夜明けを待つひとり\n最後の詩が消えても\n\n世界を眺めている今 \n(窓辺に立ち) \n始まる鼓動が鐘のように\n(胸を打つの)\n\n光を探して 手の赴くまま\n描いて 届いて\nまだ見ぬ明日へ\n\nすぐそばにあるものの\n抱きしめ方 知りたくて\n溢れ出すこの感情\nただ心にふれたい 誰か\n\n静かに沈んでいく夢\n(眠りのなか)\n遠くへ離れてゆく声を\n(つなぎとめた)\n\n何も埋められない空白の中で\n確かな温度をつよく求めてた\n\nどこまで風を追って\n傷ついても止まれない\n僕のままで いつか\nただひとつと出会いたい ここに\n\n誰に知られずとも\n消えない詩を記す\n\n終わりのない創造\n心はもう知っていた\nここにいると叫び続けて\n青く燃える火のように\n誰もいない絵の中\n夜が明ける",
+      "input_origin": "user_supplied_file",
+      "source_filename": "誰もいない絵で_isekaijoucho_202610041902.txt",
+      "lyrics_path": "lyrics/incoming/誰もいない絵で_isekaijoucho_202610041902.txt",
+      "original_sha256": "0589620a22559e10c4e4e5e5d6df276bdce6388d3ccfd37812bbbf5d4429d23d",
+      "version_id": "e8e78be993f30be9bbd57e712ec64b3b0f141110c9f887f50c6d3af38bc9d8bc"
     },
     {
       "work_id": "7WFN",
@@ -318,8 +458,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "遠い 色の無い青を背景に\n広がってく窓 揺らいでる\n\n泣いていたい また瞬間重なって 回想\n苦しくて鬱いでる\n「あとどれくらいなんだろう？」\n静かに溜め息ついて\n\nもういい 帰路の無い過去の間違いに\n囚われてる 何故？ 憂いてる\n\n大抵期待 また瞬間重なって\n前と同じ道繰り返す\nさも「理解できない」ように\n振る舞い続ける輪舞\n\n手放した何かを探したって今更… 嗚呼\n\n運命を取り戻して 今々！\n壁を取り払って ディメンション\n二度と 二度と 戻れないくらい焦がれた胸の鼓動\n\n奇跡は飛び立って 今々！\n喰らい尽くせ 絶対に離さないで\n「もう何もいらない」\n小さな声で呟いた\n\n想起 意図の無い言葉の関係に\n戸惑ってる 何故？ 嫌ってる\n\n毎回期待 また瞬間重なって\n前と同じ道辿ってる\nさも「何もできない」ように\n応えを続ける問答\n\nそう 手放した何かを見つけたんだ今なら… 嗚呼\n\n運命を取り戻して 今々！\n壁を取り払って ディメンション\n二度と 二度と 忘れないように誓ったあの日を\n\n軌跡は飛び去って 今々！\n喰らい尽くせ 絶対に離さないで\n「もう何もいらない」\n消えるような声で呟いた\n\n忘れないように——。",
+      "input_origin": "user_supplied_file",
+      "source_filename": "ディメンション_isekaijoucho_202610041902.txt",
+      "lyrics_path": "lyrics/incoming/ディメンション_isekaijoucho_202610041902.txt",
+      "original_sha256": "698fca77be8c10bc35e7249edc75e5541c837a6c47132e7670ebff9126a18d38",
+      "version_id": "042ded6a23baf527a66868d365b766c849314f00b01817a5a985443344e007fa"
     },
     {
       "work_id": "EnDW",
@@ -329,8 +474,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "瑕だらけの鳥が　空を撫でる\nうそつきの兵器が　夢を灯す\n問い 問い 問い　返事は無く解もなく\n俄旅　行く宛てを背負って生きるは――\n\n言葉の彩蓮が　光塞ぐ\n出鱈目の正義と星の腫れ(ハレ)\n遠い 遠い 遠い　ヰ国の宝石箱\n開けるたび泥まみれになる\n\nそれを見て　\n嗤うもの　堪えるもの\n堕ちるもの　馳せるもの\n嘆くもの　枯れるもの\n叫ぶもの　消えるもの\n\n嗤うもの　堪えるもの\n堕ちるもの　馳せるもの\n嘆くもの\n\n虹の街は燃えていた\n\nスバラシキ(ヰ)世界　\nスバラシキ(ヰ)世界　\nそうで在ってほしい　 いや、願い?　\nまだ、零れないで！\nこの声が、枯れてしまう前に。\n\n名前もない花を　狩る獣\n荒れ果てた帝都と　夢の割れ(ワレ)\n闇　厭味　病　異酷の砲石箱\n触れるたび痣だらけになる\n\nそれはただ\n脆いもの？　喚くもの？\n消えるもの？　裂けるもの？\n腫れ / 晴れるもの？\n\n滲んでゆく、視界さえも\n\nスバラシキ(ヰ)世界　\nスバラシキ(ヰ)世界　\n傷ついてばかり　溺れてさあ\nでも、零れないで！\nスクワレル心が在るのなら\n　　\n振り向く少年\n手には銃\n鈍い泥\n覆う光\n雨が連れてきた\n虹の唄\n\nハジメマシテ(ヰ)世界　\nサヨナラ(ヰ)世界\n\nスバラシキ(ヰ)世界　\nスバラシキ(ヰ)世界　\nそうで在ってほしい　いや、願い！\nまだ零れないで\n明日はきっと―\n\nスバラシキ(ヰ)世解　\nスバラシキ(ヰ)世解　\n私は見た！私は聴いた！\n泥に塗れたって、\nそれは 宝石なんだ！\n\n―ヒトはかつて、\n世界に零レたこの 情緒 を\nいっタい”何”と呼んだノだろう！\nあア\nla ラ 薇 螺",
+      "input_origin": "user_supplied_file",
+      "source_filename": "ヰ世界の宝石譚_isekaijoucho_202610041902.txt",
+      "lyrics_path": "lyrics/incoming/ヰ世界の宝石譚_isekaijoucho_202610041902.txt",
+      "original_sha256": "47533fd6a2b7a6bcf3b61574acbceefd59572cfbe1a69ce8aec92b17c44ea229",
+      "version_id": "b75710eff71bb241bf8884cabd17b2094889c8d3e63d272d6714d1dabcb607ee"
     },
     {
       "work_id": "tLvg",
@@ -340,8 +490,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/2?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "Eins Zwei\n一つずつ　一つずつ消えた\nDrei Vier\n理不尽に　理不尽に歪んだ\nFünf Sechs\nただ君と　ただ君と生きたい\nSieben Acht\n何もかも　何もかも叶えるの\n\nあまりにも暗い、暗いこの世界\n冷たく光る水泡を眺めていた\n嘘吐きな人間はどうして笑うの？\n正解なんてきっと誰にも分かるはずないのに\n\n私、変わるの\nただ御心のままに\nさあ今こそ反逆の狼煙上げる時だ\n \n完全無欠の現れ　深淵覚醒\nこの姿悪くないでしょう？\n生き抜く為だ　強く在れ\n慢心、油断　許されない\nこの場所以外に価値など無い\n雨が篠突く午前二時\n闇に染まれ　Revive\n\nこの先は長い、長い旅路よ\n共に捧げ合う強い覚悟はおありで？\n涙流してくれるのは君だけね\n思いの丈リンクするほど\n深く堕ちるから\n\n（Three Two One Go）\n\n表も裏も全て真実\n疑う余地も無い程私\n嘆いている暇があるなら\nさあ手を引いてあの場所へと導いて\n\nどうして私\n生み出されてしまった？\nそんなこともういいの\n前へ\n\n燦然と輝く未来\n今掴むこの手で\n今だけは逃げたくない\nただのドールじゃいられない\n何回でも這い上がるわ\n秩序なんて到底機能しない\n闇も光も支配する\n魔女で在れ\nRevive",
+      "input_origin": "user_supplied_file",
+      "source_filename": "深淵_isekaijoucho_202610041902.txt",
+      "lyrics_path": "lyrics/incoming/深淵_isekaijoucho_202610041902.txt",
+      "original_sha256": "d0fb177b4583d7ce4c8a64dc0174d9d368bbafebc3d03559d4dbc1e0fa322169",
+      "version_id": "a58c39efadfe997597c4ecdbee613e375067b47e1a7faa68df787acd402f2958"
     },
     {
       "work_id": "S1w7",
@@ -351,8 +506,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/2?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "歌を歌うのは寂しいから　\n目を閉じるのは聞きたいから\n風を読むのはあなたを\n少しでも近くに感じたいから\n\n明かりになったあなたへ\n宇宙を飛べるまで待っていて\n明かりになったあなたの\n心臓は点滅するかしら\n\n歌を歌うのは哀しいから\n目を閉じるのは泣きたいから\n風を読むのはあなたに\n少しでも早く会いたいから\n\n明かりになったあなたへ\n宇宙に届くまで待っていて\n明かりになったあなたの\n心臓は凍らずいるかしら\n\n・・ ・ー・・ ーーー ・・・ー ・ ー・ーー ーーー ・・ー\n・・ ・ー・・ ーーー ・・・ー ・ ー・ーー ーーー ・・ー\n\n明かりになったあなたへ\n宇宙で会えるまで待っていて\n明かりになったあなたの\n心臓は赤く光るかしら\n\n・・ ・ー・・ ーーー ・・・ー ・ ー・ーー ーーー ・・ー\n・・ ・ー・・ ーーー ・・・ー ・ ー・ーー ーーー ・・ー\n\n・・ ・ー・・ ーーー ・・・ー ・ ー・ーー ーーー ・・ー\n・・ ・ー・・ ーーー ・・・ー ・ ー・ーー ーーー ・・ー\n\n明かりになったあなたへ\n宇宙を飛べるまで待っていて\n明かりになったあなたの\n心臓は点滅するかしら",
+      "input_origin": "user_supplied_file",
+      "source_filename": "シリウスの心臓_isekaijoucho_202610041902.txt",
+      "lyrics_path": "lyrics/incoming/シリウスの心臓_isekaijoucho_202610041902.txt",
+      "original_sha256": "52acd9ca379deedcce74b72124abacca9bd9fb3ce1de56f7c0312efb27176b2c",
+      "version_id": "08000779675154043c02a1be54e6d2ef0985c23291688d40f6031958700c3b83"
     },
     {
       "work_id": "rFnn",
@@ -362,8 +522,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/2?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "仇花は心の奥に\n気付かれて終わないように\n誰よりも無機質であり 美しくあれ\n\n壊れない理想を描くとき\n誰かの眼差しを瞞す\n嫋やかな感情から\nこの声は迸る\n\n呼吸ができないまま抱えた痛み\n解けずに絡み合う造花の様に\n何処へも行けず彷徨えないのならば\n鮮やかなモノクロに染まっていく\n\n手に残る僅かな香さえ\n偽りの意味だとしても\n頭から爪の先まで 馨しくあれ\n\n宵闇、夢を見る 時計の針とナイフは\n耽美に踊りだす 机上で為さる遊戯を\n\n厭世、流れ込む 浮世に満ちた嫌悪が\n纏わりつくならば 気泡と化せば良いのに\n\n消えてしまえば良いのに\n\n汚れない理想を描くなら\n全ての存在は瞞し\n今、触れる空想から\nこの声は迸る\n\n呼吸ができないまま抱えた痛み\n永遠に咲き誇る造花の様に\n必然として混ざり合うこの色が\n鮮やかなモノクロに染まっていく\n\n仇花は心の奥に\n気付かれて終わないように\n誰よりも純白であり、美しくあれ",
+      "input_origin": "user_supplied_file",
+      "source_filename": "斯く美しき造花_isekaijoucho_202610041903.txt",
+      "lyrics_path": "lyrics/incoming/斯く美しき造花_isekaijoucho_202610041903.txt",
+      "original_sha256": "fcc251d779d8957826ba8fae51ef276b0f7fd5fcbaa54b67ab28b14711201edf",
+      "version_id": "57d93e2c224d99ab621c2abb0b0a0cda3d7757371f30fcd6c582ad52a485c414"
     },
     {
       "work_id": "oaHL",
@@ -373,8 +538,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/2?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "隠されるでもない\nひけらかすでもない\nただそこにある　\nただそこにある\nただそこにある心\nその一粒を\nその一粒を\n持って帰りたくなった\n\n帰り道には気付かれないように\n花が咲いてるものなのよ\nそれは僕らの心の回路を\n全て視ているのよ\n\n言葉じゃないのよ瞳じゃないのよ\n人を作るものは\nそれら全てを脱ぎ捨ててなお\nそこに映る色なのだから\n\n閉じた瞳で\n君を視るからさ\n白く白く染まりゆけ\n君もそうして\n僕を視たのなら\n何色に映るのかな\n\nそして僕らは気付き始めた\n愛は削り取るものなのね\n白くなるほど無垢に戻ってく\nそれを許すならば\n\n怖くはないけど怖くはないけど\nあまりにも知らない\nこの先のこと僕の本当の無垢は\nくすんじゃいないだろうか\n\n知れば知るほど\n遠ざかっていく\nだから瞳はいらない\n君もそうして\n許せたとしたら\nその意味が判るのだろう\n\nその一粒は\nその一粒は\n僕の中にあるはずなのに\n\n声も形も\nここにあるけれど\nそれが全てじゃないのよ\n君もそうして\n僕を視たのなら\n白情に映るのかな",
+      "input_origin": "user_supplied_file",
+      "source_filename": "とめどなき白情_isekaijoucho_202610041903.txt",
+      "lyrics_path": "lyrics/incoming/とめどなき白情_isekaijoucho_202610041903.txt",
+      "original_sha256": "e80738c548c9865ffc0c496bb10d35576e8b564eae2d0ccbf65746d240d7ad9d",
+      "version_id": "657163a2fba12d921e43ccd0a1db83ef3447e2e4e4b876ce27f80f7fbb430666"
     },
     {
       "work_id": "q3mE",
@@ -384,8 +554,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/2?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "真っ赤な着物拵えて\n張子の虎の指を重ねたの\n葉っぱで爪は隠すの\n空音　撫ぜる為に\n\nぱぱぱ、\nぱぱぱ。\n\n薄荷の花に誓って\n唐紅の嘘を重ねたの\n唯の一つで好いの\n約束を教えて\n\n容の無い　この詩想の庭　木々の奥深く\nぱっと花咲け　艶やかに　嘯く様に\n\nひらり、ありふれて純情\n屹度　晴れやかに\n境界なんて曖昧でしょう\n\n光 浴びながら煌めけ\nいつか雨上がり\n末代まで\n呪いかけて　祭り騒ぎ\n\n待ったは掛けられないと\n抗えないと　老いを重ねたの\n参つの御伽噺も\nほらね、信じるのでしょう　\n\n中味は　有象無象の葬列\n無数の火玉を連れて\nぱっと斬り裂け　派手やかに\n飛沫を挙げて\n\n僕の命は生生世世\n活かすも地獄　殺すも地獄\n御前の命を呉れないか\n月夜が満ちる\n\nひらり、ありふれて純情\n屹度　晴れやかに\n境界なんて　到底曖昧でしょう\n\n光 浴びながら煌めけ\nいつか雨上がり\n末代まで\n呪いかけて　祭り騒ぎ\n\n真っ新な画を描いて\n何時何時迄も夢を視ていたの\nまた独りで眠る",
+      "input_origin": "user_supplied_file",
+      "source_filename": "いろはに咲きて_isekaijoucho_202610041903.txt",
+      "lyrics_path": "lyrics/incoming/いろはに咲きて_isekaijoucho_202610041903.txt",
+      "original_sha256": "4eae04d897a548e4359a32e41718806c51182ebedc106662082c827f121ab30e",
+      "version_id": "4a55181f9d1b6f5405f16dadea54af90920a0e9f446598e9623de0a61864de3a"
     },
     {
       "work_id": "uMip",
@@ -395,8 +570,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/2?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "あなたが空白を埋める度\n推測断つ意味を教えて\n私が空白を埋める度\n痛覚立つ意味を教えて\n\nいいですか？\n\nあなたが空白を埋める度\n推測断つ意味を教えて\n私が空白を埋める度\n痛覚立つ意味を教えて\n\n隘路から急に伸ばした低能さが\n左利きに反射した\nああ 十は百も承知だが\n見抜けよ、蹴飛ばすな\n\n楽しくないな、正しくないな\n愛憎なんて覚えてないな\n臓物に響き渡らない生活をして 紛う\n楽しくないな まるで病だ\n夜を貶すのはいつも善だ\n誘惑が淘汰する心の真ん中で 何を見よう?\n\n誰かの空白を埋める度\n忘れ去れるものを教えて\n言葉に優劣をつける度\n薄れていく価値を教えて\n\n悪戯に贅を尽くすだけの性\n生まれつきに甘受した\nああ 刑も虐も演技なら\nその眼を、誤魔化すな\n\n名前も無い位 脆い暗い些細な感情に\n気づいていく\n思い出す度に 怯えてしまう\nそれでもまだ 眩む揺らぐまま\n鳴り響いている\n灰色見出す体温で 今が更ける\n\n楽しくないな、正しくないな\n愛憎なんて覚えてないな\n臓物に響き渡らない生活をして 紛う\nあなたの所為だ、まるで病だ\nエゴで満たしただけの偽善だ\n欲望に終始する心の真ん中に 夜を見よう\n\nあなたが行先を憂う度\n悲しくなる意味を教えて\n私が幸福に触れる度\n騒めき出す声に気づいて\n\nいいですか？",
+      "input_origin": "user_supplied_file",
+      "source_filename": "ハイドレンジア_isekaijoucho_202610041903.txt",
+      "lyrics_path": "lyrics/incoming/ハイドレンジア_isekaijoucho_202610041903.txt",
+      "original_sha256": "f90428d88cbe7f5457ebe6a186baa43b460a1a5d1cd31dc181b6a961306d8793",
+      "version_id": "7862e1cc0e1837f5b08077f7823a214113cb1cce9fb7714958bc3dcc3d59275b"
     },
     {
       "work_id": "-mIL",
@@ -406,8 +586,13 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/2?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "愛想笑いが上手くなって\n狡猾くなっていく\nしがない末路を 踏み締め\n確かめてるような\n\nあなたがくれたのはあの小さな箱庭 \n触れたら 崩れ落ちそう\n\n演じて 僕は演じて\n深く臙脂の糸\n唇　絡まる言葉\n僕だけの色  画を 描くのさ\n断じて甘く賛辞を贈る共演者は亡く\nこの役名は借り物\nいつか最期の刻を待って\n\n正しい台詞で\n正しく愛してね\n\n物語は 進むばかりで\nしがない最期を恐れて 張り付くペルソナ\n\nこの歌が示すもの　僕が詰めた思惑を\nあなたが知る由もないでしょう\n曖昧な身体は　空に宙に 解れて\n今に崩れ落ちそう\n\n演じて 僕は演じて\n深く臙脂の糸\n唇　絡まる言葉\n僕だけの色 画を 描くのさ\n案じて覆う惨事をエンドロールに載せて\nこの役名は借り物\nいつか最期の刻を待って\n\nこの人生を還して\nその時　心から笑いたいだけ",
+      "input_origin": "user_supplied_file",
+      "source_filename": "ジオラマドラマ_isekaijoucho_202610041903.txt",
+      "lyrics_path": "lyrics/incoming/ジオラマドラマ_isekaijoucho_202610041903.txt",
+      "original_sha256": "fdad9438adde44e11844cce5a62cbb9865b56016fedbbecc09a1c2c794f6fd77",
+      "version_id": "2ab9d94aea6e3a0a414a48848deb37eb9e89940dca06821756c3d9ce7ce36d5b"
     },
     {
       "work_id": "bZDA",
@@ -417,11 +602,18 @@
       "discovered_from": "https://piapro.jp/isekaijoucho/content_list/text/2?category_id=7",
       "lyricist": null,
       "license_status": "per_work_review_required",
-      "text_status": "not_downloaded",
-      "full_text": null
+      "text_status": "imported_from_user_file",
+      "full_text": "「さようなら、世界。」\n何にもない　形もない\n喉元の音　途絶えて\n闇に　導かれて　\n\n「はじめまして、この度は。」\n名前もない　この実験体\n呪いの魔法を唱えて、開いて、縫い合わせて、\n\nこの声　この顔　どなたのものでしょう\n\nありふれた悲劇的思考で染め上げないでよ\n遥かなる未知数を 穿つこの花\n新しい世界を君と視ていたいよ\nさざめくノイズ掛けて 独り闇に歌う\n\n殻になった亡者が\n投げた死体　胸が痛い\n淡い記憶も　爛れて\nもう跡形もない\n\nこの声　この顔　忘れてゆくでしょう\n・・消えた・・\n\nありもしない一般的仮説を当てはめないでよ\n聳え立つ常識を 穿つこの花\n頭から爪先まで 君の色を塗れ\nもう一人の僕側 日々の死を弔う\n\nありふれた悲劇的思考で染め上げないでよ\nただ君に出逢うため 化けたこの身体\n曖昧な手足でも ここに立っている\nあざむくノイズ掛けて 独り闇の歌\n\n果敢なく満ちてく　データの世界で\n正解を探してる　有形のトレースは\n透明を掴むような　ドレス纏って\n凄惨たる命が見出す証明\n\nありふれてる！ 悲劇的思考で染め上げないでよ\n遥かなる未知数を 穿つこの花\n頭から爪先まで 生きる面影\nもう一人の僕から 君の思慮を歌う\n\nありふれた現実的思想はここにはないんだよ\nただ君に出逢うため　化けたこの身体\n新しい世界を君と視ていたいよ\n誰かの願い届け 独り闇に歌う",
+      "input_origin": "user_supplied_file",
+      "source_filename": "物語りのワルツ_isekaijoucho_202610041903.txt",
+      "lyrics_path": "lyrics/incoming/物語りのワルツ_isekaijoucho_202610041903.txt",
+      "original_sha256": "c38770d05f781faa2f26c5eecc97b55d0484b166171adfeb65d049be4a2747b0",
+      "version_id": "fc7f8c8d287513b25456b98bc8c8523d9cd97429f5a2dc0db473938e065948b3"
     }
   ],
-  "downloaded_lyrics": 0,
-  "limitation": "Full lyric texts have not been supplied or downloaded; listing metadata is not lyric evidence.",
-  "terms_url": "https://piapro.jp/user_agreement/"
+  "downloaded_lyrics": 38,
+  "terms_url": "https://piapro.jp/user_agreement/",
+  "input_origin": "user_supplied_files",
+  "downloaded_by_agent": 0,
+  "updated_at": "2026-10-04T16:52:16.820741+00:00"
 }

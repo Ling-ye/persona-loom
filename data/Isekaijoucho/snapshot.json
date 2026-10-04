@@ -36,7 +36,7 @@
   ],
   "files": {
     "Isekaijoucho.sqlite": "fb8d365c4bc014688cd24a3597c2e6fa59c05c741e0174c6a2eb1c80525dd1ab",
-    "README.md": "c8b701b67b8570ad59d29a5bf90ebe2fadf62b764e1ba67bbe140862794ccaeb",
+    "README.md": "255b9643c4680048841e054ee7c53a9d41414e23b55c3efcd49ea678e0340d29",
     "evaluation/prompts.jsonl": "f9e3210d19efad655202b3ba6d75e95bc6067bc92b858ffc01a5afd261e693af",
     "lyrics/import.json": "a654fe897ba2729b0df6225c4ec798cd3df551e08fbd784019eb958776d209bc",
     "lyrics/incoming/ANGELIC_isekaijoucho_202610041901.txt": "37fb8512de791b85f5549e3feb3f137e71b09bff074de75e5e273134aae22157",
@@ -255,6 +255,8 @@
     "reviews/93162d94e197506450e99a19/provenance.json": "ebb723822bbcaff02c205c1ad208813d085e753565bf820cf2f51abb4c93e6d6",
     "reviews/93162d94e197506450e99a19/review.html": "20fc7bca0902c78d1501c51ed5cb6042c291f4f208f02b3402f863cfb09af1aa",
     "reviews/93162d94e197506450e99a19/review.json": "39afc5732f53f9659e5c41fb324aae50eaf030e88b2f3bbac28099375e45bee1",
-    "songs/catalog.json": "217e0cdc1f2ca00fed9419ecf388849d269672ec46990d8a11d630747be3fa1d"
-  }
+    "songs/README.md": "667f64a187efa8eef354ca1633c99fbe87f68678826afb452e83b2e6cf36f335",
+    "songs/catalog.json": "3e7c59c0606fe26687bb17ba0aec3abe7a3a689e479378b512df23ec2a78be6c"
+  },
+  "updated_at": "2026-10-04T16:52:16.820741+00:00"
 }

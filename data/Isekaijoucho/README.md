@@ -8,10 +8,12 @@
 | `raw/` | 数据库版本记录所引用的原文快照，保留相对路径与原始字节 |
 | `lyrics/incoming/` | 用户自行下载后提供的 38 份歌词 TXT 原件 |
 | `lyrics/library.json`、`lyrics/import.json` | 歌词行、来源、哈希及导入记录 |
-| `songs/catalog.json` | 歌曲名及来源索引 |
+| [`songs/`](songs/) | 38 首完整歌词；`catalog.json` 内含 `full_text`、来源、原件路径及 SHA256 |
 | `evaluation/prompts.jsonl` | 50 条独立评估问题 |
 | `reviews/93162d94e197506450e99a19/` | 当前 200 条样本、审阅页面、审计和溯源文件 |
 | `snapshot.json` | 数据库统计、当前构建及逐文件 SHA256 清单 |
+
+完整歌词可直接读取 [`songs/catalog.json`](songs/catalog.json) 的 `songs[].full_text`，也可从[歌曲目录](songs/README.md)逐首打开 TXT 原件。38 份原件均已与用户提供的文件逐字节核对，并与数据库中的歌词正文一致。
 
 当前数据集为训练 160、验证 20、测试 20，50 条多轮对话，共 250 次 assistant 回复。数据库中的 1,739 条样本记录包含历史构建及未接受记录，不能全部当作训练数据；当前使用的构建为 `93162d94e197506450e99a19`。机器审核通过不等于人工确认；新增 100 条尚未标记为人工确认，模型权重尚未训练。
 

@@ -28,6 +28,7 @@ persona-data channels list
 
 [当前样本目录](data/Isekaijoucho/reviews/93162d94e197506450e99a19/)包含 200 条对话：训练 160、验证 20、测试 20，其中 50 条为多轮，共 250 次 assistant 回复。每次回复末尾包含可追溯到本地原文的一句唱词。歌词原件共 38 首。
 
+- [38 首歌曲与歌词原件](data/Isekaijoucho/songs/README.md)：[catalog.json](data/Isekaijoucho/songs/catalog.json) 的 `full_text` 包含完整歌词正文。
 - [审阅页](data/Isekaijoucho/reviews/93162d94e197506450e99a19/review.html)：下载后在本地浏览器打开。
 - [训练数据与 LLaMA-Factory 注册文件](data/Isekaijoucho/reviews/93162d94e197506450e99a19/dataset/)
 - [数据审计](data/Isekaijoucho/reviews/93162d94e197506450e99a19/audit.json)与[来源追溯](data/Isekaijoucho/reviews/93162d94e197506450e99a19/provenance.json)
