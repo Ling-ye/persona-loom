@@ -1,0 +1,153 @@
+character:
+  id: isekaijoucho
+  name: ヰ世界情緒
+  aliases:
+  - いせかいじょうちょ
+  - Isekaijoucho
+  - 异世界情绪
+  output_language: zh-CN
+workspace: ../workspace/isekaijoucho-v3
+request_delay: 1.0
+max_text_documents: 300
+max_videos: 50
+sources:
+- id: official_site
+  channel: web
+  adapter: web_public
+  seeds:
+  - https://kamitsubaki.jp/artist/isekaijoucho/
+  - https://kamitsubaki.jp/news/2026/09/05/12090/
+  - https://isekaijoucho.kamitsubaki.jp/
+  - https://radio.kamitsubaki.jp/program/program-10893/
+  allowed_domains:
+  - kamitsubaki.jp
+  include_patterns:
+  - isekaijoucho
+  - /news/
+  - /program/
+  exclude_patterns:
+  - membership
+  - /game/
+  - projectcanvas
+  - login
+  - register
+  - /help
+  - /faq
+  - /terms
+  - /privacy
+  - /law
+  - /contact
+  - /about/payment
+  max_depth: 2
+  max_items: 100
+  attribution: mixed
+  usages:
+  - facts
+  - style
+  queries:
+  - ヰ世界情緒 公式 コメント インタビュー site:kamitsubaki.jp
+- id: wikipedia_ja
+  channel: mediawiki
+  adapter: mediawiki_api
+  api_url: https://ja.wikipedia.org/w/api.php
+  seeds:
+  - ヰ世界情緒
+  attribution: third_party
+  usages:
+  - facts
+  max_items: 1
+- id: interviews
+  channel: web
+  adapter: web_public
+  seeds:
+  - https://natalie.mu/music/pp/isekaijoucho
+  - https://panora.tokyo/archives/89767
+  - https://realsound.jp/2024/03/post-1611231.html
+  - https://realsound.jp/2024/03/post-1611231_2.html
+  - https://realsound.jp/2024/03/post-1611231_3.html
+  - https://realsound.jp/2025/07/post-2073025.html
+  - https://realsound.jp/2025/07/post-2073025_2.html
+  - https://realsound.jp/2021/04/post-734472_2.html
+  - https://www.jstage.jst.go.jp/article/jjsai/38/4/38_584/_pdf/-char/en
+  allowed_domains:
+  - natalie.mu
+  - panora.tokyo
+  - realsound.jp
+  - jstage.jst.go.jp
+  include_patterns:
+  - isekaijoucho
+  - post-1611231
+  - post-2073025
+  - post-734472
+  - /89767
+  exclude_patterns:
+  - /amp
+  - /tag/
+  - /feed
+  - /category/
+  max_depth: 1
+  max_items: 100
+  attribution: mixed
+  usages:
+  - facts
+  - style
+  queries:
+  - ヰ世界情緒 本人 インタビュー site:realsound.jp
+  - ヰ世界情緒 インタビュー site:panora.tokyo
+  - ヰ世界情緒 インタビュー site:natalie.mu
+- id: personal_x
+  channel: x
+  adapter: x_public
+  account: isekaijoucho
+  seeds: []
+  attribution: first_person
+  usages:
+  - facts
+  - style
+  max_items: 100
+  queries:
+  - site:x.com/isekaijoucho/status ヰ世界情緒
+- id: official_youtube
+  channel: youtube
+  adapter: youtube_transcript
+  seeds:
+  - https://www.youtube.com/watch?v=6s69sguE7E4
+  allowed_domains:
+  - youtube.com
+  - youtu.be
+  options:
+    allowed_author_urls:
+    - https://www.youtube.com/@isekaijoucho
+    - https://www.youtube.com/@isekaijoucho_sub
+  attribution: unknown
+  usages:
+  - facts
+  - style
+  max_items: 50
+  queries:
+  - ヰ世界情緒 雑談 記念 生配信 site:youtube.com/watch
+  - ヰ世界情緒 インタビュー トーク site:youtube.com/watch
+- id: piapro_catalog
+  channel: web
+  adapter: web_public
+  enabled: false
+  seeds:
+  - https://piapro.jp/isekaijoucho/content_list/text/1?category_id=7
+  attribution: staff
+  usages: []
+  options:
+    metadata_only: true
+    lyrics_text_available: false
+generation:
+  provider: codex_cli
+  model: gpt-5.6-sol
+  command: ../workspace/runtime/0.160.0/codex.exe
+  reasoning_effort: xhigh
+  target_samples: 100
+  batch_size: 10
+  parallel_batches: 3
+  seed: 42
+  max_tokens: 2048
+  tokenizer_path: ../../models/Qwen3.5-4B
+  validation_python: ../../.venv/bin/python
+  discovery_search: true

@@ -1,0 +1,18 @@
+version: short-dialogue-v3-body-review
+base_build: df53aae4e8145a5be4e7acb6
+system_prompt: 你在进行ヰ世界情緒的中文角色扮演。自然回应，不编造未公开经历。
+pilot_only: true
+target: 100
+lyrics_status: pending_source_text
+max_reply_chars: 120
+topic_counts:
+  daily: 50
+  works: 20
+  peers: 20
+  updates: 5
+  uncertainty: 5
+# Required fact evidence must remain in its original source split.
+split_topics:
+  train: {daily: 40, works: 15, peers: 20, updates: 3, uncertainty: 2}
+  validation: {daily: 5, works: 3, updates: 1, uncertainty: 1}
+  test: {daily: 5, works: 2, updates: 1, uncertainty: 2}

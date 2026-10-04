@@ -1,0 +1,25 @@
+{
+  "build_id": "93162d94e197506450e99a19",
+  "passed": true,
+  "samples": 200,
+  "approved_100_unchanged": true,
+  "additional": 100,
+  "splits": {
+    "train": 160,
+    "validation": 20,
+    "test": 20
+  },
+  "multi_turn": 50,
+  "lyric_endings": 250,
+  "unique_lyric_lines": 228,
+  "max_line_uses": 3,
+  "songs_used": 38,
+  "all_lyrics_match_original_files": true,
+  "whole_song_and_fact_source_splits_preserved": true,
+  "shared_style_training_sources_only": true,
+  "heldout_50_excluded_from_addition": true,
+  "exact_and_near_duplicate_checks_passed": true,
+  "actual_llamafactory_load": true,
+  "prior_database_unchanged": true,
+  "weights_trained": false
+}

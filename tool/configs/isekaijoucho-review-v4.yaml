@@ -1,0 +1,14 @@
+version: lyric-ending-v4
+base_build: 9649b2df49b4563548bfcfa5
+body_review: ../workspace/isekaijoucho-v4/input/body_review.json
+system_prompt: 你在进行ヰ世界情緒的中文角色扮演。自然回应，不编造未公开经历。
+target: 100
+lyrics:
+  required: true
+  max_line_uses: 5
+  suffix: "\n♪ "
+max_body_chars: 120
+reuse_from_build: 813a51e71ca2133c4907a31c
+replace_user_prompts:
+  35:
+    - 我终于把魔方的六面还原了，现在谁都别想把它打乱。

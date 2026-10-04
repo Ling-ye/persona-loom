@@ -1,0 +1,211 @@
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import typer
+
+from .adapters import catalog, make_adapter, registry
+from .build import build, export
+from .engine import collect
+from .generator import CodexCLI
+from .http_client import Http
+from .models import AdapterError, Source, load_config
+from .store import Store
+
+app = typer.Typer(help="可追溯的角色资料采集与 SFT 数据工具。")
+channels_app = typer.Typer(help="查看渠道能力与接入要求。")
+app.add_typer(channels_app, name="channels")
+lyrics_app = typer.Typer(help="导入用户提供的歌词，并生成逐句溯源的唱词样本。")
+app.add_typer(lyrics_app, name="lyrics")
+
+
+def show(value):
+    typer.echo(json.dumps(value, ensure_ascii=False, indent=2))
+
+
+def selected(value):
+    return value.split(",") if value else None
+
+
+def guarded(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except (AdapterError, ValueError) as exc:
+        show({"status": getattr(exc, "code", "invalid_config"), "error": str(exc)})
+        raise typer.Exit(1) from exc
+
+
+def channel_descriptions():
+    descriptions = catalog()
+    builtins = {d["id"] for d in descriptions}
+    for name, cls in registry().items():
+        if name not in builtins:
+            description = cls.describe()
+            if description.get("id") != name or description.get("api_version") != 1:
+                raise ValueError(f"Invalid plugin description: {name}")
+            descriptions.append(description)
+    return descriptions
+
+
+@channels_app.command("list")
+def list_channels():
+    show(channel_descriptions())
+
+
+@channels_app.command("inspect")
+def inspect_channel(name: str):
+    matching = [c for c in channel_descriptions() if c["id"] == name or c["channel"] == name]
+    if not matching:
+        raise typer.BadParameter("Unknown channel or adapter")
+    show({"adapters": matching, "source_config_schema": Source.model_json_schema()})
+
+
+@app.command()
+def check(config: Path = typer.Option(...), teacher: bool = False):
+    cfg = guarded(load_config, config)
+    http = Http(cfg.request_delay)
+    results = []
+    try:
+        for source in cfg.selected():
+            try:
+                adapter = make_adapter(source, http)
+                results.append({"source": source.id, **adapter.check(source)})
+            except AdapterError as exc:
+                results.append({"source": source.id, "status": exc.code, "message": str(exc)})
+        output = {"sources": results}
+        if teacher:
+            output["teacher"] = guarded(lambda: CodexCLI(cfg.generation, cfg.workspace).check())
+        show(output)
+    finally:
+        http.close()
+
+
+@app.command("collect")
+def collect_command(config: Path = typer.Option(...), channels: str | None = None, search: bool = True):
+    cfg = guarded(load_config, config)
+    show(guarded(collect, cfg, selected(channels), search=search))
+
+
+@app.command("review-pilot")
+def review_pilot(config: Path = typer.Option(...), recipe: Path = typer.Option(...)):
+    """Generate at most 100 body-only review drafts; lyric requirements stay explicit."""
+    from .pilot import run_pilot
+    cfg = guarded(load_config, config)
+    show(guarded(run_pilot, cfg, recipe))
+
+
+@app.command("build")
+def build_command(config: Path = typer.Option(...), target: int | None = None, channels: str | None = None):
+    cfg = guarded(load_config, config)
+    show(guarded(build, cfg, target, selected(channels)))
+
+
+@app.command()
+def run(config: Path = typer.Option(...), target: int | None = None, channels: str | None = None, search: bool = True):
+    cfg = guarded(load_config, config)
+    guarded(collect, cfg, selected(channels), search=search)
+    show(guarded(build, cfg, target, selected(channels)))
+
+
+@app.command()
+def status(config: Path | None = None, workspace: Path = Path("workspace")):
+    cfg = guarded(load_config, config) if config else None
+    store = Store(cfg.workspace if cfg else workspace)
+    try:
+        show(store.status(cfg.character.id if cfg else None))
+    finally:
+        store.close()
+
+
+@app.command("export")
+def export_command(build_id: str, config: Path = typer.Option(...), channels: str | None = None):
+    cfg = guarded(load_config, config)
+    store = Store(cfg.workspace)
+    try:
+        show({"output": str(guarded(export, cfg, store, build_id, cfg.selected(selected(channels))))})
+    finally:
+        store.close()
+
+
+@app.command()
+def validate(build_id: str, config: Path = typer.Option(...)):
+    cfg = guarded(load_config, config)
+    store = Store(cfg.workspace)
+    try:
+        row = store.build(build_id)
+        if not row or row["character"] != cfg.character.id:
+            raise typer.BadParameter("Build is not owned by the selected character")
+        root = Path(cfg.workspace) / "exports" / build_id
+        python = cfg.generation.validation_python
+        if not python or not cfg.generation.tokenizer_path:
+            raise typer.BadParameter("Configure validation_python and tokenizer_path")
+        result = subprocess.run([python, str(Path(__file__).with_name("validate_lf.py")), str(root),
+                                 cfg.generation.tokenizer_path, str(cfg.generation.max_tokens)], check=False)
+        if result.returncode:
+            raise typer.Exit(result.returncode)
+    finally:
+        store.close()
+
+
+@app.command()
+def documents(config: Path = typer.Option(...), channels: str | None = None):
+    """Inspect/export enabled corpus documents as JSON, independently of a teacher model."""
+    cfg = guarded(load_config, config)
+    store = Store(cfg.workspace)
+    try:
+        show(store.selected_documents(cfg, cfg.selected(selected(channels))))
+    finally:
+        store.close()
+
+
+
+@lyrics_app.command("import")
+def import_lyric_files(config: Path = typer.Option(...), path: Path = typer.Option(...),
+                       catalog: Path | None = typer.Option(None), source: str = "user_lyrics"):
+    from .lyrics import import_lyrics
+    show(guarded(import_lyrics, guarded(load_config, config), path, catalog, source))
+
+
+@lyrics_app.command("check")
+def check_lyric_files(config: Path = typer.Option(...)):
+    from .lyrics import make_library
+    cfg = guarded(load_config, config)
+    store = Store(cfg.workspace)
+    try:
+        library = guarded(make_library, cfg, store)
+        show({"songs": len(library["songs"]), "line_counts": library["line_counts"],
+              "cross_split_identical_lines_excluded": library["cross_split_identical_lines_excluded"]})
+    finally:
+        store.close()
+
+
+@app.command("review-lyrics")
+def review_lyrics(config: Path = typer.Option(...), recipe: Path = typer.Option(...)):
+    from .lyric_pilot import run_lyric_pilot
+    show(guarded(run_lyric_pilot, guarded(load_config, config), recipe))
+
+
+@lyrics_app.command("score")
+def score_lyric_responses(config: Path = typer.Option(...), responses: Path = typer.Option(...),
+                          prompts: Path = typer.Option(...)):
+    from .lyric_eval import score_responses
+    cfg = guarded(load_config, config)
+    library = json.loads((Path(cfg.workspace) / "lyrics/library.json").read_text())
+    if library.get("character") != cfg.character.id:
+        raise typer.BadParameter("Lyric library belongs to a different character")
+    records = [json.loads(line) for line in responses.read_text().splitlines() if line.strip()]
+    expected = [json.loads(line)["id"] for line in prompts.read_text().splitlines() if line.strip()]
+    show(guarded(score_responses, records, library, expected))
+
+
+@app.command("expand-lyrics")
+def expand_lyrics(config: Path = typer.Option(...), recipe: Path = typer.Option(...)):
+    """Append the approved 100 extra samples; retain existing source and song splits."""
+    from .lyric_expand import run_expansion
+    show(guarded(run_expansion, guarded(load_config, config), recipe))
+
+
+if __name__ == "__main__":
+    app()

@@ -1,0 +1,219 @@
+[
+  {
+    "id": "web_public",
+    "channel": "web",
+    "name": "公开网站与 PDF",
+    "version": "1.0",
+    "api_version": 1,
+    "status": "implemented",
+    "inputs": [
+      "url",
+      "sitemap"
+    ],
+    "capabilities": {
+      "search": false,
+      "account_enumeration": false,
+      "pagination": false,
+      "incremental": true,
+      "subtitles": false,
+      "replies": false
+    },
+    "auth": "none",
+    "environment": [],
+    "limitations": [
+      "仅公开 HTTP 内容；不执行 JavaScript",
+      "仅跟随配置范围；遵守 robots.txt"
+    ]
+  },
+  {
+    "id": "mediawiki_api",
+    "channel": "mediawiki",
+    "name": "MediaWiki API",
+    "version": "1.0",
+    "api_version": 1,
+    "status": "implemented",
+    "inputs": [
+      "url",
+      "title",
+      "query"
+    ],
+    "capabilities": {
+      "search": true,
+      "account_enumeration": false,
+      "pagination": true,
+      "incremental": true,
+      "subtitles": false,
+      "replies": false
+    },
+    "auth": "none",
+    "environment": [],
+    "limitations": [
+      "站点必须开放 Action API；修订信息以实际返回为准"
+    ]
+  },
+  {
+    "id": "feed",
+    "channel": "rss",
+    "name": "RSS / Atom",
+    "version": "1.0",
+    "api_version": 1,
+    "status": "implemented",
+    "inputs": [
+      "feed_url"
+    ],
+    "capabilities": {
+      "search": false,
+      "account_enumeration": false,
+      "pagination": false,
+      "incremental": true,
+      "subtitles": false,
+      "replies": false
+    },
+    "auth": "none",
+    "environment": [],
+    "limitations": [
+      "订阅源通常只保留近期条目；不代表完整历史",
+      "只采集配置域名范围内的正文"
+    ]
+  },
+  {
+    "id": "youtube_transcript",
+    "channel": "youtube",
+    "name": "YouTube 公开字幕",
+    "version": "1.0",
+    "api_version": 1,
+    "status": "implemented",
+    "inputs": [
+      "video_url",
+      "channel_feed_url"
+    ],
+    "capabilities": {
+      "search": false,
+      "account_enumeration": "recent_feed_only",
+      "pagination": false,
+      "incremental": true,
+      "subtitles": true,
+      "replies": false
+    },
+    "auth": "none",
+    "environment": [],
+    "limitations": [
+      "公开视频不一定具有可读取字幕",
+      "自动字幕标记低置信度；无说话人识别；不下载音频"
+    ]
+  },
+  {
+    "id": "x_public",
+    "channel": "x",
+    "name": "X 公开页面",
+    "version": "1.0",
+    "api_version": 1,
+    "status": "experimental",
+    "inputs": [
+      "post_url",
+      "account"
+    ],
+    "capabilities": {
+      "search": false,
+      "account_enumeration": false,
+      "pagination": false,
+      "incremental": true,
+      "subtitles": false,
+      "replies": false
+    },
+    "auth": "none",
+    "environment": [],
+    "limitations": [
+      "仅读取公开页面中实际提供的完整正文",
+      "账户仅用于核对归属，不能枚举全部历史",
+      "被阻止时记录缺口，不调用隐藏 API"
+    ]
+  },
+  {
+    "id": "local_import",
+    "channel": "local",
+    "name": "本地资料",
+    "version": "1.0",
+    "api_version": 1,
+    "status": "implemented",
+    "inputs": [
+      "txt",
+      "md",
+      "pdf",
+      "jsonl",
+      "srt",
+      "vtt"
+    ],
+    "capabilities": {
+      "search": false,
+      "account_enumeration": false,
+      "pagination": true,
+      "incremental": true,
+      "subtitles": true,
+      "replies": false
+    },
+    "auth": "none",
+    "environment": [],
+    "limitations": [
+      "未知作者默认不能用于风格证据",
+      "JSONL 每行是原始 Document 数据，不是训练对话"
+    ]
+  },
+  {
+    "id": "x_api",
+    "channel": "x",
+    "name": "X 官方 API",
+    "version": null,
+    "api_version": 1,
+    "status": "planned",
+    "inputs": [
+      "post_id",
+      "account"
+    ],
+    "capabilities": {
+      "search": false,
+      "account_enumeration": true,
+      "pagination": true,
+      "incremental": true,
+      "subtitles": false,
+      "replies": true
+    },
+    "auth": "bearer_token",
+    "environment": [
+      "X_BEARER_TOKEN"
+    ],
+    "limitations": [
+      "尚未实现，不能启用；权限和费用取决于平台账户"
+    ]
+  },
+  {
+    "id": "bilibili",
+    "channel": "bilibili",
+    "name": "Bilibili",
+    "version": null,
+    "api_version": 1,
+    "status": "planned",
+    "inputs": [],
+    "capabilities": {},
+    "auth": "undetermined",
+    "environment": [],
+    "limitations": [
+      "待单独调查，不显示为可用"
+    ]
+  },
+  {
+    "id": "weibo",
+    "channel": "weibo",
+    "name": "微博",
+    "version": null,
+    "api_version": 1,
+    "status": "planned",
+    "inputs": [],
+    "capabilities": {},
+    "auth": "undetermined",
+    "environment": [],
+    "limitations": [
+      "待单独调查，不显示为可用"
+    ]
+  }
+]

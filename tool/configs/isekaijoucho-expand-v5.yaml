@@ -1,0 +1,16 @@
+version: lyric-expansion-v5
+approved_build: 15880d9054968715d9212e36
+approved_count: 100
+additional: 100
+target: 200
+system_prompt: 你在进行ヰ世界情緒的中文角色扮演。自然回应，不编造未公开经历。
+lyrics:
+  required: true
+  suffix: "\n♪ "
+  max_line_uses: 5
+max_body_chars: 120
+evaluation_prompts: ../workspace/isekaijoucho-v5/evaluation/prompts.jsonl
+split_topics:
+  train: {daily: 40, works: 15, peers: 20, updates: 3, uncertainty: 2}
+  validation: {daily: 5, works: 3, updates: 1, uncertainty: 1}
+  test: {daily: 5, works: 2, updates: 1, uncertainty: 2}
