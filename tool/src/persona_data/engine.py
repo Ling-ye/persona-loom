@@ -32,7 +32,8 @@ def document_filter(document, source, character):
         return "administrative_page"
     if re.fullmatch(r"NEWS[｜|].*", document.title.strip(), re.IGNORECASE):
         return "index_page"
-    if len(document.text.strip()) < 40:
+    minimum = source.options.get("minimum_body_chars", 1 if source.attribution == "first_person" or document.segments else 40)
+    if len(document.text.strip()) < minimum:
         return "empty_or_short"
     if source.attribution == "fiction":
         return "fiction_excluded"
@@ -62,7 +63,7 @@ def search_seeds(config, source, teacher):
     if source.channel == "local" or not source.queries:
         return {"urls": [], "coverage_note": "No discovery queries configured"}
     prompt = (
-        "Discover public primary source URLs for the following subject and source. Search in Japanese. "
+        "Discover public primary source URLs for the following subject and source. Use the languages of the configured source queries. "
         "Return actual original URLs, not search engine URLs, snippets, fan fiction, private or paid pages. "
         "Do not write source body text. Do not infer that the account history is complete. "
         "For YouTube return individual watch URLs. For X return individual posts by the exact account. "

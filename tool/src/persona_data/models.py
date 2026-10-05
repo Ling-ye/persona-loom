@@ -89,6 +89,7 @@ class Generation(StrictModel):
     timeout_seconds: int = 900
     tokenizer_path: str | None = None
     validation_python: str | None = None
+    training_template: str | None = None
     discovery_search: bool = True
     discovery_queries_per_source: int = 4
 
@@ -166,6 +167,8 @@ class Segment(StrictModel):
     start: float | None = None
     duration: float | None = None
     locator: str | None = None
+    context: str | None = None
+    preceding_question: str | None = None
 
 
 class Document(StrictModel):

@@ -1,0 +1,23 @@
+# 在公开表达风格基础上增加用户选择的唱词行为，属于定制配方。
+schema_version: 1
+name: public-style-with-lyrics
+target: 100
+topics:
+  daily: 60
+  facts: 25
+  uncertainty: 15
+scenes:
+- casual conversation
+- responding to praise
+- disagreement
+- explaining an interest
+- uncertainty
+turns: [1, 2]
+min_reply_chars: 1
+max_reply_chars: 1000
+organize_observed_dialogues: true
+custom_instructions: []
+lyrics:
+  enabled: true
+  max_line_uses: 5
+  suffix: "\n♪ "

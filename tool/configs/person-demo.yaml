@@ -1,0 +1,26 @@
+# 完全原创的虚构人物，用于验证通用管线；不代表真实人物发言。
+character:
+  id: rowan-demo
+  name: Rowan
+  aliases: []
+  output_language: en
+workspace: ../workspace/rowan-demo
+request_delay: 0
+sources:
+- id: public_speech
+  channel: local
+  adapter: local_import
+  seeds: [person-demo.speech.jsonl]
+  languages: [en]
+  attribution: first_person
+  usages: [facts, style]
+generation:
+  # 使用本机已登录且支持结构化输出的 Codex CLI；按账号能力调整模型。
+  command: codex
+  model: gpt-6.1-sol
+  reasoning_effort: high
+  target_samples: 12
+  batch_size: 3
+  parallel_batches: 1
+  max_attempt_factor: 3
+  discovery_search: false

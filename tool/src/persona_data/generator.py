@@ -87,6 +87,7 @@ class CodexCLI:
                 "-c", 'web_search="live"' if search else 'web_search="disabled"',
                 "-c", "features.shell_tool=false", "-c", "features.unified_exec=false",
                 "-c", "features.apps=false", "-c", "features.multi_agent=false",
+                "-c", "features.code_mode_host=false",
                 "-C", self._native(stage), "--output-schema", self._native(schema_path),
                 "-o", self._native(output), "-",
             ]

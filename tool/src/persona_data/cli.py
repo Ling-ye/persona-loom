@@ -1,17 +1,18 @@
 from __future__ import annotations
 
 import json
-import subprocess
 from pathlib import Path
 
 import typer
 
 from .adapters import catalog, make_adapter, registry
-from .build import build, export
+from .dataset_io import export_dataset as export
+from .dataset_io import validate_export
 from .engine import collect
 from .generator import CodexCLI
 from .http_client import Http
 from .models import AdapterError, Source, load_config
+from .pipeline import build_dataset as build
 from .store import Store
 
 app = typer.Typer(help="可追溯的角色资料采集与 SFT 数据工具。")
@@ -97,16 +98,18 @@ def review_pilot(config: Path = typer.Option(...), recipe: Path = typer.Option(.
 
 
 @app.command("build")
-def build_command(config: Path = typer.Option(...), target: int | None = None, channels: str | None = None):
+def build_command(config: Path = typer.Option(...), target: int | None = None, channels: str | None = None,
+                  recipe: Path | None = None):
     cfg = guarded(load_config, config)
-    show(guarded(build, cfg, target, selected(channels)))
+    show(guarded(build, cfg, target, selected(channels), recipe_path=recipe))
 
 
 @app.command()
-def run(config: Path = typer.Option(...), target: int | None = None, channels: str | None = None, search: bool = True):
+def run(config: Path = typer.Option(...), target: int | None = None, channels: str | None = None,
+        search: bool = True, recipe: Path | None = None):
     cfg = guarded(load_config, config)
     guarded(collect, cfg, selected(channels), search=search)
-    show(guarded(build, cfg, target, selected(channels)))
+    show(guarded(build, cfg, target, selected(channels), recipe_path=recipe))
 
 
 @app.command()
@@ -122,31 +125,28 @@ def status(config: Path | None = None, workspace: Path = Path("workspace")):
 @app.command("export")
 def export_command(build_id: str, config: Path = typer.Option(...), channels: str | None = None):
     cfg = guarded(load_config, config)
+    if channels:
+        chosen = {s.id for s in cfg.selected(selected(channels))}
+        for source in cfg.sources:
+            source.enabled = source.id in chosen
     store = Store(cfg.workspace)
     try:
-        show({"output": str(guarded(export, cfg, store, build_id, cfg.selected(selected(channels))))})
+        show({"output": str(guarded(export, cfg, store, build_id))})
     finally:
         store.close()
 
 
 @app.command()
-def validate(build_id: str, config: Path = typer.Option(...)):
+def validate(build_id: str, config: Path = typer.Option(...), framework: bool = False):
+    """Check dataset files and provenance; optionally load through a configured training framework."""
     cfg = guarded(load_config, config)
-    store = Store(cfg.workspace)
-    try:
-        row = store.build(build_id)
-        if not row or row["character"] != cfg.character.id:
-            raise typer.BadParameter("Build is not owned by the selected character")
-        root = Path(cfg.workspace) / "exports" / build_id
-        python = cfg.generation.validation_python
-        if not python or not cfg.generation.tokenizer_path:
-            raise typer.BadParameter("Configure validation_python and tokenizer_path")
-        result = subprocess.run([python, str(Path(__file__).with_name("validate_lf.py")), str(root),
-                                 cfg.generation.tokenizer_path, str(cfg.generation.max_tokens)], check=False)
-        if result.returncode:
-            raise typer.Exit(result.returncode)
-    finally:
-        store.close()
+    root = Path(cfg.workspace) / "exports" / build_id
+    show(guarded(validate_export, root, character_id=cfg.character.id, build_id=build_id))
+    if framework:
+        from .lf_bridge import validate_llamafactory
+        if not cfg.generation.training_template:
+            raise typer.BadParameter("Configure training_template for framework validation")
+        guarded(validate_llamafactory, cfg, root)
 
 
 @app.command()
@@ -205,6 +205,13 @@ def expand_lyrics(config: Path = typer.Option(...), recipe: Path = typer.Option(
     """Append the approved 100 extra samples; retain existing source and song splits."""
     from .lyric_expand import run_expansion
     show(guarded(run_expansion, guarded(load_config, config), recipe))
+
+
+@app.command("snapshot")
+def snapshot_command(config: Path = typer.Option(...), destination: Path = typer.Option(...)):
+    """Publish a new immutable snapshot with derived catalogs and checksums."""
+    from .snapshot import publish_snapshot
+    show(guarded(publish_snapshot, guarded(load_config, config), destination))
 
 
 if __name__ == "__main__":

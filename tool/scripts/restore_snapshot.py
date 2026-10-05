@@ -44,7 +44,7 @@ def restore(snapshot: Path, destination: Path) -> dict:
             raise ValueError("Source database foreign key check failed")
         destination.mkdir(parents=True, exist_ok=True)
         for relative in files:
-            if PurePosixPath(relative).parts[0] in {"raw", "lyrics", "songs", "evaluation", "reviews"}:
+            if PurePosixPath(relative).parts[0] in {"raw", "lyrics", "songs", "evaluation", "reviews", "exports"}:
                 target = destination.joinpath(*PurePosixPath(relative).parts)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(snapshot_path(snapshot, relative), target)

@@ -1,0 +1,21 @@
+# 通用默认配方：先组织完整原始对话，再补充有证据支持的新情境。
+schema_version: 1
+name: public-style
+target: 100
+topics:
+  daily: 60
+  facts: 25
+  uncertainty: 15
+scenes:
+- casual conversation
+- responding to praise
+- disagreement
+- explaining an interest
+- uncertainty
+turns: [1, 2, 3]
+min_reply_chars: 1
+max_reply_chars: 1000
+organize_observed_dialogues: true
+custom_instructions: []
+lyrics:
+  enabled: false

@@ -27,7 +27,7 @@ where = ["src"]
 persona_data = ["catalog.json"]
 
 [tool.setuptools.data-files]
-"share/persona-data/configs" = ["configs/*.yaml"]
+"share/persona-data/configs" = ["configs/*.yaml", "configs/*.json", "configs/*.jsonl"]
 "share/persona-data/docs" = ["README.md", "docs/adapters.md"]
 "share/persona-data/scripts" = ["scripts/install_project_codex.py"]
 

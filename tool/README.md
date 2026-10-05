@@ -1,6 +1,6 @@
 # PersonaLoom 工具（persona-data）
 
-从用户选择的公开渠道采集角色资料，建立本地证据库，生成可追溯的中文 SFT 对话。
+从用户选择的公开渠道采集角色资料，建立本地证据库，生成可追溯的角色 SFT 对话，输出语言由 `character.output_language` 配置。
 独立 Python 包，不依赖 LLaMA-Factory 才能采集；训练格式导出和加载验证是可选集成。
 
 ## 安装与运行
@@ -13,17 +13,23 @@ source .venv/bin/activate
 pip install -e '.[test]'
 persona-data channels list
 persona-data channels inspect youtube
-persona-data check --config configs/isekaijoucho.yaml --teacher
-persona-data collect --config configs/isekaijoucho.yaml
-persona-data build --config configs/isekaijoucho.yaml --target 100
-persona-data build --config configs/isekaijoucho.yaml --target 1000
-persona-data status --config configs/isekaijoucho.yaml
+persona-data check --config configs/person-demo.yaml --teacher
+persona-data collect --config configs/person-demo.yaml --no-search
+persona-data build --config configs/person-demo.yaml --recipe configs/public-style.recipe.yaml --target 12
+persona-data status --config configs/person-demo.yaml
 ```
 
-首次生成 >100 条会先执行100条试验，验证通过再继续。所有阶段保留来源和检查点；
-重复 build 使用相同来源快照与生成设置时会继续已有样本。不要同时对同一角色运行两个 build。
-通过100条试验后，parallel_batches 可设置1至4个批次并行处理（默认1）；数据库写入与全局去重仍依次完成，失败时保留已经合格的结果。
-每批请求先持久化，恢复时重用原批次及缓存。审核编号缺失或重复时最多修复三轮，已经给出的内容拒绝结论不会通过重试变成通过。
+`person-demo` 是包含十篇原创发言的虚构人物示例；替换人物、来源与输出语言即可复用。
+`collect` 只采集，`build` 使用已有资料，`run` 顺序执行采集与构建。
+默认流程不需要训练框架、模型权重或人工批准，也不运行训练、模型评测、RAG 或聊天服务。
+
+相同来源版本、配方、画像和生成设置会得到相同构建 ID。生成前保存批次计划，
+生成结果和自动审核分别持久化，中断后重用已生成内容。每个槽位最多尝试
+`max_attempt_factor` 次；每次生成独立候选，已拒绝的候选不会反复送审以求通过。
+未通过的数据不进入导出；数量不足时保留合格结果并列出缺口。
+当前通用引擎按批次顺序处理，`parallel_batches` 仅保留给历史生成器使用。
+不要同时对同一人物工作区运行多个构建。
+
 collect 支持 --channels web,mediawiki 和 --no-search；build 支持同样的渠道筛选。
 CLI 的渠道参数只能缩小已启用集合，不能偷偷开启配置中禁用的来源。
 
@@ -34,7 +40,9 @@ GPT-5.6-Sol/xhigh 配合 Codex CLI 0.160.0。旧 CLI 0.142.5 无法调用该模�
 Windows/WSL 环境可调用已登录的 Windows codex.exe。本实例的隔离 CLI 位于
 workspace/runtime；scripts/install_project_codex.py 下载固定官方版本并校验 SHA256，
 不覆盖全局安装。其他用户修改 generation.command 即可使用自己的 CLI。
-tokenizer_path 指向本地模型目录，validation_python 指向安装了 Transformers/LLaMA-Factory 的 Python。
+`tokenizer_path` 可选；配置后会检查模型模板对应的 token 长度。
+框架加载检查需另外配置 `validation_python`、`tokenizer_path` 和 `training_template`，
+只在显式执行 `validate --framework` 时运行，不会启动训练。
 
 ## 渠道选择
 
@@ -65,19 +73,84 @@ max_depth、usages、attribution 控制采集。完整字段由 channels inspect
 - corpus.sqlite：文档版本、来源归属、证据、任务、构建、样本与审核记录。
 - raw：按 SHA256 保存的原文快照。
 - teacher：结构化模型返回缓存；teacher_calls.jsonl 记录模型、推理档位和用量。
+- coverage.json：最近一次证据提取后的来源、本人发言、语境及划分冲突报告；画像证据不足也会保留。
 - exports/<build_id>：train/validation/test.jsonl、dataset_info.json、provenance.json、
-  manifest.json、coverage.json、review_sample.json、llamafactory.yaml。
-- llamafactory_validation.json：实际 LF 加载、模板编码、标签掩码和无截断检查的结果。
+  manifest.json、coverage.json、validation.json。
+- exports/<build_id>/llamafactory_validation.json：仅显式请求框架检查时产生。
+  数据文件变化会使原报告失效。
 
 关闭来源后，旧资料仍保留，但新的构建不会使用它。导出旧构建时如果来源配置已经变化，
 工具会拒绝并要求重新 build。每个构建固定资料版本，新增资料会形成新的构建ID。
-文档重复、转载和同一采访的分页先分组，再划分集合；风格画像只使用训练来源。
+文档重复、转载和同一采访的分页先分组，再划分集合；分组归属写入数据库，
+增加资料或更新文档不会重新洗牌。新资料连接了此前不同集合时，整个相关组会被隔离并报告；
+旧构建仍可追溯。首次迁移沿用最近一个已有构建的划分。
+风格画像只使用训练来源，要求至少五条本人发言、两个独立训练来源组。
 
 生成内容是合成对话，机器审核不代表人工确认。证据不足或质量不达标时导出实际数量及缺口，
 不将大量重复改写充数。日常运行数据默认留在被忽略的 workspace。当前选定的数据快照单独放在仓库 data/Isekaijoucho，
 与本目录的工具代码分开维护。工具代码沿用仓库根目录的 MIT 许可证；第三方内容不适用该授权。
 
-## 新版正文审阅试样
+
+## 通用数据集流程
+
+```bash
+persona-data build --config configs/person-demo.yaml --recipe configs/public-style.recipe.yaml --target 12
+# 使用 build 输出的真实 ID 替换 BUILD_ID：
+persona-data export BUILD_ID --config configs/person-demo.yaml
+persona-data validate BUILD_ID --config configs/person-demo.yaml
+```
+
+配方管理主题权重、场景、轮数、回复长度和可选行为；人物及渠道配置管理身份、语言、来源。
+默认先整理有明确说话人、完整问题和回答的原始片段，再生成有证据支持的新情境。
+原始同语言对话标为 `observed`，跨语言整理标为 `translated`，添加歌词等修改标为
+`rewritten`，全新情境标为 `synthetic`。自动审核会检查事实支持、说话人、时间、
+目标语言、上下文及风格依据；所有结果标记 `human_verified: false`。
+
+事实证据必须来自样本所属集合；歌词也按来源组隔离。共享风格画像来自训练集，
+允许应用于验证和测试情境，因此这些集合用于检查情境迁移，不能声称所有风格知识都未见过。
+JSONL 只包含标准 `messages`；证据 ID、画像、审核、资源原文和样本类别放在
+`provenance.json`。`manifest.json` 固定文件哈希、实际数量和缺口。
+默认约按 80/10/10 分配样本槽位，少于三条时无法同时覆盖三个集合。
+
+`validate` 默认离线检查结构、引用类型、集合归属、资源匹配和文件哈希，不要求模型环境。
+它能证明导出一致性，不能单独证明自然语言事实正确或模型已学会人物风格。
+可选的 `validate --framework` 只检查训练框架实际加载、模板和标签格式。
+
+## 从当前实例继续
+
+以下命令在 `tool/` 下执行，目标工作目录必须不存在或为空：
+
+```bash
+python scripts/restore_snapshot.py --destination workspace/isekaijoucho-general
+persona-data build --config configs/isekaijoucho-general.yaml --recipe configs/public-style.recipe.yaml --target 200
+```
+
+`isekaijoucho-general.yaml` 保留当前来源策略，使用独立工作目录，移除了本机模型路径依赖。
+运行前确保 `generation.command` 指向已登录的 CLI，模型名是本账号可用值。
+默认中文；修改 `character.output_language` 可生成其他语言，源文引用保持原文。
+
+需要自定义“每次回复附一句唱词”时，仅替换为 `configs/with-lyrics.recipe.yaml`。
+已有歌词从数据库读取；新歌词通过 `lyrics import` 导入，源文件正文和哈希都会保存。
+唱词行为是配方选择，不会成为所有人物的默认行为。
+
+## 数据库迁移与快照
+
+打开旧运行时数据库时，先用 SQLite backup 保存 `corpus.v1-backup-*.sqlite`，
+再执行 schema 2 的增量迁移。新增证据和画像按完整内容寻址，修改解释或提取设置产生新记录；
+审核历史追加保存。关闭来源影响新构建，历史原文和引用仍保留。
+
+发布新快照时使用新目录：
+
+```bash
+persona-data snapshot --config configs/isekaijoucho-general.yaml --destination ../data/Isekaijoucho-next
+```
+
+快照命令从数据库派生歌曲目录、歌词正文、原件索引和哈希清单，复制原文及导出资产。
+拒绝覆盖已有目录；含 `snapshot.json` 的发布目录不能当作运行时工作区打开。
+恢复脚本先校验清单和数据库，再复制到独立工作区。当前 `data/Isekaijoucho/` 的
+200 条数据不因工具升级而改变。
+
+## 历史正文审阅试样
 
 `persona-data review-pilot --config configs/isekaijoucho-v3.yaml --recipe configs/isekaijoucho-review-v3.yaml`
 生成最多 100 条正文审阅稿。配方固定主题数量与 25 条双轮对话，20 条保留旧问题用于对照。
@@ -130,7 +203,8 @@ python scripts/audit_lyric_pilot.py --config configs/isekaijoucho-v4.yaml
 `configs/isekaijoucho-expand-v5.yaml` 是从已确认 100 条扩展至 200 条的配方，
 不会继续扩大至 1,000 条。前述 v3/v4 命令属于历史阶段。
 
-唱词构建使用专用流程，其结果在 `reviews/<build_id>/dataset/`。
-当前通用 `export` / `validate` 命令仍面向 `build` 的通用样本结构，不适用于唱词构建。
+历史唱词结果在 `reviews/<build_id>/dataset/`。现在可通过通用 `export` 将旧构建规范化到
+`exports/<build_id>/`，再运行 `validate`。兼容导出保留原消息内容，并将旧引用分类差异
+写入 `legacy_references` 和验证报告，不修改旧数据库记录。
 历史审计脚本还引用原本机的前一版工作区；快照可独立读取和校验，但不包含旧工作区整套副本、
 teacher 缓存、CLI 二进制、模型权重或账号凭据。

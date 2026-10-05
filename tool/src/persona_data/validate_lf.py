@@ -11,6 +11,7 @@ from llamafactory.hparams import DataArguments, ModelArguments
 from transformers import AutoProcessor, AutoTokenizer, Seq2SeqTrainingArguments
 
 root, model, cutoff = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3])
+template_name = sys.argv[4] if len(sys.argv) > 4 else "qwen3_5_nothink"
 report_path = root / "llamafactory_validation.json"
 report_path.write_text(json.dumps({"passed": False, "status": "running"}), encoding="utf-8")
 tokenizer = AutoTokenizer.from_pretrained(model, local_files_only=True, trust_remote_code=False)
@@ -20,14 +21,14 @@ training_args = Seq2SeqTrainingArguments(
     output_dir=str(root / "validation_cache"), use_cpu=True, report_to=[], disable_tqdm=True,
 )
 registry = json.loads((root / "dataset_info.json").read_text())
-report = {"passed": True, "splits": {}, "template": "qwen3_5_nothink", "cutoff_len": cutoff,
+report = {"passed": True, "splits": {}, "template": template_name, "cutoff_len": cutoff,
           "files": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in root.glob("*.jsonl")}}
 for split in ("train", "validation", "test"):
     name = "persona_" + split
     if name not in registry:
         continue
     data_args = DataArguments(
-        dataset_dir=str(root), dataset=name, template="qwen3_5_nothink",
+        dataset_dir=str(root), dataset=name, template=template_name,
         cutoff_len=1_000_000, preprocessing_num_workers=1,
     )
     template = get_template_and_fix_tokenizer(tokenizer, data_args)

@@ -5,6 +5,7 @@ import sqlite3
 from pathlib import Path
 
 from .models import digest, now
+from .source_eligibility import POLICY_VERSION, assess_document
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
@@ -42,18 +43,42 @@ CREATE INDEX IF NOT EXISTS sample_build ON samples(build_id,accepted);
 """
 
 
+EXTRA_SCHEMA = """
+CREATE TABLE IF NOT EXISTS split_groups(
+ character TEXT, id TEXT, split TEXT NOT NULL, quarantined INTEGER NOT NULL DEFAULT 0,
+ PRIMARY KEY(character,id));
+CREATE TABLE IF NOT EXISTS split_members(
+ character TEXT, version_id TEXT REFERENCES versions(id), document_id TEXT, group_id TEXT,
+ PRIMARY KEY(character,version_id),
+ FOREIGN KEY(character,group_id) REFERENCES split_groups(character,id));
+CREATE TABLE IF NOT EXISTS split_conflicts(id TEXT PRIMARY KEY, character TEXT, payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS artifacts(
+ id TEXT PRIMARY KEY, character TEXT, kind TEXT, payload TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sample_reviews(
+ id TEXT PRIMARY KEY, sample_id TEXT REFERENCES samples(id), payload TEXT NOT NULL, created_at TEXT NOT NULL);
+"""
+
+
 class Store:
     def __init__(self, workspace):
         self.root = Path(workspace)
+        if (self.root / "snapshot.json").exists():
+            raise ValueError("Published snapshots are immutable; restore into a runtime workspace first")
         self.root.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.root / "corpus.sqlite")
         self.db.row_factory = sqlite3.Row
-        self.db.execute("PRAGMA journal_mode=WAL")
-        self.db.executescript(SCHEMA)
-        row = self.db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
-        if row and row[0] != "1":
+        has_meta = self.db.execute("SELECT 1 FROM sqlite_master WHERE name='meta'").fetchone()
+        row = self.db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone() if has_meta else None
+        if row and row[0] not in {"1", "2"}:
+            self.db.close()
             raise ValueError("Unsupported database schema version")
-        self.db.execute("INSERT OR IGNORE INTO meta VALUES('schema_version','1')")
+        if row and row[0] == "1":
+            backup = self.root / ("corpus.v1-backup-" + now().replace(":", "-") + ".sqlite")
+            with sqlite3.connect(backup) as target:
+                self.db.backup(target)
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.executescript(SCHEMA + EXTRA_SCHEMA)
+        self.db.execute("INSERT OR REPLACE INTO meta VALUES('schema_version','2')")
         try:
             self.db.execute("CREATE VIRTUAL TABLE IF NOT EXISTS document_search USING fts5(version_id UNINDEXED, text)")
             self.fts = True
@@ -94,11 +119,21 @@ class Store:
                 self.db.execute("INSERT INTO document_search VALUES(?,?)", (version_id, document.text))
         return version_id
 
-    def selected_documents(self, config, sources=None):
-        sources = sources if sources is not None else config.selected()
-        if not sources:
+    def selected_documents(self, config, sources=None, *, purpose="all"):
+        """Select eligible current memberships; archived builds/versions are never rewritten.
+
+        ``all`` also includes explicit local user-lyric resources, whose only allowed
+        usage is ``lyrics``. Generators use ``evidence`` for facts/style exclusively.
+        ``sources`` selects IDs, while permissions always come from current config.
+        """
+        if purpose not in {"all", "evidence", "lyrics"}:
+            raise ValueError("Unknown document selection purpose")
+        requested = {s.id for s in (sources if sources is not None else config.selected())}
+        mapping = {s.id: s for s in config.sources if s.id in requested}
+        self.selection_report = {"policy_version": POLICY_VERSION, "purpose": purpose,
+                                 "rejected": [], "usage_restrictions": []}
+        if not mapping:
             return []
-        mapping = {s.id: s for s in sources}
         marks = ",".join("?" for _ in mapping)
         rows = self.db.execute(
             f"""SELECT m.source,v.*,d.identity FROM memberships m
@@ -110,19 +145,38 @@ class Store:
         for row in rows:
             item = dict(row)
             item["document"] = json.loads(item.pop("payload"))
+            decision = assess_document(mapping[row["source"]], item["document"])
+            usage_set = set(decision.allowed_usages)
+            wrong_purpose = (purpose == "evidence" and not usage_set & {"facts", "style"}
+                             or purpose == "lyrics" and "lyrics" not in usage_set)
+            context = {"source_id": row["source"], "version_id": item["id"],
+                       "url": item["document"].get("url")}
+            if not decision.allowed or wrong_purpose:
+                self.selection_report["rejected"].append(context | {
+                    "reasons": list(decision.reasons) or ["ineligible_for_requested_purpose"],
+                    "usage_reasons": list(decision.usage_reasons)})
+                continue
+            if decision.usage_reasons:
+                self.selection_report["usage_restrictions"].append(context | {
+                    "reasons": list(decision.usage_reasons), "allowed_usages": list(decision.allowed_usages)})
             item["source_ids"] = [row["source"]]
+            item["allowed_usages_by_source"] = {row["source"]: list(decision.allowed_usages)}
+            item["allowed_usages"] = list(decision.allowed_usages)
             if item["id"] in versions:
-                versions[item["id"]]["source_ids"].append(row["source"])
+                previous = versions[item["id"]]
+                previous["source_ids"].append(row["source"])
+                previous["allowed_usages_by_source"].update(item["allowed_usages_by_source"])
+                previous["allowed_usages"] = sorted(set(previous["allowed_usages"]) | usage_set)
             else:
                 versions[item["id"]] = item
-        # A document exposed through two channels uses one latest version, not two train examples.
+        # Only eligible memberships compete for latest version. Never borrow an
+        # excluded source's permissions or an older version's speaker attribution.
         latest = {}
         for item in versions.values():
             key = item["document_id"]
             if key not in latest:
+                item["source_ids"] = sorted(set(item["source_ids"]))
                 latest[key] = item
-            elif latest[key]["id"] == item["id"]:
-                latest[key]["source_ids"] = sorted(set(latest[key]["source_ids"] + item["source_ids"]))
         return list(latest.values())
 
     def job(self, char, kind, fingerprint):
@@ -155,10 +209,11 @@ class Store:
         return sorted(result, key=lambda item: item["state"]["offset"])
 
     def put_evidence(self, char, version_id, item):
-        evidence_id = digest([char, version_id, item["kind"], item["quote"]])
+        item = {k: v for k, v in item.items() if k not in {"id", "version_id"}}
+        evidence_id = digest([char, version_id, item])
         item = item | {"id": evidence_id, "version_id": version_id}
         with self.db:
-            self.db.execute("INSERT OR REPLACE INTO evidence VALUES(?,?,?,?,?,?,?)",
+            self.db.execute("INSERT OR IGNORE INTO evidence VALUES(?,?,?,?,?,?,?)",
                             (evidence_id, char, version_id, item["kind"], item["quote"],
                              json.dumps(item, ensure_ascii=False), now()))
         return item
@@ -182,6 +237,8 @@ class Store:
 
     def save_build(self, build_id, char, snapshot, target, status="running", profile=None):
         old = self.build(build_id)
+        if old and old["profile"] is not None and profile is not None and old["profile"] != profile:
+            raise ValueError("A changed profile requires a new build")
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO builds VALUES(?,?,?,?,?,?,?,?)",
                             (build_id, char, json.dumps(snapshot, ensure_ascii=False), status,
@@ -207,7 +264,20 @@ class Store:
                             WHERE samples.accepted=0""",
                             (sample_id, build_id, split, int(accepted), json.dumps(candidate, ensure_ascii=False),
                              json.dumps(review, ensure_ascii=False), token_count, now()))
+            self.db.execute("INSERT OR IGNORE INTO sample_reviews VALUES(?,?,?,?)",
+                            (digest([sample_id, review]), sample_id, json.dumps(review, ensure_ascii=False), now()))
         return sample_id
+
+    def assign_splits(self, character, documents, seed=42):
+        from .split_registry import assign_persistent
+        return assign_persistent(self, character, documents, seed)
+
+    def save_artifact(self, character, kind, payload):
+        artifact_id = digest([character, kind, payload])
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO artifacts VALUES(?,?,?,?,?)",
+                            (artifact_id, character, kind, json.dumps(payload, ensure_ascii=False), now()))
+        return artifact_id
 
     def status(self, char=None):
         args = (char,) if char else ()

@@ -1,6 +1,7 @@
 # PersonaLoom · 织语
 
 从所选公开渠道或本地资料建立证据数据库，再生成可追溯的角色 SFT 数据集。独立 Python 工具，采用 CLI、YAML 配置、SQLite 和原文缓存。
+默认忠于本人公开表达，输出语言和可选行为按人物/配方配置；项目主流程止于训练数据集，不启动训练或模型评测。
 
 ## 目录
 
@@ -22,7 +23,25 @@ pip install -e './tool[test]'
 persona-data channels list
 ```
 
-完整命令与配置见 [工具说明](tool/README.md)，适配器契约见 [适配器开发说明](tool/docs/adapters.md)。生成依赖自行登录、可用的 Codex CLI；采集和读取数据库不要求生成后端。配置中的模型目录、验证 Python 与 CLI 路径需要按本机修改。
+完整命令与配置见 [工具说明](tool/README.md)，适配器契约见 [适配器开发说明](tool/docs/adapters.md)。生成依赖自行登录、可用的 Codex CLI；采集和读取数据库不要求生成后端。CLI 路径和模型名按本机账号配置；tokenizer 与训练框架检查是可选项。
+
+## 通用流程
+
+```bash
+cd tool
+persona-data collect --config configs/person-demo.yaml --no-search
+persona-data build --config configs/person-demo.yaml --recipe configs/public-style.recipe.yaml --target 12
+persona-data validate BUILD_ID --config configs/person-demo.yaml
+```
+
+`person-demo` 是原创虚构人物示例，`BUILD_ID` 使用构建返回值。
+人物、输出语言和渠道独立配置；配方控制主题、轮数及可选唱词。
+原始资料 → 带上下文的证据 → 有来源支持的风格画像 → 自动生成与审核 → 统一导出。
+输出包括 train/validation/test、来源追溯、自动检查结果、覆盖报告和缺口。
+
+数据库记录持久的来源组归属，新增资料不会打乱旧划分；证据和画像版本不会覆盖旧记录。
+继续ヰ世界情緒实例请使用 [通用配置](tool/configs/isekaijoucho-general.yaml)，
+按 [工具说明](tool/README.md) 先恢复到新的运行时目录。
 
 ## 当前数据
 
@@ -48,9 +67,12 @@ persona-data status --workspace tool/workspace/isekaijoucho-v5
 
 ## 当前边界
 
-这是已跑通ヰ世界情緒实例的 MVP。通用采集、证据库、来源追溯与生成框架可复用；部分试样脚本仍针对该角色和固定的 100/200 条配方。公开网页、Wiki、字幕和本地导入已有实际成功记录；RSS 尚未完成真实渠道验证，X 公开适配器未取得成功帖文。X API、Bilibili、微博仍为计划项。
+默认 build/run 已使用人物无关的配方流程，覆盖中文、日文、英文的离线测试；
+新通用流程尚未重新调用真实生成后端产出生产数据。部分历史试样脚本仍针对该角色和固定的 100/200 条配方。公开网页、Wiki、字幕和本地导入已有实际成功记录；RSS 尚未完成真实渠道验证，X 公开适配器未取得成功帖文。X API、Bilibili、微博仍为计划项。
 
-唱词样本通过专用命令生成到 `reviews/<build_id>/dataset/`；当前通用 `export` / `validate` 命令不兼容这类构建，请直接使用已附的唱词数据集及专用流程。历史构建保留在数据库，不等于当前训练集。
+现有唱词样本保留在 `reviews/<build_id>/dataset/`。通用 `export` 现可兼容旧唱词构建并保持消息内容，
+导出后可统一 `validate`。发布新数据用 `snapshot` 写入新目录，歌曲目录和正文由数据库派生。
+历史构建保留在数据库，不等于当前训练集；机器审核不等于人工确认。
 
 ## 许可与数据来源
 

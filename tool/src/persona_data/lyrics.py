@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .models import AdapterError, Document, RawDocument, Reference, digest, now
-from .quality import assign_splits, atomic_json
+from .quality import atomic_json
 from .store import Store
 
 
@@ -119,7 +119,8 @@ def make_library(config, store):
                  if d["document"]["metadata"].get("content_type") == "lyrics"]
     if len(documents) < 3:
         raise AdapterError("insufficient_lyrics", "Need lyrics from at least three independent songs")
-    splits, clusters = assign_splits(documents, config.generation.seed)
+    splits, clusters = store.assign_splits(config.character.id, documents, config.generation.seed)
+    documents = [d for d in documents if d["id"] in splits]
     lines, songs = [], []
     for row in documents:
         doc = row["document"]
