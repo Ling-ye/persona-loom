@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# website: http://ogp.me/ns/website#">
+  <!-- ▼ Page Setttings ▼-->
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,shrink-to-fit=no">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="index,follow">
+  <meta name="googlebot" content="index,follow">
+  <meta name="google" content="nositelinkssearchbox">
+  <meta name="rating" content="general">
+  <meta name="theme-color" content="">
+  <!-- ▼ Title, Description, Keywords ▼-->
+  <title>ヰ世界情緒｜ARTISTS/PROJECTS｜KAMITSUBAKI STUDIO</title>
+  <meta name="description" content="「KAMITSUBAKI STUDIO」は、多種多様な次世代のクリエイター達と共にネットカルチャーの最先端を産み出す、YouTube発のクリエイティブレーベルであり、新時代のアーティストマネジメントです。">
+  <meta name="keywords" content="KAMITSUBAKISTUDIO,KAMITSUBAKI STUDIO,神椿,KAMITSUBAKI,神椿スタジオ,神椿レコード,KAMITSUBAKI RECORD,花譜,理芽,春猿火,ヰ世界情緒,幸祜,カンザキイオリ,Guiano,大沼パセリ,Misumi,DUSTCELL,EMA,teresa,CIEL,Virtual Witch Phenomenon,VWP,平田義久,廉,香椎モイミ,中絲悠,神椿市建設中,神椿市,アーティスト,ボカロP,イラスト,イラストレーター,物語,音楽,CREATOR,クリエイター,マネジメント,MANAGEMENT">
+  <!-- ▼ Canonical ▼-->
+  <link rel="canonical" href="https://kamitsubaki.jp/artist/isekaijoucho/">
+  <!-- ▼ Favicon ▼-->
+  <link rel="shortcut icon" href="/favicon.ico" type="image/vnd.microsoft.icon">
+  <link rel="apple-touch-icon" type="image/png" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/favicon/icon.png">
+  <!-- ▼ iPhone Title ▼-->
+  <meta name="apple-mobile-web-app-title" content="KAMITSUBAKI STUDIO">
+  <!-- ▼ Facebook OG Settings ▼-->
+  <meta property="og:site_name" content="KAMITSUBAKI STUDIO">
+  <meta property="og:title" content="ヰ世界情緒｜ARTISTS/PROJECTS｜KAMITSUBAKI STUDIO">
+  <meta property="og:description" content="「KAMITSUBAKI STUDIO」は、多種多様な次世代のクリエイター達と共にネットカルチャーの最先端を産み出す、YouTube発のクリエイティブレーベルであり、新時代のアーティストマネジメントです。">
+  <meta property="og:image" content="/assets/img/ogp.png">
+  <meta property="og:url" content="/artist/isekaijoucho/">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="ja_JP">
+  <!-- ▼ Twitter Card Settings ▼-->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@kamitsubaki_jp">
+  <meta name="twitter:creator" content="@kamitsubaki_jp">
+  <meta name="twitter:url" content="https://kamitsubaki.jp/artist/isekaijoucho/">
+  <meta name="twitter:title" content="ヰ世界情緒｜ARTISTS/PROJECTS｜KAMITSUBAKI STUDIO | KAMITSUBAKI STUDIO">
+  <meta name="twitter:description" content="「KAMITSUBAKI STUDIO」は、多種多様な次世代のクリエイター達と共にネットカルチャーの最先端を産み出す、YouTube発のクリエイティブレーベルであり、新時代のアーティストマネジメントです。">
+  <meta name="twitter:image" content="/assets/img/ogp.png">
+  <!-- ▼ CSS Load ▼-->
+  <link rel="dns-prefetch" href="//use.typekit.net">
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+  <script>
+  (function(d) {
+    var config = {
+      kitId: 'pyc5iqv',
+      scriptTimeout: 3000,
+      async: true
+    },
+    h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
+  })(document);
+  </script>
+    <link rel="stylesheet" href="/assets/css/main.css?1.0.8">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mixitup/3.3.1/mixitup.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/ua-parser-js/dist/ua-parser.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.4/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.4/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script type="module" src="/assets/js/main.min.js?1.0.8"></script>
+<meta name='robots' content='max-image-preview:large' />
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://kamitsubaki.jp/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fkamitsubaki.jp%2Fartist%2Fisekaijoucho%2F" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://kamitsubaki.jp/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fkamitsubaki.jp%2Fartist%2Fisekaijoucho%2F&#038;format=xml" />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+
+<link rel="https://api.w.org/" href="https://kamitsubaki.jp/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://kamitsubaki.jp/wp-json/wp/v2/artist/127" /><link rel='shortlink' href='https://kamitsubaki.jp/?p=127' />
+<style id="wp-custom-css">
+.grecaptcha-badge { visibility: hidden; }
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XG78GW1E2E"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XG78GW1E2E');
+</script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-WW7VCB5');</script>
+<!-- End Google Tag Manager -->
+</head>
+<body class="wp-singular artist-template-default single single-artist postid-127 wp-theme-kamitsubaki jp" data-bg="white">
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WW7VCB5"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<div id="wrapper">
+  <header>
+    <div class="site_logo alp"><a href="/">KAMITSUBAKI STUDIO</a></div>
+    <div id="menu">
+      <span class="top"><svg width="37" height="4" viewBox="0 0 37 4" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 2.51L0.826693 3.14H36.2351L30.9761 0L28.0976 2.51H0Z" fill="#FCFCFC"/></svg></span>
+      <span class="middle"><svg width="30" height="4" viewBox="0 0 30 4" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 2.51L0.836653 3.13H29.3227L24.0637 0L21.1853 2.51H0Z" fill="#FCFCFC"/></svg></span>
+      <span class="bottom"><svg width="37" height="4" viewBox="0 0 37 4" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 2.51L0.826693 3.14H36.2351L30.9761 0L28.0976 2.51H0Z" fill="#FCFCFC"/></svg></span>
+    </div>
+  </header>
+
+  <div id="menu_area">
+    <nav>
+    <ul class="list">
+      <li><a href="/" class="alp"><span class="text">TOP</span></a></li>
+      <li><a href="/news/" class="alp"><span class="text">NEWS</span></a></li>
+      <li><a href="/what_we_are/" class="alp"><span class="text">WHAT WE ARE</span></a></li>
+      <li><a href="/event/" class="alp"><span class="text">LIVE/EVENT</span></a></li>
+      <li><a href="/artist/" class="alp"><span class="text">ARTISTS＆PROJECTS</span></a></li>
+      <li><a href="/discography/" class="alp"><span class="text">DISCOGRAPHY</span></a></li>
+      <li><a href="https://findmestore.thinkr.jp/" target="_blank" class="alp"><span class="text">OFFICIAL STORE</span> <span class="ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.975 10.65C0.69125 10.65 0.457812 10.5584 0.274687 10.3753C0.0915624 10.1922 0 9.95875 0 9.675V0.975C0 0.69125 0.0915624 0.457813 0.274687 0.274688C0.457812 0.091563 0.69125 0 0.975 0H4.575V0.375H0.975C0.825 0.375 0.6875 0.4375 0.5625 0.5625C0.4375 0.6875 0.375 0.825 0.375 0.975V9.675C0.375 9.825 0.4375 9.9625 0.5625 10.0875C0.6875 10.2125 0.825 10.275 0.975 10.275H9.675C9.825 10.275 9.9625 10.2125 10.0875 10.0875C10.2125 9.9625 10.275 9.825 10.275 9.675V6.075H10.65V9.675C10.65 9.95875 10.5584 10.1922 10.3753 10.3753C10.1922 10.5584 9.95875 10.65 9.675 10.65H0.975ZM3.61875 7.3125L3.3375 7.03125L9.99375 0.375H7.125V0H10.65V3.525H10.275V0.65625L3.61875 7.3125Z" fill="#020202"/></svg></span></a></li>
+      <li><a href="https://thinkr.jp/contact/" target="_blank" class="alp"><span class="text">CONTACT</span> <span class="ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.975 10.65C0.69125 10.65 0.457812 10.5584 0.274687 10.3753C0.0915624 10.1922 0 9.95875 0 9.675V0.975C0 0.69125 0.0915624 0.457813 0.274687 0.274688C0.457812 0.091563 0.69125 0 0.975 0H4.575V0.375H0.975C0.825 0.375 0.6875 0.4375 0.5625 0.5625C0.4375 0.6875 0.375 0.825 0.375 0.975V9.675C0.375 9.825 0.4375 9.9625 0.5625 10.0875C0.6875 10.2125 0.825 10.275 0.975 10.275H9.675C9.825 10.275 9.9625 10.2125 10.0875 10.0875C10.2125 9.9625 10.275 9.825 10.275 9.675V6.075H10.65V9.675C10.65 9.95875 10.5584 10.1922 10.3753 10.3753C10.1922 10.5584 9.95875 10.65 9.675 10.65H0.975ZM3.61875 7.3125L3.3375 7.03125L9.99375 0.375H7.125V0H10.65V3.525H10.275V0.65625L3.61875 7.3125Z" fill="#020202"/></svg></span></a></li>
+      <li><a href="/official_accounts/" class="alp"><span class="text">OFFICIAL ACCOUNTS</span></a></li>
+      <li><a href="/guidelines/" class="alp"><span class="text">GUIDELINES</span></a></li>
+    </ul>
+    </nav>
+  </div><main class="artist article">
+  <div class="content_inner">
+    <a href="/artist/" class="title_link"><h2 class="content_title alp">ARTISTS&amp;PROJECTS</h2></a>
+
+    
+    <section id="artist_detail">
+      <div class="profile_area">
+        <div class="profile_left">
+          <div class="profile_image">
+                        <div class="image">
+              <img src="https://kamitsubaki.jp/wp-content/uploads/2020/09/221b6b4b1d9a1b1fb454b25cc05e2b1e-scaled.jpg" alt="ヰ世界情緒" width="480" height="270">
+            </div>
+                      </div>
+
+          <div class="sns_area">
+                        <h4 class="content_title alp">SNS</h4>
+            <ul class="sns_list">
+                            <li>
+                <a href="https://www.youtube.com/channel/UCah4_WVjmr8XA7i5aigwV-Q" target="_blank">
+                  <span class="ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.08333 11.8333C0.768056 11.8333 0.50868 11.7316 0.305208 11.5281C0.101736 11.3247 0 11.0653 0 10.75V1.08333C0 0.768056 0.101736 0.508681 0.305208 0.305209C0.50868 0.101737 0.768056 0 1.08333 0H5.08333V0.416667H1.08333C0.916667 0.416667 0.763889 0.486111 0.625 0.625C0.486111 0.763889 0.416667 0.916667 0.416667 1.08333V10.75C0.416667 10.9167 0.486111 11.0694 0.625 11.2083C0.763889 11.3472 0.916667 11.4167 1.08333 11.4167H10.75C10.9167 11.4167 11.0694 11.3472 11.2083 11.2083C11.3472 11.0694 11.4167 10.9167 11.4167 10.75V6.75H11.8333V10.75C11.8333 11.0653 11.7316 11.3247 11.5281 11.5281C11.3247 11.7316 11.0653 11.8333 10.75 11.8333H1.08333ZM4.02083 8.125L3.70833 7.8125L11.1042 0.416667H7.91667V0H11.8333V3.91667H11.4167V0.729167L4.02083 8.125Z" fill="#020202"/></svg></span>
+                  <span class="text">YouTube | Main</span>
+                </a>
+              </li>
+                            <li>
+                <a href="https://www.youtube.com/channel/UC3VN9h8fokwB2XURWHNcdWw" target="_blank">
+                  <span class="ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.08333 11.8333C0.768056 11.8333 0.50868 11.7316 0.305208 11.5281C0.101736 11.3247 0 11.0653 0 10.75V1.08333C0 0.768056 0.101736 0.508681 0.305208 0.305209C0.50868 0.101737 0.768056 0 1.08333 0H5.08333V0.416667H1.08333C0.916667 0.416667 0.763889 0.486111 0.625 0.625C0.486111 0.763889 0.416667 0.916667 0.416667 1.08333V10.75C0.416667 10.9167 0.486111 11.0694 0.625 11.2083C0.763889 11.3472 0.916667 11.4167 1.08333 11.4167H10.75C10.9167 11.4167 11.0694 11.3472 11.2083 11.2083C11.3472 11.0694 11.4167 10.9167 11.4167 10.75V6.75H11.8333V10.75C11.8333 11.0653 11.7316 11.3247 11.5281 11.5281C11.3247 11.7316 11.0653 11.8333 10.75 11.8333H1.08333ZM4.02083 8.125L3.70833 7.8125L11.1042 0.416667H7.91667V0H11.8333V3.91667H11.4167V0.729167L4.02083 8.125Z" fill="#020202"/></svg></span>
+                  <span class="text">YouTube | Sub / Membership</span>
+                </a>
+              </li>
+                            <li>
+                <a href="https://x.com/isekaijoucho" target="_blank">
+                  <span class="ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.08333 11.8333C0.768056 11.8333 0.50868 11.7316 0.305208 11.5281C0.101736 11.3247 0 11.0653 0 10.75V1.08333C0 0.768056 0.101736 0.508681 0.305208 0.305209C0.50868 0.101737 0.768056 0 1.08333 0H5.08333V0.416667H1.08333C0.916667 0.416667 0.763889 0.486111 0.625 0.625C0.486111 0.763889 0.416667 0.916667 0.416667 1.08333V10.75C0.416667 10.9167 0.486111 11.0694 0.625 11.2083C0.763889 11.3472 0.916667 11.4167 1.08333 11.4167H10.75C10.9167 11.4167 11.0694 11.3472 11.2083 11.2083C11.3472 11.0694 11.4167 10.9167 11.4167 10.75V6.75H11.8333V10.75C11.8333 11.0653 11.7316 11.3247 11.5281 11.5281C11.3247 11.7316 11.0653 11.8333 10.75 11.8333H1.08333ZM4.02083 8.125L3.70833 7.8125L11.1042 0.416667H7.91667V0H11.8333V3.91667H11.4167V0.729167L4.02083 8.125Z" fill="#020202"/></svg></span>
+                  <span class="text">X</span>
+                </a>
+              </li>
+                            <li>
+                <a href="https://x.com/isekai_info" target="_blank">
+                  <span class="ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.08333 11.8333C0.768056 11.8333 0.50868 11.7316 0.305208 11.5281C0.101736 11.3247 0 11.0653 0 10.75V1.08333C0 0.768056 0.101736 0.508681 0.305208 0.305209C0.50868 0.101737 0.768056 0 1.08333 0H5.08333V0.416667H1.08333C0.916667 0.416667 0.763889 0.486111 0.625 0.625C0.486111 0.763889 0.416667 0.916667 0.416667 1.08333V10.75C0.416667 10.9167 0.486111 11.0694 0.625 11.2083C0.763889 11.3472 0.916667 11.4167 1.08333 11.4167H10.75C10.9167 11.4167 11.0694 11.3472 11.2083 11.2083C11.3472 11.0694 11.4167 10.9167 11.4167 10.75V6.75H11.8333V10.75C11.8333 11.0653 11.7316 11.3247 11.5281 11.5281C11.3247 11.7316 11.0653 11.8333 10.75 11.8333H1.08333ZM4.02083 8.125L3.70833 7.8125L11.1042 0.416667H7.91667V0H11.8333V3.91667H11.4167V0.729167L4.02083 8.125Z" fill="#020202"/></svg></span>
+                  <span class="text">X | Info</span>
+                </a>
+              </li>
+                            <li>
+                <a href="https://www.tiktok.com/@isekaijoucho" target="_blank">
+                  <span class="ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.08333 11.8333C0.768056 11.8333 0.50868 11.7316 0.305208 11.5281C0.101736 11.3247 0 11.0653 0 10.75V1.08333C0 0.768056 0.101736 0.508681 0.305208 0.305209C0.50868 0.101737 0.768056 0 1.08333 0H5.08333V0.416667H1.08333C0.916667 0.416667 0.763889 0.486111 0.625 0.625C0.486111 0.763889 0.416667 0.916667 0.416667 1.08333V10.75C0.416667 10.9167 0.486111 11.0694 0.625 11.2083C0.763889 11.3472 0.916667 11.4167 1.08333 11.4167H10.75C10.9167 11.4167 11.0694 11.3472 11.2083 11.2083C11.3472 11.0694 11.4167 10.9167 11.4167 10.75V6.75H11.8333V10.75C11.8333 11.0653 11.7316 11.3247 11.5281 11.5281C11.3247 11.7316 11.0653 11.8333 10.75 11.8333H1.08333ZM4.02083 8.125L3.70833 7.8125L11.1042 0.416667H7.91667V0H11.8333V3.91667H11.4167V0.729167L4.02083 8.125Z" fill="#020202"/></svg></span>
+                  <span class="text">TikTok</span>
+                </a>
+              </li>
+                            <li>
+                <a href="https://space.bilibili.com/488978908" target="_blank">
+                  <span class="ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.08333 11.8333C0.768056 11.8333 0.50868 11.7316 0.305208 11.5281C0.101736 11.3247 0 11.0653 0 10.75V1.08333C0 0.768056 0.101736 0.508681 0.305208 0.305209C0.50868 0.101737 0.768056 0 1.08333 0H5.08333V0.416667H1.08333C0.916667 0.416667 0.763889 0.486111 0.625 0.625C0.486111 0.763889 0.416667 0.916667 0.416667 1.08333V10.75C0.416667 10.9167 0.486111 11.0694 0.625 11.2083C0.763889 11.3472 0.916667 11.4167 1.08333 11.4167H10.75C10.9167 11.4167 11.0694 11.3472 11.2083 11.2083C11.3472 11.0694 11.4167 10.9167 11.4167 10.75V6.75H11.8333V10.75C11.8333 11.0653 11.7316 11.3247 11.5281 11.5281C11.3247 11.7316 11.0653 11.8333 10.75 11.8333H1.08333ZM4.02083 8.125L3.70833 7.8125L11.1042 0.416667H7.91667V0H11.8333V3.91667H11.4167V0.729167L4.02083 8.125Z" fill="#020202"/></svg></span>
+                  <span class="text">bilibili</span>
+                </a>
+              </li>
+                            <li>
+                <a href="https://www.weibo.com/u/7360048739" target="_blank">
+                  <span class="ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.08333 11.8333C0.768056 11.8333 0.50868 11.7316 0.305208 11.5281C0.101736 11.3247 0 11.0653 0 10.75V1.08333C0 0.768056 0.101736 0.508681 0.305208 0.305209C0.50868 0.101737 0.768056 0 1.08333 0H5.08333V0.416667H1.08333C0.916667 0.416667 0.763889 0.486111 0.625 0.625C0.486111 0.763889 0.416667 0.916667 0.416667 1.08333V10.75C0.416667 10.9167 0.486111 11.0694 0.625 11.2083C0.763889 11.3472 0.916667 11.4167 1.08333 11.4167H10.75C10.9167 11.4167 11.0694 11.3472 11.2083 11.2083C11.3472 11.0694 11.4167 10.9167 11.4167 10.75V6.75H11.8333V10.75C11.8333 11.0653 11.7316 11.3247 11.5281 11.5281C11.3247 11.7316 11.0653 11.8333 10.75 11.8333H1.08333ZM4.02083 8.125L3.70833 7.8125L11.1042 0.416667H7.91667V0H11.8333V3.91667H11.4167V0.729167L4.02083 8.125Z" fill="#020202"/></svg></span>
+                  <span class="text">Weibo</span>
+                </a>
+              </li>
+                            <li>
+                <a href="https://piapro.jp/isekaijoucho" target="_blank">
+                  <span class="ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.08333 11.8333C0.768056 11.8333 0.50868 11.7316 0.305208 11.5281C0.101736 11.3247 0 11.0653 0 10.75V1.08333C0 0.768056 0.101736 0.508681 0.305208 0.305209C0.50868 0.101737 0.768056 0 1.08333 0H5.08333V0.416667H1.08333C0.916667 0.416667 0.763889 0.486111 0.625 0.625C0.486111 0.763889 0.416667 0.916667 0.416667 1.08333V10.75C0.416667 10.9167 0.486111 11.0694 0.625 11.2083C0.763889 11.3472 0.916667 11.4167 1.08333 11.4167H10.75C10.9167 11.4167 11.0694 11.3472 11.2083 11.2083C11.3472 11.0694 11.4167 10.9167 11.4167 10.75V6.75H11.8333V10.75C11.8333 11.0653 11.7316 11.3247 11.5281 11.5281C11.3247 11.7316 11.0653 11.8333 10.75 11.8333H1.08333ZM4.02083 8.125L3.70833 7.8125L11.1042 0.416667H7.91667V0H11.8333V3.91667H11.4167V0.729167L4.02083 8.125Z" fill="#020202"/></svg></span>
+                  <span class="text">piapro</span>
+                </a>
+              </li>
+                          </ul>
+                      </div>
+        </div>
+
+        <div class="profile">
+          
+          <h3 class="title">
+            ヰ世界情緒          </h3>
+
+          <div class="name_en alp">Isekaijoucho</div>
+
+          <div class="artist_desc over_hide_content">
+            <p>自らの歌と創作で世界を表現する、バーチャルダークシンガー。<br />
+力強く儚い歌声で、”ヰ世界情緒”というキャンバスの上に闇と光、新しい物語を紡ぐ。</p>
+<p>シンガーとしてだけでなく、イラスト、ナレーション、声優など様々な方面で自らの表現をおこない、作品を創り出す、唯一無二のクリエイター。</p>
+          </div>
+          <div class="more_btn">
+            <div class="more_btn_inner">
+              <span class="text">さらに読む</span>
+              <span class="ico">
+                <svg width="9" height="5" viewBox="0 0 9 5" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.42313 4.90875L0 0.485625L0.485625 0L4.42313 3.9375L8.36063 0L8.84625 0.485625L4.42313 4.90875Z" fill="#020202"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+        <div id="news">
+      <div class="content_inner">
+        <h4 class="content_title alp">NEWS</h4>
+        <ul class="news_list">
+                  <li class="news">
+            <a href="https://kamitsubaki.jp/news/2026/09/05/12090/" class="box fill">
+                            <span class="date">2026.9.5 Sat</span>
+                            <span class="category">
+              <span>OTHER</span></span>
+                            <h3 class="list_title">神椿所属Vシンガー・ヰ世界情緒 自身初のオフィシャルファンクラブ 「1209Carat.」開設決定</h3>
+                                          <span class="artist_list">
+                                              <span class="artist">#ヰ世界情緒</span>
+                            </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </li>
+                    <li class="news">
+            <a href="https://kamitsubaki.jp/news/2026/05/12/11008/" class="box fill">
+                            <span class="date">2026.5.12 Tue</span>
+                            <span class="category">
+              <span>LIVE/EVENT</span></span>
+                            <h3 class="list_title">KAMITSUBAKI WARS 2026 神椿横浜戦線 at パシフィコ横浜 9月5日(土)・6日(日)開催決定！</h3>
+                                          <span class="artist_list">
+                                              <span class="artist">#花譜</span>
+                                              <span class="artist">#理芽</span>
+                                              <span class="artist">#春猿火</span>
+                                              <span class="artist">#ヰ世界情緒</span>
+                                              <span class="artist">#幸祜</span>
+                                              <span class="artist">#空爽</span>
+                                              <span class="artist">#明透</span>
+                                              <span class="artist">#琶舞</span>
+                                              <span class="artist">#罪十罰</span>
+                                              <span class="artist">#心世紀</span>
+                            </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </li>
+                    <li class="news">
+            <a href="https://kamitsubaki.jp/news/2026/03/19/10530/" class="box fill">
+                            <span class="date">2026.3.19 Thu</span>
+                            <span class="category">
+              <span>RELEASE</span></span>
+                            <h3 class="list_title">【ヰ世界情緒】ヰ世界情緒プロデュースによるバーチャルアイドル育成ADV「Virtual Ties ～ヰ世界情緒夢想曲～」本日リリース</h3>
+                                          <span class="artist_list">
+                                              <span class="artist">#ヰ世界情緒</span>
+                            </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </li>
+                    <li class="news">
+            <a href="https://kamitsubaki.jp/news/2026/03/13/10475/" class="box fill">
+                            <span class="date">2026.3.13 Fri</span>
+                            <span class="category">
+              <span>RELEASE</span></span>
+                            <h3 class="list_title">【ゲーム】新作ボードゲーム 『KAMITSUBAKI FES Star Reach WARS』 2026年10月 発売決定</h3>
+                                          <span class="artist_list">
+                                              <span class="artist">#花譜</span>
+                                              <span class="artist">#理芽</span>
+                                              <span class="artist">#春猿火</span>
+                                              <span class="artist">#ヰ世界情緒</span>
+                                              <span class="artist">#幸祜</span>
+                            </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </li>
+                    <li class="news">
+            <a href="https://kamitsubaki.jp/news/2025/12/24/9655/" class="box fill">
+                            <span class="date">2025.12.24 Wed</span>
+                            <span class="category">
+              <span>RELEASE</span></span>
+                            <h3 class="list_title">【少女革命計画】ヰ世界情緒をfeat.に迎えた心世紀 × 罪十罰の新曲「クロマティック feat. ヰ世界情緒」本日リリース</h3>
+                                          <span class="artist_list">
+                                              <span class="artist">#ヰ世界情緒</span>
+                                              <span class="artist">#罪十罰</span>
+                                              <span class="artist">#心世紀</span>
+                            </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </li>
+                  </ul>
+
+        <div class="btn_area">
+          <a href="/news/?at=isekaijoucho" class="btn fill">
+            <span class="text">NEWS一覧を見る</span>
+            <span class="ico">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+    
+        <div id="event" data-bgchg="white">
+      <div class="content_inner">
+        <h2 class="content_title alp">LIVE/EVENT</h2>
+        <ul class="event_list">
+                  <li class="event">
+            <a href="https://kamitsubaki.jp/event/2026/11/27/12143/" class="box fill">
+                            <span class="date">2026.11.27 Fri -  11.29 Sun</span>
+              <h3>AFA Singapore 2026</h3>
+                                          <span class="artist_list">
+                                              <span class="artist">#花譜</span>
+                                              <span class="artist">#ヰ世界情緒</span>
+                            </span>
+              
+                            <span class="place_list">
+                                <span class="place">@シンガポール／サンテック・シンガポール国際会議展示場</span>
+                              </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </li>
+                    <li class="event">
+            <a href="https://kamitsubaki.jp/event/2026/09/05/10996/" class="box fill">
+                            <span class="date">2026.9.5 Sat -  9.6 Sun</span>
+              <h3>KAMITSUBAKI WARS 2026 神椿横浜戦線 at パシフィコ横浜  DAY-1 KAMITSUBAKI FES &#8217;26 FIELD OF RESONANCE / DAY-2 花譜 5th ONE-MAN LIVE「宿声 / 深愛（巡）」</h3>
+                                          <span class="artist_list">
+                                              <span class="artist">#花譜</span>
+                                              <span class="artist">#理芽</span>
+                                              <span class="artist">#春猿火</span>
+                                              <span class="artist">#ヰ世界情緒</span>
+                                              <span class="artist">#幸祜</span>
+                                              <span class="artist">#空爽</span>
+                                              <span class="artist">#明透</span>
+                                              <span class="artist">#琶舞</span>
+                                              <span class="artist">#罪十罰</span>
+                                              <span class="artist">#心世紀</span>
+                            </span>
+              
+                            <span class="place_list">
+                                <span class="place">@パシフィコ横浜 国立大ホール</span>
+                              </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </li>
+                    <li class="event">
+            <a href="https://kamitsubaki.jp/event/2026/05/01/9272/" class="box fill">
+                            <span class="date">2026.5.1 Fri -  5.2 Sat</span>
+              <h3>ヰ世界情緒 2DAYS LIVE DAY-1「Flower Closet」 / DAY-2「Anima Re:birth」</h3>
+                                          <span class="artist_list">
+                                              <span class="artist">#ヰ世界情緒</span>
+                            </span>
+              
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </li>
+                    <li class="event">
+            <a href="https://kamitsubaki.jp/event/2025/11/02/7988/" class="box fill">
+                            <span class="date">2025.11.2 Sun -  11.3 Mon</span>
+              <h3>KAMITSUBAKI WARS 2025 神椿後楽園戦線 IN Kanadevia Hall  「KAMITSUBAKI FES ’25 / Singularity Live Vol.4」</h3>
+                                          <span class="artist_list">
+                                              <span class="artist">#花譜</span>
+                                              <span class="artist">#理芽</span>
+                                              <span class="artist">#春猿火</span>
+                                              <span class="artist">#ヰ世界情緒</span>
+                                              <span class="artist">#幸祜</span>
+                                              <span class="artist">#V.W.P -Virtual Witch Phenomenon-</span>
+                                              <span class="artist">#CIEL</span>
+                                              <span class="artist">#音楽的同位体</span>
+                                              <span class="artist">#廻花</span>
+                                              <span class="artist">#Empty old City</span>
+                                              <span class="artist">#ANMC</span>
+                                              <span class="artist">#VALIS</span>
+                                              <span class="artist">#明透</span>
+                                              <span class="artist">#琶舞</span>
+                                              <span class="artist">#梓川</span>
+                                              <span class="artist">#詩道</span>
+                                              <span class="artist">#罪十罰</span>
+                                              <span class="artist">#心世紀</span>
+                            </span>
+              
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </li>
+                    <li class="event">
+            <a href="https://kamitsubaki.jp/event/2025/03/22/5476/" class="box fill">
+                            <span class="date">2025.3.22 Sat -  3.22 Sat</span>
+              <h3>バーチャル舞台劇「御伽噺(染) ver1.35_Alternative Feat. KAMITSUBAKI PHILHARMONIC ORCHESTRA」</h3>
+                                          <span class="artist_list">
+                                              <span class="artist">#花譜</span>
+                                              <span class="artist">#理芽</span>
+                                              <span class="artist">#春猿火</span>
+                                              <span class="artist">#ヰ世界情緒</span>
+                                              <span class="artist">#幸祜</span>
+                                              <span class="artist">#V.W.P -Virtual Witch Phenomenon-</span>
+                                              <span class="artist">#VALIS</span>
+                            </span>
+              
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </li>
+                  </ul>
+
+        <div class="btn_area">
+          <a href="/event/?at=isekaijoucho" class="btn fill">
+            <span class="text">LIVE/EVENT一覧を見る</span>
+            <span class="ico">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+    
+        <div id="discography" data-bgchg="white">
+      <div class="content_inner">
+        <h2 class="content_title alp">DISCOGRAPHY</h2>
+        <div class="discography_area_wrapper">
+        <div id="discography_slider" class="swiper-container">
+        <div class="swiper-wrapper">
+                              <div class="discography swiper-slide">
+            <div class="no">01</div>
+            <a href="https://kamitsubaki.jp/discography/isekaijoucho/11625/" class="fill">
+              <span class="image"><img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/07/shinkainoflame_jkt_HP.jpg" alt=""></span>
+                            <span class="label">[Digital Single]</span>
+                                          <span class="date">2026.7.22 Wed</span>
+                                          <h3>深海のフレイム</h3>
+                                          <span class="artist_list">
+                              <span class="artist">#ヰ世界情緒</span>
+                            </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </div>
+                              <div class="discography swiper-slide">
+            <div class="no">02</div>
+            <a href="https://kamitsubaki.jp/discography/isekaijoucho/11208/" class="fill">
+              <span class="image"><img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/06/e61853b28e75fe534d9becba57c0416d.png" alt=""></span>
+                            <span class="label">[Digital Single]</span>
+                                          <span class="date">2026.5.2 Sat</span>
+                                          <h3>永久に枯れぬ花</h3>
+                                          <span class="artist_list">
+                              <span class="artist">#ヰ世界情緒</span>
+                            </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </div>
+                              <div class="discography swiper-slide">
+            <div class="no">03</div>
+            <a href="https://kamitsubaki.jp/discography/isekaijoucho/11207/" class="fill">
+              <span class="image"><img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/06/FARAWAY_HP.png" alt=""></span>
+                            <span class="label">[Digital Single]</span>
+                                          <span class="date">2026.4.22 Wed</span>
+                                          <h3>FARAWAY</h3>
+                                          <span class="artist_list">
+                              <span class="artist">#ヰ世界情緒</span>
+                            </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </div>
+                              <div class="discography swiper-slide">
+            <div class="no">04</div>
+            <a href="https://kamitsubaki.jp/discography/isekaijoucho/11204/" class="fill">
+              <span class="image"><img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/06/virtualties_themesongs_jkt-1-1-1400x1400.jpg" alt=""></span>
+                            <span class="label">[E.P.]</span>
+                                          <span class="date">2026.3.19 Thu</span>
+                                          <h3>Virtual Ties 〜ヰ世界情緒夢想曲〜 Theme Songs</h3>
+                                          <span class="artist_list">
+                              <span class="artist">#ヰ世界情緒</span>
+                            </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </div>
+                              <div class="discography swiper-slide">
+            <div class="no">05</div>
+            <a href="https://kamitsubaki.jp/discography/isekaijoucho/10122/" class="fill">
+              <span class="image"><img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/01/50d7a57e9a4e72265c6ca923a242d865.jpeg" alt=""></span>
+                            <span class="label">[E.P.]</span>
+                                          <span class="date">2026.2.25 Wed</span>
+                                          <h3>幻視録</h3>
+                                          <span class="artist_list">
+                              <span class="artist">#ヰ世界情緒</span>
+                            </span>
+              
+              <span class="explore">
+                <span class="text alp">Explore</span>
+                <span class="ico">
+                  <span class="in">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                  <span class="out">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          </div>
+                  </div>
+
+        <div class="slider_controller">
+          <div class="slider_btn discography_btn_prev touch fill">
+            <span class="ico">
+              <svg width="7" height="12" viewBox="0 0 7 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.58515 5.80977L6.58203 0.812892L5.81015 0.000392028L0.000774829 5.80977L5.81016 11.6191L6.58203 10.8066L1.58515 5.80977Z"/></svg>
+            </span>
+          </div>
+          <div class="slider_btn discography_btn_next touch fill">
+            <span class="ico">
+              <svg width="7" height="12" viewBox="0 0 7 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.58515 5.80977L6.58203 0.812892L5.81015 0.000392028L0.000774829 5.80977L5.81016 11.6191L6.58203 10.8066L1.58515 5.80977Z"/></svg>
+            </span>
+          </div>
+        </div>
+
+        </div>
+        </div>
+
+        <div class="btn_area">
+          <a href="/discography/?at=isekaijoucho" class="btn fill">
+            <span class="text">DISCOGRAPHY一覧を見る</span>
+            <span class="ico">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.485625 9.83333L0 9.34771L8.68104 0.666667H3.16667V0H9.83333V6.66667H9.16667V1.15229L0.485625 9.83333Z"/></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    
+        <div class="article_pagination">
+      <ul>
+                <li class="prev"><a href="https://kamitsubaki.jp/artist/harusaruhi/" class="fill"><span class="ico"><svg width="11" height="7" viewBox="0 0 11 7" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.42292 6.84625L0 3.42313L3.42292 0L3.90854 0.453542L1.27229 3.08979H11.0063V3.75646H1.27229L3.90854 6.39271L3.42292 6.84625Z" /></svg></span></a></li>
+                <li class="index"><a href="/artist/">ARTISTS&amp;PROJECTS一覧に戻る</a></li>
+                <li class="next"><a href="https://kamitsubaki.jp/artist/koko/" class="fill"><span class="ico"><svg width="11" height="7" viewBox="0 0 11 7" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.58343 2.08494e-06L11.0063 3.42313L7.58343 6.84625L7.09781 6.39271L9.73406 3.75646L9.65912e-05 3.75646L9.66495e-05 3.08979L9.73406 3.08979L7.09781 0.453543L7.58343 2.08494e-06Z"/></svg></span></a></li>
+              </ul>
+    </div>
+  </div>
+</main>
+<footer>
+  <div class="footer_bg"></div>
+  <div class="footer_inner">
+    <div class="kamitsubaki_logo">
+      <a href="/">
+        <img src="/assets/img/common/footer_logo_kamitsubaki.svg" alt="神椿スタジオ" width="118" height="129">
+      </a>
+    </div>
+
+    <nav class="main_nav">
+    <ul class="list">
+      <li><a href="/news/" class="alp"><span class="text">NEWS</span></a></li>
+      <li><a href="/what_we_are/" class="alp"><span class="text">WHAT WE ARE</span></a></li>
+      <li><a href="/event/" class="alp"><span class="text">LIVE/EVENT</span></a></li>
+      <li><a href="/artist/" class="alp"><span class="text">ARTISTS＆PROJECTS</span></a></li>
+      <li><a href="/discography/" class="alp"><span class="text">DISCOGRAPHY</span></a></li>
+      <li><a href="https://findmestore.thinkr.jp/" target="_blank" class="alp fill"><span class="text">OFFICIAL STORE</span> <span class="ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.975 10.65C0.69125 10.65 0.457812 10.5584 0.274687 10.3753C0.0915624 10.1922 0 9.95875 0 9.675V0.975C0 0.69125 0.0915624 0.457813 0.274687 0.274688C0.457812 0.091563 0.69125 0 0.975 0H4.575V0.375H0.975C0.825 0.375 0.6875 0.4375 0.5625 0.5625C0.4375 0.6875 0.375 0.825 0.375 0.975V9.675C0.375 9.825 0.4375 9.9625 0.5625 10.0875C0.6875 10.2125 0.825 10.275 0.975 10.275H9.675C9.825 10.275 9.9625 10.2125 10.0875 10.0875C10.2125 9.9625 10.275 9.825 10.275 9.675V6.075H10.65V9.675C10.65 9.95875 10.5584 10.1922 10.3753 10.3753C10.1922 10.5584 9.95875 10.65 9.675 10.65H0.975ZM3.61875 7.3125L3.3375 7.03125L9.99375 0.375H7.125V0H10.65V3.525H10.275V0.65625L3.61875 7.3125Z"/></svg></span></a></li>
+      <li><a href="https://thinkr.jp/contact/" target="_blank" class="alp fill"><span class="text">CONTACT</span> <span class="ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.975 10.65C0.69125 10.65 0.457812 10.5584 0.274687 10.3753C0.0915624 10.1922 0 9.95875 0 9.675V0.975C0 0.69125 0.0915624 0.457813 0.274687 0.274688C0.457812 0.091563 0.69125 0 0.975 0H4.575V0.375H0.975C0.825 0.375 0.6875 0.4375 0.5625 0.5625C0.4375 0.6875 0.375 0.825 0.375 0.975V9.675C0.375 9.825 0.4375 9.9625 0.5625 10.0875C0.6875 10.2125 0.825 10.275 0.975 10.275H9.675C9.825 10.275 9.9625 10.2125 10.0875 10.0875C10.2125 9.9625 10.275 9.825 10.275 9.675V6.075H10.65V9.675C10.65 9.95875 10.5584 10.1922 10.3753 10.3753C10.1922 10.5584 9.95875 10.65 9.675 10.65H0.975ZM3.61875 7.3125L3.3375 7.03125L9.99375 0.375H7.125V0H10.65V3.525H10.275V0.65625L3.61875 7.3125Z"/></svg></span></a></li>
+      <li><a href="/official_accounts/" class="alp"><span class="text">OFFICIAL ACCOUNTS</span></a></li>
+      <li><a href="/guidelines/" class="alp"><span class="text">GUIDELINES</span></a></li>
+    </ul>
+    </nav>
+
+    <nav class="sub_nav">
+      <ul class="list">
+        <li><a href="/privacy/" class="alp">PRIVACY POLICY</a></li>
+        <li><a href="https://thinkr.jp/" target="_blank" class="alp fill"><span class="text">THINKR</span> <span class="ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.975 10.65C0.69125 10.65 0.457812 10.5584 0.274687 10.3753C0.0915624 10.1922 0 9.95875 0 9.675V0.975C0 0.69125 0.0915624 0.457813 0.274687 0.274688C0.457812 0.091563 0.69125 0 0.975 0H4.575V0.375H0.975C0.825 0.375 0.6875 0.4375 0.5625 0.5625C0.4375 0.6875 0.375 0.825 0.375 0.975V9.675C0.375 9.825 0.4375 9.9625 0.5625 10.0875C0.6875 10.2125 0.825 10.275 0.975 10.275H9.675C9.825 10.275 9.9625 10.2125 10.0875 10.0875C10.2125 9.9625 10.275 9.825 10.275 9.675V6.075H10.65V9.675C10.65 9.95875 10.5584 10.1922 10.3753 10.3753C10.1922 10.5584 9.95875 10.65 9.675 10.65H0.975ZM3.61875 7.3125L3.3375 7.03125L9.99375 0.375H7.125V0H10.65V3.525H10.275V0.65625L3.61875 7.3125Z"/></svg></span></a></li>
+      </ul>
+    </nav>
+
+    <div class="copyright alp">&copy;2026 KAMITSUBAKI STUDIO</div>
+
+    <a href="#wrapper" class="totop">
+      <span class="text alp">TOP</span>
+      <span class="ico">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 1.28333V0H19.6167V1.28333H0ZM1.375 19.4333L0.458333 18.5167L9.80833 9.16667L19.1583 18.5167L18.2417 19.4333L9.80833 11L1.375 19.4333Z" fill="#FCFCFC"/></svg>
+      </span>
+    </a>
+  </div>
+</footer>
+</div>
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/kamitsubaki/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+</body>
+</html>
+
+<!-- Dynamic page generated in 0.892 seconds. -->
+<!-- Cached page generated by WP-Super-Cache on 2026-10-05 15:09:27 -->
+
+<!-- super cache -->

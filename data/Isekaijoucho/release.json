@@ -1,0 +1,1452 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-10-05T08:16:28.566203+00:00",
+  "build_id": "5912ce003ed30d42b8056f1c",
+  "pipeline": "persona-dataset-v2",
+  "dataset": {
+    "samples": 200,
+    "splits": {
+      "train": 160,
+      "validation": 20,
+      "test": 20
+    },
+    "assistant_turns": 397,
+    "origin_counts": {
+      "synthetic": 200
+    },
+    "output_language": "zh-CN",
+    "recipe": {
+      "schema_version": 1,
+      "name": "public-style",
+      "target": 200,
+      "topics": {
+        "daily": 60,
+        "facts": 25,
+        "uncertainty": 15
+      },
+      "scenes": [
+        "casual conversation",
+        "responding to praise",
+        "disagreement",
+        "explaining an interest",
+        "uncertainty"
+      ],
+      "min_reply_chars": 1,
+      "max_reply_chars": 1000,
+      "turns": [
+        1,
+        2,
+        3
+      ],
+      "custom_instructions": [],
+      "lyrics": {
+        "enabled": false,
+        "max_line_uses": 5,
+        "suffix": "\n♪ "
+      },
+      "organize_observed_dialogues": true
+    },
+    "human_verified": false,
+    "automatic_data_checks_passed": true,
+    "tokenizer_checked": true,
+    "framework_loading_passed": true
+  },
+  "corpus": {
+    "documents": 138,
+    "versions": 247,
+    "evidence": 503,
+    "builds": 10
+  },
+  "coverage": {
+    "character": "isekaijoucho",
+    "source_selection": {
+      "policy_version": 1,
+      "purpose": "evidence",
+      "rejected": [
+        {
+          "source_id": "interviews",
+          "version_id": "f10a6e23e4c6cd318ab9a3a352b9bf79a988c042ee8a6df63ce9dcf5b6ac36dd",
+          "url": "https://realsound.jp/2025/07/post-2073025.html/photo/20250701-maisondesint-00",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "interviews",
+          "version_id": "b51b63aef0382d2917c4e3ad0f41f37a988fd68d0d61042dd327351e75b97d3b",
+          "url": "https://www.jstage.jst.go.jp/article/jjsai/38/4/38_584/_pdf/-char/en",
+          "reasons": [
+            "missing_included_url_pattern"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "b443a91c772aae9abd925e28785aef8e66da12bb665e42d587b2dad861a7d1b4",
+          "url": "https://kamitsubaki.jp/event/?view=past&at=isekaijoucho",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "4813aaa25e1f7c0def387494387be45095464ba76e607f9defaceaca038ae1b5",
+          "url": "https://isekaijoucho.kamitsubaki.jp/about/customer_harassment",
+          "reasons": [
+            "administrative_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "723ab0a35c26922816a909ca9c44c09c1cedde33b2a29c315d298121a9a70a43",
+          "url": "https://isekaijoucho.kamitsubaki.jp/dashboard/birthday_mail_subscriptions",
+          "reasons": [
+            "administrative_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "08f4697c69b3a27c330e276acec11c5950761a915f0f6d6256ffcaa70d8044ea",
+          "url": "https://isekaijoucho.kamitsubaki.jp/dashboard/mail_magazine_subscriptions/edit",
+          "reasons": [
+            "administrative_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "b43eb8c2eb68ee1cf400463c48e948f7662b42e33d76e8854059b900f65d3500",
+          "url": "https://isekaijoucho.kamitsubaki.jp/group/gallery",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "ff26a4f071c343852233c5711d05dd98335ed7b8dde17180d2887315093b6ab3",
+          "url": "https://isekaijoucho.kamitsubaki.jp/group/wallpaper",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "afe871faeb593b3b042077301e89069a02128d373e1db3549562a4fd0705d4af",
+          "url": "https://isekaijoucho.kamitsubaki.jp/movies/categories/movie",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "3704d1ae92231ae192f506fedcb985e00516bdb9dc61091909f6ef906f9ad0b2",
+          "url": "https://isekaijoucho.kamitsubaki.jp/signup?from=%2F",
+          "reasons": [
+            "administrative_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "ff6c3206ff1e1efc59cc91081e79832260affb51403c00952224a663c5fbf748",
+          "url": "https://isekaijoucho.kamitsubaki.jp/discography",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "89e0da83260d4f238b8399e0e5085cfb694cd583ade3250b2ad4220ec58ff7b8",
+          "url": "https://isekaijoucho.kamitsubaki.jp/movies/categories/video",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "c11e5196afc7000c7933ccd660ab1fb6b619b6332c85978f65866da27fec23d2",
+          "url": "https://isekaijoucho.kamitsubaki.jp/contents/schedule",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "f58e32818cf1a705917862b5faafb08187263a0958b825eae5522fafb60ab60f",
+          "url": "https://isekaijoucho.kamitsubaki.jp/contents/news",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "88003f98dd6d3f4d3953d43b7f8e0686e55ccabf624f054d87fb6f3a676dbb73",
+          "url": "https://isekaijoucho.kamitsubaki.jp/signin?from=%2F",
+          "reasons": [
+            "administrative_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "b634fc8ba91e23d0dd35907ec7c36ab39a6e9629802e63bd7e99ab86b6b5c210",
+          "url": "https://kamitsubaki.jp/discography/?at=isekaijoucho",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "5973252860083bcec82d16210b51bbad3805f2d36c11c1e86164186c9aca0ab3",
+          "url": "https://kamitsubaki.jp/event/?at=isekaijoucho",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "a74d62b3f7e233e505f6f4e1546e83e4905f5fbfaf4451ea12c6261ba9d6981c",
+          "url": "https://piapro.jp/t/7zBL",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "e8e78be993f30be9bbd57e712ec64b3b0f141110c9f887f50c6d3af38bc9d8bc",
+          "url": "https://piapro.jp/t/ctmb",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "85457ce1cc222d2eee17cee425dc022a0a0f6b9106166b3f477dba52b4d14b4c",
+          "url": "https://piapro.jp/t/C7HQ",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "ad1319c2fc3ae892e5727438693be859c673f4d7e95981577161864f51e0bde5",
+          "url": "https://piapro.jp/t/g1l9",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "fc7f8c8d287513b25456b98bc8c8523d9cd97429f5a2dc0db473938e065948b3",
+          "url": "https://piapro.jp/t/bZDA",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "a58c39efadfe997597c4ecdbee613e375067b47e1a7faa68df787acd402f2958",
+          "url": "https://piapro.jp/t/tLvg",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "d1b4db2e5a7fd71a953969f1e9537a3e22f18b32cbab85d35b4fba855e029530",
+          "url": "https://piapro.jp/t/cz9f",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "579594201e979e1827915497ff4adb96ac37a5d6f0b31b29f46b6505f0573757",
+          "url": "https://piapro.jp/t/Qh9F",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "2144193ca63c8df4796af260c362bcbb20c7a99416549532d969af2782ced463",
+          "url": "https://piapro.jp/t/DaG4",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "1795b4a6e44ef37b807aed98b1334c4fc268c8d2553586999a4f83c9a654adc5",
+          "url": "https://piapro.jp/t/i-46",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "85f4436c295aefb8338262d8bfaa48c172fbc98d59ad29089ffc73276db5104a",
+          "url": "https://piapro.jp/t/cUV9",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "57d93e2c224d99ab621c2abb0b0a0cda3d7757371f30fcd6c582ad52a485c414",
+          "url": "https://piapro.jp/t/rFnn",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "4d6b796d702994b36608e5148956789530f287bd1de2b34cca51cb39a3129341",
+          "url": "https://piapro.jp/t/mxZx",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "fa2d227e62ca4adceae298f5bdd01a0cd45c020c2350d7a18bfcba586a0cf3ff",
+          "url": "https://piapro.jp/t/mFFg",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "b75710eff71bb241bf8884cabd17b2094889c8d3e63d272d6714d1dabcb607ee",
+          "url": "https://piapro.jp/t/EnDW",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "dfe530ff3d5321b35a3d8828ba30b62ef520c16ab4b030698cb8fb7478731819",
+          "url": "https://piapro.jp/t/mk3w",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "2533ead65b83f6390fe8c418418dd16b73a783851c26aa077ace1eab905f36b5",
+          "url": "https://piapro.jp/t/dWTd",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "8d8c7fe844f023230b4226be93addfb74455292d74bd21a29427457bf26a0d33",
+          "url": "https://piapro.jp/t/lsLH",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "1aefb60f328648caa80a14dbfa4f191756ea5bbde87bc902633bfda2399c4a29",
+          "url": "https://piapro.jp/t/aSt1",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "7862e1cc0e1837f5b08077f7823a214113cb1cce9fb7714958bc3dcc3d59275b",
+          "url": "https://piapro.jp/t/uMip",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "042ded6a23baf527a66868d365b766c849314f00b01817a5a985443344e007fa",
+          "url": "https://piapro.jp/t/7WFN",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "2ab9d94aea6e3a0a414a48848deb37eb9e89940dca06821756c3d9ce7ce36d5b",
+          "url": "https://piapro.jp/t/-mIL",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "08000779675154043c02a1be54e6d2ef0985c23291688d40f6031958700c3b83",
+          "url": "https://piapro.jp/t/S1w7",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "454743673d330f0fbe68fb6c6e54f21de2aaf26c92bea781903b7f704308e951",
+          "url": "https://piapro.jp/t/kR4Z",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "460192f164d22b9c374076ecedff70e07721301102f9b7b79aad811205676041",
+          "url": "https://piapro.jp/t/04e1",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "e2407ebadcd0ab7f84b9050c188f6dce4252964baef052325b5c6df47e9893fa",
+          "url": "https://piapro.jp/t/Yapr",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "a8468cb60b3b903e9efb99d921a413e20c9c392fa4bb9c71a11df8fb48e10ffd",
+          "url": "https://piapro.jp/t/XwRC",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "57684788ce147a9e476cffedd483c9b736270ab2899be662a57f972a1ae26ca4",
+          "url": "https://piapro.jp/t/pdHW",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "657163a2fba12d921e43ccd0a1db83ef3447e2e4e4b876ce27f80f7fbb430666",
+          "url": "https://piapro.jp/t/oaHL",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "2c1d5aaeb171736b72c046dcd69beea9763ca952dbfabeabaadbe1b5d41c93a9",
+          "url": "https://piapro.jp/t/yJ2e",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "792dc9b6fcbd167e56cd2c878e9da621525899fc730354b9b8bb58da616bf4d2",
+          "url": "https://piapro.jp/t/G8D0",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "4a55181f9d1b6f5405f16dadea54af90920a0e9f446598e9623de0a61864de3a",
+          "url": "https://piapro.jp/t/q3mE",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "3ef416b7c94a7f5d098ca7178478827e86cd590ef48750d565f7ef1497f67af0",
+          "url": "https://piapro.jp/t/eIzE",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "7d6f862e2e0b19a038ed4effa38b1b3f94607d762fba12c019a93414d7396df5",
+          "url": "https://piapro.jp/t/7zgH",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "357430241e269e4a5800d615853868527519dc7c68742f73c13247799f05cb97",
+          "url": "https://piapro.jp/t/YFZq",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "3441559753f603abd3fa78b092c29bca057bfbfe4051cc66ceab899fd2ae2725",
+          "url": "https://piapro.jp/t/bmeD",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "0aca5b07b18d0fb82c95f0a0cf67e91a9832206599cc270aa5f5dea366a38918",
+          "url": "https://piapro.jp/t/GAj2",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "user_lyrics",
+          "version_id": "53d685f770dd48e4860a0038640fbc4c2d32e4fa27f3189b648263ee1f7991eb",
+          "url": "https://piapro.jp/t/g8x9",
+          "reasons": [
+            "ineligible_for_requested_purpose"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "88f5a3d2b20e749fbcac858cb4067e8d65c816c027c9fc647591b2c0802874d1",
+          "url": "https://kamitsubaki.jp/news/page/9/?at=isekaijoucho",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "fdd35b95e50372bb3b1f31a3abdd61122512d2a645adc37c2533bdbd0e35adb8",
+          "url": "https://kamitsubaki.jp/news/page/5/?at=isekaijoucho",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "5771aa81a7d57625515c7836441c123d3af1b6e3bc41aa5d07103404cda9db84",
+          "url": "https://kamitsubaki.jp/news/page/4/?at=isekaijoucho",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "7bb657385c0e141f630b552fa244c2bb0e88f0f1d2ffd0e0a01f4ed0a917bce5",
+          "url": "https://kamitsubaki.jp/news/page/3/?at=isekaijoucho",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "de6b42ac93b13082a3fbe99cd85ea5d0bbd1f84d2f9163663efd3fb40d64adf8",
+          "url": "https://kamitsubaki.jp/news/page/2/?at=isekaijoucho",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "1912c189df6f27a606b869f0c78bc70d633c5b565a9f9cbed7b265e6a347a486",
+          "url": "https://kamitsubaki.jp/news/page/83/",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "25394ea3df078b00c85589ab5b51d50b7adb0bc943928d99a28f499d5fd8055f",
+          "url": "https://kamitsubaki.jp/news/page/5/",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "25f1eb0a575f113e18c97232d52754f55b2226498d1917d485270f8bf3704586",
+          "url": "https://kamitsubaki.jp/news/page/4/",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "b80ac13f46d18b47d7298f606ed8c38ba1c40ed56c9a29d9869b2e411fbb2b55",
+          "url": "https://kamitsubaki.jp/news/page/3/",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "712d51693539f357707cf31d0faa73a1381f3d5110b9f2b3f6f1c40646cbd746",
+          "url": "https://kamitsubaki.jp/news/page/2/",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "fcc162b1d63c413b06c1dc37068604f5146ef2dcadab69dce569f666119e4b66",
+          "url": "https://isekaijoucho.kamitsubaki.jp/help",
+          "reasons": [
+            "excluded_url_pattern"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "fafe9162d98bdb3071fd59073a9fed3a301fec4c752923f7d05a85ba4a8af67d",
+          "url": "https://isekaijoucho.kamitsubaki.jp/about/environment",
+          "reasons": [
+            "administrative_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "6aeaf47907c9da8aa786696957177e5f785f94321ae4e2d71a47aaf65c1fb514",
+          "url": "https://isekaijoucho.kamitsubaki.jp/about/terms",
+          "reasons": [
+            "excluded_url_pattern"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "e83b7aa7d220c5516bda4e1dcb6fb97270954ec1dea0515f3cf22f6eaef4f072",
+          "url": "https://isekaijoucho.kamitsubaki.jp/about/privacy",
+          "reasons": [
+            "excluded_url_pattern"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "e59f473308f14d88ca002512424fa0f557ac767e72054d7f9a73a675ab6791a3",
+          "url": "https://isekaijoucho.kamitsubaki.jp/about/law",
+          "reasons": [
+            "excluded_url_pattern"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "bad2e4245b2dc79d3d7f10043c379fda92fd9b8794334b15e61d16add002bbb2",
+          "url": "https://isekaijoucho.kamitsubaki.jp/about/payment",
+          "reasons": [
+            "excluded_url_pattern"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "ba75733eb7f26dc8035cecea87fc2d0c8c5147fbd584f735a4eaae050424596f",
+          "url": "https://isekaijoucho.kamitsubaki.jp/about/account",
+          "reasons": [
+            "administrative_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "6d36854519f4d5e376d9bf126016de9aec577698cd1dd95f17ba51dfdf3d29f2",
+          "url": "https://kamitsubaki.jp/news/?at=isekaijoucho",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "cd9bfe5e65fd57d176f25e4c0603479f83939703680b2e99f0eb2b1e8786c324",
+          "url": "https://kamitsubaki.jp/news/",
+          "reasons": [
+            "index_or_listing_page"
+          ],
+          "usage_reasons": []
+        }
+      ],
+      "usage_restrictions": [
+        {
+          "source_id": "official_youtube",
+          "version_id": "d79c043353ace8a5657e7b8d32a0d528ef89bdec21a86c41cee507cfb1fabb53",
+          "url": "https://www.youtube.com/watch?v=6s69sguE7E4",
+          "reasons": [
+            "style_requires_first_person_or_mixed_source"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "5e1a5f15b4de7edd3c16fea46c96ed1d894c3c9d96bdb5c11c614711fbc63fbc",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/1750/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "c6e6c24aad7846b2c3c70165db9574bcc10a57aa8e917563a2508e0cf639dcbf",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/1891/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "10fbce8986d07ba75e7224389ac1739a3c9debfae190f81cbbf6a8a635089375",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/1905/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "f9552db5ef50c222b6636597a7b841d488d2ba6766b5fda2ca6d3a704d9ff25e",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/2428/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "00b4406ef5795d6c7d7279b2184f5ff9831204d2720a16aae8b2425c1997737b",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/2631/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "cecf5601dfbcc363dc79d002c2fefa79175d2d9eab55083e76d9498c26368645",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/3471/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "7783a302b6fd0862d3571e07844a55d57c087a2793744a94a73f2c7f6a072bb9",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/3472/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "884df7ca522aa2343f056d9ed801f62c8e106881f2d32eadb3c904c0577ebd5e",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/4197/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "c68a804d1113c1876888335d05084b4a91818df3025aa7d6321c3c5cb00e2e91",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/4292/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "8eeb52c056584f1419f91acd03c7d31efef1d6802c26a0342a06fbcd9f509c00",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/5040/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "1c5cd5a902e0aa00a376ef82a862e2fd223383d460633800a22ced80c92131d4",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/5916/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "74dd2e4d9d189fde93e6e368b70b29c8c8e3b4e39be125afcb34fc0651f76902",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/6543/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "0c3bf895abb98ec93921f29547bc76c213bfb70831a4bf68f3684120a05f6939",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/8042/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "fc67feaf5641d38247afe7ea33494db769ff7bccf7aaaba98206cb7b8fe5e7cb",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/8045/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "ab3775dd4f756c5b246d8d0faa69c4d2b7590b3180ca7eb1743e7bd528fff868",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/8863/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "bc228f81bb69334f77f90ccc884d167eb30c85c412c992e22a9f1c1a30f3953f",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/10458/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "23f0f2133344ff3842a6d6a90ba9861201d5df95a87d0c7b1d95ba98cf99f36c",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/10114/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "eb561f3c8aebbc2901ea9bd12199ee152f99e0ce528ceb0e4fe69a0ce7e60560",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/10118/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "f171d5291167bce9effbf818b5f06ca42d43ba61d1ea8d7aafb7238b2e19e092",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/10122/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "c039392ad79038ea294a4d268c17a16e4c1cfda4c3694dbe9544e8c76e617c41",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/11204/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "333218aa7aa9223aca358b541aae06356c3de0042feeaf0ee81433d08c6b2ab5",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/11207/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "a5097a02a0e1d21d798e4f0b42f3f56a9213df98b1bc6fc191dcedc70f741a34",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/11208/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        },
+        {
+          "source_id": "official_site",
+          "version_id": "1df504fdccb5f13237088f1d59fbd204fc4c530aa1a21cd186b37d153d2bb6aa",
+          "url": "https://kamitsubaki.jp/discography/isekaijoucho/11625/",
+          "reasons": [
+            "document_is_facts_only"
+          ],
+          "allowed_usages": [
+            "facts"
+          ]
+        }
+      ]
+    },
+    "eligible_documents": 64,
+    "source_groups": 93,
+    "attributed_segments": 0,
+    "paired_segments": 0,
+    "style_excerpts": 53,
+    "style_documents": 12,
+    "independent_style_groups": 8,
+    "evidence_by_split": {
+      "train": {
+        "facts": 124,
+        "style": 33
+      },
+      "validation": {
+        "facts": 64,
+        "style": 20
+      },
+      "test": {
+        "facts": 14
+      }
+    },
+    "contexts": {
+      "弌誠说她录音时的反应声可能用作素材，她笑着解释自己专注唱歌时的状态（paragraph:17）。": 1,
+      "弌誠说她唱得很好后，她当场回应并称赞对方的示范演唱（paragraph:10）。": 1,
+      "公开文通对谈中她主动向somunia提问，paragraph:16—17；这是她提出的问题，未附对方回复。": 1,
+      "谈及喜欢的VOCALOID作品后，她继续解释早期圈子的吸引力（paragraph:17）。": 1,
+      "专访中谈完成长后，向听众表达对下一阶段的期待（paragraph:15）。": 1,
+      "本人在粉丝俱乐部开设评论中描述希望为支持者创造的空间；这是个人寄语中的比喻表达。": 1,
+      "采访者评价她作为人的深度可能增加后，她作出简短回应。": 1,
+      "本人写给somunia的公开书信开头，paragraph:3—4。": 1,
+      "给somunia说明唱歌时如何关注表达内容、自然进入歌曲。": 1,
+      "写给somunia的回信结尾，分享散步发现樱花的见闻和春日感受。": 1,
+      "PANORA访谈中被问到希望合作的音乐人，她转而谈想参与的音乐类型，paragraph:22。": 1,
+      "写给somunia的公开书信结尾，paragraph:18，提出日后分享照片的打算。": 1,
+      "专访中回应采访者对虚拟艺术家展现多面自我的评论（paragraph:8）。": 1,
+      "演唱会MC中准备进入主要环节、前往神椿市时的过渡发言（paragraph:3）。": 1,
+      "被问到喜欢或擅长的曲风时，她把问题转向现场听众（paragraph:3）。": 1,
+      "Real Sound特别对谈，paragraph:26；弌誠介绍歌曲曾推翻多个版本，她主动表示想听这些版本。": 1,
+      "PANORA采访者指出《かたちなきもの》的歌词出现了专辑名“色彩”，她即时回应；所引为谈话而非歌词，paragraph:62。": 1,
+      "她回顾初次得知音楽的同位体『星界』项目时的心情（paragraph:10）。": 1,
+      "PANORA访谈中回答近一两年的日常习惯，是一段完整的简短回复，paragraph:32。": 1,
+      "公开文通对谈中回应somunia来信的赞美，paragraph:6；所给正文没有提供对方来信的具体问题。": 1,
+      "写给somunia的回信开头，谈寄信后想着对方等待回复的感受。": 1,
+      "写给somunia的公开回信，paragraph:7，回应对方曾多次聆听自己的歌曲。": 1,
+      "通信对谈中回应somunia对她歌声的形容，并谈听众评论带来的感受。": 1,
+      "讨论音乐根源时，她把游戏带来的兴奋感与想传达给听众的感受联系起来（paragraph:14）。": 1,
+      "演唱会后段向观众袒露心境的MC；paragraph:1明确引用她本人的话。": 1,
+      "专访中概括《色彩》各首歌曲形成的整体体验（paragraph:13）。": 1,
+      "演唱会MC中，本人谈面对新舞台和新世界的心情；报道明确标注为她的发言（paragraph:3）。": 1,
+      "官方粉丝俱乐部公告中明确署为她本人评论的段落，面向支持者表达对作品世界和听众生活的期待。": 1,
+      "专访中回应虚拟艺术家是否越来越被大众认识的问题（paragraph:17）。": 1,
+      "弌誠回忆她唱错时会发出类似音效的声音，她立即表示惊讶（paragraph:15）。": 1,
+      "演唱会报道paragraph:3明确引用她对自身方向的表态。": 1,
+      "对谈结尾，她向聆听这首作品的听众留言（paragraph:33）。": 1,
+      "现场询问已公开的三首星界歌曲中喜欢或想翻唱哪些，她回答全部；正文未逐字给出问句（paragraph:11）。": 1,
+      "专访末尾谈面对观众期待时希望保持的创作态度（paragraph:21）。": 1,
+      "Real Sound特别对谈，paragraph:11，谈收到MAISONdes邀请的第一感受。": 1,
+      "PANORA访谈中谈长期共同活动的四位同伴给她的印象，paragraph:38。": 1,
+      "专访中谈广播企划如何锻炼临场反应并拓展自己的表现（paragraph:3）。": 1,
+      "采访者要求她更具体地解释合作带来的“新感觉”（paragraph:28）。": 1,
+      "PANORA访谈中谈首次现场个人演唱会「Anima III」的目标，这是同一回答的后半段，paragraph:86。": 1,
+      "PANORA访谈中谈与同伴的私下交流，她主动讲述三人聚会的趣事，paragraph:40。": 1,
+      "谈及《パラキャン》中与粉丝的信任及尝试更多演唱可能性的快乐。": 1,
+      "她谈初听《マーシャル・マキシマイザー》的印象，赞赏歌曲与可不声音的结合（paragraph:9）。": 1,
+      "面对采访者关于新发现和自我变化的提问，进行带有停顿的自我回顾。": 1,
+      "写给somunia的公开书信，paragraph:15，在谈及对方创作给自己的启发后表达交流愿望。": 1,
+      "Real Sound特别对谈，paragraph:9；弌誠说曾多次发现喜欢的翻唱视频由她演唱，她随即回应。": 1,
+      "回信中从影像等作品的感染力延伸到生活与创作的关系。": 1,
+      "Real Sound特别对谈，paragraph:21；弌誠说因为她什么都能唱，自己可以自由创作，她笑着回应。": 1,
+      "写给somunia的公开书信，paragraph:11—12，描述对方声音与歌曲带给自己的感受。": 1,
+      "回答音乐初遇问题时，她补充一个具有画面感的童年片段（paragraph:8）。": 1,
+      "PANORA采访者追问她所说的“苦恼”如何发生，她进一步澄清自己的用词，paragraph:34。": 1,
+      "她继续描述自己小时候的性格与玩耍记忆（paragraph:10）。": 1,
+      "通信对谈中简短回应somunia对她插画的赞美。": 1,
+      "PANORA访谈最后讨论音乐和歌在她心中的位置，这是回答的结尾，paragraph:108。": 1
+    },
+    "source_languages": {
+      "ja": 64
+    },
+    "style_by_source": {
+      "interviews": 51,
+      "official_site": 2
+    },
+    "split_report": {
+      "policy": "persistent-source-groups-v1",
+      "conflicts": [],
+      "excluded_versions": []
+    },
+    "collection_issues": [
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://natalie.mu/music/pp/isekaijoucho",
+        "status": "remote_error",
+        "detail": "HTTP 405: https://natalie.mu/music/pp/isekaijoucho",
+        "created_at": "2026-10-05T06:15:09.399174+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "codex_cli",
+        "url": "",
+        "status": "discovery_report",
+        "detail": "{\"urls\": [\"https://natalie.mu/music/pp/isekaijoucho\", \"https://panora.tokyo/archives/89767\", \"https://realsound.jp/2024/03/post-1611231.html\", \"https://realsound.jp/2024/03/post-1611231_2.html\", \"https://realsound.jp/2024/03/post-1611231_3.html\", \"https://realsound.jp/2025/07/post-2073025.html\", \"https://realsound.jp/2025/07/post-2073025_2.html\", \"https://realsound.jp/2021/04/post-734472_2.html\", \"https://www.jstage.jst.go.jp/article/jjsai/38/4/38_584/_pdf/-char/en\", \"https://realsound.jp/2021/03/post-722238.html\", \"https://realsound.jp/2021/03/post-722238_2.html\", \"https://realsound.jp/2022/05/post-1028408.html\", \"https://realsound.jp/2022/05/post-1028408_2.html\", \"https://realsound.jp/2023/06/post-1360879_2.html\"], \"coverage_note\": \"仅返回已提供的种子 URL。网页搜索工具不可用，未发现新增链接，也未核验这些链接的公开可访问性或本人采访内容；不代表完整覆盖。\"}",
+        "created_at": "2026-10-05T06:14:59.524120+00:00"
+      },
+      {
+        "source": "user_lyrics",
+        "adapter": "local_import",
+        "url": "",
+        "status": "no_candidates",
+        "detail": "No candidate documents; account-only sources may need search or explicit post URLs",
+        "created_at": "2026-10-05T06:12:42.528380+00:00"
+      },
+      {
+        "source": "personal_x",
+        "adapter": "x_public",
+        "url": "",
+        "status": "no_candidates",
+        "detail": "No candidate documents; account-only sources may need search or explicit post URLs",
+        "created_at": "2026-10-05T06:12:40.780058+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://natalie.mu/music/pp/isekaijoucho",
+        "status": "remote_error",
+        "detail": "HTTP 405: https://natalie.mu/music/pp/isekaijoucho",
+        "created_at": "2026-10-05T06:12:26.871752+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://radio.kamitsubaki.jp/program/program-10893/",
+        "status": "not_found",
+        "detail": "HTTP 404: https://kamitsubaki.jp/program/program-10893/",
+        "created_at": "2026-10-05T06:09:41.826247+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "codex_cli",
+        "url": "",
+        "status": "teacher_unavailable",
+        "detail": "2026-10-05T06:09:18.966259Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell\n\n{\"type\":\"thread.started\",\"thread_id\":\"01a10aae-51d7-7b83-9ce6-13ef5942de3d\"}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"error\",\"message\":\"Code Mode is unavailable because failed to spawn code-mode host \\\\\\\\wsl.localhost\\\\Ubuntu-24.04\\\\home\\\\lingye\\\\projects\\\\llm-training\\\\persona-data\\\\workspace\\\\runtime\\\\0.160.0\\\\codex-code-mode-host.exe: host executable was not found. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`.\"}}\n{\"type\":\"turn.started\"}\n{\"type\":\"error\",\"message\":\"Selected model is at capacity. Please try a different model.\"}\n{\"type\":\"turn.failed\",\"error\":{\"message\":\"Selected model is at capacity. Please try a different model.\"}}\n",
+        "created_at": "2026-10-05T06:09:26.152958+00:00"
+      },
+      {
+        "source": "_build",
+        "adapter": "codex_cli",
+        "url": "",
+        "status": "review_invalid",
+        "detail": "Review indexes must cover candidates exactly once",
+        "created_at": "2026-10-04T07:07:04.582529+00:00"
+      },
+      {
+        "source": "_build",
+        "adapter": "codex_cli",
+        "url": "",
+        "status": "KeyboardInterrupt",
+        "detail": "",
+        "created_at": "2026-10-04T06:40:17.049663+00:00"
+      },
+      {
+        "source": "personal_x",
+        "adapter": "x_public",
+        "url": "https://x.com/isekaijoucho/status/1405903380837330952",
+        "status": "robots_denied",
+        "detail": "robots.txt disallows https://x.com/isekaijoucho/status/1405903380837330952",
+        "created_at": "2026-10-04T06:27:07.756189+00:00"
+      },
+      {
+        "source": "personal_x",
+        "adapter": "x_public",
+        "url": "https://x.com/isekaijoucho/status/1409451840526159874",
+        "status": "robots_denied",
+        "detail": "robots.txt disallows https://x.com/isekaijoucho/status/1409451840526159874",
+        "created_at": "2026-10-04T06:27:07.751144+00:00"
+      },
+      {
+        "source": "personal_x",
+        "adapter": "web_search",
+        "url": "",
+        "status": "discovery_report",
+        "detail": "Two original post URLs discovered in indexed references; search snippets are not stored as document bodies.",
+        "created_at": "2026-10-04T06:27:06.826921+00:00"
+      },
+      {
+        "source": "_build",
+        "adapter": "codex_cli",
+        "url": "",
+        "status": "tokenizer_error",
+        "detail": "No module named 'transformers'",
+        "created_at": "2026-10-04T06:26:05.615031+00:00"
+      },
+      {
+        "source": "_build",
+        "adapter": "codex_cli",
+        "url": "",
+        "status": "KeyboardInterrupt",
+        "detail": "",
+        "created_at": "2026-10-04T06:20:36.718537+00:00"
+      },
+      {
+        "source": "_build",
+        "adapter": "codex_cli",
+        "url": "",
+        "status": "KeyboardInterrupt",
+        "detail": "",
+        "created_at": "2026-10-04T06:05:45.733046+00:00"
+      },
+      {
+        "source": "_build",
+        "adapter": "codex_cli",
+        "url": "",
+        "status": "KeyboardInterrupt",
+        "detail": "",
+        "created_at": "2026-10-04T05:51:10.416910+00:00"
+      },
+      {
+        "source": "personal_x",
+        "adapter": "x_public",
+        "url": "",
+        "status": "no_candidates",
+        "detail": "No candidate documents; account-only sources may need search or explicit post URLs",
+        "created_at": "2026-10-04T05:44:49.225841+00:00"
+      },
+      {
+        "source": "personal_x",
+        "adapter": "x_public",
+        "url": "",
+        "status": "no_candidates",
+        "detail": "No candidate documents; account-only sources may need search or explicit post URLs",
+        "created_at": "2026-10-04T05:42:00.705403+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://natalie.mu/music/pp/isekaijoucho",
+        "status": "remote_error",
+        "detail": "HTTP 405: https://natalie.mu/music/pp/isekaijoucho",
+        "created_at": "2026-10-04T05:41:47.843295+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://radio.kamitsubaki.jp/program/program-10893/",
+        "status": "not_found",
+        "detail": "HTTP 404: https://kamitsubaki.jp/program/program-10893/",
+        "created_at": "2026-10-04T05:39:04.648987+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://kamitsubaki.jp/news/2025/12/24/9655/",
+        "status": "network_error",
+        "detail": "Error -3 while decompressing data: incorrect header check",
+        "created_at": "2026-10-04T05:37:48.719081+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://kamitsubaki.jp/news/2026/03/13/10475/",
+        "status": "network_error",
+        "detail": "Error -3 while decompressing data: incorrect header check",
+        "created_at": "2026-10-04T05:37:44.401006+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://kamitsubaki.jp/news/2026/03/19/10530/",
+        "status": "network_error",
+        "detail": "Error -3 while decompressing data: incorrect header check",
+        "created_at": "2026-10-04T05:37:02.546835+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://kamitsubaki.jp/news/2026/05/12/11008/",
+        "status": "network_error",
+        "detail": "Error -3 while decompressing data: incorrect header check",
+        "created_at": "2026-10-04T05:36:58.231270+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://kamitsubaki.jp/discography/?at=isekaijoucho",
+        "status": "network_error",
+        "detail": "Error -3 while decompressing data: incorrect header check",
+        "created_at": "2026-10-04T05:36:53.937395+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://kamitsubaki.jp/news/?at=isekaijoucho",
+        "status": "network_error",
+        "detail": "Error -3 while decompressing data: incorrect header check",
+        "created_at": "2026-10-04T05:36:49.585458+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://radio.kamitsubaki.jp/program/program-10893/",
+        "status": "not_found",
+        "detail": "HTTP 404: https://kamitsubaki.jp/program/program-10893/",
+        "created_at": "2026-10-04T05:36:46.135370+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://isekaijoucho.kamitsubaki.jp/",
+        "status": "network_error",
+        "detail": "Error -3 while decompressing data: incorrect header check",
+        "created_at": "2026-10-04T05:36:44.272495+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://kamitsubaki.jp/news/2026/09/05/12090/",
+        "status": "network_error",
+        "detail": "Error -3 while decompressing data: incorrect header check",
+        "created_at": "2026-10-04T05:36:37.505220+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://kamitsubaki.jp/artist/isekaijoucho/",
+        "status": "network_error",
+        "detail": "Error -3 while decompressing data: incorrect header check",
+        "created_at": "2026-10-04T05:36:33.149994+00:00"
+      },
+      {
+        "source": "personal_x",
+        "adapter": "x_public",
+        "url": "",
+        "status": "no_candidates",
+        "detail": "No candidate documents; account-only sources may need search or explicit post URLs",
+        "created_at": "2026-10-04T05:31:17.210227+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://www.jstage.jst.go.jp/article/jjsai/38/4/38_584/_pdf/-char/en",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.197130+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://realsound.jp/2021/04/post-734472_2.html",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.188458+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://realsound.jp/2025/07/post-2073025_2.html",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.183469+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://realsound.jp/2025/07/post-2073025.html",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.178477+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://realsound.jp/2024/03/post-1611231_3.html",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.173424+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://realsound.jp/2024/03/post-1611231_2.html",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.168330+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://realsound.jp/2024/03/post-1611231.html",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.163250+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://panora.tokyo/archives/89767",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.158289+00:00"
+      },
+      {
+        "source": "interviews",
+        "adapter": "web_public",
+        "url": "https://natalie.mu/music/pp/isekaijoucho",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.153404+00:00"
+      },
+      {
+        "source": "wikipedia_ja",
+        "adapter": "mediawiki_api",
+        "url": "https://ja.wikipedia.org/wiki/ヰ世界情緒",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.127860+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://radio.kamitsubaki.jp/program/program-10893/",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.115483+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://isekaijoucho.kamitsubaki.jp/",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.110865+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://kamitsubaki.jp/news/2026/09/05/12090/",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.106601+00:00"
+      },
+      {
+        "source": "official_site",
+        "adapter": "web_public",
+        "url": "https://kamitsubaki.jp/artist/isekaijoucho/",
+        "status": "invalid_url",
+        "detail": "Private or loopback network destinations are not supported",
+        "created_at": "2026-10-04T05:31:17.102216+00:00"
+      }
+    ],
+    "human_verified": false
+  },
+  "historical_lyric_build": "93162d94e197506450e99a19"
+}

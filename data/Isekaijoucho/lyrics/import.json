@@ -1,315 +1,273 @@
 {
   "character": "isekaijoucho",
-  "source_id": "user_lyrics",
   "songs": 38,
-  "catalog_matches": 38,
   "input_origin": "user_supplied_files",
-  "downloaded_by_agent": 0,
   "versions": [
     {
-      "version_id": "53d685f770dd48e4860a0038640fbc4c2d32e4fa27f3189b648263ee1f7991eb",
-      "title": "ANGELIC",
-      "url": "https://piapro.jp/t/g8x9",
-      "original_sha256": "37fb8512de791b85f5549e3feb3f137e71b09bff074de75e5e273134aae22157",
-      "source_filename": "ANGELIC_isekaijoucho_202610041901.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "0aca5b07b18d0fb82c95f0a0cf67e91a9832206599cc270aa5f5dea366a38918",
-      "title": "ARCADIA",
-      "url": "https://piapro.jp/t/GAj2",
-      "original_sha256": "8f33c490ae7d876f79f5d0c2530aa551bb283f2fda0f4dec6a6a75a91260b465",
-      "source_filename": "ARCADIA_isekaijoucho_202610041902.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "3441559753f603abd3fa78b092c29bca057bfbfe4051cc66ceab899fd2ae2725",
-      "title": "BREATHE",
-      "url": "https://piapro.jp/t/bmeD",
-      "original_sha256": "7f2b96e15b656cbc36a485cef6937799b788f1f33cfd7305ba0d33c2c747a17e",
-      "source_filename": "BREATHE_isekaijoucho_202610041900.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "357430241e269e4a5800d615853868527519dc7c68742f73c13247799f05cb97",
-      "title": "ETERNAL",
-      "url": "https://piapro.jp/t/YFZq",
-      "original_sha256": "66dd22b530b57aec320b06b610dce387878a564db6b3e50568bbf5018c231531",
-      "source_filename": "ETERNAL_isekaijoucho_202610041900.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "7d6f862e2e0b19a038ed4effa38b1b3f94607d762fba12c019a93414d7396df5",
-      "title": "FARAWAY",
-      "url": "https://piapro.jp/t/7zgH",
-      "original_sha256": "98b48b79505d61002deaf9a2ee6f4e1b8d36ea7d2f858e98fd0f4254882007b2",
-      "source_filename": "FARAWAY_isekaijoucho_202610041900.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "3ef416b7c94a7f5d098ca7178478827e86cd590ef48750d565f7ef1497f67af0",
-      "title": "LOVEぃ",
-      "url": "https://piapro.jp/t/eIzE",
-      "original_sha256": "8cdc93ffc25a1c98cffee56aa760b985958c321d5bcaf51e31af430488e1cf16",
-      "source_filename": "LOVEぃ_isekaijoucho_202610041900.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "4a55181f9d1b6f5405f16dadea54af90920a0e9f446598e9623de0a61864de3a",
-      "title": "いろはに咲きて",
-      "url": "https://piapro.jp/t/q3mE",
-      "original_sha256": "4eae04d897a548e4359a32e41718806c51182ebedc106662082c827f121ab30e",
-      "source_filename": "いろはに咲きて_isekaijoucho_202610041903.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "792dc9b6fcbd167e56cd2c878e9da621525899fc730354b9b8bb58da616bf4d2",
-      "title": "かたちなきもの",
-      "url": "https://piapro.jp/t/G8D0",
-      "original_sha256": "0a5b3e0708796deac1650f3621ae2e4f130270d34574d289b53d940aadc7ed24",
-      "source_filename": "かたちなきもの_isekaijoucho_202610041901.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "2c1d5aaeb171736b72c046dcd69beea9763ca952dbfabeabaadbe1b5d41c93a9",
-      "title": "そして白に還る",
-      "url": "https://piapro.jp/t/yJ2e",
-      "original_sha256": "b1b9379393c612356e18f4b414f1eb0d8d9f5840daf8ad75c60fef00c44e6ba9",
-      "source_filename": "そして白に還る_isekaijoucho_202610041901.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "657163a2fba12d921e43ccd0a1db83ef3447e2e4e4b876ce27f80f7fbb430666",
-      "title": "とめどなき白情",
-      "url": "https://piapro.jp/t/oaHL",
-      "original_sha256": "e80738c548c9865ffc0c496bb10d35576e8b564eae2d0ccbf65746d240d7ad9d",
-      "source_filename": "とめどなき白情_isekaijoucho_202610041903.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "57684788ce147a9e476cffedd483c9b736270ab2899be662a57f972a1ae26ca4",
-      "title": "まぼろしの行方",
-      "url": "https://piapro.jp/t/pdHW",
-      "original_sha256": "a7145608ac061a59f08f051ef8cfa9e3cb278d1a6bf5195305e35a0deec3e5d5",
-      "source_filename": "まぼろしの行方_isekaijoucho_202610041900.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "a8468cb60b3b903e9efb99d921a413e20c9c392fa4bb9c71a11df8fb48e10ffd",
-      "title": "みらいのかたち",
-      "url": "https://piapro.jp/t/XwRC",
-      "original_sha256": "c766b21cb3c4db26ecbe050902a2347d6d46b719dabc5df67f1bbbf8f2b9ccc9",
-      "source_filename": "みらいのかたち_isekaijoucho_202610041900.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "e2407ebadcd0ab7f84b9050c188f6dce4252964baef052325b5c6df47e9893fa",
-      "title": "アンビバレント",
-      "url": "https://piapro.jp/t/Yapr",
-      "original_sha256": "dbebd108dabfc7e2b62eb1c8acf02d6009fee08787840fc497cefd07dd8f9c9e",
-      "source_filename": "アンビバレント_isekaijoucho_202610041901.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "460192f164d22b9c374076ecedff70e07721301102f9b7b79aad811205676041",
-      "title": "キミ消失セカイ",
-      "url": "https://piapro.jp/t/04e1",
-      "original_sha256": "a691d00528d913367a3ff31c072b3d61dd91010a772968e2d37a697a44e4c687",
-      "source_filename": "キミ消失セカイ_isekaijoucho_202610041901.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "454743673d330f0fbe68fb6c6e54f21de2aaf26c92bea781903b7f704308e951",
-      "title": "システムズコア",
-      "url": "https://piapro.jp/t/kR4Z",
-      "original_sha256": "59c557c2d6e9f08abe780975497f9ae21b07c0dbb84d2c39d6abd43410363b4c",
-      "source_filename": "システムズコア_isekaijoucho_202610041901.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "08000779675154043c02a1be54e6d2ef0985c23291688d40f6031958700c3b83",
-      "title": "シリウスの心臓",
-      "url": "https://piapro.jp/t/S1w7",
-      "original_sha256": "52acd9ca379deedcce74b72124abacca9bd9fb3ce1de56f7c0312efb27176b2c",
-      "source_filename": "シリウスの心臓_isekaijoucho_202610041902.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "2ab9d94aea6e3a0a414a48848deb37eb9e89940dca06821756c3d9ce7ce36d5b",
-      "title": "ジオラマドラマ",
-      "url": "https://piapro.jp/t/-mIL",
-      "original_sha256": "fdad9438adde44e11844cce5a62cbb9865b56016fedbbecc09a1c2c794f6fd77",
-      "source_filename": "ジオラマドラマ_isekaijoucho_202610041903.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "042ded6a23baf527a66868d365b766c849314f00b01817a5a985443344e007fa",
-      "title": "ディメンション",
-      "url": "https://piapro.jp/t/7WFN",
-      "original_sha256": "698fca77be8c10bc35e7249edc75e5541c837a6c47132e7670ebff9126a18d38",
-      "source_filename": "ディメンション_isekaijoucho_202610041902.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "7862e1cc0e1837f5b08077f7823a214113cb1cce9fb7714958bc3dcc3d59275b",
-      "title": "ハイドレンジア",
-      "url": "https://piapro.jp/t/uMip",
-      "original_sha256": "f90428d88cbe7f5457ebe6a186baa43b460a1a5d1cd31dc181b6a961306d8793",
-      "source_filename": "ハイドレンジア_isekaijoucho_202610041903.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "1aefb60f328648caa80a14dbfa4f191756ea5bbde87bc902633bfda2399c4a29",
-      "title": "パンドラコール",
-      "url": "https://piapro.jp/t/aSt1",
-      "original_sha256": "e9a5c968541400bcd892073e0abaf50b8dfaf15b5cac9c46fef68551b3bc0472",
-      "source_filename": "パンドラコール_isekaijoucho_202610041902.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "8d8c7fe844f023230b4226be93addfb74455292d74bd21a29427457bf26a0d33",
-      "title": "モシモノセカイ",
-      "url": "https://piapro.jp/t/lsLH",
-      "original_sha256": "37a8ba6befb3ef244ac611a39b691a53ca41f7a6c215afc618e1da2bfd89d9a5",
-      "source_filename": "モシモノセカイ_isekaijoucho_202610041900.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "2533ead65b83f6390fe8c418418dd16b73a783851c26aa077ace1eab905f36b5",
-      "title": "ラケナリアの夢",
-      "url": "https://piapro.jp/t/dWTd",
-      "original_sha256": "a0b8dab6f2243e9decd7a680c273788fe5937b2d383b341da6ad0b5853272819",
-      "source_filename": "ラケナリアの夢_isekaijoucho_202610041900.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "dfe530ff3d5321b35a3d8828ba30b62ef520c16ab4b030698cb8fb7478731819",
-      "title": "ラピスのお人形",
-      "url": "https://piapro.jp/t/mk3w",
-      "original_sha256": "e4ef74f583c2677554c343899e67df8fe44a99057dde6f652054ad2163682802",
-      "source_filename": "ラピスのお人形_isekaijoucho_202610041901.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "b75710eff71bb241bf8884cabd17b2094889c8d3e63d272d6714d1dabcb607ee",
-      "title": "ヰ世界の宝石譚",
-      "url": "https://piapro.jp/t/EnDW",
-      "original_sha256": "47533fd6a2b7a6bcf3b61574acbceefd59572cfbe1a69ce8aec92b17c44ea229",
-      "source_filename": "ヰ世界の宝石譚_isekaijoucho_202610041902.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "fa2d227e62ca4adceae298f5bdd01a0cd45c020c2350d7a18bfcba586a0cf3ff",
-      "title": "刻印",
-      "url": "https://piapro.jp/t/mFFg",
-      "original_sha256": "4deba9606ecf6a80ff0b2ccc67870e92d65b9a6b021f3ad10e26141ccc6bdded",
-      "source_filename": "刻印_isekaijoucho_202610041902.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "4d6b796d702994b36608e5148956789530f287bd1de2b34cca51cb39a3129341",
-      "title": "描き続けた君へ",
-      "url": "https://piapro.jp/t/mxZx",
-      "original_sha256": "a91deb9c232f1ccf612192eb2380161e6a99a3ef5ac82a92165ddfe4fc709492",
-      "source_filename": "描き続けた君へ_isekaijoucho_202610041901.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "57d93e2c224d99ab621c2abb0b0a0cda3d7757371f30fcd6c582ad52a485c414",
-      "title": "斯く美しき造花",
-      "url": "https://piapro.jp/t/rFnn",
-      "original_sha256": "fcc251d779d8957826ba8fae51ef276b0f7fd5fcbaa54b67ab28b14711201edf",
-      "source_filename": "斯く美しき造花_isekaijoucho_202610041903.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "85f4436c295aefb8338262d8bfaa48c172fbc98d59ad29089ffc73276db5104a",
-      "title": "暮れなずむ約束",
-      "url": "https://piapro.jp/t/cUV9",
-      "original_sha256": "8a84c05cd88837568b0aebcf964f71274ffc35e1a477daa32bf36212b933a4a8",
-      "source_filename": "暮れなずむ約束_isekaijoucho_202610041901.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "1795b4a6e44ef37b807aed98b1334c4fc268c8d2553586999a4f83c9a654adc5",
-      "title": "果てなきソラへ",
-      "url": "https://piapro.jp/t/i-46",
-      "original_sha256": "3b3bc9a2a89c5e906bc55b9d6a9ee6321b89a782dbb4e3f9b00e1e3664fba01d",
-      "source_filename": "果てなきソラへ_isekaijoucho_202610041901.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "2144193ca63c8df4796af260c362bcbb20c7a99416549532d969af2782ced463",
-      "title": "永久に枯れぬ花",
-      "url": "https://piapro.jp/t/DaG4",
-      "original_sha256": "34af2da0111b5edf727a41a2b9f3b20390bf8a8ecc5adf61f2a0dc40a28cac66",
-      "source_filename": "永久に枯れぬ花_isekaijoucho_202610041900.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "579594201e979e1827915497ff4adb96ac37a5d6f0b31b29f46b6505f0573757",
-      "title": "泡沫",
-      "url": "https://piapro.jp/t/Qh9F",
-      "original_sha256": "b61b112a6e1f3ac72187efe01e40397278cd0424e77a7274b8b6cf11efe96087",
-      "source_filename": "泡沫_isekaijoucho_202610041902.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "d1b4db2e5a7fd71a953969f1e9537a3e22f18b32cbab85d35b4fba855e029530",
-      "title": "深海のフレイム",
-      "url": "https://piapro.jp/t/cz9f",
-      "original_sha256": "219aa4dad8a0b3cb23a343fe53645de413761a8d6283acfee15cd7682199a995",
-      "source_filename": "深海のフレイム_isekaijoucho_202610041859.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "a58c39efadfe997597c4ecdbee613e375067b47e1a7faa68df787acd402f2958",
-      "title": "深淵",
-      "url": "https://piapro.jp/t/tLvg",
-      "original_sha256": "d0fb177b4583d7ce4c8a64dc0174d9d368bbafebc3d03559d4dbc1e0fa322169",
-      "source_filename": "深淵_isekaijoucho_202610041902.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "fc7f8c8d287513b25456b98bc8c8523d9cd97429f5a2dc0db473938e065948b3",
-      "title": "物語りのワルツ",
-      "url": "https://piapro.jp/t/bZDA",
-      "original_sha256": "c38770d05f781faa2f26c5eecc97b55d0484b166171adfeb65d049be4a2747b0",
-      "source_filename": "物語りのワルツ_isekaijoucho_202610041903.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "ad1319c2fc3ae892e5727438693be859c673f4d7e95981577161864f51e0bde5",
-      "title": "生存",
-      "url": "https://piapro.jp/t/g1l9",
-      "original_sha256": "400c1c9a64f0fb0c1efc8b4fc3d35c460c3c4d61e767ef973d8659825bc66477",
-      "source_filename": "生存_isekaijoucho_202610041901.txt",
-      "catalog_match": true
-    },
-    {
-      "version_id": "85457ce1cc222d2eee17cee425dc022a0a0f6b9106166b3f477dba52b4d14b4c",
-      "title": "眠りゆく芽吹き",
-      "url": "https://piapro.jp/t/C7HQ",
-      "original_sha256": "99743e3c49a79122eb5f453c664eaab8a42935c33541b4eddf18399fb2023336",
-      "source_filename": "眠りゆく芽吹き_isekaijoucho_202610041901.txt",
-      "catalog_match": true
+      "version_id": "a74d62b3f7e233e505f6f4e1546e83e4905f5fbfaf4451ea12c6261ba9d6981c",
+      "title": "霞がついてくる",
+      "url": "https://piapro.jp/t/7zBL",
+      "source_filename": "霞がついてくる_isekaijoucho_202610041902.txt",
+      "original_sha256": "f055759b8801e564375e29b2af3a0d8ec3f865c506e90cf5ea595c80f747f9d4"
     },
     {
       "version_id": "e8e78be993f30be9bbd57e712ec64b3b0f141110c9f887f50c6d3af38bc9d8bc",
       "title": "誰もいない絵で",
       "url": "https://piapro.jp/t/ctmb",
-      "original_sha256": "0589620a22559e10c4e4e5e5d6df276bdce6388d3ccfd37812bbbf5d4429d23d",
       "source_filename": "誰もいない絵で_isekaijoucho_202610041902.txt",
-      "catalog_match": true
+      "original_sha256": "0589620a22559e10c4e4e5e5d6df276bdce6388d3ccfd37812bbbf5d4429d23d"
     },
     {
-      "version_id": "a74d62b3f7e233e505f6f4e1546e83e4905f5fbfaf4451ea12c6261ba9d6981c",
-      "title": "霞がついてくる",
-      "url": "https://piapro.jp/t/7zBL",
-      "original_sha256": "f055759b8801e564375e29b2af3a0d8ec3f865c506e90cf5ea595c80f747f9d4",
-      "source_filename": "霞がついてくる_isekaijoucho_202610041902.txt",
-      "catalog_match": true
+      "version_id": "85457ce1cc222d2eee17cee425dc022a0a0f6b9106166b3f477dba52b4d14b4c",
+      "title": "眠りゆく芽吹き",
+      "url": "https://piapro.jp/t/C7HQ",
+      "source_filename": "眠りゆく芽吹き_isekaijoucho_202610041901.txt",
+      "original_sha256": "99743e3c49a79122eb5f453c664eaab8a42935c33541b4eddf18399fb2023336"
+    },
+    {
+      "version_id": "ad1319c2fc3ae892e5727438693be859c673f4d7e95981577161864f51e0bde5",
+      "title": "生存",
+      "url": "https://piapro.jp/t/g1l9",
+      "source_filename": "生存_isekaijoucho_202610041901.txt",
+      "original_sha256": "400c1c9a64f0fb0c1efc8b4fc3d35c460c3c4d61e767ef973d8659825bc66477"
+    },
+    {
+      "version_id": "fc7f8c8d287513b25456b98bc8c8523d9cd97429f5a2dc0db473938e065948b3",
+      "title": "物語りのワルツ",
+      "url": "https://piapro.jp/t/bZDA",
+      "source_filename": "物語りのワルツ_isekaijoucho_202610041903.txt",
+      "original_sha256": "c38770d05f781faa2f26c5eecc97b55d0484b166171adfeb65d049be4a2747b0"
+    },
+    {
+      "version_id": "a58c39efadfe997597c4ecdbee613e375067b47e1a7faa68df787acd402f2958",
+      "title": "深淵",
+      "url": "https://piapro.jp/t/tLvg",
+      "source_filename": "深淵_isekaijoucho_202610041902.txt",
+      "original_sha256": "d0fb177b4583d7ce4c8a64dc0174d9d368bbafebc3d03559d4dbc1e0fa322169"
+    },
+    {
+      "version_id": "d1b4db2e5a7fd71a953969f1e9537a3e22f18b32cbab85d35b4fba855e029530",
+      "title": "深海のフレイム",
+      "url": "https://piapro.jp/t/cz9f",
+      "source_filename": "深海のフレイム_isekaijoucho_202610041859.txt",
+      "original_sha256": "219aa4dad8a0b3cb23a343fe53645de413761a8d6283acfee15cd7682199a995"
+    },
+    {
+      "version_id": "579594201e979e1827915497ff4adb96ac37a5d6f0b31b29f46b6505f0573757",
+      "title": "泡沫",
+      "url": "https://piapro.jp/t/Qh9F",
+      "source_filename": "泡沫_isekaijoucho_202610041902.txt",
+      "original_sha256": "b61b112a6e1f3ac72187efe01e40397278cd0424e77a7274b8b6cf11efe96087"
+    },
+    {
+      "version_id": "2144193ca63c8df4796af260c362bcbb20c7a99416549532d969af2782ced463",
+      "title": "永久に枯れぬ花",
+      "url": "https://piapro.jp/t/DaG4",
+      "source_filename": "永久に枯れぬ花_isekaijoucho_202610041900.txt",
+      "original_sha256": "34af2da0111b5edf727a41a2b9f3b20390bf8a8ecc5adf61f2a0dc40a28cac66"
+    },
+    {
+      "version_id": "1795b4a6e44ef37b807aed98b1334c4fc268c8d2553586999a4f83c9a654adc5",
+      "title": "果てなきソラへ",
+      "url": "https://piapro.jp/t/i-46",
+      "source_filename": "果てなきソラへ_isekaijoucho_202610041901.txt",
+      "original_sha256": "3b3bc9a2a89c5e906bc55b9d6a9ee6321b89a782dbb4e3f9b00e1e3664fba01d"
+    },
+    {
+      "version_id": "85f4436c295aefb8338262d8bfaa48c172fbc98d59ad29089ffc73276db5104a",
+      "title": "暮れなずむ約束",
+      "url": "https://piapro.jp/t/cUV9",
+      "source_filename": "暮れなずむ約束_isekaijoucho_202610041901.txt",
+      "original_sha256": "8a84c05cd88837568b0aebcf964f71274ffc35e1a477daa32bf36212b933a4a8"
+    },
+    {
+      "version_id": "57d93e2c224d99ab621c2abb0b0a0cda3d7757371f30fcd6c582ad52a485c414",
+      "title": "斯く美しき造花",
+      "url": "https://piapro.jp/t/rFnn",
+      "source_filename": "斯く美しき造花_isekaijoucho_202610041903.txt",
+      "original_sha256": "fcc251d779d8957826ba8fae51ef276b0f7fd5fcbaa54b67ab28b14711201edf"
+    },
+    {
+      "version_id": "4d6b796d702994b36608e5148956789530f287bd1de2b34cca51cb39a3129341",
+      "title": "描き続けた君へ",
+      "url": "https://piapro.jp/t/mxZx",
+      "source_filename": "描き続けた君へ_isekaijoucho_202610041901.txt",
+      "original_sha256": "a91deb9c232f1ccf612192eb2380161e6a99a3ef5ac82a92165ddfe4fc709492"
+    },
+    {
+      "version_id": "fa2d227e62ca4adceae298f5bdd01a0cd45c020c2350d7a18bfcba586a0cf3ff",
+      "title": "刻印",
+      "url": "https://piapro.jp/t/mFFg",
+      "source_filename": "刻印_isekaijoucho_202610041902.txt",
+      "original_sha256": "4deba9606ecf6a80ff0b2ccc67870e92d65b9a6b021f3ad10e26141ccc6bdded"
+    },
+    {
+      "version_id": "b75710eff71bb241bf8884cabd17b2094889c8d3e63d272d6714d1dabcb607ee",
+      "title": "ヰ世界の宝石譚",
+      "url": "https://piapro.jp/t/EnDW",
+      "source_filename": "ヰ世界の宝石譚_isekaijoucho_202610041902.txt",
+      "original_sha256": "47533fd6a2b7a6bcf3b61574acbceefd59572cfbe1a69ce8aec92b17c44ea229"
+    },
+    {
+      "version_id": "dfe530ff3d5321b35a3d8828ba30b62ef520c16ab4b030698cb8fb7478731819",
+      "title": "ラピスのお人形",
+      "url": "https://piapro.jp/t/mk3w",
+      "source_filename": "ラピスのお人形_isekaijoucho_202610041901.txt",
+      "original_sha256": "e4ef74f583c2677554c343899e67df8fe44a99057dde6f652054ad2163682802"
+    },
+    {
+      "version_id": "2533ead65b83f6390fe8c418418dd16b73a783851c26aa077ace1eab905f36b5",
+      "title": "ラケナリアの夢",
+      "url": "https://piapro.jp/t/dWTd",
+      "source_filename": "ラケナリアの夢_isekaijoucho_202610041900.txt",
+      "original_sha256": "a0b8dab6f2243e9decd7a680c273788fe5937b2d383b341da6ad0b5853272819"
+    },
+    {
+      "version_id": "8d8c7fe844f023230b4226be93addfb74455292d74bd21a29427457bf26a0d33",
+      "title": "モシモノセカイ",
+      "url": "https://piapro.jp/t/lsLH",
+      "source_filename": "モシモノセカイ_isekaijoucho_202610041900.txt",
+      "original_sha256": "37a8ba6befb3ef244ac611a39b691a53ca41f7a6c215afc618e1da2bfd89d9a5"
+    },
+    {
+      "version_id": "1aefb60f328648caa80a14dbfa4f191756ea5bbde87bc902633bfda2399c4a29",
+      "title": "パンドラコール",
+      "url": "https://piapro.jp/t/aSt1",
+      "source_filename": "パンドラコール_isekaijoucho_202610041902.txt",
+      "original_sha256": "e9a5c968541400bcd892073e0abaf50b8dfaf15b5cac9c46fef68551b3bc0472"
+    },
+    {
+      "version_id": "7862e1cc0e1837f5b08077f7823a214113cb1cce9fb7714958bc3dcc3d59275b",
+      "title": "ハイドレンジア",
+      "url": "https://piapro.jp/t/uMip",
+      "source_filename": "ハイドレンジア_isekaijoucho_202610041903.txt",
+      "original_sha256": "f90428d88cbe7f5457ebe6a186baa43b460a1a5d1cd31dc181b6a961306d8793"
+    },
+    {
+      "version_id": "042ded6a23baf527a66868d365b766c849314f00b01817a5a985443344e007fa",
+      "title": "ディメンション",
+      "url": "https://piapro.jp/t/7WFN",
+      "source_filename": "ディメンション_isekaijoucho_202610041902.txt",
+      "original_sha256": "698fca77be8c10bc35e7249edc75e5541c837a6c47132e7670ebff9126a18d38"
+    },
+    {
+      "version_id": "2ab9d94aea6e3a0a414a48848deb37eb9e89940dca06821756c3d9ce7ce36d5b",
+      "title": "ジオラマドラマ",
+      "url": "https://piapro.jp/t/-mIL",
+      "source_filename": "ジオラマドラマ_isekaijoucho_202610041903.txt",
+      "original_sha256": "fdad9438adde44e11844cce5a62cbb9865b56016fedbbecc09a1c2c794f6fd77"
+    },
+    {
+      "version_id": "08000779675154043c02a1be54e6d2ef0985c23291688d40f6031958700c3b83",
+      "title": "シリウスの心臓",
+      "url": "https://piapro.jp/t/S1w7",
+      "source_filename": "シリウスの心臓_isekaijoucho_202610041902.txt",
+      "original_sha256": "52acd9ca379deedcce74b72124abacca9bd9fb3ce1de56f7c0312efb27176b2c"
+    },
+    {
+      "version_id": "454743673d330f0fbe68fb6c6e54f21de2aaf26c92bea781903b7f704308e951",
+      "title": "システムズコア",
+      "url": "https://piapro.jp/t/kR4Z",
+      "source_filename": "システムズコア_isekaijoucho_202610041901.txt",
+      "original_sha256": "59c557c2d6e9f08abe780975497f9ae21b07c0dbb84d2c39d6abd43410363b4c"
+    },
+    {
+      "version_id": "460192f164d22b9c374076ecedff70e07721301102f9b7b79aad811205676041",
+      "title": "キミ消失セカイ",
+      "url": "https://piapro.jp/t/04e1",
+      "source_filename": "キミ消失セカイ_isekaijoucho_202610041901.txt",
+      "original_sha256": "a691d00528d913367a3ff31c072b3d61dd91010a772968e2d37a697a44e4c687"
+    },
+    {
+      "version_id": "e2407ebadcd0ab7f84b9050c188f6dce4252964baef052325b5c6df47e9893fa",
+      "title": "アンビバレント",
+      "url": "https://piapro.jp/t/Yapr",
+      "source_filename": "アンビバレント_isekaijoucho_202610041901.txt",
+      "original_sha256": "dbebd108dabfc7e2b62eb1c8acf02d6009fee08787840fc497cefd07dd8f9c9e"
+    },
+    {
+      "version_id": "a8468cb60b3b903e9efb99d921a413e20c9c392fa4bb9c71a11df8fb48e10ffd",
+      "title": "みらいのかたち",
+      "url": "https://piapro.jp/t/XwRC",
+      "source_filename": "みらいのかたち_isekaijoucho_202610041900.txt",
+      "original_sha256": "c766b21cb3c4db26ecbe050902a2347d6d46b719dabc5df67f1bbbf8f2b9ccc9"
+    },
+    {
+      "version_id": "57684788ce147a9e476cffedd483c9b736270ab2899be662a57f972a1ae26ca4",
+      "title": "まぼろしの行方",
+      "url": "https://piapro.jp/t/pdHW",
+      "source_filename": "まぼろしの行方_isekaijoucho_202610041900.txt",
+      "original_sha256": "a7145608ac061a59f08f051ef8cfa9e3cb278d1a6bf5195305e35a0deec3e5d5"
+    },
+    {
+      "version_id": "657163a2fba12d921e43ccd0a1db83ef3447e2e4e4b876ce27f80f7fbb430666",
+      "title": "とめどなき白情",
+      "url": "https://piapro.jp/t/oaHL",
+      "source_filename": "とめどなき白情_isekaijoucho_202610041903.txt",
+      "original_sha256": "e80738c548c9865ffc0c496bb10d35576e8b564eae2d0ccbf65746d240d7ad9d"
+    },
+    {
+      "version_id": "2c1d5aaeb171736b72c046dcd69beea9763ca952dbfabeabaadbe1b5d41c93a9",
+      "title": "そして白に還る",
+      "url": "https://piapro.jp/t/yJ2e",
+      "source_filename": "そして白に還る_isekaijoucho_202610041901.txt",
+      "original_sha256": "b1b9379393c612356e18f4b414f1eb0d8d9f5840daf8ad75c60fef00c44e6ba9"
+    },
+    {
+      "version_id": "792dc9b6fcbd167e56cd2c878e9da621525899fc730354b9b8bb58da616bf4d2",
+      "title": "かたちなきもの",
+      "url": "https://piapro.jp/t/G8D0",
+      "source_filename": "かたちなきもの_isekaijoucho_202610041901.txt",
+      "original_sha256": "0a5b3e0708796deac1650f3621ae2e4f130270d34574d289b53d940aadc7ed24"
+    },
+    {
+      "version_id": "4a55181f9d1b6f5405f16dadea54af90920a0e9f446598e9623de0a61864de3a",
+      "title": "いろはに咲きて",
+      "url": "https://piapro.jp/t/q3mE",
+      "source_filename": "いろはに咲きて_isekaijoucho_202610041903.txt",
+      "original_sha256": "4eae04d897a548e4359a32e41718806c51182ebedc106662082c827f121ab30e"
+    },
+    {
+      "version_id": "3ef416b7c94a7f5d098ca7178478827e86cd590ef48750d565f7ef1497f67af0",
+      "title": "LOVEぃ",
+      "url": "https://piapro.jp/t/eIzE",
+      "source_filename": "LOVEぃ_isekaijoucho_202610041900.txt",
+      "original_sha256": "8cdc93ffc25a1c98cffee56aa760b985958c321d5bcaf51e31af430488e1cf16"
+    },
+    {
+      "version_id": "7d6f862e2e0b19a038ed4effa38b1b3f94607d762fba12c019a93414d7396df5",
+      "title": "FARAWAY",
+      "url": "https://piapro.jp/t/7zgH",
+      "source_filename": "FARAWAY_isekaijoucho_202610041900.txt",
+      "original_sha256": "98b48b79505d61002deaf9a2ee6f4e1b8d36ea7d2f858e98fd0f4254882007b2"
+    },
+    {
+      "version_id": "357430241e269e4a5800d615853868527519dc7c68742f73c13247799f05cb97",
+      "title": "ETERNAL",
+      "url": "https://piapro.jp/t/YFZq",
+      "source_filename": "ETERNAL_isekaijoucho_202610041900.txt",
+      "original_sha256": "66dd22b530b57aec320b06b610dce387878a564db6b3e50568bbf5018c231531"
+    },
+    {
+      "version_id": "3441559753f603abd3fa78b092c29bca057bfbfe4051cc66ceab899fd2ae2725",
+      "title": "BREATHE",
+      "url": "https://piapro.jp/t/bmeD",
+      "source_filename": "BREATHE_isekaijoucho_202610041900.txt",
+      "original_sha256": "7f2b96e15b656cbc36a485cef6937799b788f1f33cfd7305ba0d33c2c747a17e"
+    },
+    {
+      "version_id": "0aca5b07b18d0fb82c95f0a0cf67e91a9832206599cc270aa5f5dea366a38918",
+      "title": "ARCADIA",
+      "url": "https://piapro.jp/t/GAj2",
+      "source_filename": "ARCADIA_isekaijoucho_202610041902.txt",
+      "original_sha256": "8f33c490ae7d876f79f5d0c2530aa551bb283f2fda0f4dec6a6a75a91260b465"
+    },
+    {
+      "version_id": "53d685f770dd48e4860a0038640fbc4c2d32e4fa27f3189b648263ee1f7991eb",
+      "title": "ANGELIC",
+      "url": "https://piapro.jp/t/g8x9",
+      "source_filename": "ANGELIC_isekaijoucho_202610041901.txt",
+      "original_sha256": "37fb8512de791b85f5549e3feb3f137e71b09bff074de75e5e273134aae22157"
     }
-  ],
-  "created_at": "2026-10-04T10:12:20.799041+00:00"
+  ]
 }

@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# website: http://ogp.me/ns/website#">
+  <!-- ▼ Page Setttings ▼-->
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,shrink-to-fit=no">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="index,follow">
+  <meta name="googlebot" content="index,follow">
+  <meta name="google" content="nositelinkssearchbox">
+  <meta name="rating" content="general">
+  <meta name="theme-color" content="">
+  <!-- ▼ Title, Description, Keywords ▼-->
+  <title>DISCOGRAPHY｜KAMITSUBAKI STUDIO</title>
+  <meta name="description" content="「KAMITSUBAKI STUDIO」は、多種多様な次世代のクリエイター達と共にネットカルチャーの最先端を産み出す、YouTube発のクリエイティブレーベルであり、新時代のアーティストマネジメントです。">
+  <meta name="keywords" content="KAMITSUBAKISTUDIO,KAMITSUBAKI STUDIO,神椿,KAMITSUBAKI,神椿スタジオ,神椿レコード,KAMITSUBAKI RECORD,花譜,理芽,春猿火,ヰ世界情緒,幸祜,カンザキイオリ,Guiano,大沼パセリ,Misumi,DUSTCELL,EMA,teresa,CIEL,Virtual Witch Phenomenon,VWP,平田義久,廉,香椎モイミ,中絲悠,神椿市建設中,神椿市,アーティスト,ボカロP,イラスト,イラストレーター,物語,音楽,CREATOR,クリエイター,マネジメント,MANAGEMENT">
+  <!-- ▼ Canonical ▼-->
+  <link rel="canonical" href="https://kamitsubaki.jp/discography/?at=isekaijoucho">
+  <!-- ▼ Favicon ▼-->
+  <link rel="shortcut icon" href="/favicon.ico" type="image/vnd.microsoft.icon">
+  <link rel="apple-touch-icon" type="image/png" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/favicon/icon.png">
+  <!-- ▼ iPhone Title ▼-->
+  <meta name="apple-mobile-web-app-title" content="KAMITSUBAKI STUDIO">
+  <!-- ▼ Facebook OG Settings ▼-->
+  <meta property="og:site_name" content="KAMITSUBAKI STUDIO">
+  <meta property="og:title" content="DISCOGRAPHY｜KAMITSUBAKI STUDIO">
+  <meta property="og:description" content="「KAMITSUBAKI STUDIO」は、多種多様な次世代のクリエイター達と共にネットカルチャーの最先端を産み出す、YouTube発のクリエイティブレーベルであり、新時代のアーティストマネジメントです。">
+  <meta property="og:image" content="/assets/img/ogp.png">
+  <meta property="og:url" content="/discography/?at=isekaijoucho">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="ja_JP">
+  <!-- ▼ Twitter Card Settings ▼-->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@kamitsubaki_jp">
+  <meta name="twitter:creator" content="@kamitsubaki_jp">
+  <meta name="twitter:url" content="https://kamitsubaki.jp/discography/?at=isekaijoucho">
+  <meta name="twitter:title" content="DISCOGRAPHY｜KAMITSUBAKI STUDIO | KAMITSUBAKI STUDIO">
+  <meta name="twitter:description" content="「KAMITSUBAKI STUDIO」は、多種多様な次世代のクリエイター達と共にネットカルチャーの最先端を産み出す、YouTube発のクリエイティブレーベルであり、新時代のアーティストマネジメントです。">
+  <meta name="twitter:image" content="/assets/img/ogp.png">
+  <!-- ▼ CSS Load ▼-->
+  <link rel="dns-prefetch" href="//use.typekit.net">
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+  <script>
+  (function(d) {
+    var config = {
+      kitId: 'pyc5iqv',
+      scriptTimeout: 3000,
+      async: true
+    },
+    h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
+  })(document);
+  </script>
+    <link rel="stylesheet" href="/assets/css/main.css?1.0.8">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mixitup/3.3.1/mixitup.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/ua-parser-js/dist/ua-parser.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.4/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.4/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script type="module" src="/assets/js/main.min.js?1.0.8"></script>
+<meta name='robots' content='max-image-preview:large' />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+
+<link rel="https://api.w.org/" href="https://kamitsubaki.jp/wp-json/" /><style id="wp-custom-css">
+.grecaptcha-badge { visibility: hidden; }
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XG78GW1E2E"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XG78GW1E2E');
+</script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-WW7VCB5');</script>
+<!-- End Google Tag Manager -->
+</head>
+<body class="archive post-type-archive post-type-archive-discography wp-theme-kamitsubaki jp" data-bg="white">
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WW7VCB5"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<div id="wrapper">
+  <header>
+    <div class="site_logo alp"><a href="/">KAMITSUBAKI STUDIO</a></div>
+    <div id="menu">
+      <span class="top"><svg width="37" height="4" viewBox="0 0 37 4" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 2.51L0.826693 3.14H36.2351L30.9761 0L28.0976 2.51H0Z" fill="#FCFCFC"/></svg></span>
+      <span class="middle"><svg width="30" height="4" viewBox="0 0 30 4" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 2.51L0.836653 3.13H29.3227L24.0637 0L21.1853 2.51H0Z" fill="#FCFCFC"/></svg></span>
+      <span class="bottom"><svg width="37" height="4" viewBox="0 0 37 4" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 2.51L0.826693 3.14H36.2351L30.9761 0L28.0976 2.51H0Z" fill="#FCFCFC"/></svg></span>
+    </div>
+  </header>
+
+  <div id="menu_area">
+    <nav>
+    <ul class="list">
+      <li><a href="/" class="alp"><span class="text">TOP</span></a></li>
+      <li><a href="/news/" class="alp"><span class="text">NEWS</span></a></li>
+      <li><a href="/what_we_are/" class="alp"><span class="text">WHAT WE ARE</span></a></li>
+      <li><a href="/event/" class="alp"><span class="text">LIVE/EVENT</span></a></li>
+      <li><a href="/artist/" class="alp"><span class="text">ARTISTS＆PROJECTS</span></a></li>
+      <li><a href="/discography/" class="alp"><span class="text">DISCOGRAPHY</span></a></li>
+      <li><a href="https://findmestore.thinkr.jp/" target="_blank" class="alp"><span class="text">OFFICIAL STORE</span> <span class="ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.975 10.65C0.69125 10.65 0.457812 10.5584 0.274687 10.3753C0.0915624 10.1922 0 9.95875 0 9.675V0.975C0 0.69125 0.0915624 0.457813 0.274687 0.274688C0.457812 0.091563 0.69125 0 0.975 0H4.575V0.375H0.975C0.825 0.375 0.6875 0.4375 0.5625 0.5625C0.4375 0.6875 0.375 0.825 0.375 0.975V9.675C0.375 9.825 0.4375 9.9625 0.5625 10.0875C0.6875 10.2125 0.825 10.275 0.975 10.275H9.675C9.825 10.275 9.9625 10.2125 10.0875 10.0875C10.2125 9.9625 10.275 9.825 10.275 9.675V6.075H10.65V9.675C10.65 9.95875 10.5584 10.1922 10.3753 10.3753C10.1922 10.5584 9.95875 10.65 9.675 10.65H0.975ZM3.61875 7.3125L3.3375 7.03125L9.99375 0.375H7.125V0H10.65V3.525H10.275V0.65625L3.61875 7.3125Z" fill="#020202"/></svg></span></a></li>
+      <li><a href="https://thinkr.jp/contact/" target="_blank" class="alp"><span class="text">CONTACT</span> <span class="ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.975 10.65C0.69125 10.65 0.457812 10.5584 0.274687 10.3753C0.0915624 10.1922 0 9.95875 0 9.675V0.975C0 0.69125 0.0915624 0.457813 0.274687 0.274688C0.457812 0.091563 0.69125 0 0.975 0H4.575V0.375H0.975C0.825 0.375 0.6875 0.4375 0.5625 0.5625C0.4375 0.6875 0.375 0.825 0.375 0.975V9.675C0.375 9.825 0.4375 9.9625 0.5625 10.0875C0.6875 10.2125 0.825 10.275 0.975 10.275H9.675C9.825 10.275 9.9625 10.2125 10.0875 10.0875C10.2125 9.9625 10.275 9.825 10.275 9.675V6.075H10.65V9.675C10.65 9.95875 10.5584 10.1922 10.3753 10.3753C10.1922 10.5584 9.95875 10.65 9.675 10.65H0.975ZM3.61875 7.3125L3.3375 7.03125L9.99375 0.375H7.125V0H10.65V3.525H10.275V0.65625L3.61875 7.3125Z" fill="#020202"/></svg></span></a></li>
+      <li><a href="/official_accounts/" class="alp"><span class="text">OFFICIAL ACCOUNTS</span></a></li>
+      <li><a href="/guidelines/" class="alp"><span class="text">GUIDELINES</span></a></li>
+    </ul>
+    </nav>
+  </div><main class="discography article">
+  <div class="content_inner">
+    <h2 class="content_title alp">DISCOGRAPHY</h2>
+
+    <div class="header_select">
+      <div class="filter_group js_open opened">
+        <div class="filter_group_ttl js_open_btn">
+          <span class="text alp">ARTISTS</span>
+          <span class="ico">
+            <span class="bar"></span>
+            <span class="bar"></span>
+          </span>
+        </div>
+        <div class="filter_group_btns artist js_open_target">
+          <div class="filter_group_btns_inner">
+            <button type="button"
+                    class="filter_btn"
+                    data-artist-slug="">
+              ALL
+            </button>
+                                          <button type="button"
+                        class="filter_btn"
+                        data-artist-slug="kaf">
+                  #花譜                </button>
+                              <button type="button"
+                        class="filter_btn"
+                        data-artist-slug="rim">
+                  #理芽                </button>
+                              <button type="button"
+                        class="filter_btn"
+                        data-artist-slug="harusaruhi">
+                  #春猿火                </button>
+                              <button type="button"
+                        class="filter_btn is-active"
+                        data-artist-slug="isekaijoucho">
+                  #ヰ世界情緒                </button>
+                              <button type="button"
+                        class="filter_btn"
+                        data-artist-slug="koko">
+                  #幸祜                </button>
+                              <button type="button"
+                        class="filter_btn"
+                        data-artist-slug="v-w-p">
+                  #V.W.P -Virtual Witch Phenomenon-                </button>
+                              <button type="button"
+                        class="filter_btn"
+                        data-artist-slug="ciel">
+                  #CIEL                </button>
+                              <button type="button"
+                        class="filter_btn"
+                        data-artist-slug="asu">
+                  #明透                </button>
+                              <button type="button"
+                        class="filter_btn"
+                        data-artist-slug="bema">
+                  #琶舞                </button>
+                              <button type="button"
+                        class="filter_btn"
+                        data-artist-slug="sinseiki">
+                  #心世紀                </button>
+                              <button type="button"
+                        class="filter_btn"
+                        data-artist-slug="tsumitobatsu">
+                  #罪十罰                </button>
+                              <button type="button"
+                        class="filter_btn"
+                        data-artist-slug="valis">
+                  #VALIS                </button>
+                                    </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="discography_area" class="content_list_area">
+            <ul class="list discography_list">
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/11625/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/07/shinkainoflame_jkt_HP-600x600.jpg" alt="深海のフレイム" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">深海のフレイム</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2026.7.22 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/11208/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/06/e61853b28e75fe534d9becba57c0416d-600x600.png" alt="永久に枯れぬ花" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">永久に枯れぬ花</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2026.5.2 Sat</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/11207/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/06/FARAWAY_HP-600x600.png" alt="FARAWAY" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">FARAWAY</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2026.4.22 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/11204/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/06/virtualties_themesongs_jkt-1-1-600x600.jpg" alt="Virtual Ties 〜ヰ世界情緒夢想曲〜 Theme Songs" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">Virtual Ties 〜ヰ世界情緒夢想曲〜 Theme Songs</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[E.P.]</span>
+                                    <span class="release_date alp">2026.3.19 Thu</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/10122/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/01/50d7a57e9a4e72265c6ca923a242d865-600x600.jpeg" alt="幻視録" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">幻視録</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[E.P.]</span>
+                                    <span class="release_date alp">2026.2.25 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/10118/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/01/jkt_maboroshi-600x600.jpg" alt="まぼろしの行方" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">まぼろしの行方</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2026.1.11 Sun</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/10114/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/01/d0c5b7f1eb7dab6943fa3960853a8f6e-600x600.png" alt="ラケナリアの夢" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">ラケナリアの夢</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2026.1.4 Sun</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/harusaruhi/9645/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2025/12/LOVi_jkt_1201.png" alt="LOVEぃ" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">LOVEぃ</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">春猿火</span>
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Single]</span>
+                                    <span class="release_date alp">2025.12.24 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/10458/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2026/03/be48c8eb4c69d42b2dcd4566a0de5d16-600x600.png" alt="CANDY LIVE 3" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">CANDY LIVE 3</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Cover Live Album]</span>
+                                    <span class="release_date alp">2025.12.10 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/8863/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2025/10/C03_ISJ_df0000_0000006.png" alt="BREATHE(Rearranged ver.)" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">BREATHE(Rearranged ver.)</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                            <span class="artists_name">春猿火</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2025.9.3 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/8045/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2025/07/831d06ec67cfb77cfecfc3ac471884c2-600x600.jpg" alt="BREATHE" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">BREATHE</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2025.7.23 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/8042/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2025/07/3906cd0751b761b9ca28c76f350b6234-600x600.jpg" alt="ETERNAL" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">ETERNAL</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2025.6.25 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/6543/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2025/03/5a5bed302a58b049400db9d8803e71ed-600x600.jpg" alt="みらいのかたち" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">みらいのかたち</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2025.3.26 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/5916/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2024/12/Isekaijoucho_ToTheEndlessSky_JKT-600x600.png" alt="果てなきソラへ" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">果てなきソラへ</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2024.12.19 Thu</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/5040/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2024/11/Jacket-_-A-600x600.png" alt="アンビバレント" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">アンビバレント</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2024.10.23 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/4292/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2024/09/Isekaijoucho_Nemuriyukumebuki_JKT-600x600.jpg" alt="眠りゆく芽吹き" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">眠りゆく芽吹き</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2024.9.11 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/4197/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2024/08/ff4e9f6996f254432a51fb9004642233-600x600.jpg" alt="システムズコア" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">システムズコア</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2024.7.31 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/3472/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2024/01/988f84d2bdf7433970583b1fa8818ba6-600x600.jpg" alt="色彩β" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">色彩β</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[2nd Album]</span>
+                                    <span class="release_date alp">2024.3.27 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/3471/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2024/01/6a4b312422faf6e65f971a27c9a4b8c7-600x600.jpg" alt="色彩α" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">色彩α</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[2nd Album]</span>
+                                    <span class="release_date alp">2024.3.27 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/harusaruhi/2913/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2023/12/f217419503151880e95d4ee153255ca0-600x600.jpg" alt="CALL" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">CALL</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">春猿火</span>
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2023.12.13 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/2631/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2023/09/lp_-jacket_c1-600x600.jpg" alt="ラピスのお人形" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">ラピスのお人形</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Digital Single]</span>
+                                    <span class="release_date alp">2023.9.20 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/rim/2486/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2023/07/Futeki_jk_1000-600x600.jpg" alt="不的" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">不的</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">理芽</span>
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Single]</span>
+                                    <span class="release_date alp">2023.7.26 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/2428/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2023/07/181e196a79b97a05a591d17d8dfd2c9f-600x600.png" alt="キミ消失セカイ" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">キミ消失セカイ</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Single]</span>
+                                    <span class="release_date alp">2023.7.3 Mon</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/1905/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2023/03/jacket_C-600x600.png" alt="そして白に還る" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">そして白に還る</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Single]</span>
+                                    <span class="release_date alp">2023.3.31 Fri</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/1891/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2023/03/candy-live-2_配信H1_0206-600x600.jpg" alt="CANDY LIVE 2" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">CANDY LIVE 2</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Cover Live Album]</span>
+                                    <span class="release_date alp">2023.3.29 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/1750/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2022/12/jacket_A6_00004-600x600.png" alt="暮れなずむ約束" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">暮れなずむ約束</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Single]</span>
+                                    <span class="release_date alp">2022.12.7 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/rim/1729/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2022/11/singularitty-Live_BD_JK_1000-482x600.png" alt="理芽×ヰ世界情緒 TWO-MAN LIVE「Singularity Live」" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">理芽×ヰ世界情緒 TWO-MAN LIVE「Singularity Live」</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">理芽</span>
+                            <span class="artists_name">ヰ世界情緒</span>
+                            <span class="artists_name">CIEL</span>
+                          </span>
+            
+                        <span class="release_title alp">[Blu-ray]</span>
+                                    <span class="release_date alp">2022.11.23 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/1681/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2022/11/thumnail_Katachinakimono-2_v2-600x600.png" alt="かたちなきもの" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">かたちなきもの</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Single]</span>
+                                    <span class="release_date alp">2022.11.9 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/1540/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2022/08/thumb_pandoraD-600x600.jpg" alt="パンドラコール" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">パンドラコール</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Single]</span>
+                                    <span class="release_date alp">2022.8.17 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/1081/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2022/01/β_booklet_h1_light-600x600.jpg" alt="創生β" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">創生β</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[1st Album]</span>
+                                    <span class="release_date alp">2021.12.8 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/1036/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2022/01/α_booklet_h1_light-600x600.jpg" alt="創生α" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">創生α</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[1st Album]</span>
+                                    <span class="release_date alp">2021.12.8 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/382/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2021/06/candy-live_H1_0114_light-600x532.jpg" alt="CANDY LIVE" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">CANDY LIVE</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Cover Live Album]</span>
+                                    <span class="release_date alp">2021.3.31 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/373/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2021/06/いろはに咲きて_配信JKT_nohin_1000_light-600x600.jpg" alt="いろはに咲きて" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">いろはに咲きて</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Single]</span>
+                                    <span class="release_date alp">2020.12.30 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/372/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2021/06/ジオラマドラマ_納品_1000_light-600x600.jpg" alt="ジオラマドラマ" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">ジオラマドラマ</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Single]</span>
+                                    <span class="release_date alp">2020.12.30 Wed</span>
+                      </a></li>
+                            <li class=""><a href="https://kamitsubaki.jp/discography/isekaijoucho/346/">
+                        <span class="image">
+              <img loading="lazy" src="https://kamitsubaki.jp/wp-content/uploads/2021/06/物語のワルツ_納品_1000_light-600x600.jpg" alt="物語りのワルツ" width="325" height="325">
+            </span>
+                                    <h3 class="discography_title">物語りのワルツ</h3>
+            
+                        <span class="artists">
+                            <span class="artists_name">ヰ世界情緒</span>
+                          </span>
+            
+                        <span class="release_title alp">[Single]</span>
+                                    <span class="release_date alp">2020.12.30 Wed</span>
+                      </a></li>
+              </ul>
+                </section>
+  </div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const archiveUrl = "https:\/\/kamitsubaki.jp\/discography\/";
+  const categoryButtons = document.querySelectorAll('[data-artist-category]');
+  const artistButtons = document.querySelectorAll('[data-artist-slug]');
+  const currentArtistCategory = null;
+  const currentArtistSlug = "isekaijoucho";
+  const hasFiltersApplied = true;
+
+  function syncOpenState(openParent) {
+    const openTarget = openParent.querySelector('.js_open_target');
+    if (!openTarget) return;
+
+    openTarget.style.maxHeight = openParent.classList.contains('opened')
+      ? openTarget.scrollHeight + 'px'
+      : '0px';
+  }
+
+  if (hasFiltersApplied) {
+    document.querySelectorAll('.js_open').forEach(function (openParent) {
+      openParent.classList.add('opened');
+      syncOpenState(openParent);
+    });
+  }
+
+  function goTo(artistCategory, artistSlug) {
+    const url = new URL(archiveUrl, window.location.origin);
+
+    if (artistCategory) {
+      url.searchParams.set('artist_category', artistCategory);
+    }
+
+    if (artistSlug) {
+      url.searchParams.set('at', artistSlug);
+    }
+
+    window.location.href = url.toString();
+  }
+
+  categoryButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      goTo(this.dataset.artistCategory || '', currentArtistSlug || '');
+    });
+  });
+
+  artistButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      goTo(currentArtistCategory || '', this.dataset.artistSlug || '');
+    });
+  });
+});
+</script>
+<footer>
+  <div class="footer_bg"></div>
+  <div class="footer_inner">
+    <div class="kamitsubaki_logo">
+      <a href="/">
+        <img src="/assets/img/common/footer_logo_kamitsubaki.svg" alt="神椿スタジオ" width="118" height="129">
+      </a>
+    </div>
+
+    <nav class="main_nav">
+    <ul class="list">
+      <li><a href="/news/" class="alp"><span class="text">NEWS</span></a></li>
+      <li><a href="/what_we_are/" class="alp"><span class="text">WHAT WE ARE</span></a></li>
+      <li><a href="/event/" class="alp"><span class="text">LIVE/EVENT</span></a></li>
+      <li><a href="/artist/" class="alp"><span class="text">ARTISTS＆PROJECTS</span></a></li>
+      <li><a href="/discography/" class="alp"><span class="text">DISCOGRAPHY</span></a></li>
+      <li><a href="https://findmestore.thinkr.jp/" target="_blank" class="alp fill"><span class="text">OFFICIAL STORE</span> <span class="ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.975 10.65C0.69125 10.65 0.457812 10.5584 0.274687 10.3753C0.0915624 10.1922 0 9.95875 0 9.675V0.975C0 0.69125 0.0915624 0.457813 0.274687 0.274688C0.457812 0.091563 0.69125 0 0.975 0H4.575V0.375H0.975C0.825 0.375 0.6875 0.4375 0.5625 0.5625C0.4375 0.6875 0.375 0.825 0.375 0.975V9.675C0.375 9.825 0.4375 9.9625 0.5625 10.0875C0.6875 10.2125 0.825 10.275 0.975 10.275H9.675C9.825 10.275 9.9625 10.2125 10.0875 10.0875C10.2125 9.9625 10.275 9.825 10.275 9.675V6.075H10.65V9.675C10.65 9.95875 10.5584 10.1922 10.3753 10.3753C10.1922 10.5584 9.95875 10.65 9.675 10.65H0.975ZM3.61875 7.3125L3.3375 7.03125L9.99375 0.375H7.125V0H10.65V3.525H10.275V0.65625L3.61875 7.3125Z"/></svg></span></a></li>
+      <li><a href="https://thinkr.jp/contact/" target="_blank" class="alp fill"><span class="text">CONTACT</span> <span class="ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.975 10.65C0.69125 10.65 0.457812 10.5584 0.274687 10.3753C0.0915624 10.1922 0 9.95875 0 9.675V0.975C0 0.69125 0.0915624 0.457813 0.274687 0.274688C0.457812 0.091563 0.69125 0 0.975 0H4.575V0.375H0.975C0.825 0.375 0.6875 0.4375 0.5625 0.5625C0.4375 0.6875 0.375 0.825 0.375 0.975V9.675C0.375 9.825 0.4375 9.9625 0.5625 10.0875C0.6875 10.2125 0.825 10.275 0.975 10.275H9.675C9.825 10.275 9.9625 10.2125 10.0875 10.0875C10.2125 9.9625 10.275 9.825 10.275 9.675V6.075H10.65V9.675C10.65 9.95875 10.5584 10.1922 10.3753 10.3753C10.1922 10.5584 9.95875 10.65 9.675 10.65H0.975ZM3.61875 7.3125L3.3375 7.03125L9.99375 0.375H7.125V0H10.65V3.525H10.275V0.65625L3.61875 7.3125Z"/></svg></span></a></li>
+      <li><a href="/official_accounts/" class="alp"><span class="text">OFFICIAL ACCOUNTS</span></a></li>
+      <li><a href="/guidelines/" class="alp"><span class="text">GUIDELINES</span></a></li>
+    </ul>
+    </nav>
+
+    <nav class="sub_nav">
+      <ul class="list">
+        <li><a href="/privacy/" class="alp">PRIVACY POLICY</a></li>
+        <li><a href="https://thinkr.jp/" target="_blank" class="alp fill"><span class="text">THINKR</span> <span class="ico"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.975 10.65C0.69125 10.65 0.457812 10.5584 0.274687 10.3753C0.0915624 10.1922 0 9.95875 0 9.675V0.975C0 0.69125 0.0915624 0.457813 0.274687 0.274688C0.457812 0.091563 0.69125 0 0.975 0H4.575V0.375H0.975C0.825 0.375 0.6875 0.4375 0.5625 0.5625C0.4375 0.6875 0.375 0.825 0.375 0.975V9.675C0.375 9.825 0.4375 9.9625 0.5625 10.0875C0.6875 10.2125 0.825 10.275 0.975 10.275H9.675C9.825 10.275 9.9625 10.2125 10.0875 10.0875C10.2125 9.9625 10.275 9.825 10.275 9.675V6.075H10.65V9.675C10.65 9.95875 10.5584 10.1922 10.3753 10.3753C10.1922 10.5584 9.95875 10.65 9.675 10.65H0.975ZM3.61875 7.3125L3.3375 7.03125L9.99375 0.375H7.125V0H10.65V3.525H10.275V0.65625L3.61875 7.3125Z"/></svg></span></a></li>
+      </ul>
+    </nav>
+
+    <div class="copyright alp">&copy;2026 KAMITSUBAKI STUDIO</div>
+
+    <a href="#wrapper" class="totop">
+      <span class="text alp">TOP</span>
+      <span class="ico">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 1.28333V0H19.6167V1.28333H0ZM1.375 19.4333L0.458333 18.5167L9.80833 9.16667L19.1583 18.5167L18.2417 19.4333L9.80833 11L1.375 19.4333Z" fill="#FCFCFC"/></svg>
+      </span>
+    </a>
+  </div>
+</footer>
+</div>
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/kamitsubaki/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+</body>
+</html>
+
+<!-- Dynamic page generated in 1.042 seconds. -->
+<!-- Cached page generated by WP-Super-Cache on 2026-10-05 15:10:04 -->

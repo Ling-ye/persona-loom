@@ -1,26 +1,16 @@
-# Isekaijoucho
+# ヰ世界情緒 · Isekaijoucho
 
-ヰ世界情緒资料与 SFT 数据快照，数据库文件名为 **Isekaijoucho.sqlite**。
+最新数据构建：`5912ce003ed30d42b8056f1c`，更新日期：2026-10-05。
 
-| 路径 | 内容 |
-| --- | --- |
-| `Isekaijoucho.sqlite` | 一致性备份，保留文档、证据、任务、历次构建及审核记录 |
-| `raw/` | 数据库版本记录所引用的原文快照，保留相对路径与原始字节 |
-| `lyrics/incoming/` | 用户自行下载后提供的 38 份歌词 TXT 原件 |
-| `lyrics/library.json`、`lyrics/import.json` | 歌词行、来源、哈希及导入记录 |
-| [`songs/`](songs/) | 38 首完整歌词；`catalog.json` 内含 `full_text`、来源、原件路径及 SHA256 |
-| `evaluation/prompts.jsonl` | 50 条独立评估问题 |
-| `reviews/93162d94e197506450e99a19/` | 当前 200 条样本、审阅页面、审计和溯源文件 |
-| `snapshot.json` | 数据库统计、当前构建及逐文件 SHA256 清单 |
+- [数据库](Isekaijoucho.sqlite)：138 份文档、247 个版本、503 条历史及当前证据；schema 2。
+- [最新训练数据](exports/5912ce003ed30d42b8056f1c/)：200 条中文公开表达风格对话，训练 160、验证 20、测试 20，共 397 次 assistant 回复。
+- [来源与审核](exports/5912ce003ed30d42b8056f1c/provenance.json)、[覆盖报告](exports/5912ce003ed30d42b8056f1c/coverage.json)、[数据检查](exports/5912ce003ed30d42b8056f1c/validation.json)、[训练格式加载](exports/5912ce003ed30d42b8056f1c/llamafactory_validation.json)。
+- [38 首完整歌词](songs/catalog.json)：`full_text` 是歌词正文；原件保存在 `lyrics/incoming/`。
+- [历史 200 条唱词构建](reviews/93162d94e197506450e99a19/) 保留在库中，历史消息内容未重写。
+- [发布摘要](release.json)、[全文件校验清单](snapshot.json)。
 
-完整歌词可直接读取 [`songs/catalog.json`](songs/catalog.json) 的 `songs[].full_text`，也可从[歌曲目录](songs/README.md)逐首打开 TXT 原件。38 份原件均已与用户提供的文件逐字节核对，并与数据库中的歌词正文一致。
+当前默认配方模拟本人公开表达风格，不强制添加唱词；唱词行为可选用独立配方。样本是合成对话，自动审核通过不表示真人说过这些内容，`human_verified` 为 false。事实和歌词来源按组隔离；共享风格画像只来自训练资料，验证/测试用于检查新情境。
 
-当前数据集为训练 160、验证 20、测试 20，50 条多轮对话，共 250 次 assistant 回复。数据库中的 1,739 条样本记录包含历史构建及未接受记录，不能全部当作训练数据；当前使用的构建为 `93162d94e197506450e99a19`。机器审核通过不等于人工确认；新增 100 条尚未标记为人工确认，模型权重尚未训练。
+工具代码适用仓库 MIT 许可证；公开原文、歌词和第三方内容的权利及使用条件以原始来源为准。本项目与角色本人及所属机构无隶属关系。
 
-复用时应保持 `raw/` 与数据库的相对布局。恢复命令见[仓库说明](../../README.md)。备份保留历史来源元数据，其中可能出现原始本机路径；这些字段是追溯记录。重新生成前请修改工具配置中的 CLI、tokenizer 和验证环境路径。
-
-本快照不包含账号凭据、teacher 缓存、运行日志、CLI 二进制或模型权重，也不包含 Windows 下载来源附属文件（Zone.Identifier）。
-
-## 权利与来源
-
-第三方网页、访谈、字幕及歌词仍由原权利人享有权利；公开可访问或由用户提供不等于取得再许可。根目录 MIT 许可证不授予 `data/` 内第三方内容及其衍生样本的额外权利。原始 URL、作者/归属、时间、版本与内容哈希在数据库、歌词库和 provenance 文件中保留。生成对话是模型合成的角色扮演样本，不是角色本人的真实发言。
+继续处理前使用 `tool/scripts/restore_snapshot.py` 恢复到独立运行时工作目录。发布目录不会用作可写运行时；恢复脚本会先核对哈希和数据库完整性。

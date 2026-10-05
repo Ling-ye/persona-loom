@@ -79,6 +79,7 @@ class Generation(StrictModel):
     provider: str = "codex_cli"
     model: str = "gpt-6.1-sol"
     reasoning_effort: str = "xhigh"
+    evidence_reasoning_effort: str | None = None
     command: str | None = None
     target_samples: int = Field(default=1000, ge=1)
     batch_size: int = Field(default=10, ge=1, le=20)

@@ -160,10 +160,11 @@ generation:
   provider: codex_cli
   model: gpt-6.1-sol
   command: codex
-  reasoning_effort: xhigh
+  reasoning_effort: high
   target_samples: 200
   batch_size: 10
   parallel_batches: 1
   seed: 42
   max_tokens: 2048
   discovery_search: false
+  evidence_reasoning_effort: xhigh

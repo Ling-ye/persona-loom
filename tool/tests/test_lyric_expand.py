@@ -5,8 +5,14 @@ from pathlib import Path
 import pytest
 import yaml
 
-from persona_data.lyric_expand import (ExpansionCandidate, duplicate_errors, make_expansion_slots,
-                                      read_expansion_recipe, render_candidate, verify_approved)
+from persona_data.lyric_expand import (
+    ExpansionCandidate,
+    duplicate_errors,
+    make_expansion_slots,
+    read_expansion_recipe,
+    render_candidate,
+    verify_approved,
+)
 from persona_data.models import AdapterError
 
 RECIPE = Path(__file__).parents[1] / "configs/isekaijoucho-expand-v5.yaml"
@@ -93,6 +99,7 @@ def test_approved_validation_rejects_disabled_and_changed_sources():
 def test_compact_teacher_aliases_restore_full_lineage_without_mutating_plan():
     import json
     from types import SimpleNamespace
+
     from persona_data.lyric_expand import ExpansionBatch, compact_teacher_input, generate_expansion
     from persona_data.pilot import PilotReviews
     recipe, line, profile, slot, c = fixtures()

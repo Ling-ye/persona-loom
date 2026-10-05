@@ -1,0 +1,27 @@
+{
+  "schema_version": 2,
+  "build_id": "5912ce003ed30d42b8056f1c",
+  "counts": {
+    "train": 160,
+    "validation": 20,
+    "test": 20
+  },
+  "status": "completed",
+  "target": 200,
+  "files": {
+    "train.jsonl": "3b48f8c95f180c99e9a2dae08dc5415be6579c997a4084ec2b28c0c705f7196f",
+    "validation.jsonl": "2312506dac442d7d7a8588b5351970dd62455d9b7b46d7454c0f57e73926615f",
+    "test.jsonl": "f790aa04cbcf94505de88facdf119f7ef77ed1c391ab81195dd6cc512eebbc1f",
+    "dataset_info.json": "45e243617c5cd9db4684fa7bb83c2de93124e968a011247f67eba0367cbbaeb6",
+    "provenance.json": "3339ee12f5c1fe0deee6ab7d11f71cd5a1c4293fb51bfef9782889de6e2f41b4",
+    "coverage.json": "877bb88f86a155091ae2c237d49a3310f85e8b8beba6d82c58403b886fc84908"
+  },
+  "gaps": [],
+  "origins": {
+    "synthetic": 200
+  },
+  "human_verified": false,
+  "review_type": "machine",
+  "tokenizer_checked": true,
+  "exported_at": "2026-10-05T08:14:24.711298+00:00"
+}

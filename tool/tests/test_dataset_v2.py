@@ -364,6 +364,17 @@ def test_snapshot_is_derived_and_restorable(tmp_path):
     destination = tmp_path / "published"
     report = publish_snapshot(cfg, destination)
     assert report["files"] > 5
+    frozen_manifest = json.loads((destination / "snapshot.json").read_text())
+    assert not any(name.endswith(("-wal", "-shm")) for name in frozen_manifest["files"])
+    frozen_db = sqlite3.connect(destination / frozen_manifest["database"])
+    try:
+        assert frozen_db.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
+        assert frozen_db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        # Even an open read connection must not introduce untracked snapshot files.
+        assert not list(destination.glob("*.sqlite-wal"))
+        assert not list(destination.glob("*.sqlite-shm"))
+    finally:
+        frozen_db.close()
     for name, sha in json.loads((destination / "snapshot.json").read_text())["files"].items():
         assert digest((destination / name).read_bytes()) == sha
     spec = importlib.util.spec_from_file_location(
@@ -509,7 +520,7 @@ def test_archived_200_samples_export_without_mutating_snapshot(tmp_path):
     runtime = tmp_path / "runtime"
     module.restore(snapshot, runtime)
     store = Store(runtime)
-    bid = json.loads((snapshot / "snapshot.json").read_text())["current_build_id"]
+    bid = "93162d94e197506450e99a19"  # Frozen legacy build; the latest published build may change.
     build = store.build(bid)
     cfg = Config(
         character=Character(id="isekaijoucho", name="ヰ世界情緒"),
@@ -630,3 +641,36 @@ def test_existing_build_split_assignments_seed_migration(tmp_path):
     assert actual == historical
     assert store.build("frozen")["snapshot"]["splits"] == historical
     store.close()
+
+
+def test_generation_effort_change_reuses_frozen_evidence_stage(tmp_path, monkeypatch):
+    import persona_data.pipeline as pipeline
+
+    cfg = fixture_config(tmp_path)
+    cfg.generation.reasoning_effort = "high"
+    cfg.generation.evidence_reasoning_effort = "xhigh"
+    seed_corpus(cfg).close()
+    calls = []
+
+    class Backend(Teacher):
+        def __init__(self, generation, workspace):
+            super().__init__()
+            self.effort = generation.reasoning_effort
+
+        def generate(self, prompt, schema):
+            calls.append((schema.__name__, self.effort))
+            return super().generate(prompt, schema)
+
+    monkeypatch.setattr(pipeline, "CodexCLI", Backend)
+    recipe = recipe_file(tmp_path, target=3, organize_observed_dialogues=False)
+    first = build_dataset(cfg, recipe_path=recipe)
+    evidence_calls = sum(name == "EvidenceBatch" for name, _ in calls)
+    assert evidence_calls and all(effort == "xhigh" for name, effort in calls if name == "EvidenceBatch")
+    assert all(effort == "high" for name, effort in calls if name != "EvidenceBatch")
+    first_data = json.loads((Path(first["output"]) / "provenance.json").read_text())
+    cfg.generation.reasoning_effort = "medium"
+    second = build_dataset(cfg, recipe_path=recipe)
+    assert sum(name == "EvidenceBatch" for name, _ in calls) == evidence_calls
+    second_data = json.loads((Path(second["output"]) / "provenance.json").read_text())
+    assert first_data["snapshot"]["evidence_ids"] == second_data["snapshot"]["evidence_ids"]
+    assert first["build_id"] != second["build_id"]

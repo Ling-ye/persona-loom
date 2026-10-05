@@ -34,7 +34,7 @@ collect 支持 --channels web,mediawiki 和 --no-search；build 支持同样的�
 CLI 的渠道参数只能缩小已启用集合，不能偷偷开启配置中禁用的来源。
 
 模型使用 Codex CLI/ChatGPT 账号，计算发生在云端。当前用户实例已验证
-GPT-5.6-Sol/xhigh 配合 Codex CLI 0.160.0。旧 CLI 0.142.5 无法调用该模型。
+GPT-6.1-Sol 配合 Codex CLI 0.160.0：证据提取使用 xhigh，画像、对话和审核使用 high。
 配置可设置任意已经验证可用的模型；工具不会自动切换模型或使用付费 API。
 
 Windows/WSL 环境可调用已登录的 Windows codex.exe。本实例的隔离 CLI 位于
@@ -43,6 +43,11 @@ workspace/runtime；scripts/install_project_codex.py 下载固定官方版本并
 `tokenizer_path` 可选；配置后会检查模型模板对应的 token 长度。
 框架加载检查需另外配置 `validation_python`、`tokenizer_path` 和 `training_template`，
 只在显式执行 `validate --framework` 时运行，不会启动训练。
+
+可以设置 `generation.evidence_reasoning_effort` 单独固定资料提取的推理档位；
+画像、生成和自动审核使用 `reasoning_effort`。提取设置不变时，调整生成档位会复用已有证据，
+并为新画像和数据集形成新的构建。原文与完整追溯信息始终保留在数据库中；
+模型提示只携带判断所需的原文、上下文和引用，避免重复发送内部元数据。
 
 ## 渠道选择
 
@@ -148,7 +153,7 @@ persona-data snapshot --config configs/isekaijoucho-general.yaml --destination .
 快照命令从数据库派生歌曲目录、歌词正文、原件索引和哈希清单，复制原文及导出资产。
 拒绝覆盖已有目录；含 `snapshot.json` 的发布目录不能当作运行时工作区打开。
 恢复脚本先校验清单和数据库，再复制到独立工作区。当前 `data/Isekaijoucho/` 的
-200 条数据不因工具升级而改变。
+历史 200 条唱词数据保持原样；最新公开表达风格数据另存于 exports，当前构建见快照清单。
 
 ## 历史正文审阅试样
 
@@ -196,10 +201,11 @@ python scripts/audit_lyric_pilot.py --config configs/isekaijoucho-v4.yaml
 `evaluate_lyric_model.py` 在本地合并后的模型上运行，不注入唱歌提示、不检索歌词、不补全输出。以生成结果运行 `persona-data lyrics score --config ... --responses ... --prompts ...`，报告唱词率与原文匹配率；语境质量仍需人工评估。
 
 
-## 当前 200 条唱词快照
+## 当前数据与历史唱词快照
 
-仓库 `data/Isekaijoucho/` 保存当前数据库和 200 条数据集。先按根目录 README 恢复快照，
-再运行 `persona-data status --config configs/isekaijoucho-v5.yaml`。
+仓库 `data/Isekaijoucho/` 保存最新数据库和公开表达风格数据集，当前构建为 `5912ce003ed30d42b8056f1c`，
+共 200 条对话（160/20/20），没有待补样本。先按根目录 README 恢复快照，
+再运行 `persona-data status --config configs/isekaijoucho-general.yaml`。
 `configs/isekaijoucho-expand-v5.yaml` 是从已确认 100 条扩展至 200 条的配方，
 不会继续扩大至 1,000 条。前述 v3/v4 命令属于历史阶段。
 

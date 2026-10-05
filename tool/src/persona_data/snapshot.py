@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 import sqlite3
 import tempfile
+from contextlib import closing
 from pathlib import Path
 
 from .lyrics import make_library
@@ -30,8 +31,11 @@ def publish_snapshot(config, destination):
             root = Path(temporary) / "content"
             root.mkdir()
             database_name = config.character.id + ".sqlite"
-            with sqlite3.connect(root / database_name) as target:
+            with closing(sqlite3.connect(root / database_name)) as target:
                 store.db.backup(target)
+                # Frozen publications must not depend on writable WAL/SHM sidecars.
+                if target.execute("PRAGMA journal_mode=DELETE").fetchone()[0] != "delete":
+                    raise ValueError("Snapshot could not switch to a self-contained journal mode")
                 if target.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                     raise ValueError("Snapshot database integrity failure")
                 if target.execute("PRAGMA foreign_key_check").fetchall():
