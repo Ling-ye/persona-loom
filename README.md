@@ -45,20 +45,26 @@ persona-data validate BUILD_ID --config configs/person-demo.yaml
 
 ## 当前数据
 
-更新日期：2026-10-05，最新构建 `5912ce003ed30d42b8056f1c`。
+更新日期：2026-10-05，最新构建 `143bfe8953a06f927a882fbf`。
 
-[最新数据集](data/Isekaijoucho/exports/5912ce003ed30d42b8056f1c/)包含 200 条中文公开表达风格对话：
+[最新数据集](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/)为 200 条角色与文字唱歌对话：
 训练 160、验证 20、测试 20，共 397 次 assistant 回复。
-默认配方不强制添加唱词；[38 首完整歌词](data/Isekaijoucho/songs/catalog.json)及历史唱词数据集继续保留。
+每回合正文以“ヰヰ”自称、呈现有公开依据的角色特征，结尾附 `♪` 与一行真实日语歌词；三项覆盖率均为 100%。
 
 - [数据库与发布摘要](data/Isekaijoucho/README.md)：138 份文档、247 个版本、503 条历史及当前证据。
-- [新数据审阅页](data/Isekaijoucho/exports/5912ce003ed30d42b8056f1c/review.html)：下载后在本地浏览器打开。
-- [来源和机器审核](data/Isekaijoucho/exports/5912ce003ed30d42b8056f1c/provenance.json)、[覆盖报告](data/Isekaijoucho/exports/5912ce003ed30d42b8056f1c/coverage.json)。
-- [数据检查](data/Isekaijoucho/exports/5912ce003ed30d42b8056f1c/validation.json)、[LLaMA-Factory 加载检查](data/Isekaijoucho/exports/5912ce003ed30d42b8056f1c/llamafactory_validation.json)。
-- [历史 200 条唱词数据](data/Isekaijoucho/reviews/93162d94e197506450e99a19/)：消息内容及此前确认记录保持原样。
+- [全部对话审阅页](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/review.html)、[6 条实际测试样例](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/test_examples.md)。
+- [逐首覆盖、特征频次与唱词复用](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/behavior_report.json)、[来源和逐回合审核](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/provenance.json)。
+- [数据检查](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/validation.json)、[LLaMA-Factory 加载检查](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/llamafactory_validation.json)：实际 tokenizer 最大 827 tokens，低于 2048 上限。
+- [训练后评测提示](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/evaluation_prompts.jsonl)、[建议推理 system](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/inference_system.txt)。
+- [38 首完整歌词](data/Isekaijoucho/songs/catalog.json)及原件继续保留，全部曲目已有唱词进入训练文本。
+- 历史 [普通风格数据](data/Isekaijoucho/exports/5912ce003ed30d42b8056f1c/) 和 [200 条唱词数据](data/Isekaijoucho/reviews/93162d94e197506450e99a19/) 保持原样。
 
-最新数据通过来源引用、分组隔离、去重、目标语言、实际 tokenizer 长度和训练框架加载检查，
-没有待补样本。新样本的 `human_verified` 为 false；自动审核不表示这些话由本人说过，也不能证明模型已学会人物风格。
+本实例使用 [专用配方](tool/configs/isekaijoucho-persona-singing.recipe.yaml)；通用配方保持默认可选行为。
+昵称是用户指定的角色规则；特征池只来自训练分区的本人原话。歌词明确共享，事实和风格证据保持原有分区约束。
+验证、测试使用训练出现过的唱词和接唱组合，评估新的对话情境；不能用于声称未见歌曲泛化或完整歌词记忆。
+
+新数据没有待补样本，`human_verified` 为 false；机器审核不能证明合成内容由本人说过。
+本次已完成数据库与文本数据集更新，尚未训练模型权重；实际行为保持率须在训练后另测。
 
 ## 恢复数据库
 

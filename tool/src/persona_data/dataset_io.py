@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 from collections import Counter
 from pathlib import Path
@@ -10,7 +11,10 @@ from typing import Literal
 from pydantic import Field
 
 from .models import AdapterError, StrictModel, digest, now
+from .persona_policy import PersonaAnnotation, persona_errors, review_errors
 from .quality import as_messages, atomic_json
+from .recipe import Recipe
+from .singing import behavior_report, quota, singing_errors, training_material
 
 
 class DatasetMessage(StrictModel):
@@ -34,6 +38,8 @@ class DatasetRecord(StrictModel):
     source_language: str | None = None
     output_language: str | None = None
     legacy_references: dict[str, list[str]] = Field(default_factory=dict)
+    persona_annotations: list[PersonaAnnotation] = Field(default_factory=list)
+    singing_task: dict = Field(default_factory=dict)
 
 
 def normalize_record(row, build, character, evidence):
@@ -76,6 +82,8 @@ def normalize_record(row, build, character, evidence):
         resources=candidate.get("resources", candidate.get("lyrics", [])),
         review=row["review"],
         token_count=row["token_count"] or None,
+        persona_annotations=candidate.get("persona_annotations", []),
+        singing_task=candidate.get("singing_task", {}),
     ).model_dump()
 
 
@@ -140,6 +148,12 @@ def validate_export(directory, character_id=None, build_id=None):
     profile_ids = set(
         snapshot.get("profile_evidence_ids", (provenance.get("profile") or {}).get("evidence_ids", []))
     )
+    enhanced = snapshot.get("policy_version") == "persona-singing-v1"
+    recipe = Recipe.model_validate(snapshot["recipe"]) if enhanced else Recipe()
+    markers = (provenance.get("profile") or {}).get("persona_markers", [])
+    lyric_bank = {line["id"]: line for line in (snapshot.get("lyric_library") or {}).get("lines", [])}
+    training_rows = [{"split": r["split"], "candidate": r} for r in records]
+    seen, seen_pairs = training_material(training_rows)
     for record in records:
         for field, kind in (("fact_evidence_ids", "facts"), ("style_evidence_ids", "style")):
             for eid in record[field]:
@@ -150,7 +164,11 @@ def validate_export(directory, character_id=None, build_id=None):
                 if fact_splits.get(item["version_id"]) != allowed_split:
                     raise ValueError("Cross-split evidence")
         for resource in record["resources"]:
-            if resource.get("split") != record["split"]:
+            shared = (enhanced and recipe.lyrics.split_policy == "shared"
+                      and resource.get("kind") == "lyrics" and resource.get("scope") == "shared"
+                      and resource.get("id") in lyric_bank
+                      and resource.get("version_id") in snapshot.get("lyric_versions", []))
+            if not shared and resource.get("split") != record["split"]:
                 raise ValueError("Cross-split resource")
             suffix = snapshot.get("recipe", {}).get("lyrics", {}).get("suffix", "\n♪ ")
             index = resource.get("message_index")
@@ -162,8 +180,55 @@ def validate_export(directory, character_id=None, build_id=None):
                     or not record["messages"][index]["content"].endswith(suffix + resource["text"])
                 ):
                     raise ValueError("Resource text differs from dialogue")
+        if enhanced:
+            body = [dict(m) for m in record["messages"][1:]]
+            for resource in record["resources"]:
+                if resource.get("kind") == "lyrics":
+                    index = resource["message_index"] - 1
+                    suffix = recipe.lyrics.suffix + resource["text"]
+                    if 0 <= index < len(body) and body[index]["content"].endswith(suffix):
+                        body[index]["content"] = body[index]["content"][:-len(suffix)]
+            errors = persona_errors(body, record["persona_annotations"], markers, recipe.persona,
+                                    record["style_evidence_ids"])
+            errors += singing_errors(record["messages"], record["resources"], record["singing_task"],
+                                     lyric_bank, recipe.lyrics, record["split"])
+            errors += review_errors(record["review"], len(body) // 2, recipe.persona.enabled)
+            if recipe.persona.enabled and (
+                not record["review"].get("accepted")
+                or min(record["review"].get(k, 0) for k in ("grounding", "naturalness", "style")) < 4
+                or record["review"].get("reasons")
+            ):
+                errors.append("persona_review_not_accepted")
+            if record["split"] != "train" and recipe.lyrics.split_policy == "shared":
+                if (any(r["id"] not in seen for r in record["resources"])
+                        or any((p["prompt_line"]["id"], p["answer_line_id"]) not in seen_pairs
+                               for p in record["singing_task"].get("continuations", []))):
+                    errors.append("unseen_evaluation_lyric")
+            if errors:
+                raise ValueError(f"Persona/singing policy failed: {record['sample_id']}: {sorted(set(errors))}")
+    report = behavior_report(records, recipe, markers) if enhanced else None
+    if enhanced:
+        if recipe.lyrics.enabled and any(v > recipe.lyrics.max_line_uses
+                                         for v in report["lyric_text_uses"].values()):
+            raise ValueError("Lyric line usage exceeds recipe")
+        if manifest["status"] == "completed":
+            if sum(counts.values()) != recipe.target:
+                raise ValueError("Completed export target mismatch")
+            if recipe.lyrics.require_all_songs_in_train and (
+                set(report["training_song_uses"]) != set(snapshot["lyric_versions"])
+            ):
+                raise ValueError("Missing training song coverage")
+            if any(recipe.lyrics.task_weights.get(k, 0) for k in ("request_song", "continue_song")):
+                for split, count in counts.items():
+                    expected = {k: v for k, v in quota(recipe.lyrics.task_weights, count).items() if v}
+                    if report["tasks_by_split"][split] != expected:
+                        raise ValueError("Singing task quota mismatch")
+                    actual_topics = dict(Counter(r["topic"] for r in records if r["split"] == split))
+                    if actual_topics != {k: v for k, v in quota(recipe.topics, count).items() if v}:
+                        raise ValueError("Topic quota mismatch")
     return {
         "passed": True,
+        "behavior": report,
         "counts": counts,
         "review_type": "automatic_data_checks",
         "human_verified": False,
@@ -219,7 +284,10 @@ def export_dataset(config, store, build_id):
         if item.get("offset") is not None and doc["text"][item["offset"] : item["end"]] != item["quote"]:
             raise AdapterError("invalid_evidence", "Evidence offsets do not match the original document")
     for record in records:
-        for resource in record["resources"]:
+        source_lines = list(record["resources"]) + [
+            p["prompt_line"] for p in record["singing_task"].get("continuations", [])
+        ]
+        for resource in source_lines:
             doc = versions.get(resource.get("version_id"))
             if not doc or resource.get("text") not in doc["text"]:
                 raise AdapterError("invalid_resource", "Resource text does not match the original document")
@@ -261,12 +329,61 @@ def export_dataset(config, store, build_id):
             "schema_version": 2,
             "build_id": build_id,
             "snapshot": snapshot,
+            "user_defined_persona": {
+                "origin": "user_defined",
+                "self_reference": snapshot.get("recipe", {}).get("persona", {}).get("self_reference"),
+                "enabled": snapshot.get("recipe", {}).get("persona", {}).get("enabled", False),
+            },
             "profile": build["profile"],
             "samples": records,
             "evidence": sorted(evidence.values(), key=lambda e: e["id"]),
         },
     )
-    atomic_json(root / "coverage.json", snapshot.get("coverage", {}))
+    enhanced = snapshot.get("policy_version") == "persona-singing-v1"
+    additional = []
+    coverage = dict(snapshot.get("coverage", {}))
+    if enhanced:
+        recipe = Recipe.model_validate(snapshot["recipe"])
+        markers = (build["profile"] or {}).get("persona_markers", [])
+        report = behavior_report(records, recipe, markers)
+        coverage["behavior"] = report
+        atomic_json(root / "behavior_report.json", report)
+        additional.append("behavior_report.json")
+        if records:
+            (root / "inference_system.txt").write_text(records[0]["messages"][0]["content"] + "\n",
+                                                     encoding="utf-8")
+            additional.append("inference_system.txt")
+        evaluations = [
+            {"id": r["sample_id"], "messages": r["messages"][:2],
+             "followup_user_messages": [m for m in r["messages"][3:] if m["role"] == "user"],
+             "checks": {"self_reference": recipe.persona.self_reference,
+                        "min_extra_markers": recipe.persona.min_extra_markers_per_reply,
+                        "lyric_required": recipe.lyrics.enabled,
+                        "singing_task": r["singing_task"]}}
+            for r in records if r["split"] == "test"
+        ]
+        (root / "evaluation_prompts.jsonl").write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in evaluations), encoding="utf-8")
+        additional.append("evaluation_prompts.jsonl")
+        cards = []
+        for r in records:
+            msgs = "".join("<p><b>" + html.escape(m["role"]) + "</b><br>"
+                           + html.escape(m["content"]).replace("\n", "<br>") + "</p>"
+                           for m in r["messages"][1:])
+            refs = html.escape(json.dumps(
+                {"persona": r["persona_annotations"], "lyrics": r["resources"],
+                 "review": r["review"]}, ensure_ascii=False, indent=2))
+            cards.append("<article><h2>" + html.escape(r["split"] + " · " + r["sample_id"])
+                         + "</h2>" + msgs + "<details><summary>来源与审核</summary><pre>"
+                         + refs + "</pre></details></article>")
+        (root / "review.html").write_text(
+            '<!doctype html><html lang="zh"><meta charset="utf-8"><title>角色与唱词审核</title>'
+            '<style>body{max-width:1000px;margin:32px auto;font-family:system-ui;padding:0 20px}'
+            'article{border-bottom:1px solid #ddd;padding:20px 0}pre{white-space:pre-wrap}</style>'
+            '<h1>角色与唱词数据集</h1><p>合成对话 · 自动审核 · 共享歌词曲目</p>'
+            + "".join(cards) + "</html>", encoding="utf-8")
+        additional.append("review.html")
+    atomic_json(root / "coverage.json", coverage)
     files = {
         name: digest((root / name).read_bytes())
         for name in (
@@ -276,6 +393,7 @@ def export_dataset(config, store, build_id):
             "dataset_info.json",
             "provenance.json",
             "coverage.json",
+            *additional,
         )
     }
     framework_report = root / "llamafactory_validation.json"

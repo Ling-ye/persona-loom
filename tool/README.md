@@ -111,7 +111,7 @@ persona-data validate BUILD_ID --config configs/person-demo.yaml
 `rewritten`，全新情境标为 `synthetic`。自动审核会检查事实支持、说话人、时间、
 目标语言、上下文及风格依据；所有结果标记 `human_verified: false`。
 
-事实证据必须来自样本所属集合；歌词也按来源组隔离。共享风格画像来自训练集，
+事实证据必须来自样本所属集合；歌词默认也按来源组隔离，专用配方可显式共享歌词素材。共享风格画像来自训练集，
 允许应用于验证和测试情境，因此这些集合用于检查情境迁移，不能声称所有风格知识都未见过。
 JSONL 只包含标准 `messages`；证据 ID、画像、审核、资源原文和样本类别放在
 `provenance.json`。`manifest.json` 固定文件哈希、实际数量和缺口。
@@ -203,7 +203,7 @@ python scripts/audit_lyric_pilot.py --config configs/isekaijoucho-v4.yaml
 
 ## 当前数据与历史唱词快照
 
-仓库 `data/Isekaijoucho/` 保存最新数据库和公开表达风格数据集，当前构建为 `5912ce003ed30d42b8056f1c`，
+仓库 `data/Isekaijoucho/` 保存最新数据库和角色文字唱歌数据集，当前构建为 `143bfe8953a06f927a882fbf`，
 共 200 条对话（160/20/20），没有待补样本。先按根目录 README 恢复快照，
 再运行 `persona-data status --config configs/isekaijoucho-general.yaml`。
 `configs/isekaijoucho-expand-v5.yaml` 是从已确认 100 条扩展至 200 条的配方，
@@ -214,3 +214,22 @@ python scripts/audit_lyric_pilot.py --config configs/isekaijoucho-v4.yaml
 写入 `legacy_references` 和验证报告，不修改旧数据库记录。
 历史审计脚本还引用原本机的前一版工作区；快照可独立读取和校验，但不包含旧工作区整套副本、
 teacher 缓存、CLI 二进制、模型权重或账号凭据。
+
+
+## 角色辨识度与每回合文字唱歌
+
+`configs/isekaijoucho-persona-singing.recipe.yaml` 是异世界情绪强化配方：每个 assistant 回合在正文以「ヰヰ」自称，至少体现一种有公开证据的角色表达特征，最后以 `♪` 演唱一行原始日语歌词。正文最多混用一处简短日语口癖；歌名和结尾歌词不计入。昵称是用户指定的扮演规则，不用于修改原始发言的作者归属。
+
+```bash
+persona-data build --config configs/isekaijoucho-general.yaml --recipe configs/isekaijoucho-persona-singing.recipe.yaml
+```
+
+先恢复数据库，并设置当前账号可用的生成 CLI、实际 tokenizer 与验证 Python。200 条目标包括普通情境 140 条、点歌 40 条、接唱 20 条；分为训练 160、验证 20、测试 20。点歌限定指定歌曲，接唱必须使用同一原文中相邻的两行。所有回合都保留唱词行为。
+
+`persona` 可以配置是否启用、自称、每回合最低额外特征数、口癖语言。特征池只从训练分区本人公开表达提炼，每个特征保留原文、独立来源组及适用场景；单次表达不自动认定为常用口癖。样本的 `persona_annotations` 和独立审核逐回合检查实际表达，训练 JSONL 仍仅输出 `messages`。
+
+`lyrics.split_policy` 默认 `grouped`，保持旧配方的按歌曲隔离。新配方使用 `shared` 和 `require_all_songs_in_train: true`，让全部 38 首提供训练唱词，再用训练中出现过的唱词与接唱组合评估新的对话情境。共享范围仅限歌词；事实、公开发言和风格画像继续保持证据分区约束。完整曲目参与训练不表示每一行歌词都已进入训练文本，也不表示模型已背会完整曲目。
+
+导出包含 `behavior_report.json`、逐回合来源与审核、`review.html`、`evaluation_prompts.jsonl` 和 `inference_system.txt`。训练完成后使用同一角色规则测试普通聊天、点歌与接唱。数据验收包含全回合覆盖、逐首训练覆盖、使用次数、去重、tokenizer 长度和训练框架加载；未达标的数据不会替换最新发布快照。
+
+质量未达标后重新运行同一构建，会追加新的生成尝试，保留已通过样本与失败审核历史；缓存键仍包含具体尝试和提示。评测文件只携带 system、用户问题与用户追问，参考 assistant 答案保留在测试集。

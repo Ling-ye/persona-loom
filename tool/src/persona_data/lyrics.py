@@ -114,7 +114,7 @@ def import_lyrics(config, directory, catalog_path=None, source_id="user_lyrics")
         store.close()
 
 
-def make_library(config, store):
+def make_library(config, store, split_policy="grouped"):
     documents = [d for d in store.selected_documents(config, lyric_sources(config))
                  if d["document"]["metadata"].get("content_type") == "lyrics"]
     if len(documents) < 3:
@@ -136,9 +136,9 @@ def make_library(config, store):
     for line in lines:
         text_splits[line["text_key"]].add(line["split"])
     # Even short identical refrains from different songs cannot cross the split boundary.
-    rejected = {key for key, values in text_splits.items() if len(values) > 1}
+    rejected = {key for key, values in text_splits.items() if len(values) > 1} if split_policy == "grouped" else set()
     lines = [line for line in lines if line["text_key"] not in rejected]
-    return {"character": config.character.id, "songs": songs, "lines": lines, "splits": splits,
+    return {"character": config.character.id, "split_policy": split_policy, "songs": songs, "lines": lines, "splits": splits,
             "clusters": clusters, "cross_split_identical_lines_excluded": len(rejected),
             "line_counts": dict(Counter(line["split"] for line in lines))}
 

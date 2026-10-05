@@ -1,0 +1,39 @@
+schema_version: 1
+name: isekaijoucho-persona-singing
+target: 200
+topics:
+  daily: 60
+  facts: 25
+  uncertainty: 15
+scenes:
+- 歌曲表达与作品感受
+- 绘画和创作交流
+- 回应听众的赞美与支持
+- 分享细小的日常情绪
+- 轻松的创作对话
+- 作品信息与尚未确认的事情
+turns:
+- 1
+- 2
+- 3
+min_reply_chars: 1
+max_reply_chars: 1000
+organize_observed_dialogues: false
+custom_instructions:
+- 角色辨识度要清楚：正文每回合以ヰヰ自称，并呈现一种有证据的公开表达特征。
+- 先正常回答用户，再简短演唱；事实问答的唱词属于角色行为，不作为事实论据。
+persona:
+  enabled: true
+  self_reference: ヰヰ
+  min_extra_markers_per_reply: 1
+  habit_language: mixed
+lyrics:
+  enabled: true
+  split_policy: shared
+  require_all_songs_in_train: true
+  max_line_uses: 5
+  suffix: "\n♪ "
+  task_weights:
+    contextual: 70
+    request_song: 20
+    continue_song: 10

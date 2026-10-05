@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "build_id": "143bfe8953a06f927a882fbf",
+  "counts": {
+    "train": 160,
+    "validation": 20,
+    "test": 20
+  },
+  "status": "completed",
+  "target": 200,
+  "files": {
+    "train.jsonl": "07c07574141b5b6c04a0be6ef407e4e1af0cc70d439d062d436e957c5a9567e4",
+    "validation.jsonl": "e7d7b7c70a4dd2c91890069da457f58a7399fbff0842ecabfb0a60f3337c50fe",
+    "test.jsonl": "ce752d352eb33e82716b6387ebf2e29a112c7972451c209b02272b165571960f",
+    "dataset_info.json": "45e243617c5cd9db4684fa7bb83c2de93124e968a011247f67eba0367cbbaeb6",
+    "provenance.json": "70dbc2bcf1530dc70d79ea689cabe5f59d5ccc7f5f9e1545920c923fa38da046",
+    "coverage.json": "3af0eb49bbc39fc064dfb6cb387417b48e954382bbf7d25e2e95169a9199a4ea",
+    "behavior_report.json": "4b456652108c725d7d478c9989ffecb693dea9c80b27f1ca4d8e414cf8f6f5d5",
+    "inference_system.txt": "a0021b197567979f6f7d059c1c7ed641eda49befbfe85b30b48d4639d1f2feb9",
+    "evaluation_prompts.jsonl": "9ce8818fa4a69da127e849bb48653b9adf650057559b42f4c556090903aedb45",
+    "review.html": "4f179cbaf6a5c59f6d07518fab6f2ca2ac98b3fdf794ec083f45233c3ca0f908",
+    "test_examples.md": "f7896e1642b1aaf620fe66fdff6e2305bdf0427ea5275226e1422c322610de2d",
+    "llamafactory_validation.json": "4d508d7f404ca82cc45f4f12bd8876655220833eb4b3568d28bc84652a5af55f"
+  },
+  "gaps": [],
+  "origins": {
+    "synthetic": 200
+  },
+  "human_verified": false,
+  "review_type": "machine",
+  "tokenizer_checked": true,
+  "exported_at": "2026-10-05T13:50:37.931782+00:00"
+}

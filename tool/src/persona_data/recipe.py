@@ -9,10 +9,20 @@ from pydantic import Field, model_validator
 from .models import StrictModel
 
 
+class PersonaPolicy(StrictModel):
+    enabled: bool = False
+    self_reference: str = ""
+    min_extra_markers_per_reply: int = Field(default=1, ge=1)
+    habit_language: Literal["localized", "mixed"] = "localized"
+
+
 class LyricPolicy(StrictModel):
     enabled: bool = False
     max_line_uses: int = Field(default=5, ge=1)
     suffix: str = "\n♪ "
+    split_policy: Literal["grouped", "shared"] = "grouped"
+    require_all_songs_in_train: bool = False
+    task_weights: dict[str, int] = Field(default_factory=lambda: {"contextual": 100})
 
 
 class Recipe(StrictModel):
@@ -34,6 +44,7 @@ class Recipe(StrictModel):
     turns: list[int] = Field(default_factory=lambda: [1, 2, 3])
     custom_instructions: list[str] = Field(default_factory=list)
     lyrics: LyricPolicy = Field(default_factory=LyricPolicy)
+    persona: PersonaPolicy = Field(default_factory=PersonaPolicy)
     organize_observed_dialogues: bool = True
 
     @model_validator(mode="after")
@@ -51,6 +62,16 @@ class Recipe(StrictModel):
             raise ValueError("Invalid reply length range")
         if not self.lyrics.suffix.startswith("\n") or not self.lyrics.suffix.strip():
             raise ValueError("Lyric suffix must begin on a new line")
+        if self.persona.enabled and not self.persona.self_reference.strip():
+            raise ValueError("Enabled persona policy requires a self-reference")
+        weights = self.lyrics.task_weights
+        if (set(weights) - {"contextual", "request_song", "continue_song"}
+                or not sum(weights.values()) or any(v < 0 for v in weights.values())):
+            raise ValueError("Invalid singing task weights")
+        if not self.lyrics.enabled and any(weights.get(k, 0) for k in ("request_song", "continue_song")):
+            raise ValueError("Singing tasks require enabled lyrics")
+        if self.lyrics.require_all_songs_in_train and self.lyrics.split_policy != "shared":
+            raise ValueError("Complete training repertoire requires shared lyrics")
         return self
 
 

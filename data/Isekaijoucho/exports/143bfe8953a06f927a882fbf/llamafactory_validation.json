@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "splits": {
+    "train": {
+      "count": 160,
+      "max_tokens": 809
+    },
+    "validation": {
+      "count": 20,
+      "max_tokens": 823
+    },
+    "test": {
+      "count": 20,
+      "max_tokens": 734
+    }
+  },
+  "template": "qwen3_5_nothink",
+  "cutoff_len": 2048,
+  "files": {
+    "test.jsonl": "ce752d352eb33e82716b6387ebf2e29a112c7972451c209b02272b165571960f",
+    "validation.jsonl": "e7d7b7c70a4dd2c91890069da457f58a7399fbff0842ecabfb0a60f3337c50fe",
+    "train.jsonl": "07c07574141b5b6c04a0be6ef407e4e1af0cc70d439d062d436e957c5a9567e4",
+    "evaluation_prompts.jsonl": "9ce8818fa4a69da127e849bb48653b9adf650057559b42f4c556090903aedb45"
+  }
+}

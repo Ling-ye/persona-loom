@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import sqlite3
 import tempfile
@@ -25,7 +26,12 @@ def publish_snapshot(config, destination):
         if characters - {config.character.id}:
             raise ValueError("Publish from a workspace containing only the selected person")
         lyrics = store.selected_documents(config, purpose="lyrics")
-        library = make_library(config, store) if len(lyrics) >= 3 else None
+        latest = store.db.execute(
+            "SELECT snapshot FROM builds WHERE character=? ORDER BY created_at DESC LIMIT 1",
+            (config.character.id,),
+        ).fetchone()
+        policy = json.loads(latest[0]).get("recipe", {}).get("lyrics", {}).get("split_policy", "grouped") if latest else "grouped"
+        library = make_library(config, store, policy) if len(lyrics) >= 3 else None
         destination.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".snapshot-", dir=destination.parent) as temporary:
             root = Path(temporary) / "content"
@@ -57,7 +63,7 @@ def publish_snapshot(config, destination):
                         if (
                             path.is_file()
                             and not path.is_symlink()
-                            and path.suffix in {".json", ".jsonl", ".html", ".yaml"}
+                            and path.suffix in {".json", ".jsonl", ".html", ".yaml", ".txt"}
                         ):
                             if not path.resolve().is_relative_to(workspace):
                                 raise ValueError("Snapshot asset escaped the runtime workspace")

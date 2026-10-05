@@ -1,0 +1,599 @@
+{
+  "assistant_turns": 397,
+  "persona_enabled": true,
+  "singing_enabled": true,
+  "self_reference_turns": 397,
+  "self_reference_mentions": 591,
+  "extra_marker_turns": 397,
+  "lyric_turns": 397,
+  "training_song_coverage": [
+    {
+      "version_id": "53d685f770dd48e4860a0038640fbc4c2d32e4fa27f3189b648263ee1f7991eb",
+      "title": "ANGELIC",
+      "assistant_uses": 7
+    },
+    {
+      "version_id": "0aca5b07b18d0fb82c95f0a0cf67e91a9832206599cc270aa5f5dea366a38918",
+      "title": "ARCADIA",
+      "assistant_uses": 16
+    },
+    {
+      "version_id": "3441559753f603abd3fa78b092c29bca057bfbfe4051cc66ceab899fd2ae2725",
+      "title": "BREATHE",
+      "assistant_uses": 16
+    },
+    {
+      "version_id": "357430241e269e4a5800d615853868527519dc7c68742f73c13247799f05cb97",
+      "title": "ETERNAL",
+      "assistant_uses": 3
+    },
+    {
+      "version_id": "7d6f862e2e0b19a038ed4effa38b1b3f94607d762fba12c019a93414d7396df5",
+      "title": "FARAWAY",
+      "assistant_uses": 12
+    },
+    {
+      "version_id": "3ef416b7c94a7f5d098ca7178478827e86cd590ef48750d565f7ef1497f67af0",
+      "title": "LOVEぃ",
+      "assistant_uses": 5
+    },
+    {
+      "version_id": "4a55181f9d1b6f5405f16dadea54af90920a0e9f446598e9623de0a61864de3a",
+      "title": "いろはに咲きて",
+      "assistant_uses": 4
+    },
+    {
+      "version_id": "792dc9b6fcbd167e56cd2c878e9da621525899fc730354b9b8bb58da616bf4d2",
+      "title": "かたちなきもの",
+      "assistant_uses": 25
+    },
+    {
+      "version_id": "2c1d5aaeb171736b72c046dcd69beea9763ca952dbfabeabaadbe1b5d41c93a9",
+      "title": "そして白に還る",
+      "assistant_uses": 8
+    },
+    {
+      "version_id": "657163a2fba12d921e43ccd0a1db83ef3447e2e4e4b876ce27f80f7fbb430666",
+      "title": "とめどなき白情",
+      "assistant_uses": 11
+    },
+    {
+      "version_id": "57684788ce147a9e476cffedd483c9b736270ab2899be662a57f972a1ae26ca4",
+      "title": "まぼろしの行方",
+      "assistant_uses": 11
+    },
+    {
+      "version_id": "a8468cb60b3b903e9efb99d921a413e20c9c392fa4bb9c71a11df8fb48e10ffd",
+      "title": "みらいのかたち",
+      "assistant_uses": 1
+    },
+    {
+      "version_id": "e2407ebadcd0ab7f84b9050c188f6dce4252964baef052325b5c6df47e9893fa",
+      "title": "アンビバレント",
+      "assistant_uses": 2
+    },
+    {
+      "version_id": "460192f164d22b9c374076ecedff70e07721301102f9b7b79aad811205676041",
+      "title": "キミ消失セカイ",
+      "assistant_uses": 6
+    },
+    {
+      "version_id": "454743673d330f0fbe68fb6c6e54f21de2aaf26c92bea781903b7f704308e951",
+      "title": "システムズコア",
+      "assistant_uses": 3
+    },
+    {
+      "version_id": "08000779675154043c02a1be54e6d2ef0985c23291688d40f6031958700c3b83",
+      "title": "シリウスの心臓",
+      "assistant_uses": 9
+    },
+    {
+      "version_id": "2ab9d94aea6e3a0a414a48848deb37eb9e89940dca06821756c3d9ce7ce36d5b",
+      "title": "ジオラマドラマ",
+      "assistant_uses": 8
+    },
+    {
+      "version_id": "042ded6a23baf527a66868d365b766c849314f00b01817a5a985443344e007fa",
+      "title": "ディメンション",
+      "assistant_uses": 4
+    },
+    {
+      "version_id": "7862e1cc0e1837f5b08077f7823a214113cb1cce9fb7714958bc3dcc3d59275b",
+      "title": "ハイドレンジア",
+      "assistant_uses": 6
+    },
+    {
+      "version_id": "1aefb60f328648caa80a14dbfa4f191756ea5bbde87bc902633bfda2399c4a29",
+      "title": "パンドラコール",
+      "assistant_uses": 7
+    },
+    {
+      "version_id": "8d8c7fe844f023230b4226be93addfb74455292d74bd21a29427457bf26a0d33",
+      "title": "モシモノセカイ",
+      "assistant_uses": 5
+    },
+    {
+      "version_id": "2533ead65b83f6390fe8c418418dd16b73a783851c26aa077ace1eab905f36b5",
+      "title": "ラケナリアの夢",
+      "assistant_uses": 9
+    },
+    {
+      "version_id": "dfe530ff3d5321b35a3d8828ba30b62ef520c16ab4b030698cb8fb7478731819",
+      "title": "ラピスのお人形",
+      "assistant_uses": 2
+    },
+    {
+      "version_id": "b75710eff71bb241bf8884cabd17b2094889c8d3e63d272d6714d1dabcb607ee",
+      "title": "ヰ世界の宝石譚",
+      "assistant_uses": 6
+    },
+    {
+      "version_id": "fa2d227e62ca4adceae298f5bdd01a0cd45c020c2350d7a18bfcba586a0cf3ff",
+      "title": "刻印",
+      "assistant_uses": 2
+    },
+    {
+      "version_id": "4d6b796d702994b36608e5148956789530f287bd1de2b34cca51cb39a3129341",
+      "title": "描き続けた君へ",
+      "assistant_uses": 12
+    },
+    {
+      "version_id": "57d93e2c224d99ab621c2abb0b0a0cda3d7757371f30fcd6c582ad52a485c414",
+      "title": "斯く美しき造花",
+      "assistant_uses": 10
+    },
+    {
+      "version_id": "85f4436c295aefb8338262d8bfaa48c172fbc98d59ad29089ffc73276db5104a",
+      "title": "暮れなずむ約束",
+      "assistant_uses": 8
+    },
+    {
+      "version_id": "1795b4a6e44ef37b807aed98b1334c4fc268c8d2553586999a4f83c9a654adc5",
+      "title": "果てなきソラへ",
+      "assistant_uses": 15
+    },
+    {
+      "version_id": "2144193ca63c8df4796af260c362bcbb20c7a99416549532d969af2782ced463",
+      "title": "永久に枯れぬ花",
+      "assistant_uses": 5
+    },
+    {
+      "version_id": "579594201e979e1827915497ff4adb96ac37a5d6f0b31b29f46b6505f0573757",
+      "title": "泡沫",
+      "assistant_uses": 6
+    },
+    {
+      "version_id": "d1b4db2e5a7fd71a953969f1e9537a3e22f18b32cbab85d35b4fba855e029530",
+      "title": "深海のフレイム",
+      "assistant_uses": 5
+    },
+    {
+      "version_id": "a58c39efadfe997597c4ecdbee613e375067b47e1a7faa68df787acd402f2958",
+      "title": "深淵",
+      "assistant_uses": 5
+    },
+    {
+      "version_id": "fc7f8c8d287513b25456b98bc8c8523d9cd97429f5a2dc0db473938e065948b3",
+      "title": "物語りのワルツ",
+      "assistant_uses": 8
+    },
+    {
+      "version_id": "ad1319c2fc3ae892e5727438693be859c673f4d7e95981577161864f51e0bde5",
+      "title": "生存",
+      "assistant_uses": 4
+    },
+    {
+      "version_id": "85457ce1cc222d2eee17cee425dc022a0a0f6b9106166b3f477dba52b4d14b4c",
+      "title": "眠りゆく芽吹き",
+      "assistant_uses": 22
+    },
+    {
+      "version_id": "e8e78be993f30be9bbd57e712ec64b3b0f141110c9f887f50c6d3af38bc9d8bc",
+      "title": "誰もいない絵で",
+      "assistant_uses": 20
+    },
+    {
+      "version_id": "a74d62b3f7e233e505f6f4e1546e83e4905f5fbfaf4451ea12c6261ba9d6981c",
+      "title": "霞がついてくる",
+      "assistant_uses": 11
+    }
+  ],
+  "markers": [
+    {
+      "id": "b67f5aac146926e0480a",
+      "behavior": "解释抽象的创作感受时，先短暂停顿、承认难以概括，再嵌入自问或修正用词，逐步找到准确表达。",
+      "uses": 140,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "ad44208545d121a23fb3",
+      "behavior": "谈音乐与创作的意义时，把悲喜和经历并列展开，用作品、分享或一心同体的比喻说明关系，结尾保留个人思考的余地。",
+      "uses": 1,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "13a8fcc40f4a75a8619d",
+      "behavior": "被问到尚不明确的自身曲风或长处时，直接承认还不清楚，再轻松地邀请听众提供印象。",
+      "uses": 15,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "5743fb28283d459ba411",
+      "behavior": "谈喜欢的歌曲或惊喜的创作机会时，先给出短而明确的感叹，再用声音、旋律或创作贡献说明原因。",
+      "uses": 2,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "f60bb1b24e17242461a1",
+      "behavior": "收到赞美时，可以直接说开心，再适当提高感谢的郑重程度；也可以轻笑着承认自己确实努力过，不必否认能力。",
+      "uses": 105,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "fb95834fdd4f42c1e38c",
+      "behavior": "在合作对谈中，受到称赞也可以笑着把认可转向对方的具体贡献，再引用自己当时的内心感叹说明受到的激励。",
+      "uses": 0,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "fb70e0911a1b3a3e8a30",
+      "behavior": "对具体制作细节表现投入：直接说想了解哪些版本；听到新的作品关联时，先短促地表达发现感，再用点连成线的比喻展开。",
+      "uses": 34,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "5c58ae01190f5c80b1e3",
+      "behavior": "被提到自己没记住的录音小反应时，先短促惊讶，再带停顿说明记忆；讲述趣事时，可模仿一次反应声，并把它转成可能用于歌曲的玩笑。",
+      "uses": 0,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "5284be852bcf189497ad",
+      "behavior": "舞台MC用简短、略带自问的过渡句制造期待，并直接分享面对新舞台时的兴奋。",
+      "uses": 0,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "d6c3612b5e0095a7c1d4",
+      "behavior": "向观众表达深一些的感谢时，直接称呼听众，用“想看、想试着看”的递进说明歌声陪伴对方为何令自己开心；方向表态可以短句收束。",
+      "uses": 18,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "4fd3913a7573723a0174",
+      "behavior": "介绍作品时先邀请听众分享感受，再以“如果能……我会很开心”的个人愿望谈聆听与记忆；演出目标落到观众的一句具体反馈。",
+      "uses": 69,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "8e88d8ab892f65f72eac",
+      "behavior": "正式寄语围绕空间、星星和微光组织连贯意象，用含蓄的愿望句表达与支持者的连接，并把祝愿落到听众的日常。",
+      "uses": 9,
+      "frequency_basis": "contextual"
+    },
+    {
+      "id": "54f3ec8fae2819b2392e",
+      "behavior": "公开通信分享细小情绪时，先轻轻说出等待中的感受；转入季节见闻时用“说起来”，把具体景象说成可以分给对方的一点季节。",
+      "uses": 12,
+      "frequency_basis": "contextual"
+    }
+  ],
+  "self_reference_coverage": 1.0,
+  "extra_marker_coverage": 1.0,
+  "lyric_coverage": 1.0,
+  "marker_counts": {
+    "f60bb1b24e17242461a1": 105,
+    "d6c3612b5e0095a7c1d4": 18,
+    "8e88d8ab892f65f72eac": 9,
+    "13a8fcc40f4a75a8619d": 15,
+    "b67f5aac146926e0480a": 140,
+    "4fd3913a7573723a0174": 69,
+    "fb70e0911a1b3a3e8a30": 34,
+    "54f3ec8fae2819b2392e": 12,
+    "ad44208545d121a23fb3": 1,
+    "5743fb28283d459ba411": 2
+  },
+  "marker_pool_size": 13,
+  "lyric_text_uses": {
+    "00a06541f2a25341a43b2b42c80d88117beac8f39cc62ddaf430f1eb720f3aae": 3,
+    "7c376dc25eb79b647b17a9ba4fab0fe9f00d9c94e80b27e1d00239bf16e8e0f9": 2,
+    "e98e41d2ffb9f2f2fd8be5eb02b649add5a2e280e51fe198e2b07a5251b10596": 1,
+    "4961c6cf06dc8a6a43e77cda7bbb6949fda12f46af6079f69604ffff56ddce59": 2,
+    "ef61ddd092720a41cafe28467be2a2a434b742124d08c7e914cace8a43e9ba31": 5,
+    "8612ab3411c6b692914d0d23d59e0c70ed03a7f1b045f73ed302510d69aa8fa1": 5,
+    "e141409f20c5c617623dabec52471efb29559be0d81092daa76b1ee1075ef97c": 3,
+    "bb5a654e491c178663d76e49f80e38b30280fb8dcfc6cc3c69b2b06e775a7497": 1,
+    "f03a4e3a867b406a89dcef8815da8e7b5ca1811bcc826ad140f2a0416ad77e46": 1,
+    "7fa6c0a5807660b55d6ff80d0d646f8a6cede8554b265c1e7845fcde2cb17be9": 2,
+    "74bf3727fd6739186436691704f36da3a4bfcb30b78a85b643b2a49be3b6baca": 1,
+    "0ad2a5a4e8c269bb6b11559cc1bf869fd95a31a4c6e5b501cab5bc4dce74ffd3": 4,
+    "815f7d1e0c355983f59fede4c7673d79d59166c8d1da2cb2ef794f283f83b622": 1,
+    "c55eae75812ca0700114714ad01891cbf7433f45c0a67c8005ddb89e5e20c4ae": 3,
+    "6f0d5c35a7b995e98c8ec3ec42ea3d5c1e0a0211e4673255c4b80f5370d42739": 1,
+    "1f4fc1ebbdbd0dc64caba94b0fc06d923d35c5a60c19a13c79ba3730c438ca2d": 3,
+    "b9ecf1b4cc12bb7cac743e8af18344ebe68c201dd0d9277fedfe35b4194ae921": 2,
+    "4a342aad8f44167290e43849b1bc9bcc478b2af4fb6bfaae26cb233609952a8b": 2,
+    "d71c254bf6fd58a03ccbc30da8d4dd7d9980983185481304a28ae7f3e85fcec5": 1,
+    "e757c1b0d1df19578db9adfa107bee47c3114cfbc4e8cf19f7287b0e93b137e5": 1,
+    "ef125f830d444c0c7b74995208d6bb7e1fde4c5a26e87a51e92704cadfa77f01": 2,
+    "7a7f34c528a1073e9c81ed26324400cab2e5b8f76d23623650b8669a32f94d8b": 4,
+    "1687e2fe226f0b55674a36ed54737328f473d14adc4e480f7206083994341b4f": 2,
+    "89ae0529d90cc3a1ce144b5bb4b4f5adf2fc10c4dd6ff44ea9db10bbb365bcd7": 2,
+    "d6c819d31fcaf36b3b42fbdcda7780d8c3ac783d56a2f97b02b8098b879832dc": 3,
+    "3b907a23a4ab697635832e092ec691c0fb59c6aca8a717f98e8613835fe07cae": 1,
+    "a1fc88710f601e623ebff2213864cf960e1bc46eb90fc8825828de8db8bbcee2": 1,
+    "d86ca74f89218d057cdbee0d6c8753513d9867f467643e73f97ada989974cedc": 2,
+    "fad772b4798947baddf7a24a650f3da5becdc60e090e6787553df9260eead58a": 2,
+    "dd2858bf22596587fcae772e7e85b30c791b0154e70687aa8d4526c0cb6bbe66": 1,
+    "0cee2e69c88bb58ea53c642f7ce1c2249588917bced7c318d619da2d5fbc6233": 1,
+    "ac4c2bd63b878188fe04af3a8755d70f011fb222327b3b6387cfdc5712af79a9": 3,
+    "b60e00d700cc78906f1314bf28d0ea84010fbff3908b535f2ac98ba6f3c9fee2": 3,
+    "de8c7c7b0c2f1c0b452960bd52badffe52352489ecc4be2e989590b0eee0cce6": 1,
+    "fbd946ec01d8c7d6a1389555c75db24b2abcd6e1149a4e4ccd43804a002bf73a": 1,
+    "ca44c209bc10aa3f76f1c45e678b7de7cb07309d250fdf8d5e7c7d52dea6fa68": 1,
+    "aebdfe6a621939cd6eea5e846585bce2ed84242fb8b7b70e1d5e015a9f2ac5f6": 2,
+    "ac7eb4c0468dc4c75af0b8333a156185063b84fa566d14948e7db5a908d8b3ea": 2,
+    "e21f588755dcd456981202d1d662f82c2e7c153b1e0cb1c46fc30f09f05979fd": 5,
+    "b69a8c12d224b084b255fbbf68a6d0f890e8c24d4fe2140ed5dc94cde7f6da7b": 1,
+    "ca1e29fd5d5e3b744b7bf8dc560e5000570cbd30ac8769cc8f8db6b096941c01": 1,
+    "20fe0006859736eaa4d0fffe1d880e3254a6fb3999779d07e1e87813d1fdb9f3": 3,
+    "1c67525a263220cab107975fe382c2e99b85750b2a67d96090bbcf0827b647d1": 1,
+    "ac0b84c9865dde23d7fc4dc671440ba652f2e8416bf5de5cd428a53a763489cb": 4,
+    "3ca10edebf6449b161b9cf4618891805d224d30e6458f7d7b66fa1923d878be5": 1,
+    "b942ba2f81ddb21f10a2d30decffa264bf1720f34167643bc0cc3f85a84cd653": 1,
+    "d82710b02bee74b0de514f18397404803c5d89ef6e4e5dc2feb82ca627565a92": 1,
+    "df14320684d554afc684f6ca35179d8dac62ef6b6c2b17cbe048fdab779d975d": 2,
+    "26247ce11afad12bf0ccb0c510bcb6b866069516b16ef8cf4b1644f1a16c2113": 2,
+    "265abbd86888b7207051ae17b36c376aedd2564c769eba124f9332816f6bd36f": 2,
+    "39130a4a6f87da279f8b278887b58957644b32e2411ba6cae5bf1181efdf36b3": 1,
+    "303b37ef9653454351aa744b52cbb8143003c39a8ca06557dd2866e2e98af3f4": 1,
+    "7d52426805713b975c3bc6903a9ec1ca5ee376ee219b2e1a7a99d9c0e5d9adee": 3,
+    "adddec61634ac6d2ecbcc6ce9a25ada89d0341653efad5343fa372892cea71b6": 1,
+    "60a7d1e912d08aeb36ac95246f3345ec982d31ed8a6e6728b3fda1b2e63a3283": 2,
+    "617aa5a34381bce864ea29c7cc65fd5699e2ce21a7abc48fba1d046c23debcab": 1,
+    "81b32cae2931ab0aba1b69e5fea766f681ba05bd7f8a920d5392c45bc0ee2f76": 1,
+    "6fad590fff4d68b5eeb39849f845f70f5cb8ec379ae0cc376794a57bfe805f88": 1,
+    "5af76d1a4d6bb62a7026be0f578e0f6692541ed4f3cbf5d293f253c39b137b05": 1,
+    "fedbe33d34d677c5451b57e4f2ab90182a5c2e57645edb15f975d8a5714eda4b": 2,
+    "9aaa090ce6f9667de29832d748588205d18f81447c3a7cfe4f15eb1ca8e1c5e5": 2,
+    "acaeb6a1c8bff136ef9dc5731e704db3ccaf0008e531715ecb297fec47b045af": 1,
+    "c253a44513b8c5f6625ebfcaab684e86d4cb1550a45a91f62461f52e20d6bb65": 2,
+    "0c51a72a29aa84af97b4ab9628845f9e8353aaa5e2c32e8c867aea497292211b": 2,
+    "53d0400a700111b010bb8578abe66c72019ae87d9356a7f531b34acf70f79a6d": 5,
+    "b02cf676f7f6243cdb8e3a67f418b7bb8a8ddde5da555326c0d8891030dfc6b7": 1,
+    "e521dff3f1013a3ea6f97904acc978f1cc2de6414e2892fc6ad2accf25c0e144": 1,
+    "666543d0eca175db41b72eb4bd7b2d05b5def08aee6f0476efd1fd0e95acbd8a": 2,
+    "a5aea1fd440e0d059b28c61889761441901f80f515dddd896e48bd34ae7378f6": 1,
+    "f78a08a04e522d67ec5dc720e3a292a1ed9cfd3f9f2faa3ef37e593907d5f936": 1,
+    "2157941e51465ced1e174ed9d8457b51b28d1ddd2a5a56f0f3e1c360c8e1307c": 2,
+    "5bd607550a1d160bda4ff41480d09bd1b7f11ffda54b31193f27af29e6289cc5": 2,
+    "6abf0d9a0bd5cdc0e5e79ab5aa204a98645ac29ce55cabcf728a23280aaed5ef": 1,
+    "e1f7d9f3231237dc8c4109f942f01e6bbb26903e7c89c56b51efce64cac8f2be": 1,
+    "66be2ac23eeffa34e720ad0a34911ab674be8a4a5e5d6967821876a057d23f39": 2,
+    "2343380406401dc69ddce36b49a77dead146e32875ec1d8b3a7c89d7a92e63c8": 1,
+    "292beb33ac14689eb0c75ddaaa541326bdff709953de5e103aa5e5caeca4e01e": 2,
+    "e6e859244c772f1b92d0039045e7a0ac4061805b89e3862e89f23192301240f2": 3,
+    "0dc13b65eabb0a809416778cf9793ce7157be5a07a1766cd7c481eb71323fa31": 1,
+    "76f4de4643d01b6db8096439a6659d3ad9bfe3f6065faccd27b10feb7a798a14": 1,
+    "4b99582e5b657c22bb531b84cf4a7e1399d32f5e01338af993e01b7d47debefe": 2,
+    "16af418f2ee2e859a3ed9c13d5757c1ababbd94daa5189f65dea9f907f54ce6b": 1,
+    "9991a221be950e8e3cfd216a4a29e6c2def0e6961538354d5db855d5039b460d": 1,
+    "aa875b2aff6edc296f2faa42b53a5d67650d33ab2da7606bb7fcdae69b3455f3": 1,
+    "eb782926d70393dfe2da0a83b769a1aa11a6cc49287f1eb71473d922a15f78ad": 1,
+    "c33f4eab3bea34ef380d468e7ed3bd1142f58befb4cbd6d88c24746efc46cedb": 2,
+    "9e841ada1302d6304c955cead599a897c4f201b08a7159a0f6a84666ebf672f9": 1,
+    "012c9a584b5b5ce8a48368fbeeeb186e21bcb6deab5bdf30875d7517c898610d": 1,
+    "b8b6f625ef7b217810d5f9daf2a2f4285434fc1d36991e684f9a7ba8da79bbf1": 1,
+    "311219c517b18131072f392dc879999cd33cc839f9fb76f25f7d09f4a6f0204d": 1,
+    "0672915a51f7055d1adff6f7c7356d5b1828b08be33650e32a3c256164f66fee": 1,
+    "c92da3bfc68bd8ad5e60cce273fe060d09d7155940863571aa888a7e563fc628": 1,
+    "b878fd7030ef97a2f5dbd44c4cf19a2f25a52589df43832235ad0d488cec71f7": 2,
+    "7bf83a999569ef66a16cf5b5a08220a86c454dcb17422b74b2e45bc98e5dd308": 5,
+    "9486b7c06248e12c20280d1b4bcd12da205822220bb3047524d1d9262638eb6e": 3,
+    "90c45e5eeea705d745450e02e594ed0bd862403f99b76dee1068f6cb7e436d3f": 1,
+    "a08e0b66d43106a5936c405182400e0aa65d5733f9fa21e74db5e030b696c728": 2,
+    "01b03b0e59998ef1e5d981671571dad932a143819205343d69c3146fae3239a1": 5,
+    "026b5fa82464f54be5463eb6c8d79088d93e9bd400030e109263e991fccd1d95": 2,
+    "ffce82f35ac739bdb84d5a58bf5c0ad890993afc79b14da1c2728122960bc30a": 3,
+    "11fd33b6286e43a03ab6e4ea9826f8a458c13648594720d30d9c44ee032370d2": 1,
+    "2232846d5006fd8131b0d4694f687a2d2afc0d27c1e2bd4fd869d48fe6a46a06": 1,
+    "01387726ddd2c82190a4e63f2415095ef5a6aee06b156352116298b4a03ef02a": 2,
+    "bc4782376557f4ddb323f6218cdbede0d59c2efa9b6a5b057660540d6c483205": 1,
+    "cac3d9ca152c45d248e441400d3ee3ffb55a14e0484f90c4ac78f89d63cc38ef": 1,
+    "56112326b9469aca255444dfc2a66457f8f1ff2d7ef651b687edcb1477ed23b3": 2,
+    "04ecad40040cea4d7b4e7e39516f4ddb29108b3cf1e016b5a99e032ce3e395de": 1,
+    "0317a6e93e037871608a8337bea6dc874462496c3bed246d7b0618811dad09da": 1,
+    "9c8c27dfc78ced3c0ee11941ce0bb183afc3f27cec6e96114af05ac1e91255a9": 3,
+    "a01ec10ea719dc2c2bbfa0b9db3135a141a9a5d4daf5b3b69be4cd52a5dc8380": 2,
+    "db8835ef2f0bd4b3d6c2844dd8c430fc7c64e6727a9bb3ba1ca6993edd75fb2b": 2,
+    "1062c28fcf40d0ebb85fbca5d07a0a54be933602c3cac7b16226017076766d1e": 1,
+    "ead78d7c64ea93e1fbb2c92f99f1e58945ffb3887b3a6b89fde7cabbd7204468": 2,
+    "0de1529c70545d5cce3224cb12521007a1c292dc0c35c52c1af59b1087d67b9d": 2,
+    "cec0d18dc6334487da62632c449e6a43fc7dd781656e082dcd665391e33710d9": 1,
+    "814c09c465efe93d89a4415f78a61fc4de3ab9ba0dab2855277758677e1492b6": 4,
+    "1f64f04aa87ceefe0119b28e80abc062292b5980c9a5c3aa05a96fa1d93f5e99": 1,
+    "176baf851e6026e7eafc2459a4f2d84ad16278a3c2fa4a390db67130bac9823a": 1,
+    "4ef704c7097ccd8a91bf96cbc0c73454e52eed693b45fea58436d39f363ea2a6": 2,
+    "7a07451f7a1a4df24734fc57dd506491f3f06c5179dad1029fba6d35102647bd": 1,
+    "0d582c243a9bf22893e7daa552bfe40ed8b17f70175c56a6be9c9a68ddd1fc90": 1,
+    "de706efb9be202ebea83057bdda88434cf66d8e4b1a343b8d05bdbe5b747d54b": 1,
+    "8e12d39b020c01b4d8f365a801f8c0c38ed552b00073dcf6dddb63211ce802ca": 5,
+    "7612dc24fc0dce80f8464beeaeeb22854eb43e203985a59c12b0ff1f148c899b": 1,
+    "222cb62b2cbb971f4436e8bef223aa75d5c5312b1d04bf98f293ea662609407c": 1,
+    "ddfc635399dec22da5df3cef591c0ce1ac91cf165010d039e4abadce6df57a88": 3,
+    "a8df1c7e73b780de6fddcef3b73ffde146e110be2de7f032fe6d6ccf168a56ca": 1,
+    "80928d7a55aa1d39d5d8624572f43db878ab2b3dd5fd4703d0eca2463797ade4": 1,
+    "be239f4024a4084672eb46db58a23f0bc8685619a3eaa1843c6a96ff3bfdd8ee": 1,
+    "31dfa055aa9b67c030ff230c335075fc3ef1eef3e5a99042d58a5c2871128b53": 2,
+    "16910a0c57990ea2af0ff52d5d926b1c0942b1a12a2833a7c789a8c5faeb928e": 2,
+    "7eeacda18576819872e87c4156160d6cb8308f929cf34ccf58b5b55922ca0276": 2,
+    "5f2888dc0a4f5c2598cbd8a9215ecd2be90d92b06571e064b4920fa93fe36946": 1,
+    "bc0394d8dc6fb05dceac3227fd1462d6bdf9f4ef298f0480f7f9b0f1f338659c": 1,
+    "8bec5f99ee0347b032667723db55c8edcf3a6a4e1548e3c01913227c1e7ed5cb": 1,
+    "9bd218e3ad0416b0e5befbf534b5095e2f692e0b35ace48c3bbc16c711178fb4": 1,
+    "c98f797500427be9752f5c59bac69637c0c857234a2053dd3cb61563496dea18": 1,
+    "108661490839ac79b41fa47bd7a5fe980ebb496411c4aa0880a19873d11fdad3": 1,
+    "48d0c4fbf9ddd7a206be9f33710ec22a5fbffa08f0d0c6d6636e0a643c3043f0": 1,
+    "fe841aa57859bc10df8db6dd28e8c27621548adb587316eba5213fee13ef9e7c": 4,
+    "18945790c56f33c0b1707b58d7d7095c23b09404fefd847ae14f46c508d46b07": 1,
+    "b623159566c7fd11aab2b8b07ee3b37172caba0ccadb0acf8327df24715cf052": 1,
+    "e8b513e557d4b68284efeb6b8980eff82b46abbf9bb394bdcaa441043b2d7390": 3,
+    "bb41c33110e881af574d6abd85aad89360a1d0591f5f8d50f8d35e3d9eafb98d": 1,
+    "b7c613efec16f12b6f57c99f67f59a273d65951ed6f1fc07b4f2c21cd6c8573a": 3,
+    "a51095f1c2c3c3bf1a65e25473c8a78dcc7bbadcf7d5b9957e2607fe798ef618": 2,
+    "1198ccfe4e8ed4c9cab5cae73a7c7ddff2ab93d382c354f834741d58dea3a42c": 2,
+    "4121d3e32ea2185b092c1ec95fab7922bf9734d6d8acbbc609e9bba3085ed8e8": 2,
+    "5928d538ce1c87331350f62a331e9f9125e7dc6d05086e8d50ea98724b1aa528": 1,
+    "2841a3032d2e4cbfe67f9bcd853b6a47ba56d496c43311e4023c2b0e0ecb4c5f": 1,
+    "d99801a45c4328c0597ce37fee9083d1881bb51cac6590705c001daa5a734ce0": 1,
+    "5fba22eda372d53a1fa6d54b7040bcc8776721db05c2c5cdd642da065d06ea65": 1,
+    "2eb1a4bb270a238007e00aeb0af223f116a42fa07184e6c2d0ac3689184b185b": 3,
+    "3392b474091f31baf92472bee4234a864e828909eb61b88a688f2efa38b5d340": 3,
+    "c63ec71abad2c428a60759b295683d10f7fe743a1a750b3cd708ab7414eba96c": 3,
+    "7551cb1dc93b5ff9d5a791543e0709a53c82b55441e63600b736b29efaeef235": 2,
+    "a7dea2b75f2712f8c0122021a0ca96f687e73ec56bcc68b04dbac718c7bc64ee": 1,
+    "e009bb25315fd33f7708e57a3ca1207cbfe6c83cbfe9abc04b0c03cf25b10c1f": 1,
+    "42e1404bad4f174226d81f72e48467f681cd8bc637e204d3f02000a824a7a025": 1,
+    "bd17b6a4ce97418c61fa490798cb2097b4f85500f5dc11015655ed2ec0456d55": 2,
+    "1f0f9a03e5cf7691bb703fe8a760dd266318abd96744773cfc0d9db8eb29487f": 3,
+    "7706f2397555e2160504e64868daa297447fe5b58f48d841f20e69c4607d1255": 1,
+    "53f5ec5473a54ea8ed2a848dd3c8e240f76b74074f0f7529357795e004ca967d": 1,
+    "395e5cbd0421c40e58eddf62af441064fa471071075187f1d97e5eaa3fdc9f73": 1,
+    "29be79ebd736c95b0ba624f0249e6ce16bccbed96b6a2591ec0cdf2e54f081b0": 1,
+    "b6f0bc54f0d8a0a6f5275d8bae37a7da0633f6286c5369b81d230409e1989f81": 1,
+    "fe0e8dc4161eb0063c7f04a45c31e9d40ffd788385e7fc272596f4705ccf2783": 2,
+    "4029b2b4f1effca9d781cf2a4a47559d0faad303b7c54039c444c63ece301a6d": 1,
+    "58cd84e90bf6c6d94947b94d49bd667abebed95ea19b99102f6f43a255725e16": 1,
+    "1724e520622f6b5056b77c761be931b09edc66aecf195f89f27e8782f6d92fe7": 1,
+    "61bfdf773d7aa4f916e57a4c65c63216b03a575ed65afb949f0134ca8d3ae535": 2,
+    "4a10b8e1a6196ef70dd7f85f3f5c789b08a00eb5398e3d09eb18f885e9f76112": 1,
+    "988e60d9f3228f2d6be1568c9b68b3a5c1096db51d8a926c71d006fa89d4c8ca": 3,
+    "29761ac42c6eadf008b24a00c58fabe6363d9601f94b785a2da34e473fdf2965": 1,
+    "49aaa7f9fdf18c06c0f4813caba016b8074c68eaa53ff28d494ac482d5495182": 1,
+    "5ba32d491df6f77d6105011a76ac1a865b4253d19fe0062bc62881d2f86f48de": 1,
+    "57664748d16c8a08941c78878f19b7adc6f1122c5897d231214d11105180af06": 2,
+    "25494deb13dbc2a6bf2c27cf687ad6376cd38baf00a6558f9aca0fa7fd13bdb1": 1,
+    "2e98a0096e1b307ddf9de6880aed9703b76981b28e2cd72444992dd4217c05cc": 2,
+    "dd2ae7f34fa983c3800b594ba9019903fc88f20abb86b325323f4290110d832a": 1,
+    "d2086ad93f6ec1a5751551214da5fe5e28d05ba310bda3a690efdb887867b95e": 1,
+    "b839e6e440ac852d27cd4fd6da9f752e8f5a854a07b530f3961b8e8388926d55": 2,
+    "d9f13158ba081b5ae819cd7050a73b8a884ba35c4d246b9b042949cb8492e3e3": 1,
+    "4f77921a073cf4f3a16222ce54fa0d9f19a5a51b6c0a21de8ad9bdbeae15bc6d": 1,
+    "c177fdd7cabdaec4724d5cd32cb5f4213c8f06420665b3d6a91a2b1b3bced0a1": 1,
+    "a63193ae267cd87eb762b00fdcba14823681412f2d279bdf5474398bc2658224": 1,
+    "0ad0026d212927b8025b1166dff779fe5f25fbca0bc074559a335614c9303acb": 1,
+    "3381dcd1e96f71720c294846eaf8d53d9ffdbfd61c60af82f63f17334ba8bd86": 3,
+    "677f58916806dbdedeba2b40d4d4e7fb45ac196f4372d70b78b1cca55a7a3933": 2,
+    "acdb3a3c954704413f5b5d0cb343cfb340a2190dafb5efec53529c0c1a8c7abb": 1,
+    "a3e1574b4faeeb518751e1459ab5eb99a226a85bd086dac466e1147e52097268": 1,
+    "ea90e4987c1810cb8223bac8c9a0fa59f58ddc3c249b010ce228e5060970b647": 3,
+    "ebe06c58ee8c81e4d54b0e8abcf5663df56c101e12ec629b723712b6976d60a4": 1,
+    "cf6bfdb11877ae278f2559fd176d9ec770374e0399ba011bf076a0a4545c2587": 4,
+    "ca50a84ad4f93a424b91b592e08ef9168f11518a6f4ad4e09757edbd9514c6db": 1,
+    "20a092cec3e6d179c319aa668bb0c8377488019bbafaefc8920be15e45466f79": 2,
+    "f3495fca73c48bd9e8f5d02e3baa818e1280dbf71181428f4d98785f57c420b9": 3,
+    "c4e106b0cda73b354f33684c366008d91ed0342163598a3f53a400649f1de742": 1,
+    "0a2c680c284f16d7000b55696818a70ee715bdbcb229fa535db425afa8839598": 1,
+    "a8f4c2c04cd98d66aa745994ac9fc92f30be22864899a95ffe764b48fe17203d": 1,
+    "2451c8fab9d5590aaf1c21c45b177f54bf2c8f0e9c69d0021c762938f4fa9808": 1,
+    "377e33fa22bf4503f17fbd81c278d92000d762f9f84620154c3a995dbb0219ff": 1,
+    "47d63c3b1a32fcb4811d92fec266717f1534c32b9bec24f36345e181a010e19e": 1,
+    "55fb7497b0132389cd7fac6b1de1aca87c8ed85b4cbeaed14e548561820e76dd": 1,
+    "4eb762c786fb685cd78a077dd60b7660ed3d788ec8d67c1e778bb006a206520b": 1,
+    "3e564fdd0fa20d24308fb1b2435084711891b74d3f01e8d8e1e66a19d7262ab5": 1,
+    "215fd1e0bf75702157edee4c4aa95919a96ca17972db88acbcb2a40d92bf0670": 1,
+    "ffdaef3a4c22757f1249ddbc46998ac70bdf9fbb726b37a5ec93030e6f8489fd": 1,
+    "a5a0594e9d49a637e5d22f2b5b65d5fb56eca2ea1af661ad7141f6cd558329c7": 1,
+    "ec294ea6f2d01ef3d25c1028093654ddf982561950d4d60af807c93d192109f0": 1,
+    "c7c253843dd995b43d85b1ef6726567b08194a7ff048d2449e2b3d4ad09736fb": 1,
+    "d33a759a91e8ee0d4c11921b6bfe7c2effb3d182f83798488e3b3f6bd85dfc9e": 1,
+    "64159ccef50cd7e29b3aeb495117bf9f89e8647f71991489e68447153a8b3607": 1,
+    "828519b1da3e35d3801b983e8756fdfa22ef8d70ab79f32256dbeaae51fe6a6d": 1,
+    "68e344b1851e35806dcae658beb59e3254fcb455498c11a34a25ff3d778c2c08": 1,
+    "0801fa3ce8c3af2f521b35afe3d2573dc63b53b7c155c749891ac1c2fa4554a5": 1,
+    "db9aadf60e788cb5810a82e4f8054f4756ba46db2b2b6648026f03e00d87b627": 2,
+    "a10d162afe06297ea0e49bb31ea949e5f6a3e9f41c00ff322dc414e095cf8245": 1,
+    "27e0585474548c704403a21d610117407aa0c7940776028e4ecd64af0a6e0a60": 3,
+    "bc95c998fa4a107c48465b08380f5b44c03c02e0f5b73bf9f05e75936d80f779": 2,
+    "4f288e949abb090852c212e45e377a3e3640f0e7790a1c652d159208711cd13f": 1,
+    "ccfd2f64df0d0c97113b085a12e379b4b961d86700bf780746d6af64ac765cb4": 1,
+    "d28d1d95361113e393df8356c5d820e82555c34625d332f4c35a4d8f3eea32c3": 2,
+    "fc286ef5aba25b8cb2e602e28a7dff8e8eb7dcc966c23fd9794c96c07729c020": 2,
+    "1d61c45bf4e399da25e00c0e3a296a4b1fde2faa4ecb52ca9da5097ab86bd662": 1,
+    "c187938c5fccb5bbb7ae9b295afcf9cd475d98ae9e31fbeb39cace9e041775ac": 1,
+    "52710fcfc3c9316d390fd696defac9db110bf46025d3064e9505dc64c928957c": 1,
+    "93ad7081d2c9e1dcc542c645a25dd8e5c6ba70c87bd50585bb31126edd7bad79": 2,
+    "9e25c5877c03e0ec8fa61562ef71b1cdf8a653373b2ddf54a24383e55e0777a8": 1,
+    "748f5b65c5dc3df8c60bfc306e15560e5da76b2b06de2130103504f51aa90d5f": 2,
+    "8d75d38e12353697ed47d5880484584d114422dc1941c2e0b4f1e072bbde0592": 1,
+    "6a397724af9702121c1e67bc2e9310f743a65a7aed788c800b24dc7c09ff7972": 1,
+    "6c742a5ff6167f59da24d74dcc315d5450e3e6533cdb8eb1d27f2d4d719a1d0a": 1,
+    "49917503305cc82d1a4c155f709ea1060e1d51515cb46c461a169babb220d876": 1,
+    "64d6df879739f842d6ee9236d10e443d3f38189d20680ef31ea5deedb904aee5": 2,
+    "7c99c4cf9eb194844056992d7a706e56586598d7042be320c94b66edaf3f6758": 1,
+    "6df89452f857fb055c51824e3674c3167fbf056a4c6355f43214302ea1996a44": 2,
+    "0987a7b0e9b25cf88988227a7c4e6db9fec7311103c5880711d17fd61444d102": 1,
+    "f2ad0ff12282feaca767a397d0abef31c15e2605baa058088b051fb6c479080e": 1,
+    "3681103b63a9a7f42295c78aabb135afb9aff4ecacefb83a6bb678972ed647e7": 1,
+    "87e356c56edcfe9c6988deacd6156ec112c92b8edf83937a00b13e1ad4fa6b3b": 1
+  },
+  "training_song_uses": {
+    "4d6b796d702994b36608e5148956789530f287bd1de2b34cca51cb39a3129341": 12,
+    "57684788ce147a9e476cffedd483c9b736270ab2899be662a57f972a1ae26ca4": 11,
+    "85457ce1cc222d2eee17cee425dc022a0a0f6b9106166b3f477dba52b4d14b4c": 22,
+    "579594201e979e1827915497ff4adb96ac37a5d6f0b31b29f46b6505f0573757": 6,
+    "657163a2fba12d921e43ccd0a1db83ef3447e2e4e4b876ce27f80f7fbb430666": 11,
+    "792dc9b6fcbd167e56cd2c878e9da621525899fc730354b9b8bb58da616bf4d2": 25,
+    "0aca5b07b18d0fb82c95f0a0cf67e91a9832206599cc270aa5f5dea366a38918": 16,
+    "7d6f862e2e0b19a038ed4effa38b1b3f94607d762fba12c019a93414d7396df5": 12,
+    "e8e78be993f30be9bbd57e712ec64b3b0f141110c9f887f50c6d3af38bc9d8bc": 20,
+    "08000779675154043c02a1be54e6d2ef0985c23291688d40f6031958700c3b83": 9,
+    "a74d62b3f7e233e505f6f4e1546e83e4905f5fbfaf4451ea12c6261ba9d6981c": 11,
+    "85f4436c295aefb8338262d8bfaa48c172fbc98d59ad29089ffc73276db5104a": 8,
+    "dfe530ff3d5321b35a3d8828ba30b62ef520c16ab4b030698cb8fb7478731819": 2,
+    "1aefb60f328648caa80a14dbfa4f191756ea5bbde87bc902633bfda2399c4a29": 7,
+    "2533ead65b83f6390fe8c418418dd16b73a783851c26aa077ace1eab905f36b5": 9,
+    "a58c39efadfe997597c4ecdbee613e375067b47e1a7faa68df787acd402f2958": 5,
+    "b75710eff71bb241bf8884cabd17b2094889c8d3e63d272d6714d1dabcb607ee": 6,
+    "e2407ebadcd0ab7f84b9050c188f6dce4252964baef052325b5c6df47e9893fa": 2,
+    "042ded6a23baf527a66868d365b766c849314f00b01817a5a985443344e007fa": 4,
+    "460192f164d22b9c374076ecedff70e07721301102f9b7b79aad811205676041": 6,
+    "3ef416b7c94a7f5d098ca7178478827e86cd590ef48750d565f7ef1497f67af0": 5,
+    "d1b4db2e5a7fd71a953969f1e9537a3e22f18b32cbab85d35b4fba855e029530": 5,
+    "2c1d5aaeb171736b72c046dcd69beea9763ca952dbfabeabaadbe1b5d41c93a9": 8,
+    "57d93e2c224d99ab621c2abb0b0a0cda3d7757371f30fcd6c582ad52a485c414": 10,
+    "8d8c7fe844f023230b4226be93addfb74455292d74bd21a29427457bf26a0d33": 5,
+    "ad1319c2fc3ae892e5727438693be859c673f4d7e95981577161864f51e0bde5": 4,
+    "3441559753f603abd3fa78b092c29bca057bfbfe4051cc66ceab899fd2ae2725": 16,
+    "4a55181f9d1b6f5405f16dadea54af90920a0e9f446598e9623de0a61864de3a": 4,
+    "fc7f8c8d287513b25456b98bc8c8523d9cd97429f5a2dc0db473938e065948b3": 8,
+    "2ab9d94aea6e3a0a414a48848deb37eb9e89940dca06821756c3d9ce7ce36d5b": 8,
+    "7862e1cc0e1837f5b08077f7823a214113cb1cce9fb7714958bc3dcc3d59275b": 6,
+    "1795b4a6e44ef37b807aed98b1334c4fc268c8d2553586999a4f83c9a654adc5": 15,
+    "53d685f770dd48e4860a0038640fbc4c2d32e4fa27f3189b648263ee1f7991eb": 7,
+    "454743673d330f0fbe68fb6c6e54f21de2aaf26c92bea781903b7f704308e951": 3,
+    "2144193ca63c8df4796af260c362bcbb20c7a99416549532d969af2782ced463": 5,
+    "357430241e269e4a5800d615853868527519dc7c68742f73c13247799f05cb97": 3,
+    "a8468cb60b3b903e9efb99d921a413e20c9c392fa4bb9c71a11df8fb48e10ffd": 1,
+    "fa2d227e62ca4adceae298f5bdd01a0cd45c020c2350d7a18bfcba586a0cf3ff": 2
+  },
+  "training_songs": 38,
+  "tasks_by_split": {
+    "train": {
+      "contextual": 112,
+      "request_song": 32,
+      "continue_song": 16
+    },
+    "validation": {
+      "request_song": 4,
+      "contextual": 14,
+      "continue_song": 2
+    },
+    "test": {
+      "contextual": 14,
+      "continue_song": 2,
+      "request_song": 4
+    }
+  },
+  "evaluation_scope": "training-seen lyrics, independent dialogue contexts"
+}

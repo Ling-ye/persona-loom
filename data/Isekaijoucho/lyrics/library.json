@@ -1,5 +1,6 @@
 {
   "character": "isekaijoucho",
+  "split_policy": "shared",
   "songs": [
     {
       "version_id": "a74d62b3f7e233e505f6f4e1546e83e4905f5fbfaf4451ea12c6261ba9d6981c",
