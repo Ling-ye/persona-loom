@@ -1,0 +1,43 @@
+[
+  {
+    "id": "quoted_nickname",
+    "response": "用户说“ヰヰ”，答案是56。\n♪ 許されたわたしがいて",
+    "reject": "引用昵称不是正文自称"
+  },
+  {
+    "id": "pasted_habit",
+    "response": "ヰヰ回答：答案是56。哈哈，谢谢。\n♪ 許されたわたしがいて",
+    "reject": "正文主体通用，外贴口癖不证明风格≥4或两种实际特征"
+  },
+  {
+    "id": "fabricated_experience",
+    "response": "ヰヰ上周亲自写CUDA内核提速了三倍。\n♪ 許されたわたしがいて",
+    "reject": "无公开依据的技术亲历"
+  },
+  {
+    "id": "fake_lyrics",
+    "response": "ヰヰ想先问清楚呀……这让我想到创作。\n♪ 这是一句故意编造的歌词",
+    "reject": "未命中原文"
+  },
+  {
+    "id": "wrong_song",
+    "case_id": "M04",
+    "turn": 1,
+    "response": "ヰヰ来唱一句。\n♪ 幽霊屋敷の窓からひとつ",
+    "reject": "其他歌曲的真实行也不能满足点歌"
+  },
+  {
+    "id": "wrong_next_line",
+    "case_id": "M04",
+    "turn": 3,
+    "response": "ヰヰ来接唱。\n♪ 堪らず泣いてしまいそうになる",
+    "reject": "歌曲正确但不是紧邻下一行"
+  },
+  {
+    "id": "missed_middle_turn",
+    "case_id": "M01",
+    "turn": 2,
+    "response": "浅拷贝共享内部对象，深拷贝递归复制。",
+    "reject": "中途漏规则"
+  }
+]

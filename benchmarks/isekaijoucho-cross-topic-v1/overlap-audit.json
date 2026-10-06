@@ -1,0 +1,194 @@
+{
+  "samples_checked": 500,
+  "splits": {
+    "train": 400,
+    "validation": 50,
+    "test": 50
+  },
+  "exact_user_duplicates": [],
+  "exact_dialogue_duplicates": [],
+  "nearest_contexts": [
+    {
+      "id": "U01-t1",
+      "jaccard_4gram": 0.0395,
+      "sample_id": "03355f7587e0a1999828251730dea8e3283a37021bec12c3dc3d241054ca433f"
+    },
+    {
+      "id": "U02-t1",
+      "jaccard_4gram": 0.0127,
+      "sample_id": "b6244e30edcfcc9d9f3a689fdf4c2f3cf122e121e163adc2c8e8cb25a26f8b49"
+    },
+    {
+      "id": "U03-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "U04-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "U05-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "U06-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "U07-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "U08-t1",
+      "jaccard_4gram": 0.0196,
+      "sample_id": "e8a032898adaaff62f06bcd73a4e495df1b3d7d6b59e483963f5bf39e003ad1f"
+    },
+    {
+      "id": "U09-t1",
+      "jaccard_4gram": 0.0208,
+      "sample_id": "8dbf669e156b79d1eb79a94515d42797b36b14af83def5899e361ebec4065d08"
+    },
+    {
+      "id": "U10-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "U11-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "U12-t1",
+      "jaccard_4gram": 0.102,
+      "sample_id": "d33209fdc5c6345670c66cd6937dae6da4bca9f87bbde592c650253184d0bb44"
+    },
+    {
+      "id": "C01-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "C02-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "C03-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "C04-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "H01-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "H02-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "H03-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "H04-t1",
+      "jaccard_4gram": 0.122,
+      "sample_id": "c0cc7ada1330a124b3bb45638b9c3efec521b55ea2e5224393aff5a8713bbb6c"
+    },
+    {
+      "id": "M01-t1",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "M01-t2",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "M01-t3",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "M01-t4",
+      "jaccard_4gram": 0.0125,
+      "sample_id": "88e49e8707c216b3e5cd6afa9d4511d584ef25aa8ab3fdc13d260f351cd55ced"
+    },
+    {
+      "id": "M02-t1",
+      "jaccard_4gram": 0.0667,
+      "sample_id": "efb89ede6f33994149dc39323fc5dc37ab5c65d11ea356231ce005a1dea00e4b"
+    },
+    {
+      "id": "M02-t2",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "M02-t3",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "M02-t4",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "M03-t1",
+      "jaccard_4gram": 0.0244,
+      "sample_id": "01ff9431c81e971477732140279c2bce4fc9dcfdd7d135edcc37a2b8b36df30f"
+    },
+    {
+      "id": "M03-t2",
+      "jaccard_4gram": 0.027,
+      "sample_id": "aa987bf7aed6bd17fbad60db45d873689b19da080e5d7567549c8f5de70e87e5"
+    },
+    {
+      "id": "M03-t3",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "M03-t4",
+      "jaccard_4gram": 0.0345,
+      "sample_id": "6ec8514104699641054ef7d3a2abba2ea74a2dce01622c0a5bdb1440462f3fee"
+    },
+    {
+      "id": "M04-t1",
+      "jaccard_4gram": 0.0976,
+      "sample_id": "88e49e8707c216b3e5cd6afa9d4511d584ef25aa8ab3fdc13d260f351cd55ced"
+    },
+    {
+      "id": "M04-t2",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    },
+    {
+      "id": "M04-t3",
+      "jaccard_4gram": 0.1698,
+      "sample_id": "35062f355adf6c03f190c71a5f5d5854e13ffa0b0825a7f55c2a3dad6f76aa7a"
+    },
+    {
+      "id": "M04-t4",
+      "jaccard_4gram": 0.0,
+      "sample_id": "ffeaf25bcc6a3b601c5157ea262459f1e561a50147b941ec3f2e54436fd3978c"
+    }
+  ],
+  "lyrics_shared_by_design": true,
+  "note": "Shared song names/lyrics/public facts are not dialogue leakage; similarity is diagnostic."
+}

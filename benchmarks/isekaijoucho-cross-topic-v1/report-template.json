@@ -1,0 +1,19 @@
+{
+  "status": "not_run",
+  "build_id": "f24fcb33ecf7896c4982bac4",
+  "conditions": {
+    "A": {
+      "expected_replies": 36,
+      "actual_replies": 0,
+      "persona_pass_rate": null,
+      "first_failures": []
+    },
+    "B": {
+      "expected_replies": 36,
+      "actual_replies": 0,
+      "persona_pass_rate": null,
+      "first_failures": []
+    }
+  },
+  "paired_diagnoses": []
+}

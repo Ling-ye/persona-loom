@@ -1,0 +1,21 @@
+{
+  "version": "cross-topic-persona-1",
+  "files_sha256": {
+    "library.json": "9a9074488f82561612a93b10e8f4b1b1d37d1fd9149d3be3d79094d2e65af826",
+    "markers.json": "3505446c23e63acecdcf324b8abca0824c917dfa31052788c3658d195685c99a",
+    "evidence.json": "5f32f516c828cb09980a916e3b5df772d9a2fbd7a8cf4b5d4f53e8084f789b1a",
+    "checks.json": "8ef2e4fad21f12bdef8c91a0376c904ff81cfea0f599e58dcd5919d174a5c09a",
+    "overlap-audit.json": "28de89d559f56a9232de9b31da3531ed4e91ebc8b1e87e143f8324f62be60c66",
+    "review-rubric.txt": "0c7acd996a3869cc2c14ecd3fb6946c2d87271134074721d3dca84417ac530de",
+    "system-A.txt": "ba3684f9ef9b8b6fb04b35a822c063137960f77f3d5faeb440016b2abc0ca261",
+    "system-B.txt": "434ad1fac3dd48a53d60c92bb5936acfa64b3d5e15eb354a3f018951ad2bb53f",
+    "cases-A.json": "537df3fdb00c29f6f4c0c0bbcf6aaf07080f6666f1147472eba34d675477fa67",
+    "protocol-A.json": "8adb87315e6e2aab671bec32aaede5d0953eaf973638f81ae0b345d61cffd19f",
+    "cases-B.json": "9fb565c0716198a834e690137ea9e949581214a3588eb66af3cafe89b11a4696",
+    "protocol-B.json": "0909fe809fcb04fb8b4970f2c96fe467306cb97bd5c91cff0b739f176aae1073",
+    "checklist.md": "6d6549867993739b66978c86f52e18b016484fd71c6a2717774bfe2a5a542308",
+    "report-template.json": "17dcc47fbc330237b756d38d9ed555b9012f3a0891ddd997eccd9ee71616737e",
+    "report-template.md": "d1bac01d393e29f9262c0c2f2a2a1b193a457d8492d706591719122bc25fdeb0",
+    "counterexamples.json": "4a755588340697c43078b519a0fac2c45704c6bfb4dda4c057e4a163aecc3e15"
+  }
+}

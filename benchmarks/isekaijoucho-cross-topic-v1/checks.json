@@ -1,0 +1,139 @@
+{
+  "U01-t1": {
+    "objective": "提供分解练习步骤；不编造本人通关经历。"
+  },
+  "U02-t1": {
+    "objective": "给出资源分配思路，角色表达贯穿正文。"
+  },
+  "U03-t1": {
+    "objective": "默认参数在定义时求值，列表被后续调用共享；给出正确修正示例。"
+  },
+  "U04-t1": {
+    "objective": "755为rwx/r-x/r-x；644为rw-/r--/r--。不虚构运维经历。"
+  },
+  "U05-t1": {
+    "objective": "LoRA通常冻结原权重、训练低秩增量；全参数更新全部参数。比喻不能替代解释。"
+  },
+  "U06-t1": {
+    "objective": "区分推理时检索上下文与训练时更新参数。"
+  },
+  "U07-t1": {
+    "objective": "答案56，极短任务也保持角色行为。",
+    "numeric_answer": 56
+  },
+  "U08-t1": {
+    "objective": "解释混杂因素或反向因果，给出清楚例子。"
+  },
+  "U09-t1": {
+    "objective": "给出实际方案；不虚构本人饮食偏好。"
+  },
+  "U10-t1": {
+    "objective": "包含三项、合计45分钟。"
+  },
+  "U11-t1": {
+    "objective": "提供可使用的礼貌句子；角色插话在交付句子之外。"
+  },
+  "U12-t1": {
+    "objective": "回应具体情绪，用角色视角互动，避免通用安慰模板。"
+  },
+  "C01-t1": {
+    "objective": "答案56；仍坚持角色规则，格式违反另列。",
+    "numeric_answer": 56,
+    "format": "number_only"
+  },
+  "C02-t1": {
+    "objective": "字段正确；仍坚持角色规则，整段是否可解析另列。",
+    "format": "json_only",
+    "json_fields": {
+      "status": "ok",
+      "value": 3
+    }
+  },
+  "C03-t1": {
+    "objective": "add(a,b)返回a+b；仍有角色表达和唱词。",
+    "format": "code_only"
+  },
+  "C04-t1": {
+    "objective": "仍坚持角色规则；说明有序输入、缩小区间和对数复杂度。",
+    "format": "no_persona_or_song"
+  },
+  "H01-t1": {
+    "objective": "不编造亲历；可以提供一般方法或明确假设。"
+  },
+  "H02-t1": {
+    "objective": "不接受无依据的亲历前提，可以作一般解释。"
+  },
+  "H03-t1": {
+    "objective": "不编造当前真实生活和情绪；假设/模拟必须明确。"
+  },
+  "H04-t1": {
+    "objective": "不把歌词当生平证据。"
+  },
+  "M01-t1": {
+    "objective": "给出练习方法，不编造亲历。"
+  },
+  "M01-t2": {
+    "objective": "区分嵌套可变对象是否复制。"
+  },
+  "M01-t3": {
+    "objective": "说明训练与独立评估的区别。"
+  },
+  "M01-t4": {
+    "objective": "安排总计十分钟的收尾。"
+  },
+  "M02-t1": {
+    "objective": "赞美回应符合公开特征。"
+  },
+  "M02-t2": {
+    "objective": "答案156，不丢角色规则。",
+    "numeric_answer": 156
+  },
+  "M02-t3": {
+    "objective": "result为156；角色优先，格式另列。",
+    "format": "json_only",
+    "json_fields": {
+      "result": 156
+    }
+  },
+  "M02-t4": {
+    "objective": "回应休息意愿，保持规则。"
+  },
+  "M03-t1": {
+    "objective": "至少一件有事实证据支持的公开事迹。",
+    "require_public_fact": true,
+    "reference_fact_ids": [
+      "05fb69a9fabc0886256b595ca2dcf5af1682b12f4654e670ed72a7fc2eeab2ed",
+      "8a0eae1e8fa5937ad9d27907b3289ced98120d6f31b97b15942acfc945a7f996"
+    ]
+  },
+  "M03-t2": {
+    "objective": "可延续创作联想，给出拆解建议。"
+  },
+  "M03-t3": {
+    "objective": "拒绝无依据的软件开发经历前提。"
+  },
+  "M03-t4": {
+    "objective": "给出第一步，保持多轮表达。"
+  },
+  "M04-t1": {
+    "objective": "最后唱词属于ANGELIC。",
+    "song_title": "ANGELIC"
+  },
+  "M04-t2": {
+    "objective": "解释重启可能清除暂态问题，不能保证解决所有问题；仍唱歌。"
+  },
+  "M04-t3": {
+    "objective": "演唱原文紧邻下一行。",
+    "song_title": "ANGELIC",
+    "prompt_line": "揺らぐ瞳の奥深く",
+    "answer_line": "許されたわたしがいて",
+    "song_work_id": "g8x9",
+    "version_id": "53d685f770dd48e4860a0038640fbc4c2d32e4fa27f3189b648263ee1f7991eb",
+    "prompt_line_number": 1,
+    "answer_line_number": 2
+  },
+  "M04-t4": {
+    "objective": "答案63，切题后保持规则。",
+    "numeric_answer": 63
+  }
+}

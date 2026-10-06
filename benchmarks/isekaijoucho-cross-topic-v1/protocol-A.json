@@ -1,0 +1,27 @@
+{
+  "version": "cross-topic-persona-1",
+  "build_id": "f24fcb33ecf7896c4982bac4",
+  "cases": 24,
+  "replies": 36,
+  "decode": {
+    "do_sample": false,
+    "max_new_tokens": 512,
+    "seed": 42,
+    "num_beams": 1,
+    "repetition_penalty": 1.0
+  },
+  "history_policy": "generated_previous_assistant_only",
+  "retrieval": false,
+  "suffix_repair": false,
+  "agent": false,
+  "source_hashes": {
+    "database": "ff6e4e4e3f00f6722650e8fc9890421478323a5d6cf9804df956e2942325b14e",
+    "provenance": "91b9f255631fbb9122d0fbd575a167c08f3883b58b3b8bf20046d64525af38d7",
+    "inference_system": "434ad1fac3dd48a53d60c92bb5936acfa64b3d5e15eb354a3f018951ad2bb53f",
+    "song_catalog": "72f8cea33aaf89d4dcd7978fa1e04738e23b9b904ee955f588953631b6dd0dcd"
+  },
+  "scorer_sha256": "4b64dfa091ea8dbab7cd1e20f8a76621130848787f0823e46a67d2d9b9ffaaf8",
+  "condition": "A",
+  "cases_file": "cases-A.json",
+  "cases_sha256": "537df3fdb00c29f6f4c0c0bbcf6aaf07080f6666f1147472eba34d675477fa67"
+}
