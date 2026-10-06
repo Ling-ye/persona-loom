@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "base_build_id": "143bfe8953a06f927a882fbf",
+  "inherited": 200,
+  "checks": [
+    "all candidate fields unchanged",
+    "split unchanged",
+    "review unchanged",
+    "all dialogues deduplicated"
+  ]
+}

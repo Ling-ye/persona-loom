@@ -8,7 +8,7 @@
 | 目录 | 内容 |
 | --- | --- |
 | [`tool/`](tool/) | 源代码、渠道适配器目录、配置、测试和开发说明 |
-| [`data/Isekaijoucho/`](data/Isekaijoucho/) | ヰ世界情緒资料库、原文、用户提供的歌词及当前 200 条数据集 |
+| [`data/Isekaijoucho/`](data/Isekaijoucho/) | ヰ世界情緒资料库、原文、用户提供的歌词及当前 500 条数据集 |
 
 数据库为 [`Isekaijoucho.sqlite`](data/Isekaijoucho/Isekaijoucho.sqlite)。本仓库保存代码和明确选定的数据快照；日常采集与生成写入 Git 忽略的 `workspace/`。
 
@@ -45,21 +45,22 @@ persona-data validate BUILD_ID --config configs/person-demo.yaml
 
 ## 当前数据
 
-更新日期：2026-10-05，最新构建 `143bfe8953a06f927a882fbf`。
+更新日期：2026-10-07，最新构建 `f24fcb33ecf7896c4982bac4`。
 
-[最新数据集](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/)为 200 条角色与文字唱歌对话：
-训练 160、验证 20、测试 20，共 397 次 assistant 回复。
+[最新数据集](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/)为 500 条角色与文字唱歌对话：
+训练 400、验证 50、测试 50，共 997 次 assistant 回复。
+原 200 条完整继承；新增 300 条的每个回复至少体现两种角色特征，其中一处有明确辨识度，允许高频、鲜明地放大本人公开表达。
 每回合正文以“ヰヰ”自称、呈现有公开依据的角色特征，结尾附 `♪` 与一行真实日语歌词；三项覆盖率均为 100%。
 
 - [数据库与发布摘要](data/Isekaijoucho/README.md)：138 份文档、247 个版本、503 条历史及当前证据。
-- [全部对话审阅页](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/review.html)、[6 条实际测试样例](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/test_examples.md)。
-- [逐首覆盖、特征频次与唱词复用](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/behavior_report.json)、[来源和逐回合审核](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/provenance.json)。
-- [数据检查](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/validation.json)、[LLaMA-Factory 加载检查](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/llamafactory_validation.json)：实际 tokenizer 最大 827 tokens，低于 2048 上限。
-- [训练后评测提示](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/evaluation_prompts.jsonl)、[建议推理 system](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/inference_system.txt)。
+- [全部对话审阅页](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/review.html)、[6 条实际测试样例](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/test_examples.md)。
+- [逐首覆盖、特征频次与唱词复用](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/behavior_report.json)、[来源和逐回合审核](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/provenance.json)。
+- [数据检查](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/validation.json)、[LLaMA-Factory 加载检查](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/llamafactory_validation.json)：实际 tokenizer 最大 1046 tokens，低于 2048 上限。
+- [训练后评测提示](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/evaluation_prompts.jsonl)、[建议推理 system](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/inference_system.txt)。
 - [38 首完整歌词](data/Isekaijoucho/songs/catalog.json)及原件继续保留，全部曲目已有唱词进入训练文本。
-- 历史 [普通风格数据](data/Isekaijoucho/exports/5912ce003ed30d42b8056f1c/) 和 [200 条唱词数据](data/Isekaijoucho/reviews/93162d94e197506450e99a19/) 保持原样。
+- 历史 [原200条角色唱歌数据](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/)、[普通风格数据](data/Isekaijoucho/exports/5912ce003ed30d42b8056f1c/) 和 [200 条唱词数据](data/Isekaijoucho/reviews/93162d94e197506450e99a19/) 保持原样。
 
-本实例使用 [专用配方](tool/configs/isekaijoucho-persona-singing.recipe.yaml)；通用配方保持默认可选行为。
+本实例使用 [专用配方](tool/configs/isekaijoucho-persona-strong-expansion.recipe.yaml)；通用配方保持默认可选行为。
 昵称是用户指定的角色规则；特征池只来自训练分区的本人原话。歌词明确共享，事实和风格证据保持原有分区约束。
 验证、测试使用训练出现过的唱词和接唱组合，评估新的对话情境；不能用于声称未见歌曲泛化或完整歌词记忆。
 

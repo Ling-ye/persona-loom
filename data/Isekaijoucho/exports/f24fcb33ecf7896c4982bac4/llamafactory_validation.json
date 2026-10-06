@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "splits": {
+    "train": {
+      "count": 400,
+      "max_tokens": 1042
+    },
+    "validation": {
+      "count": 50,
+      "max_tokens": 967
+    },
+    "test": {
+      "count": 50,
+      "max_tokens": 964
+    }
+  },
+  "template": "qwen3_5_nothink",
+  "cutoff_len": 2048,
+  "files": {
+    "additional_validation.jsonl": "05bb8edc578e7fa3eea4edcbaf55d94bbc804ba01583227d15ff0f51a7c0d7f4",
+    "test.jsonl": "8fe0c67d860c63280990d6d5bf3dc32dd8d19a2ff9f9374521b0c991f7d65c04",
+    "additional_train.jsonl": "b33d36db818bc7f82753197d2682bff143cb3889edfd6dade8ba903c6d0efdfb",
+    "validation.jsonl": "932573218e569ab570d25d6e39a3eac8fe77387ca5dc9fa61e2265ecf0ceba87",
+    "train.jsonl": "8586b386374f11f031783bd11cb173bc973b116075f9ebc96f96b7cf085980f0",
+    "additional_test.jsonl": "6f0b6bb8ab69fd5cc880060ad0429e794bb4d4817a6d77e7af812097248f40b6",
+    "evaluation_prompts.jsonl": "2afbcea74cf3b48008712e70fbeccb6a6b82dfd953bef3523940ef8b38fc1ed3"
+  }
+}

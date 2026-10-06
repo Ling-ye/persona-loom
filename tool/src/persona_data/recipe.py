@@ -11,6 +11,7 @@ from .models import StrictModel
 
 class PersonaPolicy(StrictModel):
     enabled: bool = False
+    intensity: Literal["standard", "strong"] = "standard"
     self_reference: str = ""
     min_extra_markers_per_reply: int = Field(default=1, ge=1)
     habit_language: Literal["localized", "mixed"] = "localized"
@@ -64,6 +65,10 @@ class Recipe(StrictModel):
             raise ValueError("Lyric suffix must begin on a new line")
         if self.persona.enabled and not self.persona.self_reference.strip():
             raise ValueError("Enabled persona policy requires a self-reference")
+        if self.persona.intensity == "strong" and (
+            not self.persona.enabled or self.persona.min_extra_markers_per_reply < 2
+        ):
+            raise ValueError("Strong persona requires enabled policy and at least two markers")
         weights = self.lyrics.task_weights
         if (set(weights) - {"contextual", "request_song", "continue_song"}
                 or not sum(weights.values()) or any(v < 0 for v in weights.values())):

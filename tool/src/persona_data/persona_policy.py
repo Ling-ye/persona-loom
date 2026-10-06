@@ -33,6 +33,7 @@ class PersonaAnnotation(StrictModel):
     assistant_turn: int = Field(ge=0)
     self_reference_text: str
     markers: list[MarkerUse]
+    distinctive_marker_id: str | None = None
 
 
 class PersonaTurnReview(StrictModel):
@@ -40,6 +41,8 @@ class PersonaTurnReview(StrictModel):
     self_reference: bool
     marker_supported: bool
     context_appropriate: bool
+    distinctive_expression: bool | None = None
+    body_style: bool | None = None
 
 
 def make_markers(config, store, profile, evidence, clusters, teacher, policy):
@@ -53,7 +56,7 @@ def make_markers(config, store, profile, evidence, clusters, teacher, policy):
         (config.character.id,),
     ):
         saved = json.loads(row["payload"])
-        if saved["request"] == request:
+        if saved.get("request") == request:
             return saved["markers"], row["id"]
     prompt = (
         "Extract 8-12 recognizable public-expression markers from the supplied training speech and profile. "
@@ -140,6 +143,8 @@ def persona_errors(messages, annotations, markers, policy, style_ids):
                 used.add(use["marker_id"])
         if len(used) < policy.min_extra_markers_per_reply:
             errors.append("missing_extra_persona_marker")
+        if policy.intensity == "strong" and ann.get("distinctive_marker_id") not in used:
+            errors.append("missing_distinctive_persona_marker")
         # Song titles are proper names, not Japanese conversational habits.
         body = unquoted(re.sub(r"《[^》]*》", "", answer.replace(policy.self_reference, "")))
         runs = re.findall(r"[\u3040-\u30ff]+", body)
@@ -150,7 +155,7 @@ def persona_errors(messages, annotations, markers, policy, style_ids):
     return sorted(set(errors))
 
 
-def review_errors(judgment, turns, enabled):
+def review_errors(judgment, turns, enabled, intensity="standard"):
     if not enabled:
         return []
     if not judgment:
@@ -161,4 +166,8 @@ def review_errors(judgment, turns, enabled):
             or any(not (c["self_reference"] and c["marker_supported"] and c["context_appropriate"])
                    for c in checks)):
         return ["persona_semantic_review_failed"]
+    if intensity == "strong" and any(
+        not c.get("distinctive_expression") or not c.get("body_style") for c in checks
+    ):
+        return ["strong_persona_semantic_review_failed"]
     return []

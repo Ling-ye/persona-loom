@@ -1,11 +1,38 @@
 from __future__ import annotations
 
+import base64
 import json
 import sqlite3
+import zlib
 from pathlib import Path
 
 from .models import digest, now
 from .source_eligibility import POLICY_VERSION, assess_document
+
+
+def encode_job_state(state):
+    """Losslessly pack large plans while keeping legacy JSON readable."""
+    plain = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
+    raw = plain.encode("utf-8")
+    if len(raw) < 65536:
+        return plain
+    packed = json.dumps(
+        {"_job_codec": "zlib-base64-v1", "sha256": digest(raw),
+         "payload": base64.b64encode(zlib.compress(raw)).decode("ascii")},
+        separators=(",", ":"),
+    )
+    return packed if len(packed.encode("utf-8")) < len(raw) else plain
+
+
+def decode_job_state(value):
+    state = json.loads(value)
+    if isinstance(state, dict) and state.get("_job_codec") == "zlib-base64-v1":
+        raw = zlib.decompress(base64.b64decode(state["payload"], validate=True))
+        if digest(raw) != state["sha256"]:
+            raise ValueError("Generation cache checksum mismatch")
+        return json.loads(raw)
+    return state
+
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
@@ -186,7 +213,7 @@ class Store:
         ).fetchone()
         if row:
             value = dict(row)
-            value["state"] = json.loads(value["state"])
+            value["state"] = decode_job_state(value["state"])
             return value
         return None
 
@@ -194,7 +221,7 @@ class Store:
         job_id = job_id or digest([char, kind, fingerprint, now()])
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO jobs VALUES(?,?,?,?,?,?,?)",
-                            (job_id, char, kind, fingerprint, status, json.dumps(state, ensure_ascii=False), now()))
+                            (job_id, char, kind, fingerprint, status, encode_job_state(state), now()))
         return job_id
 
     def generation_jobs(self, char, build_id, split=None):
@@ -203,7 +230,7 @@ class Store:
         result = []
         for row in rows:
             item = dict(row)
-            item["state"] = json.loads(item["state"])
+            item["state"] = decode_job_state(item["state"])
             if item["state"]["build_id"] == build_id and (split is None or item["state"]["split"] == split):
                 result.append(item)
         return sorted(result, key=lambda item: item["state"]["offset"])

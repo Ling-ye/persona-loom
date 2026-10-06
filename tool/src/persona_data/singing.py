@@ -17,10 +17,27 @@ def quota(weights, total):
     return counts
 
 
+def topic_quotas(recipe, splits):
+    result = {s: quota(recipe.topics, n) for s, n in splits.items()}
+    if recipe.persona.intensity == "strong":
+        totals = quota(recipe.topics, sum(splits.values()))
+        actual = Counter({k: sum(row[k] for row in result.values()) for k in totals})
+        for split in reversed(list(splits)):
+            for surplus in totals:
+                while actual[surplus] > totals[surplus] and result[split][surplus]:
+                    deficit = next(k for k in totals if actual[k] < totals[k])
+                    result[split][surplus] -= 1
+                    result[split][deficit] += 1
+                    actual[surplus] -= 1
+                    actual[deficit] += 1
+    return result
+
+
 def task_slots(recipe, seed, splits):
     result = []
+    split_topics = topic_quotas(recipe, splits)
     for split, count in splits.items():
-        topics = quota(recipe.topics, count)
+        topics = split_topics[split].copy()
         tasks = quota(recipe.lyrics.task_weights, count)
         explicit = tasks.get("request_song", 0) + tasks.get("continue_song", 0)
         if explicit > topics.get("daily", 0):
@@ -113,7 +130,7 @@ def plan_lyrics(slots, library, recipe, previous, key, split):
             if split != "train" and recipe.lyrics.split_policy == "shared":
                 choices = [(by_id[a], by_id[b]) for a, b in seen_pairs
                            if by_id[b] in song_lines and by_id[b]["version_id"] == version]
-                if not choices:
+                if len(choices) < slot["turns"]:
                     choices = [(by_id[a], by_id[b]) for a, b in seen_pairs if by_id[b] in usable]
             eligible = Counter(pair[1]["version_id"] for pair in choices)
             enough = [v for v, n in eligible.items() if n >= slot["turns"]]
@@ -197,7 +214,14 @@ def behavior_report(records, recipe, markers):
     ]
     self_mentions = sum(unquoted(text).count(recipe.persona.self_reference) for text in body_answers) \
         if recipe.persona.enabled else 0
-    return {"assistant_turns": turns,
+    two_markers = sum(len({use["marker_id"] for use in a["markers"]}) >= 2
+                      for row in records for a in row.get("persona_annotations", []))
+    distinctive = sum(a.get("distinctive_marker_id") in {use["marker_id"] for use in a["markers"]}
+                      for row in records for a in row.get("persona_annotations", []))
+    return {"intensity": recipe.persona.intensity, "assistant_turns": turns,
+            "two_marker_turns": two_markers, "distinctive_expression_turns": distinctive,
+            "two_marker_coverage": two_markers / turns if turns else 0,
+            "distinctive_expression_coverage": distinctive / turns if turns else 0,
             "persona_enabled": recipe.persona.enabled, "singing_enabled": recipe.lyrics.enabled,
             "self_reference_turns": self_count, "self_reference_mentions": self_mentions,
             "extra_marker_turns": used_turns, "lyric_turns": len(resources),

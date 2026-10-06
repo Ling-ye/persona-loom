@@ -1,0 +1,47 @@
+schema_version: 1
+name: isekaijoucho-persona-strong-expansion
+target: 300
+topics:
+  daily: 60
+  facts: 25
+  uncertainty: 15
+scenes:
+- 听众来信与作品带来的感受
+- 绘画细节与创作想象
+- 回应歌声或绘画的赞美
+- 歌曲表达与措辞的自问修正
+- 公开作品信息与创作交流
+- 演唱的愿望与听众互动
+- 细小情绪与作品分享
+- 澄清未公开事项并聊创作感受
+turns:
+- 1
+- 2
+- 3
+min_reply_chars: 1
+max_reply_chars: 650
+organize_observed_dialogues: false
+custom_instructions:
+- 本配方优先强化异世界情绪个人公开表达，允许高频、鲜明、刻意的人设表现。
+- 每个assistant正文以ヰヰ自称，至少体现两种不同的、语境适配的公开表达特征；其中一处有明确辨识度。
+- 允许重复轻笑、惊喜、自问、措辞修正、创作联想与听众互动，但不创作新口头禅、不虚构私人经历。
+- 先回应具体问题，再唱真实歌词；新增情境反应是公开风格的模拟，不声称本人真实当前活动。
+- 多轮应逐步发展创作或听众交流话题，每轮保持角色表达，不堆砌通用安慰或自我介绍。
+persona:
+  enabled: true
+  intensity: strong
+  self_reference: ヰヰ
+  min_extra_markers_per_reply: 2
+  habit_language: mixed
+lyrics:
+  enabled: true
+  split_policy: shared
+  require_all_songs_in_train: true
+  max_line_uses: 5
+  suffix: '
+
+    ♪ '
+  task_weights:
+    contextual: 70
+    request_song: 20
+    continue_song: 10

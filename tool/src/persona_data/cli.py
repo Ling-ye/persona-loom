@@ -99,9 +99,11 @@ def review_pilot(config: Path = typer.Option(...), recipe: Path = typer.Option(.
 
 @app.command("build")
 def build_command(config: Path = typer.Option(...), target: int | None = None, channels: str | None = None,
-                  recipe: Path | None = None):
+                  recipe: Path | None = None, base_build_id: str | None = None,
+                  max_new_samples: int | None = typer.Option(None, min=1)):
     cfg = guarded(load_config, config)
-    show(guarded(build, cfg, target, selected(channels), recipe_path=recipe))
+    show(guarded(build, cfg, target, selected(channels), recipe_path=recipe,
+                 base_build_id=base_build_id, max_new_samples=max_new_samples))
 
 
 @app.command()

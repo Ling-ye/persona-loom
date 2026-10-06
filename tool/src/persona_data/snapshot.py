@@ -12,7 +12,7 @@ from pathlib import Path
 from .lyrics import make_library
 from .models import digest, now
 from .quality import atomic_json
-from .store import Store
+from .store import Store, decode_job_state, encode_job_state
 
 
 def publish_snapshot(config, destination):
@@ -39,6 +39,12 @@ def publish_snapshot(config, destination):
             database_name = config.character.id + ".sqlite"
             with closing(sqlite3.connect(root / database_name)) as target:
                 store.db.backup(target)
+                # Cache packing changes no logical job state, including historical plans.
+                with target:
+                    for job_id, state in target.execute("SELECT id,state FROM jobs").fetchall():
+                        target.execute("UPDATE jobs SET state=? WHERE id=?",
+                                       (encode_job_state(decode_job_state(state)), job_id))
+                target.execute("VACUUM")
                 # Frozen publications must not depend on writable WAL/SHM sidecars.
                 if target.execute("PRAGMA journal_mode=DELETE").fetchone()[0] != "delete":
                     raise ValueError("Snapshot could not switch to a self-contained journal mode")
@@ -53,7 +59,7 @@ def publish_snapshot(config, destination):
                 path = root / original.relative_to(workspace)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(original, path)
-            for directory in ("exports", "reviews", "evaluation"):
+            for directory in ("exports", "reviews", "evaluation", "songs"):
                 source = workspace / directory
                 if source.exists():
                     if source.is_symlink():
@@ -63,7 +69,7 @@ def publish_snapshot(config, destination):
                         if (
                             path.is_file()
                             and not path.is_symlink()
-                            and path.suffix in {".json", ".jsonl", ".html", ".yaml", ".txt"}
+                            and path.suffix in {".json", ".jsonl", ".html", ".yaml", ".txt", ".md"}
                         ):
                             if not path.resolve().is_relative_to(workspace):
                                 raise ValueError("Snapshot asset escaped the runtime workspace")

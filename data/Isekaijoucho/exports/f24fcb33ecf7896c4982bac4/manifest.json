@@ -1,0 +1,39 @@
+{
+  "schema_version": 2,
+  "build_id": "f24fcb33ecf7896c4982bac4",
+  "counts": {
+    "train": 400,
+    "validation": 50,
+    "test": 50
+  },
+  "status": "completed",
+  "target": 500,
+  "files": {
+    "train.jsonl": "8586b386374f11f031783bd11cb173bc973b116075f9ebc96f96b7cf085980f0",
+    "validation.jsonl": "932573218e569ab570d25d6e39a3eac8fe77387ca5dc9fa61e2265ecf0ceba87",
+    "test.jsonl": "8fe0c67d860c63280990d6d5bf3dc32dd8d19a2ff9f9374521b0c991f7d65c04",
+    "dataset_info.json": "9ffdd9f81770e3ba201fee6fc9763f1f72a9aa1ead9fa7f0b6c97e281b706bad",
+    "provenance.json": "91b9f255631fbb9122d0fbd575a167c08f3883b58b3b8bf20046d64525af38d7",
+    "coverage.json": "a11fd5e07681a975152f6768b1a578744c2f537351a5fe4cd884a285cccf2a6b",
+    "additional_train.jsonl": "b33d36db818bc7f82753197d2682bff143cb3889edfd6dade8ba903c6d0efdfb",
+    "additional_validation.jsonl": "05bb8edc578e7fa3eea4edcbaf55d94bbc804ba01583227d15ff0f51a7c0d7f4",
+    "additional_test.jsonl": "6f0b6bb8ab69fd5cc880060ad0429e794bb4d4817a6d77e7af812097248f40b6",
+    "behavior_report.json": "0225040c9f0e747b244b35892b27cd3a00d7f5e6f9975a7d90f05a1a822ac94a",
+    "inference_system.txt": "434ad1fac3dd48a53d60c92bb5936acfa64b3d5e15eb354a3f018951ad2bb53f",
+    "evaluation_prompts.jsonl": "2afbcea74cf3b48008712e70fbeccb6a6b82dfd953bef3523940ef8b38fc1ed3",
+    "review.html": "0b65d937b7073608c46416f9f2de354db3d8e7cf0b61a6cea7d9df3cdd8b151f",
+    "retention_audit.json": "516e49ba80720937c4a32847957c0f30dfe1d0f9387403894ec98f5c3a20c699",
+    "test_examples.md": "13ef4c0b11eb07357b09b22fd59cb65827b4f3e76252ab746876819ce92d3cec",
+    "test_examples.json": "99cccd4c639bf751296d4eb1a8fdb6f63a4fe73dfdbc26425f824254ef7e96a5",
+    "persona_feature_report.md": "24e0b2076321ba32395a16e801f9af442498059b37f8a39846ab5215b2b2cbc2",
+    "llamafactory.yaml": "8b2feda1659aaba70aa2d0cdd7014fb17b7ac915448c7e2548b63a1f78c616b1"
+  },
+  "gaps": [],
+  "origins": {
+    "synthetic": 500
+  },
+  "human_verified": false,
+  "review_type": "machine",
+  "tokenizer_checked": true,
+  "exported_at": "2026-10-06T16:15:52.743577+00:00"
+}

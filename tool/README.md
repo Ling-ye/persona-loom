@@ -233,3 +233,22 @@ persona-data build --config configs/isekaijoucho-general.yaml --recipe configs/i
 导出包含 `behavior_report.json`、逐回合来源与审核、`review.html`、`evaluation_prompts.jsonl` 和 `inference_system.txt`。训练完成后使用同一角色规则测试普通聊天、点歌与接唱。数据验收包含全回合覆盖、逐首训练覆盖、使用次数、去重、tokenizer 长度和训练框架加载；未达标的数据不会替换最新发布快照。
 
 质量未达标后重新运行同一构建，会追加新的生成尝试，保留已通过样本与失败审核历史；缓存键仍包含具体尝试和提示。评测文件只携带 system、用户问题与用户追问，参考 assistant 答案保留在测试集。
+
+## 强化角色风格并追加样本
+
+强角色配方允许高频、鲜明地放大有公开依据的表达。每个新增回复自称ヰヰ，至少体现两种不同角色特征，其中一处为辨识度明确的措辞或反应，并演唱一行真实歌词。单次公开表达保持原频次标签；高频使用属于训练强化。新情境中的反应标注为公开风格的模拟，不新增私人经历或口头禅。
+
+先恢复已发布快照到可写运行区，再执行构建。基础构建必须已完成、属于同一人物、使用相同来源和不可变证据分区。带基础构建参数时，target代表新增数量，最终目标是基础数量与新增数量之和。
+
+```powershell
+persona-data build --config <运行配置> --recipe configs/isekaijoucho-persona-strong-expansion.recipe.yaml --base-build-id 143bfe8953a06f927a882fbf --max-new-samples 12
+persona-data build --config <运行配置> --recipe configs/isekaijoucho-persona-strong-expansion.recipe.yaml --base-build-id 143bfe8953a06f927a882fbf
+```
+
+第一次命令在12条合格新增样本后停下；第二次沿同一构建继续，保留试样。失败诊断进入现有重试，insufficient_quality后重新运行会继续新的尝试。原有回复及system消息保持原样，并记录基础样本ID和正文校验值；新增强规则不追溯修改原数据。
+
+train/validation/test.jsonl导出合并数据；additional_train/additional_validation/additional_test.jsonl导出新增数据，仍使用messages格式。dataset_info.json注册两组数据集，请选择合并训练集或新增训练集，避免同时加载而重复训练。新增来源和强角色语义审核保存在provenance.json，逐特征频次、两种特征覆盖率及唱词复用保存在behavior_report.json。
+
+所有唱词复用次数跨基础与增量累计，每行最多5次。验证及测试只使用合并训练集已见唱词与接唱组合；生成提示不读取基础验证及测试对话。训练system提示与inference_system.txt包含强角色规则。模型实际行为仍需训练后评测。
+
+大型生成任务缓存自动无损压缩；旧版未压缩任务保持可读，快照发布压缩历史缓存并验证完整性。

@@ -14,7 +14,7 @@ from .models import AdapterError, StrictModel, digest, now
 from .persona_policy import PersonaAnnotation, persona_errors, review_errors
 from .quality import as_messages, atomic_json
 from .recipe import Recipe
-from .singing import behavior_report, quota, singing_errors, training_material
+from .singing import behavior_report, quota, singing_errors, topic_quotas, training_material
 
 
 class DatasetMessage(StrictModel):
@@ -40,6 +40,8 @@ class DatasetRecord(StrictModel):
     legacy_references: dict[str, list[str]] = Field(default_factory=dict)
     persona_annotations: list[PersonaAnnotation] = Field(default_factory=list)
     singing_task: dict = Field(default_factory=dict)
+    inherited_from: dict = Field(default_factory=dict)
+    roleplay_metadata: dict = Field(default_factory=dict)
 
 
 def normalize_record(row, build, character, evidence):
@@ -84,6 +86,8 @@ def normalize_record(row, build, character, evidence):
         token_count=row["token_count"] or None,
         persona_annotations=candidate.get("persona_annotations", []),
         singing_task=candidate.get("singing_task", {}),
+        inherited_from=candidate.get("inherited_from", {}),
+        roleplay_metadata=candidate.get("roleplay_metadata", {}),
     ).model_dump()
 
 
@@ -141,9 +145,19 @@ def validate_export(directory, character_id=None, build_id=None):
         counts[split] = len(rows)
     if counts != manifest["counts"]:
         raise ValueError("Manifest counts differ")
+    if provenance["snapshot"].get("extension"):
+        for split in counts:
+            path = root / ("additional_" + split + ".jsonl")
+            if path.name not in manifest["files"]:
+                raise ValueError("Missing increment export")
+            actual = [json.loads(line) for line in path.read_text().splitlines()]
+            expected = [{"messages": r["messages"]} for r in records
+                        if r["split"] == split and not r.get("inherited_from")]
+            if actual != expected:
+                raise ValueError("Increment export differs from merged data")
     evidence = {e["id"]: e for e in provenance["evidence"]}
     snapshot = provenance["snapshot"]
-    base = snapshot.get("base_snapshot", snapshot)
+    base = snapshot if snapshot.get("extension") else snapshot.get("base_snapshot", snapshot)
     fact_splits = base.get("splits", {})
     profile_ids = set(
         snapshot.get("profile_evidence_ids", (provenance.get("profile") or {}).get("evidence_ids", []))
@@ -154,7 +168,21 @@ def validate_export(directory, character_id=None, build_id=None):
     lyric_bank = {line["id"]: line for line in (snapshot.get("lyric_library") or {}).get("lines", [])}
     training_rows = [{"split": r["split"], "candidate": r} for r in records]
     seen, seen_pairs = training_material(training_rows)
+    main_recipe = recipe
     for record in records:
+        inherited = record.get("inherited_from")
+        recipe = (Recipe.model_validate(snapshot["base_snapshot"]["recipe"])
+                  if inherited and snapshot.get("extension") else main_recipe)
+        record_markers = (snapshot["base_profile"]["persona_markers"]
+                          if inherited and snapshot.get("extension") else markers)
+        if inherited and (not snapshot.get("extension")
+                          or inherited.get("build_id") != snapshot["extension"]["base_build_id"]
+                          or inherited.get("sample_id") not in snapshot["extension"]["base_records"]):
+            raise ValueError("Invalid inherited sample lineage")
+        if inherited:
+            expected = snapshot["extension"]["base_records"][inherited["sample_id"]]
+            if digest([record["split"], record["messages"]]) != expected:
+                raise ValueError("Inherited base dialogue changed")
         for field, kind in (("fact_evidence_ids", "facts"), ("style_evidence_ids", "style")):
             for eid in record[field]:
                 item = evidence.get(eid)
@@ -181,6 +209,10 @@ def validate_export(directory, character_id=None, build_id=None):
                 ):
                     raise ValueError("Resource text differs from dialogue")
         if enhanced:
+            if recipe.persona.intensity == "strong" and not inherited and record["roleplay_metadata"] != {
+                "reaction_origin": "simulated_context", "training_amplification": "strong"
+            }:
+                raise ValueError("Missing simulated/amplified expression annotation")
             body = [dict(m) for m in record["messages"][1:]]
             for resource in record["resources"]:
                 if resource.get("kind") == "lyrics":
@@ -188,11 +220,11 @@ def validate_export(directory, character_id=None, build_id=None):
                     suffix = recipe.lyrics.suffix + resource["text"]
                     if 0 <= index < len(body) and body[index]["content"].endswith(suffix):
                         body[index]["content"] = body[index]["content"][:-len(suffix)]
-            errors = persona_errors(body, record["persona_annotations"], markers, recipe.persona,
+            errors = persona_errors(body, record["persona_annotations"], record_markers, recipe.persona,
                                     record["style_evidence_ids"])
             errors += singing_errors(record["messages"], record["resources"], record["singing_task"],
                                      lyric_bank, recipe.lyrics, record["split"])
-            errors += review_errors(record["review"], len(body) // 2, recipe.persona.enabled)
+            errors += review_errors(record["review"], len(body) // 2, recipe.persona.enabled, recipe.persona.intensity)
             if recipe.persona.enabled and (
                 not record["review"].get("accepted")
                 or min(record["review"].get(k, 0) for k in ("grounding", "naturalness", "style")) < 4
@@ -206,26 +238,50 @@ def validate_export(directory, character_id=None, build_id=None):
                     errors.append("unseen_evaluation_lyric")
             if errors:
                 raise ValueError(f"Persona/singing policy failed: {record['sample_id']}: {sorted(set(errors))}")
+    recipe = main_recipe
     report = behavior_report(records, recipe, markers) if enhanced else None
     if enhanced:
         if recipe.lyrics.enabled and any(v > recipe.lyrics.max_line_uses
                                          for v in report["lyric_text_uses"].values()):
             raise ValueError("Lyric line usage exceeds recipe")
         if manifest["status"] == "completed":
-            if sum(counts.values()) != recipe.target:
+            if sum(counts.values()) != manifest["target"]:
                 raise ValueError("Completed export target mismatch")
             if recipe.lyrics.require_all_songs_in_train and (
                 set(report["training_song_uses"]) != set(snapshot["lyric_versions"])
             ):
                 raise ValueError("Missing training song coverage")
-            if any(recipe.lyrics.task_weights.get(k, 0) for k in ("request_song", "continue_song")):
-                for split, count in counts.items():
-                    expected = {k: v for k, v in quota(recipe.lyrics.task_weights, count).items() if v}
-                    if report["tasks_by_split"][split] != expected:
-                        raise ValueError("Singing task quota mismatch")
-                    actual_topics = dict(Counter(r["topic"] for r in records if r["split"] == split))
-                    if actual_topics != {k: v for k, v in quota(recipe.topics, count).items() if v}:
-                        raise ValueError("Topic quota mismatch")
+            groups = [(recipe, [r for r in records if not r.get("inherited_from")])]
+            if snapshot.get("extension"):
+                inherited_rows = [r for r in records if r.get("inherited_from")]
+                if len(inherited_rows) != snapshot["extension"]["base_samples"]:
+                    raise ValueError("Inherited sample count mismatch")
+                if len({r["inherited_from"]["sample_id"] for r in inherited_rows}) != len(inherited_rows):
+                    raise ValueError("Duplicate inherited sample lineage")
+                groups.append((Recipe.model_validate(snapshot["base_snapshot"]["recipe"]), inherited_rows))
+            for group_recipe, group in groups:
+                if len(group) != group_recipe.target:
+                    raise ValueError("Increment/base target mismatch")
+                group_counts = {s: sum(r["split"] == s for r in group) for s in counts}
+                n = group_recipe.target
+                val = max(1, int(n * .1)) if n >= 3 else 0
+                if group_counts != {"train": n - 2 * val, "validation": val, "test": val}:
+                    raise ValueError("Increment/base split quota mismatch")
+                expected_topics = topic_quotas(group_recipe, group_counts)
+                if any(group_recipe.lyrics.task_weights.get(k, 0) for k in ("request_song", "continue_song")):
+                    for split, count in group_counts.items():
+                        expected = {k: v for k, v in quota(group_recipe.lyrics.task_weights, count).items() if v}
+                        tasks = dict(Counter(r["singing_task"]["type"] for r in group if r["split"] == split))
+                        if tasks != expected:
+                            raise ValueError("Singing task quota mismatch")
+                        actual_topics = dict(Counter(r["topic"] for r in group if r["split"] == split))
+                        if actual_topics != {k: v for k, v in expected_topics[split].items() if v}:
+                            raise ValueError("Topic quota mismatch")
+                if group_recipe.persona.intensity == "strong":
+                    expected_turns = quota({str(t): 1 for t in group_recipe.turns}, len(group))
+                    actual_turns = Counter(str((len(r["messages"]) - 1) // 2) for r in group)
+                    if dict(actual_turns) != expected_turns:
+                        raise ValueError("Strong persona turn quota mismatch")
     return {
         "passed": True,
         "behavior": report,
@@ -346,18 +402,34 @@ def export_dataset(config, store, build_id):
         recipe = Recipe.model_validate(snapshot["recipe"])
         markers = (build["profile"] or {}).get("persona_markers", [])
         report = behavior_report(records, recipe, markers)
+        if snapshot.get("extension"):
+            delta = [r for r in records if not r.get("inherited_from")]
+            report["additional"] = behavior_report(delta, recipe, markers)
+            report["additional"]["samples"] = len(delta)
+            report["additional"]["topics"] = dict(Counter(r["topic"] for r in delta))
+            report["additional"]["turn_counts"] = dict(Counter(str((len(r["messages"]) - 1) // 2) for r in delta))
+            for split in ("train", "validation", "test"):
+                name = "additional_" + split + ".jsonl"
+                (root / name).write_text("".join(
+                    json.dumps({"messages": r["messages"]}, ensure_ascii=False) + "\n"
+                    for r in delta if r["split"] == split), encoding="utf-8")
+                additional.append(name)
+                registry["persona_additional_" + split] = dict(registry["persona_" + split], file_name=name)
+            atomic_json(root / "dataset_info.json", registry)
         coverage["behavior"] = report
         atomic_json(root / "behavior_report.json", report)
         additional.append("behavior_report.json")
         if records:
-            (root / "inference_system.txt").write_text(records[0]["messages"][0]["content"] + "\n",
+            (root / "inference_system.txt").write_text(next((r for r in records if not r.get("inherited_from")), records[0])["messages"][0]["content"] + "\n",
                                                      encoding="utf-8")
             additional.append("inference_system.txt")
         evaluations = [
             {"id": r["sample_id"], "messages": r["messages"][:2],
              "followup_user_messages": [m for m in r["messages"][3:] if m["role"] == "user"],
              "checks": {"self_reference": recipe.persona.self_reference,
-                        "min_extra_markers": recipe.persona.min_extra_markers_per_reply,
+                        "min_extra_markers": (snapshot.get("base_snapshot", {}).get("recipe", {}).get("persona", {})
+                                               .get("min_extra_markers_per_reply", 1) if r.get("inherited_from")
+                                               else recipe.persona.min_extra_markers_per_reply),
                         "lyric_required": recipe.lyrics.enabled,
                         "singing_task": r["singing_task"]}}
             for r in records if r["split"] == "test"
