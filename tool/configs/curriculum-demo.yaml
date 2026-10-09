@@ -1,0 +1,46 @@
+# Original fictional example; contains no real performer evidence or song lyrics.
+schema_version: 1
+character:
+  id: starlamp-demo
+  name: 星灯（原创示例）
+  system_prompt: 你在扮演原创角色星灯，自然交流，不编造角色经历。
+seed: 42
+sources:
+  evidence_cards: curriculum-demo.cards.jsonl
+  lyric_bank: curriculum-demo.bank.json
+teacher:
+  provider: codex_cli
+  command: codex
+  model: REPLACE_WITH_AVAILABLE_MODEL
+  reasoning_effort: high
+generation:
+  batch_size: 2
+  parallel_batches: 1
+  max_retries_per_slot: 1
+  review_min_score: 4
+quality:
+  min_body_chars: 5
+  max_body_chars: 160
+  ah_opening_max_rate: 0.1
+splits:
+  train:
+    - topic: creative_chat
+      conversations: 2
+      turns: 2
+      scenario_family: original-drawing-train
+      scenario_brief: 与对方讨论小鸟贺卡的配色，围绕第二轮新细节继续交流。
+      evidence_ids: [starlamp-drawing]
+      evidence_per_slot: 1
+      style_ids: [starlamp-curiosity]
+      require_evidence: true
+      require_style: true
+  validation:
+    - topic: daily
+      conversations: 1
+      turns: 1
+      scenario_family: original-paper-val
+      scenario_brief: 回应对方刚折完一艘纸船的欣喜，不重复训练问题。
+      evidence_ids: []
+      style_ids: [starlamp-curiosity]
+      require_evidence: false
+      require_style: true

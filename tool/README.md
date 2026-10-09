@@ -234,6 +234,7 @@ persona-data build --config configs/isekaijoucho-general.yaml --recipe configs/i
 
 质量未达标后重新运行同一构建，会追加新的生成尝试，保留已通过样本与失败审核历史；缓存键仍包含具体尝试和提示。评测文件只携带 system、用户问题与用户追问，参考 assistant 答案保留在测试集。
 
+
 ## 强化角色风格并追加样本
 
 强角色配方允许高频、鲜明地放大有公开依据的表达。每个新增回复自称ヰヰ，至少体现两种不同角色特征，其中一处为辨识度明确的措辞或反应，并演唱一行真实歌词。单次公开表达保持原频次标签；高频使用属于训练强化。新情境中的反应标注为公开风格的模拟，不新增私人经历或口头禅。
@@ -252,3 +253,92 @@ train/validation/test.jsonl导出合并数据；additional_train/additional_vali
 所有唱词复用次数跨基础与增量累计，每行最多5次。验证及测试只使用合并训练集已见唱词与接唱组合；生成提示不读取基础验证及测试对话。训练system提示与inference_system.txt包含强角色规则。模型实际行为仍需训练后评测。
 
 大型生成任务缓存自动无损压缩；旧版未压缩任务保持可读，快照发布压缩历史缓存并验证完整性。
+
+## 公开经历与两项角色审核
+
+默认 `build` 现可使用 `configs/isekaijoucho-experience.recipe.yaml`：从公开演出、创作、合作事实重建经历卡，将其融入自然多轮交流；分别审核事实准确度与角色表达，任一失败即拒收。来源、事件时间与逐轮主张保存在导出追溯中；`role_review_report.json` 分开统计两项结果。
+
+```bash
+persona-data build --config configs/isekaijoucho-general.yaml --recipe configs/isekaijoucho-experience.recipe.yaml
+persona-data evaluate-role BUILD_ID --config configs/isekaijoucho-general.yaml --responses model-responses.jsonl --output workspace/role-scores/model-a
+```
+
+第二个命令审核提交的实际模型回答，不启动训练或推理。回答需完整覆盖该构建新的测试对话，保留模型自己的多轮历史。新配方的昵称和口癖按语境出现，旧强化风格和唱歌配方仍可使用。完整数据契约、操作顺序、评测输入与限制见[公开经历重构说明](docs/experience-role-refactor.md)。
+
+## 已有独立模块（保留兼容）
+
+新增 `curriculum` 命令接受角色无关的证据卡、用户提供的词句库及 YAML 配方。
+先用包内完全原创的示例预览计划；这个命令不联网、不调用模型：
+
+```bash
+persona-data curriculum --recipe configs/curriculum-demo.yaml --output workspace/demo-plan --plan-only
+```
+
+路径相对配方文件解析。示例的 `teacher.model` 是占位值；实际生成前换成你已确认可用的
+Codex CLI 模型，并使用新的输出目录。以下命令会调用所配置的模型，生成与自动审核分开执行：
+
+```bash
+persona-data curriculum --recipe configs/curriculum-demo.yaml --output workspace/demo-build --max-new 2
+persona-data curriculum --recipe configs/curriculum-demo.yaml --output workspace/demo-build
+python -m persona_data.persona_audit --review workspace/demo-build/review.json --library configs/curriculum-demo.bank.json --dataset-dir workspace/demo-build --output workspace/demo-audit
+```
+
+`--max-new` 限制本次处理的新对话槽位数；再次使用相同配方、证据和输出目录会恢复未完成槽位。
+修改输入或生成器后应换输出目录。输出包含 `plan.json`、`state.json`、输入快照、
+`review.json/html`、train/validation JSONL 和 `dataset_info.json`。它不会接受封存测试作为生成输入。
+课程允许已知事实、风格及词句跨训练/验证共享，验证情境分别分配；这不等于知识或来源完全隔离。
+
+回答正文由模型生成，末句由程序按词句 ID 从用户库精确拼接；是否适合上下文仍需审阅。
+风格卡必须标为本人发言。自动评分通过不代表真人说过这些话，也不代表最终模型已学会人物风格。
+`manifest.training_ready` 保持为 false，需另行完成目标模型的 tokenizer 和训练框架实际加载检查。
+`curriculum` 的独立产物不属于默认管线；通用 `validate BUILD_ID` 检查 `exports/<build_id>`，不能直接校验其输出目录。
+
+新构建会按当前来源配置重新检查旧文档的域名、纳入/排除规则、正文质量、元数据类型及允许用途；
+官方作品页可用于事实但不能自动当作本人日常风格，未核对说话人的自动字幕不能提供风格证据。
+这些筛选保留历史原文与构建，不回写删除旧库。
+
+通用 Python API 同时提供 `persona_metrics_v3` 的原文匹配、对话历史检查、盲评配对和成组 bootstrap，
+以及 `ExperimentStore` 的 SQLite 实验记录导入与输入哈希核验。它们不包含本机训练脚本、自动评委后端
+或 GPU 启动器；项目专属 `lab/` 脚本不属于这个包。指标与词面统计不能单独证明人物相似度。
+
+
+事实评分持久化另提供 `ExperimentStore.import_fact_audit()` 和 `import_fact_review()`：保存事实槽位的分类结果、证据绑定与独立复核；完成记录不可覆盖，模型复核保留原始判断且不代表人工批准。事实评分不与人物语气评分合成一个“准确率”。具体实验报告和外部评委调度属于工作区脚本，不包含在此独立工具包中。
+
+
+## 自由演唱评测命令
+
+`benchmark` 将评测协议、原始回答和指标保存为独立版本，不启动训练或调用外部模型。
+原创示例可以离线冻结；示例执行哈希仅为占位值，不能用于正式评分：
+
+```bash
+persona-data benchmark freeze --recipe configs/free-singing-demo.yaml --output workspace/demo-benchmark
+persona-data benchmark status --workspace workspace/demo-benchmark
+```
+
+真实 YAML 使用同样字段，`character` 为人物 ID，`library` 可指向采集器的
+`lyrics/library.json` 或包含完整 `full_text` 的歌曲目录，`cases` 是带 `id/system/users`
+的评测 JSON，`reference_run` 为基准推理的 `run.json` 或待执行的完整参数元数据。
+所有路径相对 YAML 解析。已有回答的分析必须选 `purpose: retrospective`；
+`prospective` 会拒绝在协议冻结前开始的推理，不能补作“事先注册”的声明。
+
+```bash
+persona-data benchmark score --workspace workspace/benchmark --run /path/to/baseline-run
+persona-data benchmark score --workspace workspace/benchmark --run /path/to/candidate-run
+# SCORE_DIR 使用 score 命令返回的 output 路径：
+persona-data benchmark compare --left BASELINE_SCORE_DIR --right CANDIDATE_SCORE_DIR --output workspace/comparison
+```
+
+推理目录须包含完成的 `run.json` 和 `responses.jsonl`，且记录文件哈希、生成条件与
+实际系统提示词、对话历史；此命令不自行生成回答。必须使用各自先前生成的回复延续多轮，
+不能用标准答案替换历史。冻结后的目录不可覆盖，评分可重复运行；结果与完整原始回答
+保存在 `experiments.sqlite`，对比输出 `comparison.json/html`。
+
+歌词逐字及文字有效率以全部回答为分母，文字匹配仅忽略 NFKC 后的标点和空白。
+允许全库任意完整原句，拒绝改词、拼接、片段及多行唱词；共有歌词行不重复计算歌曲覆盖。
+多样性与唱词真实性分别报告，事实、身份和自然度仍需独立审核，不自动推广候选模型。
+旧评分 API 和报告保持原样。
+
+多种子聊天可重复传 `--left` 和 `--right` 汇总；每个种子必须成对出现，同组不能混入
+不同检查点。只允许种子变化，不能混合空/短提示词、不同题目、精度、解码规则或推理代码。
+更新测试集后应冻结新协议，在同一新测试集上重新运行基准和候选；旧集合的分数单独保留。
+这些检查核验推理记录与文件，不重新加载模型以核验运行时实现；应保留原推理执行记录。

@@ -6,6 +6,7 @@ from typing import Literal
 import yaml
 from pydantic import Field, model_validator
 
+from .experience import ExperiencePolicy
 from .models import StrictModel
 
 
@@ -13,7 +14,8 @@ class PersonaPolicy(StrictModel):
     enabled: bool = False
     intensity: Literal["standard", "strong"] = "standard"
     self_reference: str = ""
-    min_extra_markers_per_reply: int = Field(default=1, ge=1)
+    self_reference_mode: Literal["required", "contextual"] = "required"
+    min_extra_markers_per_reply: int = Field(default=1, ge=0)
     habit_language: Literal["localized", "mixed"] = "localized"
 
 
@@ -46,6 +48,7 @@ class Recipe(StrictModel):
     custom_instructions: list[str] = Field(default_factory=list)
     lyrics: LyricPolicy = Field(default_factory=LyricPolicy)
     persona: PersonaPolicy = Field(default_factory=PersonaPolicy)
+    experience: ExperiencePolicy = Field(default_factory=ExperiencePolicy)
     organize_observed_dialogues: bool = True
 
     @model_validator(mode="after")
@@ -61,10 +64,15 @@ class Recipe(StrictModel):
             raise ValueError("Require topics, scenes and 1-8 dialogue turns")
         if self.min_reply_chars > self.max_reply_chars:
             raise ValueError("Invalid reply length range")
+        if self.experience.enabled and not self.experience.categories:
+            raise ValueError("Enabled experiences require categories")
         if not self.lyrics.suffix.startswith("\n") or not self.lyrics.suffix.strip():
             raise ValueError("Lyric suffix must begin on a new line")
         if self.persona.enabled and not self.persona.self_reference.strip():
             raise ValueError("Enabled persona policy requires a self-reference")
+        if (self.persona.enabled and self.persona.self_reference_mode == "required"
+                and self.persona.min_extra_markers_per_reply < 1):
+            raise ValueError("Required persona policy needs at least one marker")
         if self.persona.intensity == "strong" and (
             not self.persona.enabled or self.persona.min_extra_markers_per_reply < 2
         ):

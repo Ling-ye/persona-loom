@@ -43,6 +43,12 @@ persona-data validate BUILD_ID --config configs/person-demo.yaml
 继续ヰ世界情緒实例请使用 [通用配置](tool/configs/isekaijoucho-general.yaml)，
 按 [工具说明](tool/README.md) 先恢复到新的运行时目录。
 
+## 公开经历与角色表达
+
+新增[经历对话配方](tool/configs/isekaijoucho-experience.recipe.yaml)，结合 [Character-LLM](https://github.com/choosewhatulike/trainable-agents) 的经历重建思路和 [RoleLLM](https://github.com/InteractiveNLP-Team/RoleLLM-public) 的知识、表达分工：公开演出、创作、合作先形成有原文依据的经历卡，再进入自然的 2–4 轮聊天。部分日常对话保留为普通交流，避免每次回复都报履历。
+
+事实和表达由两次独立审核分别检查，任一失败即拒收；表达审核检查去掉昵称、唱词后的正文，百科腔和装饰口癖不能代替角色风格。导出保存逐轮证据与两项分数，`evaluate-role` 可对训练后模型的实际回答进行同样的分项审核。使用方式、数据分区与限制见[重构说明](tool/docs/experience-role-refactor.md)。旧配方和下述已发布数据继续保留。
+
 ## 当前数据
 
 更新日期：2026-10-07，最新构建 `f24fcb33ecf7896c4982bac4`。

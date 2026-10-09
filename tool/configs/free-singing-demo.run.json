@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "model_name_or_path": "LOCAL_MODEL_PATH",
+    "adapter_name_or_path": "LOCAL_ADAPTER_PATH",
+    "infer_dtype": "bfloat16",
+    "infer_backend": "huggingface",
+    "template": "CONFIGURE_REAL_TEMPLATE",
+    "enable_thinking": false
+  },
+  "decode": {
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "top_k": 50,
+    "seed": 42,
+    "seed_policy": "per_case_turn",
+    "max_new_tokens": 384,
+    "num_beams": 1,
+    "repetition_penalty": 1.0
+  },
+  "versions": {
+    "runtime": "configure-real-version"
+  },
+  "source_script_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "model_config_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "model_files_sha256": {
+    "model.safetensors": "2222222222222222222222222222222222222222222222222222222222222222",
+    "tokenizer.json": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "adapter_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+  "adapter_config_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+  "retrieval": false,
+  "suffix_repair": false,
+  "agent": false,
+  "history_policy": "generated_previous_assistant_only",
+  "example_only": true
+}

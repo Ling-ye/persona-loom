@@ -10,10 +10,12 @@ from typing import Literal
 
 from pydantic import Field
 
+from .experience import ExperienceAnnotation, ExperienceCard, annotation_errors, verify_cards
 from .models import AdapterError, StrictModel, digest, now
 from .persona_policy import PersonaAnnotation, persona_errors, review_errors
 from .quality import as_messages, atomic_json
 from .recipe import Recipe
+from .role_review import paired_reviews, review_report
 from .singing import behavior_report, quota, singing_errors, topic_quotas, training_material
 
 
@@ -25,6 +27,7 @@ class DatasetMessage(StrictModel):
 class DatasetRecord(StrictModel):
     schema_version: Literal[2] = 2
     sample_id: str
+    slot_id: str = ""
     split: Literal["train", "validation", "test"]
     origin: Literal["observed", "translated", "rewritten", "synthetic"] = "synthetic"
     topic: str
@@ -42,6 +45,9 @@ class DatasetRecord(StrictModel):
     singing_task: dict = Field(default_factory=dict)
     inherited_from: dict = Field(default_factory=dict)
     roleplay_metadata: dict = Field(default_factory=dict)
+    experience_annotations: list[ExperienceAnnotation] = Field(default_factory=list)
+    experience_mode: str = "none"
+    planned_experience_ids: list[str] = Field(default_factory=list)
 
 
 def normalize_record(row, build, character, evidence):
@@ -71,6 +77,7 @@ def normalize_record(row, build, character, evidence):
         facts = [eid for eid in facts if evidence.get(eid, {}).get("kind") == "facts"]
     return DatasetRecord(
         sample_id=row["id"],
+        slot_id=candidate.get("slot_id", ""),
         split=row["split"],
         origin=candidate.get("origin", "synthetic"),
         topic=candidate.get("topic", candidate.get("category", "daily")),
@@ -88,6 +95,9 @@ def normalize_record(row, build, character, evidence):
         singing_task=candidate.get("singing_task", {}),
         inherited_from=candidate.get("inherited_from", {}),
         roleplay_metadata=candidate.get("roleplay_metadata", {}),
+        experience_annotations=candidate.get("experience_annotations", []),
+        experience_mode=candidate.get("experience_mode", "none"),
+        planned_experience_ids=candidate.get("planned_experience_ids", []),
     ).model_dump()
 
 
@@ -165,16 +175,30 @@ def validate_export(directory, character_id=None, build_id=None):
     enhanced = snapshot.get("policy_version") == "persona-singing-v1"
     recipe = Recipe.model_validate(snapshot["recipe"]) if enhanced else Recipe()
     markers = (provenance.get("profile") or {}).get("persona_markers", [])
-    lyric_bank = {line["id"]: line for line in (snapshot.get("lyric_library") or {}).get("lines", [])}
+    lyric_bank = {line["id"]: line for line in (snapshot.get("lyric_library") or
+                                             snapshot.get("base_snapshot", {}).get("lyric_library") or {}).get("lines", [])}
     training_rows = [{"split": r["split"], "candidate": r} for r in records]
     seen, seen_pairs = training_material(training_rows)
     main_recipe = recipe
+    experience_cards = {c["experience_id"]: c for c in snapshot.get("experience_cards", [])}
+    if recipe.experience.enabled:
+        source_data = snapshot["experience_sources"]
+        for split in counts:
+            local_cards = [c for c in experience_cards.values() if c["split"] == split]
+            allowed = {eid for eid, e in source_data["evidence"].items()
+                       if fact_splits.get(e["version_id"]) == split}
+            checked = verify_cards([{k: c[k] for k in ExperienceCard.model_fields} for c in local_cards],
+                                   source_data | {"allowed_training_evidence_ids": sorted(allowed)}, owner["id"])
+            if any(c["source_witnesses"] != experience_cards[c["experience_id"]]["source_witnesses"] for c in checked):
+                raise ValueError("Experience source witnesses changed")
+    experience_plan = {s["slot_id"]: s for s in snapshot.get("experience_plan", [])}
     for record in records:
         inherited = record.get("inherited_from")
         recipe = (Recipe.model_validate(snapshot["base_snapshot"]["recipe"])
                   if inherited and snapshot.get("extension") else main_recipe)
-        record_markers = (snapshot["base_profile"]["persona_markers"]
+        record_markers = (snapshot["base_profile"].get("persona_markers", [])
                           if inherited and snapshot.get("extension") else markers)
+        record_snapshot = snapshot["base_snapshot"] if inherited else snapshot
         if inherited and (not snapshot.get("extension")
                           or inherited.get("build_id") != snapshot["extension"]["base_build_id"]
                           or inherited.get("sample_id") not in snapshot["extension"]["base_records"]):
@@ -195,10 +219,10 @@ def validate_export(directory, character_id=None, build_id=None):
             shared = (enhanced and recipe.lyrics.split_policy == "shared"
                       and resource.get("kind") == "lyrics" and resource.get("scope") == "shared"
                       and resource.get("id") in lyric_bank
-                      and resource.get("version_id") in snapshot.get("lyric_versions", []))
+                      and resource.get("version_id") in record_snapshot.get("lyric_versions", []))
             if not shared and resource.get("split") != record["split"]:
                 raise ValueError("Cross-split resource")
-            suffix = snapshot.get("recipe", {}).get("lyrics", {}).get("suffix", "\n♪ ")
+            suffix = record_snapshot.get("recipe", {}).get("lyrics", {}).get("suffix", "\n♪ ")
             index = resource.get("message_index")
             if index is not None:
                 if (
@@ -224,7 +248,29 @@ def validate_export(directory, character_id=None, build_id=None):
                                     record["style_evidence_ids"])
             errors += singing_errors(record["messages"], record["resources"], record["singing_task"],
                                      lyric_bank, recipe.lyrics, record["split"])
-            errors += review_errors(record["review"], len(body) // 2, recipe.persona.enabled, recipe.persona.intensity)
+            errors += review_errors(record["review"], len(body) // 2, recipe.persona.enabled, recipe.persona.intensity,
+                                    recipe.persona.self_reference_mode)
+            if recipe.experience.enabled and not inherited:
+                # Resolve the canonical plan from the immutable snapshot, not declarations in a sample.
+                slot = experience_plan.get(record["slot_id"])
+                if not slot or slot["turns"] != len(body) // 2:
+                    raise ValueError("Missing experience slot plan")
+                if slot["split"] != record["split"]:
+                    raise ValueError("Cross-split experience slot")
+                if any(cid not in experience_cards or experience_cards[cid]["split"] != record["split"]
+                       for cid in slot["experience_ids"]):
+                    raise ValueError("Cross-split or missing experience card")
+                if (record["experience_mode"] != slot["experience_mode"]
+                        or record["planned_experience_ids"] != slot["experience_ids"]):
+                    raise ValueError("Experience plan differs from exported sample")
+                errors += annotation_errors(record["experience_annotations"], slot, experience_cards,
+                                            record["fact_evidence_ids"])
+                pair = record["review"].get("role_review", {})
+                checked_pair = paired_reviews({axis: {"result": {"reviews": [pair.get(axis, {})]}}
+                                               for axis in ("facts", "expression")}, [slot],
+                                              persona=recipe.persona)[slot["slot_id"]]
+                if not checked_pair["accepted"] or not record["review"].get("accepted"):
+                    errors.append("dual_role_review_failed")
             if recipe.persona.enabled and (
                 not record["review"].get("accepted")
                 or min(record["review"].get(k, 0) for k in ("grounding", "naturalness", "style")) < 4
@@ -419,6 +465,22 @@ def export_dataset(config, store, build_id):
         coverage["behavior"] = report
         atomic_json(root / "behavior_report.json", report)
         additional.append("behavior_report.json")
+        if recipe.experience.enabled:
+            pairs = [r["review"]["role_review"] for r in records if not r.get("inherited_from")]
+            role_report = review_report(pairs)
+            role_report["experiences"] = {
+                "cards": len(snapshot.get("experience_cards", [])),
+                "categories": dict(Counter(c["category"] for c in snapshot.get("experience_cards", []))),
+                "dialogue_modes": dict(Counter(r["experience_mode"] for r in records if not r.get("inherited_from"))),
+                "annotated_turns": sum(len(r["experience_annotations"]) for r in records if not r.get("inherited_from")),
+                "evaluation_scope": "independent source groups; simulated conversation settings",
+            }
+            attempts = [r["review"]["role_review"] for r in store.samples(build_id, accepted=False)
+                        if r["review"].get("role_review")]
+            role_report["screening_attempts"] = review_report(attempts)
+            role_report["screening_attempts"]["note"] = "Stored candidate attempts, including rejections; not a model benchmark."
+            atomic_json(root / "role_review_report.json", role_report)
+            additional.append("role_review_report.json")
         if records:
             (root / "inference_system.txt").write_text(next((r for r in records if not r.get("inherited_from")), records[0])["messages"][0]["content"] + "\n",
                                                      encoding="utf-8")
@@ -427,12 +489,14 @@ def export_dataset(config, store, build_id):
             {"id": r["sample_id"], "messages": r["messages"][:2],
              "followup_user_messages": [m for m in r["messages"][3:] if m["role"] == "user"],
              "checks": {"self_reference": recipe.persona.self_reference,
+                        "experience_mode": r["experience_mode"],
+                        "review_axes": ["facts", "expression"] if recipe.experience.enabled else [],
                         "min_extra_markers": (snapshot.get("base_snapshot", {}).get("recipe", {}).get("persona", {})
                                                .get("min_extra_markers_per_reply", 1) if r.get("inherited_from")
                                                else recipe.persona.min_extra_markers_per_reply),
                         "lyric_required": recipe.lyrics.enabled,
                         "singing_task": r["singing_task"]}}
-            for r in records if r["split"] == "test"
+            for r in records if r["split"] == "test" and (not recipe.experience.enabled or not r.get("inherited_from"))
         ]
         (root / "evaluation_prompts.jsonl").write_text(
             "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in evaluations), encoding="utf-8")

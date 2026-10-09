@@ -216,5 +216,61 @@ def snapshot_command(config: Path = typer.Option(...), destination: Path = typer
     show(guarded(publish_snapshot, guarded(load_config, config), destination))
 
 
+@app.command("evaluate-role")
+def evaluate_role_command(build_id: str, config: Path = typer.Option(...),
+                          responses: Path = typer.Option(...), output: Path = typer.Option(...)):
+    """分别审核模型实际回答的事实准确度与角色表达；不启动推理或训练。"""
+    from .role_eval import evaluate_role
+    show(guarded(evaluate_role, guarded(load_config, config), build_id, responses, output))
+
+
+@app.command("curriculum")
+def curriculum_command(recipe: Path = typer.Option(...), output: Path = typer.Option(...),
+                       max_new: int | None = typer.Option(None, min=1), plan_only: bool = False):
+    """按证据卡和用户歌词库生成课程样本；支持计划预览及断点恢复。"""
+    from .curriculum import run_curriculum
+    report = guarded(run_curriculum, recipe, output, max_new=max_new, plan_only=plan_only)
+    show({"status": report["status"], "accepted": report["accepted"], "target": report["target"],
+          "remaining": len(report["gaps"]), "output": str(output),
+          "training_ready": report["training_ready"]})
+
+
+benchmark_app = typer.Typer(help="冻结自由演唱评测协议、保存评分并公平比较模型。")
+app.add_typer(benchmark_app, name="benchmark")
+
+
+def benchmark_guard(fn, *args, **kwargs):
+    try:
+        return guarded(fn, *args, **kwargs)
+    except OSError as exc:
+        show({"status": "file_error", "error": str(exc)})
+        raise typer.Exit(1) from exc
+
+
+@benchmark_app.command("freeze")
+def benchmark_freeze(recipe: Path = typer.Option(...), output: Path = typer.Option(...)):
+    from .benchmark import freeze
+    show(benchmark_guard(freeze, recipe, output))
+
+
+@benchmark_app.command("score")
+def benchmark_score(workspace: Path = typer.Option(...), run: Path = typer.Option(...)):
+    from .benchmark import score
+    show(benchmark_guard(score, workspace, run))
+
+
+@benchmark_app.command("compare")
+def benchmark_compare(left: list[Path] = typer.Option(...), right: list[Path] = typer.Option(...),
+                      output: Path = typer.Option(...)):
+    from .benchmark import compare
+    show(benchmark_guard(compare, left, right, output))
+
+
+@benchmark_app.command("status")
+def benchmark_status(workspace: Path = typer.Option(...)):
+    from .benchmark import status
+    show(benchmark_guard(status, workspace))
+
+
 if __name__ == "__main__":
     app()

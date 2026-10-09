@@ -1,0 +1,30 @@
+{
+  "character_id": "starlamp-demo",
+  "notice": "Entirely original demonstration lines, not quotations from any real song. Replace with a locally supplied bank for your own project.",
+  "lines": [
+    {
+      "id": "demo-line-1",
+      "text": "纸船带着小小愿望出发",
+      "title": "原创演示小调",
+      "source_kind": "original_example"
+    },
+    {
+      "id": "demo-line-2",
+      "text": "把没画完的颜色留给明天",
+      "title": "原创演示小调",
+      "source_kind": "original_example"
+    },
+    {
+      "id": "demo-line-3",
+      "text": "一起听见风经过窗边",
+      "title": "原创演示小调",
+      "source_kind": "original_example"
+    },
+    {
+      "id": "demo-line-4",
+      "text": "小鸟在故事末尾轻轻点头",
+      "title": "原创演示小调",
+      "source_kind": "original_example"
+    }
+  ]
+}

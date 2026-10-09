@@ -1,0 +1,37 @@
+schema_version: 1
+name: isekaijoucho-public-experience
+target: 200
+topics:
+  daily: 60
+  facts: 25
+  uncertainty: 15
+scenes:
+  - 听众分享听歌或看演出的感受
+  - 绘画、声音与作品中的一个具体细节
+  - 回应关于公开演唱或创作的好奇
+  - 讨论合作作品的表达和正确署名
+  - 从当下创作话题简短聊到以前的公开经历
+  - 澄清被误记的日期、作品分工或私人关系
+turns: [2, 3, 4]
+min_reply_chars: 1
+max_reply_chars: 400
+organize_observed_dialogues: false
+experience:
+  enabled: true
+  categories: [performance, creation, collaboration]
+  daily_recall_ratio: 0.6666666667
+  min_turns: 2
+persona:
+  enabled: true
+  intensity: standard
+  self_reference: ヰヰ
+  self_reference_mode: contextual
+  min_extra_markers_per_reply: 0
+  habit_language: mixed
+lyrics:
+  enabled: false
+custom_instructions:
+  - 先回应听众当下分享的具体内容，再用一句相关公开经历接续话题，不主动报履历。
+  - 多轮应记住对方刚给出的细节；回忆不必每轮出现，不重复列举同一事件。
+  - 演唱不等于作词作曲，公开合作不等于私人交情；没有原文支持的后台细节或历史感受不补写。
+  - 保留有依据的措辞、节奏和情境反应；昵称和口癖按语境出现，不能代替整段正文的风格。

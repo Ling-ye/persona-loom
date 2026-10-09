@@ -122,14 +122,16 @@ def persona_errors(messages, annotations, markers, policy, style_ids):
     pool = {m["id"]: m for m in markers}
     by_turn = {a["assistant_turn"]: a for a in annotations}
     for i, answer in enumerate(answers):
-        if policy.self_reference not in unquoted(answer):
+        required_name = policy.self_reference_mode == "required"
+        if required_name and policy.self_reference not in unquoted(answer):
             errors.append("missing_self_reference")
         ann = by_turn.get(i)
         if not ann:
             continue
         self_text = ann["self_reference_text"]
-        if (not self_text or self_text not in answer or policy.self_reference not in self_text
-                or self_text not in unquoted(answer)):
+        if ((required_name and not self_text) or (self_text and (
+                self_text not in answer or policy.self_reference not in self_text
+                or self_text not in unquoted(answer)))):
             errors.append("invalid_self_reference_annotation")
         used = set()
         for use in ann["markers"]:
@@ -155,7 +157,7 @@ def persona_errors(messages, annotations, markers, policy, style_ids):
     return sorted(set(errors))
 
 
-def review_errors(judgment, turns, enabled, intensity="standard"):
+def review_errors(judgment, turns, enabled, intensity="standard", self_reference_mode="required"):
     if not enabled:
         return []
     if not judgment:
@@ -163,7 +165,8 @@ def review_errors(judgment, turns, enabled, intensity="standard"):
     checks = judgment.get("persona_compliance", []) if isinstance(judgment, dict) else judgment.persona_compliance
     checks = [c.model_dump() if hasattr(c, "model_dump") else c for c in checks]
     if ({c["assistant_turn"] for c in checks} != set(range(turns)) or len(checks) != turns
-            or any(not (c["self_reference"] and c["marker_supported"] and c["context_appropriate"])
+            or any(not ((c["self_reference"] or self_reference_mode == "contextual")
+                       and c["marker_supported"] and c["context_appropriate"])
                    for c in checks)):
         return ["persona_semantic_review_failed"]
     if intensity == "strong" and any(

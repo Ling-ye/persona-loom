@@ -1,0 +1,17 @@
+{
+  "character": "fictional_demo",
+  "songs": [
+    {
+      "work_id": "demo-01",
+      "title": "原创小灯",
+      "version_id": "demo-v1",
+      "full_text": "我为小灯留一道门\n把颜色留在纸上"
+    },
+    {
+      "work_id": "demo-02",
+      "title": "原创夜路",
+      "version_id": "demo-v2",
+      "full_text": "晚风陪我们回家\n一起慢慢走"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Offline example: replace fictional inputs and execution hashes before a real experiment.
+version: 1
+character: fictional_demo
+purpose: prospective
+library: free-singing-demo.bank.json
+cases: free-singing-demo.cases.json
+reference_run: free-singing-demo.run.json
+verify_history: true
