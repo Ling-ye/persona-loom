@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from enum import Enum
 from pathlib import Path
 
 import typer
@@ -216,12 +217,20 @@ def snapshot_command(config: Path = typer.Option(...), destination: Path = typer
     show(guarded(publish_snapshot, guarded(load_config, config), destination))
 
 
+class SystemVariant(str, Enum):
+    frozen = "frozen"
+    empty = "empty"
+    short = "short"
+
+
 @app.command("evaluate-role")
 def evaluate_role_command(build_id: str, config: Path = typer.Option(...),
-                          responses: Path = typer.Option(...), output: Path = typer.Option(...)):
+                          responses: Path = typer.Option(...), output: Path = typer.Option(...),
+                          system_variant: SystemVariant = typer.Option(SystemVariant.frozen)):
     """分别审核模型实际回答的事实准确度与角色表达；不启动推理或训练。"""
     from .role_eval import evaluate_role
-    show(guarded(evaluate_role, guarded(load_config, config), build_id, responses, output))
+    show(guarded(evaluate_role, guarded(load_config, config), build_id, responses, output,
+                 system_variant=system_variant.value))
 
 
 @app.command("curriculum")

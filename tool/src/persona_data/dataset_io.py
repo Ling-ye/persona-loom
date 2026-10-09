@@ -15,8 +15,10 @@ from .models import AdapterError, StrictModel, digest, now
 from .persona_policy import PersonaAnnotation, persona_errors, review_errors
 from .quality import as_messages, atomic_json
 from .recipe import Recipe
+from .role_behavior import behavior_metrics
 from .role_review import paired_reviews, review_report
 from .singing import behavior_report, quota, singing_errors, topic_quotas, training_material
+from .system_prompts import minimal_system_plan
 
 
 class DatasetMessage(StrictModel):
@@ -111,7 +113,7 @@ def validate_record(record):
         raise ValueError("Require complete dialogue turns")
     if any(m["role"] != ("user" if i % 2 == 0 else "assistant") for i, m in enumerate(dialogue)):
         raise ValueError("Invalid role order")
-    if any(not m["content"].strip() for m in messages):
+    if any(not m["content"].strip() for m in dialogue):
         raise ValueError("Empty message")
     if any(
         token in m["content"]
@@ -192,6 +194,12 @@ def validate_export(directory, character_id=None, build_id=None):
             if any(c["source_witnesses"] != experience_cards[c["experience_id"]]["source_witnesses"] for c in checked):
                 raise ValueError("Experience source witnesses changed")
     experience_plan = {s["slot_id"]: s for s in snapshot.get("experience_plan", [])}
+    systems = {}
+    if recipe.system_prompt.mode == "mixed_minimal":
+        systems = minimal_system_plan(snapshot.get("system_prompt_slots", snapshot.get("experience_plan", [])), recipe.system_prompt,
+                                      snapshot["generation"]["seed"])
+        if not systems or systems != snapshot.get("system_prompt_plan"):
+            raise ValueError("System prompt plan changed")
     for record in records:
         inherited = record.get("inherited_from")
         recipe = (Recipe.model_validate(snapshot["base_snapshot"]["recipe"])
@@ -199,6 +207,12 @@ def validate_export(directory, character_id=None, build_id=None):
         record_markers = (snapshot["base_profile"].get("persona_markers", [])
                           if inherited and snapshot.get("extension") else markers)
         record_snapshot = snapshot["base_snapshot"] if inherited else snapshot
+        if recipe.system_prompt.mode == "mixed_minimal":
+            expected_system = systems.get(record["slot_id"])
+            if not expected_system or record["messages"][0] != {"role": "system", "content": expected_system["content"]}:
+                raise ValueError("System differs from the frozen system plan")
+        elif not record["messages"][0]["content"].strip():
+            raise ValueError("Full system mode requires a nonempty system")
         if inherited and (not snapshot.get("extension")
                           or inherited.get("build_id") != snapshot["extension"]["base_build_id"]
                           or inherited.get("sample_id") not in snapshot["extension"]["base_records"]):
@@ -249,7 +263,7 @@ def validate_export(directory, character_id=None, build_id=None):
             errors += singing_errors(record["messages"], record["resources"], record["singing_task"],
                                      lyric_bank, recipe.lyrics, record["split"])
             errors += review_errors(record["review"], len(body) // 2, recipe.persona.enabled, recipe.persona.intensity,
-                                    recipe.persona.self_reference_mode)
+                                    recipe.persona.self_reference_mode, recipe.persona.identity_mode)
             if recipe.experience.enabled and not inherited:
                 # Resolve the canonical plan from the immutable snapshot, not declarations in a sample.
                 slot = experience_plan.get(record["slot_id"])
@@ -257,6 +271,8 @@ def validate_export(directory, character_id=None, build_id=None):
                     raise ValueError("Missing experience slot plan")
                 if slot["split"] != record["split"]:
                     raise ValueError("Cross-split experience slot")
+                if slot.get("identity_probe_users") and [m["content"] for m in body if m["role"] == "user"] != slot["identity_probe_users"]:
+                    raise ValueError("Identity probe questions changed")
                 if any(cid not in experience_cards or experience_cards[cid]["split"] != record["split"]
                        for cid in slot["experience_ids"]):
                     raise ValueError("Cross-split or missing experience card")
@@ -287,6 +303,11 @@ def validate_export(directory, character_id=None, build_id=None):
     recipe = main_recipe
     report = behavior_report(records, recipe, markers) if enhanced else None
     if enhanced:
+        if recipe.persona.identity_mode == "immersive":
+            metrics = behavior_metrics(records, recipe, snapshot["lyric_library"] or {})
+            report.update(metrics)
+            if metrics["behavior_passed"] != metrics["assistant_turns"]:
+                raise ValueError("Immersive behavior coverage is incomplete")
         if recipe.lyrics.enabled and any(v > recipe.lyrics.max_line_uses
                                          for v in report["lyric_text_uses"].values()):
             raise ValueError("Lyric line usage exceeds recipe")
@@ -448,6 +469,8 @@ def export_dataset(config, store, build_id):
         recipe = Recipe.model_validate(snapshot["recipe"])
         markers = (build["profile"] or {}).get("persona_markers", [])
         report = behavior_report(records, recipe, markers)
+        if recipe.persona.identity_mode == "immersive":
+            report.update(behavior_metrics(records, recipe, snapshot["lyric_library"] or {}))
         if snapshot.get("extension"):
             delta = [r for r in records if not r.get("inherited_from")]
             report["additional"] = behavior_report(delta, recipe, markers)
@@ -482,13 +505,16 @@ def export_dataset(config, store, build_id):
             atomic_json(root / "role_review_report.json", role_report)
             additional.append("role_review_report.json")
         if records:
-            (root / "inference_system.txt").write_text(next((r for r in records if not r.get("inherited_from")), records[0])["messages"][0]["content"] + "\n",
+            inference_system = (recipe.system_prompt.short_prompt if recipe.system_prompt.mode == "mixed_minimal"
+                                else next((r for r in records if not r.get("inherited_from")), records[0])["messages"][0]["content"])
+            (root / "inference_system.txt").write_text(inference_system + "\n",
                                                      encoding="utf-8")
             additional.append("inference_system.txt")
         evaluations = [
             {"id": r["sample_id"], "messages": r["messages"][:2],
              "followup_user_messages": [m for m in r["messages"][3:] if m["role"] == "user"],
              "checks": {"self_reference": recipe.persona.self_reference,
+                        "identity_mode": recipe.persona.identity_mode,
                         "experience_mode": r["experience_mode"],
                         "review_axes": ["facts", "expression"] if recipe.experience.enabled else [],
                         "min_extra_markers": (snapshot.get("base_snapshot", {}).get("recipe", {}).get("persona", {})
@@ -502,14 +528,20 @@ def export_dataset(config, store, build_id):
             "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in evaluations), encoding="utf-8")
         additional.append("evaluation_prompts.jsonl")
         cards = []
-        for r in records:
+        for index, r in enumerate(records, 1):
             msgs = "".join("<p><b>" + html.escape(m["role"]) + "</b><br>"
                            + html.escape(m["content"]).replace("\n", "<br>") + "</p>"
                            for m in r["messages"][1:])
-            refs = html.escape(json.dumps(
-                {"persona": r["persona_annotations"], "lyrics": r["resources"],
-                 "review": r["review"]}, ensure_ascii=False, indent=2))
-            cards.append("<article><h2>" + html.escape(r["split"] + " · " + r["sample_id"])
+            trace = {"persona": r["persona_annotations"], "lyrics": r["resources"], "review": r["review"]}
+            if recipe.experience.enabled:
+                ids = {cid for a in r["experience_annotations"] for cid in a["experience_ids"]}
+                trace.update(experience_annotations=r["experience_annotations"],
+                             experiences=[c for c in snapshot["experience_cards"] if c["experience_id"] in ids],
+                             fact_evidence=[evidence[eid] for eid in r["fact_evidence_ids"]],
+                             style_evidence=[evidence[eid] for eid in r["style_evidence_ids"]])
+            refs = html.escape(json.dumps(trace, ensure_ascii=False, indent=2))
+            number = f"{index:02d} · " if recipe.persona.identity_mode == "immersive" else ""
+            cards.append("<article><h2>" + html.escape(number + r["split"] + " · " + r["sample_id"])
                          + "</h2>" + msgs + "<details><summary>来源与审核</summary><pre>"
                          + refs + "</pre></details></article>")
         (root / "review.html").write_text(

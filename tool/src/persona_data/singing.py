@@ -178,6 +178,8 @@ def singing_errors(messages, resources, task, lyrics, policy, split):
             errors.append("missing_shared_lyric_scope")
         if i < len(answers) and not answers[i]["content"].endswith(policy.suffix + r["text"]):
             errors.append("invalid_lyric_suffix")
+        if i < len(answers) and sum(line.strip().startswith("♪") for line in answers[i]["content"].splitlines()) != 1:
+            errors.append("invalid_singing_line_count")
         if task.get("type") in {"request_song", "continue_song"} and r["version_id"] != task["song_version_id"]:
             errors.append("wrong_requested_song")
     if task.get("type") == "request_song" and (not users or task.get("title", "") not in users[0]):

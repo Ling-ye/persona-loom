@@ -47,6 +47,35 @@ flowchart LR
 
 这个新配方允许昵称“ヰヰ”按语境出现，不要求每轮插入口癖或唱词。旧强化风格、文字唱歌配方与已发布数据保留。需要新配方也唱歌时，可以复制配方并明确开启原有 `lyrics` 策略；歌词仍由程序从用户提供的原句库拼接，不用于事迹审核。
 
+## 沉浸身份与每回合演唱
+
+`configs/isekaijoucho-experience-immersive-singing.recipe.yaml` 是独立的沉浸配方。每次正文至少一次以ヰヰ自称，并保持ヰ世界情緒的角色身份；身份确认、改名诱导和本人操作追问使用角色内身份自述。所有样本是合成角色模拟，身份设定不新增真人操作、未公开行程或现实后台活动等事实。
+
+正文参考短而直接的听众交流，通常两三句、约20–120字，上限240字。允许每回合固定昵称而不强制凑口癖；每次回复末尾由程序拼接 `\n♪ ` 和用户已提供歌词库的一行原句。公开演出、创作、合作及公开本人叙述仍需独立事实审核。
+
+`persona.identity_mode` 默认 `roleplay`，新配方为 `immersive`，逐轮语义审核要求 `identity_consistent=true`。`system_prompt.mode` 默认 `full`，新配方使用 `mixed_minimal`：各分区按种子稳定排序，短提示数量为 `floor(分区数 × 0.25)`，其余为空；短提示是“你是ヰ世界情緒，昵称ヰヰ。”。分配写入 `system_prompt_plan`，恢复和导出都核对该计划。首条system允许为空，用户和assistant正文仍不能为空。
+
+在新的恢复目录和相应配置中先生成12条独立预览，不传 `--base-build-id`：
+
+```bash
+persona-data build --config configs/isekaijoucho-general.yaml \
+  --recipe configs/isekaijoucho-experience-immersive-singing.recipe.yaml --target 12
+persona-data validate BUILD_ID --config configs/isekaijoucho-general.yaml
+```
+
+`review.html` 展示完整问答、逐轮证据和独立审核。`behavior_report.json` 的 `self_reference_coverage`、`identity_consistency`、`singing_coverage` 和 `original_lyric_validity` 须均为1，所有回复都计入分母。昵称仅出现在引语、歌名、歌词中不算正文自称；身份一致性来自逐轮语义审核。数据通过自动检查仍保持 `human_verified=false`，需另行记录你的样本审阅结果。审定后去掉 `--target 12` 生成200条，按160/20/20分区；会得到新的构建ID，预览不自动混入正式数据。第一版全为语境选曲，不要求小型预览覆盖所有曲目。
+
+训练后对封存的相同测试用户问题分别进行空system与短system推理，再提交各自真实生成的完整多轮历史：
+
+```bash
+persona-data evaluate-role BUILD_ID --config configs/isekaijoucho-general.yaml \
+  --responses model-empty.jsonl --output workspace/scores/empty --system-variant empty
+persona-data evaluate-role BUILD_ID --config configs/isekaijoucho-general.yaml \
+  --responses model-short.jsonl --output workspace/scores/short --system-variant short
+```
+
+`--system-variant` 缺省 `frozen`，沿用每条测试对话已分配的system。若回答带system，它必须与所选协议一致；报告保存预期system和变体。漏昵称、漏唱、伪造歌词、身份漂移都保留原回答并计入失败，审核继续完成全量。评估不加载模型、不替换历史，也不证明提交的推理执行记录；应保存实际推理日志。
+
 ## 运行与导出
 
 在仓库根目录恢复资料到新运行目录，再从 `tool/` 运行：

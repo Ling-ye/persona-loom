@@ -15,6 +15,7 @@ class PersonaPolicy(StrictModel):
     intensity: Literal["standard", "strong"] = "standard"
     self_reference: str = ""
     self_reference_mode: Literal["required", "contextual"] = "required"
+    identity_mode: Literal["roleplay", "immersive"] = "roleplay"
     min_extra_markers_per_reply: int = Field(default=1, ge=0)
     habit_language: Literal["localized", "mixed"] = "localized"
 
@@ -26,6 +27,18 @@ class LyricPolicy(StrictModel):
     split_policy: Literal["grouped", "shared"] = "grouped"
     require_all_songs_in_train: bool = False
     task_weights: dict[str, int] = Field(default_factory=lambda: {"contextual": 100})
+
+
+class SystemPromptPolicy(StrictModel):
+    mode: Literal["full", "mixed_minimal"] = "full"
+    empty_ratio: float = Field(default=.75, ge=0, le=1)
+    short_prompt: str = ""
+
+    @model_validator(mode="after")
+    def validate_policy(self):
+        if self.mode == "mixed_minimal" and not self.short_prompt.strip():
+            raise ValueError("Mixed minimal systems require a short identity prompt")
+        return self
 
 
 class Recipe(StrictModel):
@@ -49,6 +62,7 @@ class Recipe(StrictModel):
     lyrics: LyricPolicy = Field(default_factory=LyricPolicy)
     persona: PersonaPolicy = Field(default_factory=PersonaPolicy)
     experience: ExperiencePolicy = Field(default_factory=ExperiencePolicy)
+    system_prompt: SystemPromptPolicy = Field(default_factory=SystemPromptPolicy)
     organize_observed_dialogues: bool = True
 
     @model_validator(mode="after")
@@ -70,9 +84,8 @@ class Recipe(StrictModel):
             raise ValueError("Lyric suffix must begin on a new line")
         if self.persona.enabled and not self.persona.self_reference.strip():
             raise ValueError("Enabled persona policy requires a self-reference")
-        if (self.persona.enabled and self.persona.self_reference_mode == "required"
-                and self.persona.min_extra_markers_per_reply < 1):
-            raise ValueError("Required persona policy needs at least one marker")
+        if self.persona.identity_mode == "immersive" and not self.persona.enabled:
+            raise ValueError("Immersive identity requires an enabled persona")
         if self.persona.intensity == "strong" and (
             not self.persona.enabled or self.persona.min_extra_markers_per_reply < 2
         ):

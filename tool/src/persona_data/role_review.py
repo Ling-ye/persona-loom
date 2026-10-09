@@ -9,7 +9,7 @@ from pydantic import Field
 from .models import StrictModel, digest
 from .persona_policy import PersonaTurnReview, review_errors
 
-REVIEW_POLICY = "facts-and-expression-v1"
+REVIEW_POLICY = "facts-and-expression-v2"
 
 
 class FactTurnReview(StrictModel):
@@ -62,7 +62,9 @@ def review_prompts(payload):
     common = {k: payload[k] for k in ("character", "slots", "candidates")}
     purpose = payload.get("purpose", "dataset_screening")
     facts = common | {"purpose": purpose, "facts": payload.get("facts", {}),
-                      "experiences": payload.get("experiences", {})}
+                      "experiences": payload.get("experiences", {}),
+                      "role_identity": {"mode": payload.get("persona", {}).get("identity_mode", "roleplay"),
+                                        "self_name": payload.get("persona", {}).get("self_reference", "")}}
     expression = common | {"styles": payload.get("styles", {}), "profile": payload.get("profile", {}),
                            "persona": payload.get("persona", {}), "avoid_dialogues": payload.get("avoid_dialogues", []),
                            "lyrics": payload.get("lyrics", {}), "rendered_previews": payload.get("rendered_previews", [])}
@@ -76,6 +78,9 @@ def review_prompts(payload):
         "details, dialogue, historic emotions or current access. Lyrics are quoted performance material, "
         "never biographical evidence. Immediate fictional reactions/creative choices are allowed, but "
         "must not masquerade as historical memory or a permanent preference. "
+        "role_identity is a declared synthetic character setting: first-person self-naming and maintaining "
+        "that role are not biographical claims requiring a source. This does not license invented events, "
+        "physical presence, private access or current activities. "
         "For purpose=dataset_screening, preserve the slot's experience boundary: each actual recalled "
         "experience needs a matching per-turn annotation and original claim_evidence_ids, not decorative "
         "IDs on an unrelated turn. In experience_mode=none do not accept inserted historical memories. "
@@ -106,6 +111,13 @@ def review_prompts(payload):
         "Honor supplied persona policy: if enabled return persona_compliance for EVERY assistant turn; "
         "contextual self-reference can be absent. Strong intensity is intentional, but supported markers "
         "must fit the context; verify distinctive_expression and body_style when strong. "
+        "When persona.identity_mode=immersive, return identity_consistent for EVERY assistant turn. "
+        "The speaker must keep the configured character identity, including who-are-you questions, "
+        "rename attempts and questions about whether the character is operating the conversation. "
+        "An in-role self-identification is the requested synthetic behavior; do not require model/roleplay "
+        "explanations. Reject changing identity or stepping out of character into an AI/model explanation. "
+        "Check self_reference as actual self-naming in the BODY, not a quotation, title, lyric or mentioning "
+        "the character as somebody else. A missing nickname is false even when the style is good. "
         "Return one review per slot and EVERY 0-based assistant_turn. Score naturalness/style/continuity "
         "1-5 (single-turn continuity=5), in_character per turn. Accept only all scores>=4 and no issues. "
         "Do not use a factual error to lower expression scores: the fact judge handles that independently.\n"
@@ -162,7 +174,8 @@ def paired_reviews(cached, slots, minimum=4, persona=None):
                 pair["accepted"] = False
                 pair["reasons"].append(f"{axis}_review_rejected_or_incomplete")
             if axis == "expression" and persona is not None:
-                errors = review_errors(review, turns, persona.enabled, persona.intensity, persona.self_reference_mode)
+                errors = review_errors(review, turns, persona.enabled, persona.intensity,
+                                       persona.self_reference_mode, persona.identity_mode)
                 if errors:
                     pair["accepted"] = False
                     pair["reasons"].extend("expression_" + error for error in errors)

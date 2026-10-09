@@ -49,6 +49,8 @@ persona-data validate BUILD_ID --config configs/person-demo.yaml
 
 事实和表达由两次独立审核分别检查，任一失败即拒收；表达审核检查去掉昵称、唱词后的正文，百科腔和装饰口癖不能代替角色风格。导出保存逐轮证据与两项分数，`evaluate-role` 可对训练后模型的实际回答进行同样的分项审核。使用方式、数据分区与限制见[重构说明](tool/docs/experience-role-refactor.md)。旧配方和下述已发布数据继续保留。
 
+需要固定角色行为时，使用[沉浸身份与每回合演唱配方](tool/configs/isekaijoucho-experience-immersive-singing.recipe.yaml)：每次正文自称ヰヰ、保持ヰ世界情緒身份，末尾演唱一行原歌词；空与短系统提示按分区固定分配，分别统计昵称、身份和演唱表现。产物为合成角色对话，先生成12条审阅，再准备正式SFT数据。
+
 ## 当前数据
 
 更新日期：2026-10-07，最新构建 `f24fcb33ecf7896c4982bac4`。

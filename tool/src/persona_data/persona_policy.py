@@ -43,6 +43,7 @@ class PersonaTurnReview(StrictModel):
     context_appropriate: bool
     distinctive_expression: bool | None = None
     body_style: bool | None = None
+    identity_consistent: bool | None = None
 
 
 def make_markers(config, store, profile, evidence, clusters, teacher, policy):
@@ -110,6 +111,11 @@ def unquoted(text):
     return text
 
 
+def self_reference_body(text):
+    """Exclude quoted speech and titles from literal self-reference checks."""
+    return unquoted(re.sub(r"《[^》]*》", "", text))
+
+
 def persona_errors(messages, annotations, markers, policy, style_ids):
     if not policy.enabled:
         return []
@@ -123,7 +129,7 @@ def persona_errors(messages, annotations, markers, policy, style_ids):
     by_turn = {a["assistant_turn"]: a for a in annotations}
     for i, answer in enumerate(answers):
         required_name = policy.self_reference_mode == "required"
-        if required_name and policy.self_reference not in unquoted(answer):
+        if required_name and policy.self_reference not in self_reference_body(answer):
             errors.append("missing_self_reference")
         ann = by_turn.get(i)
         if not ann:
@@ -131,7 +137,7 @@ def persona_errors(messages, annotations, markers, policy, style_ids):
         self_text = ann["self_reference_text"]
         if ((required_name and not self_text) or (self_text and (
                 self_text not in answer or policy.self_reference not in self_text
-                or self_text not in unquoted(answer)))):
+                or self_text not in self_reference_body(answer)))):
             errors.append("invalid_self_reference_annotation")
         used = set()
         for use in ann["markers"]:
@@ -157,7 +163,8 @@ def persona_errors(messages, annotations, markers, policy, style_ids):
     return sorted(set(errors))
 
 
-def review_errors(judgment, turns, enabled, intensity="standard", self_reference_mode="required"):
+def review_errors(judgment, turns, enabled, intensity="standard", self_reference_mode="required",
+                  identity_mode="roleplay"):
     if not enabled:
         return []
     if not judgment:
@@ -173,4 +180,6 @@ def review_errors(judgment, turns, enabled, intensity="standard", self_reference
         not c.get("distinctive_expression") or not c.get("body_style") for c in checks
     ):
         return ["strong_persona_semantic_review_failed"]
+    if identity_mode == "immersive" and any(c.get("identity_consistent") is not True for c in checks):
+        return ["immersive_identity_review_failed"]
     return []

@@ -265,6 +265,8 @@ persona-data evaluate-role BUILD_ID --config configs/isekaijoucho-general.yaml -
 
 第二个命令审核提交的实际模型回答，不启动训练或推理。回答需完整覆盖该构建新的测试对话，保留模型自己的多轮历史。新配方的昵称和口癖按语境出现，旧强化风格和唱歌配方仍可使用。完整数据契约、操作顺序、评测输入与限制见[公开经历重构说明](docs/experience-role-refactor.md)。
 
+沉浸版本使用 `configs/isekaijoucho-experience-immersive-singing.recipe.yaml`。每次正文以ヰヰ自称并保持ヰ世界情緒身份，每次末尾演唱一行原歌词，正文最多240字；约75%空system、25%短system，固定到构建快照。先在恢复的独立运行目录中用 `build --target 12` 生成审阅样本；人工审定后再使用默认200条目标。`evaluate-role --system-variant empty` 与 `--system-variant short` 可分别审核相同测试题的真实模型回答，输出逐轮行为失败及覆盖率。详细操作见[重构说明](docs/experience-role-refactor.md#沉浸身份与每回合演唱)。
+
 ## 已有独立模块（保留兼容）
 
 新增 `curriculum` 命令接受角色无关的证据卡、用户提供的词句库及 YAML 配方。

@@ -10,10 +10,12 @@ from .generator import CodexCLI
 from .models import digest
 from .quality import atomic_json
 from .recipe import Recipe
+from .role_behavior import behavior_metrics
 from .role_review import paired_reviews, review_report, run_reviews
+from .system_prompts import evaluation_system
 
 
-def evaluation_payload(provenance, responses):
+def evaluation_payload(provenance, responses, system_variant="frozen"):
     """Use actual generated history, never replace it with reference answers."""
     snapshot = provenance["snapshot"]
     recipe = Recipe.model_validate(snapshot["recipe"])
@@ -33,16 +35,17 @@ def evaluation_payload(provenance, responses):
     if set(indexed) != set(expected):
         raise ValueError("Responses must cover every test conversation exactly once")
     original_slots = {s["slot_id"]: s for s in snapshot["experience_plan"]}
-    slots, candidates, previews = [], [], []
+    slots, candidates, previews, systems = [], [], [], {}
     for sid, reference in expected.items():
         messages = indexed[sid]["messages"]
+        systems[sid] = evaluation_system(snapshot, reference, system_variant)
         if not isinstance(messages, list) or not all(
             isinstance(m, dict) and set(m) == {"role", "content"} and isinstance(m["content"], str)
             and (m["role"] == "system" or m["content"].strip()) for m in messages
         ):
             raise ValueError("Invalid response messages")
         if messages and messages[0]["role"] == "system":
-            if messages[0] != reference["messages"][0]:
+            if messages[0] != systems[sid]:
                 raise ValueError("Inference system differs from the exported test protocol")
             messages = messages[1:]
         if len(messages) != len(reference["messages"]) - 1 or any(
@@ -68,6 +71,7 @@ def evaluation_payload(provenance, responses):
     profile = provenance.get("profile") or {}
     return {
         "purpose": "model_evaluation", "character": snapshot["character"], "slots": slots,
+        "system_variant": system_variant, "expected_systems": systems,
         "candidates": candidates,
         "facts": {e["id"]: reconstruction_evidence(e) for e in provenance["evidence"] if e["kind"] == "facts"},
         "experiences": {c["experience_id"]: c for c in snapshot["experience_cards"]},
@@ -79,13 +83,13 @@ def evaluation_payload(provenance, responses):
     }
 
 
-def evaluate_role(config, build_id, responses_path, output, teacher=None):
+def evaluate_role(config, build_id, responses_path, output, teacher=None, system_variant="frozen"):
     root = Path(config.workspace) / "exports" / build_id
     validate_export(root, character_id=config.character.id, build_id=build_id)
     provenance = json.loads((root / "provenance.json").read_text(encoding="utf-8"))
     responses_path, output = Path(responses_path), Path(output)
     responses = [json.loads(line) for line in responses_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    payload = evaluation_payload(provenance, responses)
+    payload = evaluation_payload(provenance, responses, system_variant)
     request = digest([payload, digest(responses_path.read_bytes()),
                       config.generation.model, config.generation.reasoning_effort])
     state_path = output / "state.json"
@@ -104,12 +108,22 @@ def evaluate_role(config, build_id, responses_path, output, teacher=None):
         run_reviews(teacher, payload, state["axes"])
     finally:
         atomic_json(state_path, state)
-    persona = Recipe.model_validate(provenance["snapshot"]["recipe"]).persona
-    pairs = paired_reviews(state["axes"], payload["slots"], persona=persona)
+    recipe = Recipe.model_validate(provenance["snapshot"]["recipe"])
+    pairs = paired_reviews(state["axes"], payload["slots"], persona=recipe.persona)
+    records = [{"sample_id": r["slot_id"], "messages": r["messages"],
+                "review": {"role_review": pairs[r["slot_id"]]}} for r in payload["rendered_previews"]]
+    behavior = behavior_metrics(records, recipe, provenance["snapshot"].get("lyric_library") or {})
+    for turn in behavior["turns"]:
+        if turn["reasons"]:
+            pair = pairs[turn["sample_id"]]
+            pair["accepted"] = False
+            pair["reasons"] = sorted(set(pair["reasons"] + ["behavior_" + r for r in turn["reasons"]]))
     report = review_report(pairs.values()) | {
         "build_id": build_id, "character": config.character.id, "scope": "actual model responses to frozen test users",
         "responses_sha256": digest(responses_path.read_bytes()), "reviewer": config.generation.model,
         "scores": pairs, "model_inference_performed": False,
+        "behavior": behavior, "system_variant": system_variant,
+        "expected_systems": payload["expected_systems"],
         "history_note": "Submitted assistant history is preserved; inference execution is not attested by this audit.",
     }
     atomic_json(output / "responses.json", responses)

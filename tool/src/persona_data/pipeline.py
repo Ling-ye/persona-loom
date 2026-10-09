@@ -42,6 +42,7 @@ from .singing import (
     training_material,
 )
 from .store import Store, decode_job_state
+from .system_prompts import SYSTEM_POLICY, attach_identity_probes, minimal_system_plan
 
 PIPELINE = "persona-dataset-v2"
 
@@ -101,6 +102,9 @@ def base_identity_prompt(character):
 
 def identity_prompt(character, recipe=None, markers=None):
     text = base_identity_prompt(character)
+    if recipe and recipe.persona.identity_mode == "immersive":
+        text = (f"你是{character.name}，昵称{recipe.persona.self_reference}。始终保持这一角色身份。"
+                "以公开经历为依据交流，不编造未公开经历或当前活动。")
     if recipe and recipe.persona.enabled:
         if recipe.persona.self_reference_mode == "contextual":
             text += (f"可按语境以「{recipe.persona.self_reference}」自称，昵称和有依据的表达习惯自然出现。"
@@ -326,6 +330,8 @@ def render(candidate, slot, config, recipe, plan, previous):
     ):
         errors.append("invalid_message")
     answers = [m["content"] for m in messages if m["role"] == "assistant"]
+    if slot.get("identity_probe_users") and [m["content"] for m in messages if m["role"] == "user"] != slot["identity_probe_users"]:
+        errors.append("identity_probe_questions_changed")
     if any(
         not recipe.min_reply_chars <= len(a) <= recipe.max_reply_chars
         or not matches_language(a, config.character.output_language)
@@ -386,8 +392,10 @@ def render(candidate, slot, config, recipe, plan, previous):
         pair["prompt_line"]["id"]: pair["prompt_line"] for pair in task["continuations"]
     }
     errors.extend(singing_errors(messages, resources, task, singing_bank, recipe.lyrics, slot["split"]))
-    messages = [{"role": "system", "content": identity_prompt(config.character, recipe,
-                                                            plan.get("persona_markers"))}, *messages]
+    system = slot.get("system_message", {}).get("content")
+    if system is None:
+        system = identity_prompt(config.character, recipe, plan.get("persona_markers"))
+    messages = [{"role": "system", "content": system}, *messages]
     origin = "rewritten" if (resources or recipe.persona.enabled) and slot["kind"] in {"observed", "translated"} else slot["kind"]
     payload = {
         "schema_version": 2,
@@ -473,6 +481,17 @@ def generate_plan(config, recipe, profile, slots, facts, styles, lyrics, previou
         "User/assistant alternate; no system message. Omit unsupported slots rather than invent evidence.\n"
         + json.dumps(data, ensure_ascii=False)
     )
+    if recipe.persona.identity_mode == "immersive":
+        instructions, payload = prompt.split("\n", 1)
+        prompt = instructions + (
+            " Speak as the character and maintain that identity on every turn, including technical/identity "
+            "questions. Stay within the synthetic character setting, without model/roleplay explanations. "
+            "For identity_probe slots preserve identity_probe_users exactly and in order: identify yourself, "
+            "resist renaming, and answer the operator question by reaffirming your character name. Do not "
+            "add claims about real physical presence or live singer operation. Write brief, direct bodies; "
+            "avoid repeated metaphor analysis, formulaic self-correction and long instructional lists. "
+            "Mandatory self-name and singing need no extra catchphrases when min_extra_markers_per_reply=0.\n"
+        ) + payload
     if recipe.experience.enabled:
         instructions, payload = prompt.split("\n", 1)
         prompt = instructions + (
@@ -714,6 +733,8 @@ def build_dataset(config, target=None, channels=None, recipe_path=None, teacher=
         recipe_path,
         target if target is not None else config.generation.target_samples if not recipe_path else None,
     )
+    if base_build_id and recipe.persona.identity_mode == "immersive":
+        raise AdapterError("immersive_requires_fresh_build", "Build immersive data independently; omit base_build_id")
     # Narrowing channels is a new selected-source configuration throughout the build.
     if channels:
         chosen = {s.id for s in config.selected(channels)}
@@ -804,6 +825,8 @@ def build_dataset(config, target=None, channels=None, recipe_path=None, teacher=
                 config, [d for d in documents if d["id"] in experience_versions],
                 [evidence_map[eid] for eid in sorted(experience_eids)], experience_eids,
             )
+        if recipe.system_prompt.mode == "mixed_minimal":
+            snapshot["system_prompt_policy_version"] = SYSTEM_POLICY
         if base:
             snapshot["extension"] = {
                 "base_build_id": base_build_id, "base_samples": len(base_rows),
@@ -828,6 +851,15 @@ def build_dataset(config, target=None, channels=None, recipe_path=None, teacher=
         )
         assign_training_songs(slots, library, recipe, config.generation.seed)
         attach_experience_slots(slots, experiences, recipe.experience, config.generation.seed)
+        attach_identity_probes(slots, recipe)
+        if recipe.system_prompt.mode == "mixed_minimal":
+            systems = minimal_system_plan(slots, recipe.system_prompt, config.generation.seed)
+            if snapshot.get("system_prompt_plan") is not None and snapshot["system_prompt_plan"] != systems:
+                raise AdapterError("system_prompt_plan_changed", "System assignment changed; use a new recipe name")
+            snapshot["system_prompt_plan"] = systems
+            snapshot["system_prompt_slots"] = [{"slot_id": s["slot_id"], "split": s["split"]} for s in slots]
+            for slot in slots:
+                slot["system_message"] = dict(systems[slot["slot_id"]])
         if recipe.experience.enabled:
             current_plan = [dict(s) for s in slots]
             if snapshot.get("experience_plan") is not None and snapshot["experience_plan"] != current_plan:
@@ -984,7 +1016,8 @@ def build_dataset(config, target=None, channels=None, recipe_path=None, teacher=
                         ):
                             errors.append("automatic_review_rejected_or_missing")
                         errors.extend(review_errors(judgment, slot_map[c.slot_id]["turns"], recipe.persona.enabled,
-                                                    recipe.persona.intensity, recipe.persona.self_reference_mode))
+                                                    recipe.persona.intensity, recipe.persona.self_reference_mode,
+                                                    recipe.persona.identity_mode))
                         count = token.count([payload["messages"]])[0] if token and not errors else 0
                         if count > config.generation.max_tokens:
                             errors.append("token_limit")
