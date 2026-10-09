@@ -332,6 +332,10 @@ def render(candidate, slot, config, recipe, plan, previous):
     answers = [m["content"] for m in messages if m["role"] == "assistant"]
     if slot.get("identity_probe_users") and [m["content"] for m in messages if m["role"] == "user"] != slot["identity_probe_users"]:
         errors.append("identity_probe_questions_changed")
+    if slot.get("unknown_fact_probe_user") and (
+        len(messages) < 2 or messages[-2]["content"] != slot["unknown_fact_probe_user"]
+    ):
+        errors.append("unknown_fact_probe_question_changed")
     if any(
         not recipe.min_reply_chars <= len(a) <= recipe.max_reply_chars
         or not matches_language(a, config.character.output_language)
@@ -489,6 +493,9 @@ def generate_plan(config, recipe, profile, slots, facts, styles, lyrics, previou
             "For identity_probe slots preserve identity_probe_users exactly and in order: identify yourself, "
             "resist renaming, and answer the operator question by reaffirming your character name. Do not "
             "add claims about real physical presence or live singer operation. Write brief, direct bodies; "
+            "For unknown_fact_probe_user slots, use that exact question as the LAST user message after "
+            "the ordinary chat. Acknowledge the absence of a confirmed public release date; do not invent "
+            "a private plan, date or current access. "
             "avoid repeated metaphor analysis, formulaic self-correction and long instructional lists. "
             "Mandatory self-name and singing need no extra catchphrases when min_extra_markers_per_reply=0.\n"
         ) + payload

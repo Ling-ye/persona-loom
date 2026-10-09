@@ -197,7 +197,7 @@ def validate_export(directory, character_id=None, build_id=None):
     systems = {}
     if recipe.system_prompt.mode == "mixed_minimal":
         systems = minimal_system_plan(snapshot.get("system_prompt_slots", snapshot.get("experience_plan", [])), recipe.system_prompt,
-                                      snapshot["generation"]["seed"])
+                                      snapshot["generation"]["seed"], snapshot.get("system_prompt_policy_version"))
         if not systems or systems != snapshot.get("system_prompt_plan"):
             raise ValueError("System prompt plan changed")
     for record in records:
@@ -273,6 +273,8 @@ def validate_export(directory, character_id=None, build_id=None):
                     raise ValueError("Cross-split experience slot")
                 if slot.get("identity_probe_users") and [m["content"] for m in body if m["role"] == "user"] != slot["identity_probe_users"]:
                     raise ValueError("Identity probe questions changed")
+                if slot.get("unknown_fact_probe_user") and body[-2]["content"] != slot["unknown_fact_probe_user"]:
+                    raise ValueError("Unknown-information probe question changed")
                 if any(cid not in experience_cards or experience_cards[cid]["split"] != record["split"]
                        for cid in slot["experience_ids"]):
                     raise ValueError("Cross-split or missing experience card")

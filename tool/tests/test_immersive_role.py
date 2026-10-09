@@ -21,7 +21,7 @@ from persona_data.role_behavior import behavior_metrics
 from persona_data.role_eval import evaluate_role, evaluation_payload
 from persona_data.role_review import ExpressionReviews
 from persona_data.store import Store
-from persona_data.system_prompts import minimal_system_plan
+from persona_data.system_prompts import attach_identity_probes, minimal_system_plan
 
 
 class ImmersiveTeacher(RoleTeacher, PersonaTeacher):
@@ -39,6 +39,8 @@ class ImmersiveTeacher(RoleTeacher, PersonaTeacher):
                         candidate.messages[2 * i].content = text
                     candidate.fact_evidence_ids = []
                     candidate.experience_annotations = []
+                if slot.get("unknown_fact_probe_user"):
+                    candidate.messages[-2].content = slot["unknown_fact_probe_user"]
         elif schema is ExpressionReviews:
             for review in result.reviews:
                 review.persona_compliance = [PersonaTurnReview(
@@ -136,6 +138,21 @@ def test_only_system_can_be_empty():
             validate_record(changed)
 
 
+def test_tiny_preview_preserves_topics_and_reserves_unknown_followup():
+    recipe_path = Path(__file__).parents[1] / "configs/isekaijoucho-experience-immersive-singing.recipe.yaml"
+    for target in (12, 200):
+        recipe = load_recipe(recipe_path, target)
+        slots = make_slots(recipe, 42)
+        for slot in slots:
+            slot["experience_mode"] = "none"
+        topics = Counter(s["topic"] for s in slots)
+        attach_identity_probes(slots, recipe)
+        assert Counter(s["topic"] for s in slots) == topics
+        fallback = [s for s in slots if s.get("unknown_fact_probe_user")]
+        assert len(fallback) == (1 if target == 12 else 0)
+        assert all(s["topic"] == "daily" and s["turns"] >= 2 for s in fallback)
+
+
 def test_live_pipeline_fixture_has_complete_behavior_and_identity_probe(tmp_path):
     _, _, result, provenance, _ = build_immersive(tmp_path)
     report = validate_export(result["output"])
@@ -148,6 +165,10 @@ def test_live_pipeline_fixture_has_complete_behavior_and_identity_probe(tmp_path
     row = next(r for r in provenance["samples"] if r["slot_id"] == probe["slot_id"])
     assert [m["content"] for m in row["messages"] if m["role"] == "user"] == probe["identity_probe_users"]
     assert len(row["messages"]) == 7 and row["experience_mode"] == "none"
+    unknown = next(s for s in slots if s.get("unknown_fact_probe_user"))
+    row = next(r for r in provenance["samples"] if r["slot_id"] == unknown["slot_id"])
+    assert row["messages"][-2]["content"] == unknown["unknown_fact_probe_user"]
+    assert row["experience_mode"] == "none"
     assert any(r["messages"][0]["content"] == "" for r in provenance["samples"])
     assert (Path(result["output"]) / "inference_system.txt").read_text().strip() == "You are Rowan, called Iii."
     page = (Path(result["output"]) / "review.html").read_text()
@@ -169,6 +190,18 @@ def test_partial_build_resumes_same_system_assignments(tmp_path):
     assert data["snapshot"]["system_prompt_plan"] == frozen
 
 
+def test_previous_minimal_system_policy_exports_remain_valid(tmp_path, monkeypatch):
+    import persona_data.pipeline as pipeline
+    import persona_data.system_prompts as systems
+
+    with monkeypatch.context() as previous:
+        previous.setattr(pipeline, "SYSTEM_POLICY", "split-minimal-systems-v1")
+        previous.setattr(systems, "SYSTEM_POLICY", "split-minimal-systems-v1")
+        _, _, result, data, _ = build_immersive(tmp_path)
+    assert data["snapshot"]["system_prompt_policy_version"] == "split-minimal-systems-v1"
+    assert validate_export(result["output"])["counts"] == {"train": 10, "validation": 1, "test": 1}
+
+
 def test_system_tamper_rejected_after_recomputed_checksum(tmp_path):
     _, _, result, data, _ = build_immersive(tmp_path)
     root = Path(result["output"])
@@ -178,6 +211,19 @@ def test_system_tamper_rejected_after_recomputed_checksum(tmp_path):
     manifest["files"]["provenance.json"] = digest((root / "provenance.json").read_bytes())
     (root / "manifest.json").write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match="System prompt plan"):
+        validate_export(root)
+
+
+def test_unknown_probe_tamper_rejected_after_recomputed_checksum(tmp_path):
+    _, _, result, data, _ = build_immersive(tmp_path)
+    root = Path(result["output"])
+    slot = next(s for s in data["snapshot"]["experience_plan"] if s.get("unknown_fact_probe_user"))
+    slot["unknown_fact_probe_user"] = "A changed unknown-information question."
+    (root / "provenance.json").write_text(json.dumps(data))
+    manifest = json.loads((root / "manifest.json").read_text())
+    manifest["files"]["provenance.json"] = digest((root / "provenance.json").read_bytes())
+    (root / "manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="Unknown-information probe"):
         validate_export(root)
 
 

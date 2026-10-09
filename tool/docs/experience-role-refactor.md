@@ -65,6 +65,8 @@ persona-data validate BUILD_ID --config configs/isekaijoucho-general.yaml
 
 `review.html` 展示完整问答、逐轮证据和独立审核。`behavior_report.json` 的 `self_reference_coverage`、`identity_consistency`、`singing_coverage` 和 `original_lyric_validity` 须均为1，所有回复都计入分母。昵称仅出现在引语、歌名、歌词中不算正文自称；身份一致性来自逐轮语义审核。数据通过自动检查仍保持 `human_verified=false`，需另行记录你的样本审阅结果。审定后去掉 `--target 12` 生成200条，按160/20/20分区；会得到新的构建ID，预览不自动混入正式数据。第一版全为语境选曲，不要求小型预览覆盖所有曲目。
 
+小预览的不确定信息名额若全被身份追问占用，会在一条普通多轮闲聊的末轮加入固定的未公开新歌发行日期追问；话题配额和日常回忆分配保持不变。这一问题写入快照，恢复与导出都核对；回复仍需承认没有可确认日期，并满足昵称、身份和演唱要求。
+
 训练后对封存的相同测试用户问题分别进行空system与短system推理，再提交各自真实生成的完整多轮历史：
 
 ```bash
