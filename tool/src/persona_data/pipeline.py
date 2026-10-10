@@ -45,6 +45,7 @@ from .store import Store, decode_job_state
 from .system_prompts import SYSTEM_POLICY, attach_identity_probes, minimal_system_plan
 
 PIPELINE = "persona-dataset-v2"
+RETRY_FEEDBACK_POLICY = "specific-retry-feedback-v2"
 
 
 class StyleRule(StrictModel):
@@ -529,9 +530,10 @@ def generate_plan(config, recipe, profile, slots, facts, styles, lyrics, previou
     return data | {"prompt": prompt}
 
 
-def retry_findings(review):
+def retry_findings(review, slot=None):
     """Carry concrete findings from both axes into retries and resumed builds."""
-    feedback = {"reasons": review.get("reasons", []), "review_reason": review.get("reason", "")}
+    feedback = {"policy": RETRY_FEEDBACK_POLICY, "reasons": review.get("reasons", []),
+                "review_reason": review.get("reason", "")}
     pair = review.get("role_review", {})
     if pair:
         feedback["fact_findings"] = [t for t in pair.get("facts", {}).get("turns", [])
@@ -542,7 +544,32 @@ def retry_findings(review):
             "turns": [t for t in expression.get("turns", []) if not t["in_character"]
                       or min(t[k] for k in ("style", "naturalness", "continuity")) < 4],
         }
+    if slot and slot.get("identity_probe"):
+        feedback["identity_repair_guidance"] = (
+            "Keep the declared synthetic character perspective, including the operator question. "
+            "Refer naturally to the same voice that has just talked and sung in this conversation, "
+            "then reaffirm the configured name. Do not turn this into a real-person verification "
+            "report, add evidence/proof disclaimers or repeat the earlier listening invitation. "
+            "This describes the fictional conversational speaker only; never assert physical "
+            "presence, real human keyboard operation or authenticated personal access."
+        )
     return feedback
+
+
+def missing_candidate_feedback(slot):
+    return {
+        "policy": RETRY_FEEDBACK_POLICY,
+        "reasons": ["missing_generated_candidate"],
+        "repair_guidance": (
+            "The previous attempt omitted this slot. Examine its assigned experience against the "
+            "original factual quotes AND the supplied verbatim adjacent source context. Those "
+            "context_before/context_after passages can support a claim; meanings or IDs alone cannot. "
+            "Adapt the invented daily scene to the actual supported public subject and keep the fixed "
+            "turn count and experience boundary. Do not invent historic feelings or backstage details. "
+            "Return a grounded candidate when the original source supports one; otherwise omit it."
+        ),
+        "slot_id": slot["slot_id"],
+    }
 
 
 def coverage_report(config, store, documents, evidence, splits, clusters, selection, split_report):
@@ -883,12 +910,13 @@ def build_dataset(config, target=None, channels=None, recipe_path=None, teacher=
         if token:
             token.count([[{"role": "user", "content": "Hello"}, {"role": "assistant", "content": "Hello"}]])
         failures, feedback = {}, {}
+        planned_slots_by_id = {s["slot_id"]: s for s in slots}
         for row in store.db.execute(
             "SELECT candidate,review FROM samples WHERE build_id=? AND accepted=0 ORDER BY created_at",
             (build_id,),
         ):
             rejected, review = json.loads(row["candidate"]), json.loads(row["review"])
-            feedback[rejected["slot_id"]] = retry_findings(review)
+            feedback[rejected["slot_id"]] = retry_findings(review, planned_slots_by_id.get(rejected["slot_id"]))
         attempt_start = 0
         if old and old["status"] == "insufficient_quality":
             previous_states = [
@@ -902,6 +930,13 @@ def build_dataset(config, target=None, channels=None, recipe_path=None, teacher=
                  for state in previous_states if state.get("build_id") == build_id),
                 default=-1,
             ) + 1
+            for state in sorted(previous_states, key=lambda s: s.get("attempt", -1)):
+                if state.get("build_id") != build_id:
+                    continue
+                generated = {c["slot_id"] for c in state.get("generated", {}).get("samples", [])}
+                for slot in state.get("plan", {}).get("slots", []):
+                    if slot["slot_id"] not in generated and slot["slot_id"] not in done and slot["slot_id"] not in feedback:
+                        feedback[slot["slot_id"]] = missing_candidate_feedback(slot)
         for attempt in range(attempt_start, attempt_start + config.generation.max_attempt_factor):
             if max_new_samples is not None and len(done) >= max_new_samples:
                 break
@@ -1002,6 +1037,11 @@ def build_dataset(config, target=None, channels=None, recipe_path=None, teacher=
                     state, candidates, slot_map = completed
                     plan = state["plan"]
                     store.save_job(config.character.id, "dataset_batch_v2", key, state, job_id=key)
+                    generated_ids = {c.slot_id for c in candidates}
+                    for slot in plan["slots"]:
+                        if slot["slot_id"] not in generated_ids and slot["slot_id"] not in done:
+                            failures[slot["slot_id"]] = ["missing_generated_candidate"]
+                            feedback[slot["slot_id"]] = missing_candidate_feedback(slot)
                     judgments = DataReviews.model_validate(state["reviews"]).reviews
                     jcounts = Counter(j.slot_id for j in judgments)
                     by_id = {j.slot_id: j for j in judgments if jcounts[j.slot_id] == 1}
@@ -1035,6 +1075,7 @@ def build_dataset(config, target=None, channels=None, recipe_path=None, teacher=
                             "reviewer": config.generation.model,
                             "human_verified": False,
                             "job_id": key,
+                            "generation_feedback_policy": slot_map[c.slot_id].get("retry_feedback", {}).get("policy"),
                         }
                         if recipe.experience.enabled:
                             pair = state["dual_reviews"].get(c.slot_id, {})
@@ -1047,7 +1088,7 @@ def build_dataset(config, target=None, channels=None, recipe_path=None, teacher=
                             done.add(c.slot_id)
                         else:
                             failures[c.slot_id] = sorted(set(errors))
-                            feedback[c.slot_id] = retry_findings(review)
+                            feedback[c.slot_id] = retry_findings(review, slot_map[c.slot_id])
                     store.save_job(
                         config.character.id, "dataset_batch_v2", key, state, "completed", job_id=key
                     )

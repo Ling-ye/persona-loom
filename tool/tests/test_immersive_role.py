@@ -274,3 +274,45 @@ def test_cli_system_variants_are_explicit():
     from typer.testing import CliRunner
     result = CliRunner().invoke(app, ["evaluate-role", "--help"])
     assert result.exit_code == 0 and "frozen" in result.stdout and "empty" in result.stdout
+
+
+class OmitWithoutDiagnosticsTeacher(ImmersiveTeacher):
+    def __init__(self):
+        super().__init__()
+        self.missing_feedback_seen = False
+
+    def generate(self, prompt, schema):
+        result = super().generate(prompt, schema)
+        if schema is Dialogues:
+            data = json.loads(prompt[prompt.index('{"character"'):])
+            slots = {s["slot_id"]: s for s in data["slots"]}
+            target = slots.get("train:000004")
+            if target:
+                guidance = target.get("retry_feedback", {})
+                if "missing_generated_candidate" in guidance.get("reasons", []):
+                    self.missing_feedback_seen = True
+                    assert "adjacent source context" in guidance["repair_guidance"]
+                else:
+                    result.samples = [c for c in result.samples if c.slot_id != "train:000004"]
+        return result
+
+
+def test_omitted_candidate_feedback_survives_a_fresh_resume(tmp_path):
+    cfg, path = immersive_fixture(tmp_path)
+    cfg.generation.max_attempt_factor = 1
+    partial = build_dataset(cfg, recipe_path=path, teacher=OmitWithoutDiagnosticsTeacher())
+    assert partial["status"] == "insufficient_quality" and partial["accepted"] == 9
+    assert next(g for g in partial["gaps"] if g["slot_id"] == "train:000004")["reasons"] == ["missing_generated_candidate"]
+    teacher = OmitWithoutDiagnosticsTeacher()
+    complete = build_dataset(cfg, recipe_path=path, teacher=teacher)
+    assert complete["build_id"] == partial["build_id"] and complete["status"] == "completed"
+    assert teacher.missing_feedback_seen
+
+
+def test_identity_retry_guidance_preserves_synthetic_identity_boundary():
+    from persona_data.pipeline import retry_findings
+    feedback = retry_findings({"reasons": ["expression_review_rejected_or_incomplete"]}, {"identity_probe": True})
+    assert feedback["policy"] == "specific-retry-feedback-v2"
+    assert "synthetic character" in feedback["identity_repair_guidance"]
+    assert "never assert physical" in feedback["identity_repair_guidance"]
+    assert "identity_repair_guidance" not in retry_findings({})
