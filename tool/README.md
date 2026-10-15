@@ -295,6 +295,47 @@ python -m persona_data.persona_audit --review workspace/demo-build/review.json -
 `manifest.training_ready` 保持为 false，需另行完成目标模型的 tokenizer 和训练框架实际加载检查。
 `curriculum` 的独立产物不属于默认管线；通用 `validate BUILD_ID` 检查 `exports/<build_id>`，不能直接校验其输出目录。
 
+课程配方可选 `persona`（含 `identity_mode: immersive`、`self_reference_mode: contextual`）、
+`system_prompt`（`mode: mixed_minimal`、`empty_ratio: 0.75`、`short_prompt`）和 `lyric_focus`。
+重点歌词模式需配置 `sources.lyric_catalog`，词句库为全歌曲库每首恰好一行；
+`min_train_uses` 默认10、`max_line_uses` 默认32，预览可设 `enforce_minimum: false`。
+歌词按训练回复数均衡分配并逐字核验，允许随兴演唱；重点句不限制模型推理时的选择。
+日常分组可显式设置 `experience_recall: true/false`，以分组对话数量控制经历配额；
+未设置的分组沿用经历策略中的比例。新选项缺省不改变旧配方。
+设置 `experience.require_each_reply: true` 后，每个 assistant 回合（包含身份与未知信息）
+都必须提供实际经历主张及 `experience_claims`：正文原句、经历卡和原始证据ID。
+来源位置核对与事实语义审核分别进行；只提歌名、同事名或挂一个经历ID不能通过。
+这一选项默认关闭，不能与 `experience_recall: false` 同用。
+`generation.experience_bridge_guidance: true` 可进一步要求简短经历服务当前交流，
+避免在回答末尾孤立追加履历句；联系经历后可回到用户的具体细节，但不强制反问。
+可选 `generation.experience_bridge_examples` 接受最多8组 `bad` / `good` 对照，
+每组必须显式标记 `synthetic: true`；这些对照只指导表达，不能作为事实来源。
+新的衔接选项默认关闭，不改变旧配置的生成提示词或事实、表达审核门槛。
+`generation.preserve_retry_context: true` 会把当前槽位上一版合成草稿随失败反馈送回生成器，
+优先修正失败回合和必要的承接，减少反复重造完整场景。草稿不是事实证据；
+修订后的全部回合仍经过完整事实和表达审核。该选项默认关闭。
+`teacher.capacity_retries`（通用生成配置为 `generation.capacity_retries`）默认0。
+设为1–3时，仅对明确的模型容量错误按原模型、档位和请求退避重试，
+间隔由 `capacity_retry_delay_seconds` 控制且不超过30秒；认证或事实失败不属于此类重试。
+`generation.retry_budget_epoch: 1` 可显式启用一次有记录的课程修复阶段，
+保留原阶段真实拒绝及反馈，另计有限的重试配额；缺省0保持原行为，不允许无限递增阶段。
+`generation.allow_same_fact_new_context: true` 用于已学事实的情境迁移：
+不能仅因身份或事实核对目的相同而拒绝有实际场景、任务细节或承接差异的练习。
+相同有效上下文仅换词仍拒绝，机器的完全重复与跨集合近重复检查保持启用；缺省关闭。
+`generation.review_rendered_dialogues: true` 将程序实际组装的完整消息同时交给主审核，
+包含已按ID拼接的原句歌词，避免把分离的草稿正文误判为没有演唱。缺省关闭；
+正文事实与风格仍完整审核，ID校验和原句拼接不会替代事实审核。
+`persona_data.experiment_quota` 提供预览占位和合并审核 API：只有真实人工确认且内容哈希
+一致的预览才能进入全量配额。原样回放须逐轮有独立资格记录，保留原 user/assistant；
+实际合格数量不足时安排新样本补足，并在合并训练与验证后按规范歌词原句检查32次上限。
+该模块不自动判断事实，也不代表已执行整批生成、人工风格确认或训练加载验证。
+确认后可在课程配方设置 `reservations: confirmed-reservations.json`。该清单绑定
+实际审核输入、人工确认和配额计划；`new_base` / `new_replay_gap` 分组只生成剩余槽位，
+不会重写确认预览或原样回放。生成部分单独完成仍须合并审核、近重复检查和全量实际加载，
+才能用于训练；缺少确认清单时会拒绝开始。
+新构建还保存 `curriculum.sqlite` 的尝试、样本与输入记录，人工意见独立存放。
+已完成构建会核验产物哈希；邻接来源上下文须匹配原文版本及实际位置。
+
 新构建会按当前来源配置重新检查旧文档的域名、纳入/排除规则、正文质量、元数据类型及允许用途；
 官方作品页可用于事实但不能自动当作本人日常风格，未核对说话人的自动字幕不能提供风格证据。
 这些筛选保留历史原文与构建，不回写删除旧库。
@@ -344,3 +385,7 @@ persona-data benchmark compare --left BASELINE_SCORE_DIR --right CANDIDATE_SCORE
 不同检查点。只允许种子变化，不能混合空/短提示词、不同题目、精度、解码规则或推理代码。
 更新测试集后应冻结新协议，在同一新测试集上重新运行基准和候选；旧集合的分数单独保留。
 这些检查核验推理记录与文件，不重新加载模型以核验运行时实现；应保留原推理执行记录。
+
+## 针对性 SFT 与 DPO 数据
+
+新增可选的混合监督数据准备、真实失败案例修复及 `preferences build/validate/export`。完整接口、监督边界与复现流程见 [SFT 与偏好数据](docs/sft-preferences.md)。`prepare-factory` 仅在现有训练环境中编码和检查数据，不启动训练。

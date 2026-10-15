@@ -4,9 +4,15 @@ import json
 
 import pytest
 
-from persona_data.experience import ExperiencePolicy, reclassify_public_statement, verify_cards, turn_errors
-from persona_data.curriculum import CurriculumTurn, load_sources, make_plan
+from persona_data.experience import (ExperienceClaim, ExperiencePolicy, annotation_errors,
+                                     attach_experience_slots, reclassify_public_statement,
+                                     verify_cards, turn_errors)
+from persona_data.curriculum import (CurriculumBatch, CurriculumCandidate, CurriculumReviews,
+                                    CurriculumTurn, load_sources, make_plan, process_batch,
+                                    validate_candidate)
+from persona_data.role_review import ExpressionReviews, FactReviews
 from persona_data.recipe import Recipe
+from persona_data.models import AdapterError
 from persona_data.persona_policy import persona_errors, review_errors
 
 
@@ -130,3 +136,121 @@ def test_reclassified_fact_keeps_original_kind_and_train_span():
         verify_cards([card], snapshot, 'demo')
     with pytest.raises(ValueError, match='reviewed first-person'):
         reclassify_public_statement(parent, card['statement_zh'], '')
+
+
+def test_each_reply_requires_enabled_policy_and_defaults_to_legacy():
+    assert not ExperiencePolicy(enabled=True).require_each_reply
+    with pytest.raises(ValueError, match='requires enabled'):
+        ExperiencePolicy(require_each_reply=True)
+
+
+def test_each_reply_legacy_slots_include_identity_and_protective_turns():
+    slots = [dict(slot_id=str(i), split='train', topic=topic, turns=1)
+             for i, topic in enumerate(('daily', 'facts', 'identity', 'uncertainty'))]
+    cards = [dict(experience_id='exp', split='train', category='creation')]
+    policy = ExperiencePolicy(enabled=True, require_each_reply=True, min_turns=1, daily_recall_ratio=0)
+    attach_experience_slots(slots, cards, policy, 42)
+    assert all(s['require_each_reply'] and s['experience_ids'] == ['exp'] for s in slots)
+    assert all(s['experience_mode'] != 'none' for s in slots)
+    with pytest.raises(AdapterError, match='No public experiences'):
+        attach_experience_slots([dict(slot_id='unknown', split='validation', topic='identity', turns=1)],
+                                cards, policy, 42)
+    slot = dict(experience_mode='knowledge', require_each_reply=True, experience_ids=['exp'], turns=3)
+    annotations = [dict(assistant_turn=0, experience_ids=['exp'], claim_evidence_ids=['ev'])]
+    assert 'missing_required_experience_turn' in annotation_errors(
+        annotations, slot, {'exp': {'evidence_ids': ['ev']}}, ['ev'])
+
+
+def _required_curriculum(tmp_path):
+    card, snapshot = fixture()
+    for filename, text in [('cards.jsonl', ''), ('experiences.jsonl', json.dumps(card)+'\n'),
+                           ('snapshot.json', json.dumps(snapshot)), ('bank.json', json.dumps({
+                               'character': 'demo', 'lines': [
+                                   {'id': str(i), 'text': f'Original fixture line {i}'} for i in range(4)]}))]:
+        (tmp_path/filename).write_text(text)
+    return dict(character={'id': 'demo'}, seed=42,
+        sources={name: str(tmp_path/file) for name, file in dict(evidence_cards='cards.jsonl',
+            experience_cards='experiences.jsonl', experience_snapshot='snapshot.json', lyric_bank='bank.json').items()},
+        experience=ExperiencePolicy(enabled=True, require_each_reply=True, min_turns=1,
+                                    daily_recall_ratio=0).model_dump(),
+        quality=dict(ah_opening_max_rate=0, min_body_chars=5, max_body_chars=240),
+        splits={'train': [dict(topic=t, conversations=1, turns=3 if t == 'daily' else 1,
+            scenario_family=t, scenario_brief='Original scene', evidence_ids=['exp'])
+            for t in ('daily', 'facts', 'identity', 'uncertainty')], 'validation': []})
+
+
+def test_required_curriculum_has_no_exempt_topics_or_missing_cards(tmp_path):
+    recipe = _required_curriculum(tmp_path)
+    sources = load_sources(recipe)
+    slots = make_plan(recipe, sources)['slots']
+    assert [s['turns'] for s in slots] == [3, 1, 1, 1]
+    assert all(s['require_each_reply'] and s['require_experience'] and s['allow_experience'] for s in slots)
+    recipe['splits']['train'][0]['experience_recall'] = False
+    with pytest.raises(ValueError, match='conflicts'):
+        make_plan(recipe, sources)
+    del recipe['splits']['train'][0]['experience_recall']
+    recipe['splits']['train'][-1]['evidence_ids'] = []
+    with pytest.raises(ValueError, match='Every-reply experience'):
+        make_plan(recipe, sources)
+
+
+def test_each_reply_rejects_partial_dialogue_and_claim_source_mismatch(tmp_path):
+    recipe = _required_curriculum(tmp_path)
+    sources = load_sources(recipe)
+    slot = make_plan(recipe, sources)['slots'][0]
+    turns = [CurriculumTurn(user=f'Original question {i}', body=f'回应{i}。之前我谈过歌唱与绘画。',
+        lyric_id=lid, evidence_ids=['exp'], style_ids=[], experience_ids=['exp'], claim_evidence_ids=['ev'],
+        experience_claims=[ExperienceClaim(claim_text='之前我谈过歌唱与绘画。', experience_id='exp',
+                                          claim_evidence_ids=['ev'])]) for i, lid in enumerate(slot['lyric_ids'])]
+    candidate = CurriculumCandidate(slot_id=slot['slot_id'], scenario_summary='Original scene', turns=turns)
+    assert not validate_candidate(candidate, slot, recipe, sources)
+    candidate.turns[1].evidence_ids = candidate.turns[1].experience_ids = candidate.turns[1].claim_evidence_ids = []
+    candidate.turns[1].experience_claims = []
+    errors = validate_candidate(candidate, slot, recipe, sources)
+    assert 'missing_required_experience_turn' in errors and 'missing_experience_claim_span' in errors
+    turn = turns[0]
+    turn.experience_claims[0].claim_text = '不存在正文中的句子'
+    assert 'experience_claim_span_mismatch' in turn_errors(turn, slot, sources['cards'])
+    turn.experience_claims[0].claim_text = '之前我谈过歌唱与绘画。'
+    turn.experience_claims[0].claim_evidence_ids = ['foreign']
+    assert 'experience_claim_source_mismatch' in turn_errors(turn, slot, sources['cards'])
+    sources['cards']['exp']['source_witnesses'] = []
+    assert 'unbound_experience_source' in turn_errors(turn, slot, sources['cards'])
+
+
+@pytest.mark.parametrize('semantic_present', [False, True])
+def test_decorative_annotation_or_wrong_judged_claim_does_not_pass_generation(tmp_path, semantic_present):
+    recipe = _required_curriculum(tmp_path)
+    recipe['character']['system_prompt'] = '你在扮演原创人物。'
+    recipe['generation'] = {'review_min_score': 4}
+    sources = load_sources(recipe)
+    slot = make_plan(recipe, sources)['slots'][1]
+    # A source-bound ID and exact body span cannot turn a mere song reference
+    # into a source-supported personal experience.
+    body = '小情绪喜欢这首歌。'
+    candidate = CurriculumCandidate(slot_id=slot['slot_id'], scenario_summary='An original scene',
+        turns=[CurriculumTurn(user='今天要听什么？', body=body, lyric_id=slot['lyric_ids'][0],
+            evidence_ids=['exp'], style_ids=[], experience_ids=['exp'], claim_evidence_ids=['ev'],
+            experience_claims=[ExperienceClaim(claim_text=body, experience_id='exp', claim_evidence_ids=['ev'])])])
+    assert not validate_candidate(candidate, slot, recipe, sources)
+
+    class Judge:
+        def generate(self, prompt, schema):
+            if schema is CurriculumBatch:
+                return schema(samples=[candidate])
+            if schema is CurriculumReviews:
+                return schema(reviews=[dict(slot_id=slot['slot_id'], accepted=True, grounding=5,
+                    naturalness=5, persona_fit=5, continuity=5, lyric_fit=5, unsupported_claims=[], reason='Review')])
+            if schema is FactReviews:
+                return schema(reviews=[dict(slot_id=slot['slot_id'], accepted=True, accuracy=5, reason='Review',
+                    turns=[dict(assistant_turn=0, correct=True, unsupported_claims=[], reason='Review',
+                        public_experience_present=semantic_present,
+                        supported_experience_claims=['An unannotated body span'] if semantic_present else [])])])
+            assert schema is ExpressionReviews
+            return schema(reviews=[dict(slot_id=slot['slot_id'], accepted=True, naturalness=5, style=5,
+                continuity=5, issues=[], reason='Review', turns=[dict(assistant_turn=0, in_character=True,
+                naturalness=5, style=5, continuity=5, reason='Review')])])
+
+    item = process_batch(Judge(), [slot], recipe, sources, {}, [])['items'][slot['slot_id']]
+    assert item['errors'] and not item['review']['role_review']['accepted']
+    assert 'facts_experience_claim_span_mismatch' in item['errors']

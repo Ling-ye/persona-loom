@@ -6,18 +6,25 @@ import json
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .models import AdapterError, StrictModel, digest
 
 
 class ExperiencePolicy(StrictModel):
     enabled: bool = False
+    require_each_reply: bool = False
     daily_recall_ratio: float = Field(default=2 / 3, ge=0, le=1)
     min_turns: int = Field(default=2, ge=1, le=8)
     categories: list[Literal["performance", "creation", "collaboration"]] = Field(
         default_factory=lambda: ["performance", "creation", "collaboration"]
     )
+
+    @model_validator(mode="after")
+    def require_enabled(self):
+        if self.require_each_reply and not self.enabled:
+            raise ValueError("require_each_reply requires enabled experiences")
+        return self
 
 
 class ExperienceCard(StrictModel):
@@ -51,6 +58,14 @@ class ExperienceDrafts(StrictModel):
 class ExperienceAnnotation(StrictModel):
     assistant_turn: int = Field(ge=0)
     experience_ids: list[str]
+    claim_evidence_ids: list[str]
+
+
+class ExperienceClaim(StrictModel):
+    """An exact body claim span, not a substitute for semantic source review."""
+
+    claim_text: str
+    experience_id: str
     claim_evidence_ids: list[str]
 
 
@@ -126,6 +141,19 @@ def verify_cards(cards, snapshot, character):
             if (type(start) is not int or type(end) is not int or not 0 <= start < end <= len(doc["text"])
                     or not ev["quote"].strip() or doc["text"][start:end] != ev["quote"]):
                 raise ValueError("Evidence quote is not the recorded source span")
+            adjacent = {}
+            for field, boundary in (("context_before", start), ("context_after", end)):
+                text = ev.get(field)
+                if text is None or text == "":
+                    continue
+                if not isinstance(text, str):
+                    raise ValueError("Adjacent source context must be text")
+                a, b = ((boundary - len(text), boundary) if field == "context_before"
+                        else (boundary, boundary + len(text)))
+                if a < 0 or b > len(doc["text"]) or doc["text"][a:b] != text:
+                    raise ValueError("Adjacent source context is not the recorded document span")
+                adjacent[field] = text
+                adjacent[field + "_span"] = [a, b]
             enabled = [sid for sid in ev.get("source_ids", []) if sources.get(sid, {}).get("enabled")
                        and ev["kind"] in sources[sid].get("usages", [])]
             if not enabled:
@@ -137,6 +165,7 @@ def verify_cards(cards, snapshot, character):
                        "enabled_source_ids": enabled}
             if parent_id:
                 witness.update(derived_from_evidence_id=parent_id, extraction_review=ev['extraction_review'])
+            witness.update(adjacent)
             witnesses.append(witness)
         result.append({**card.model_dump(), "card_id": card.experience_id, "kind": "experience",
                        "meaning_zh": card.statement_zh, "first_person_roleplay_allowed": True,
@@ -248,15 +277,21 @@ def attach_experience_slots(slots, cards, policy, seed):
         recalled = {s["slot_id"] for s in daily[:round(len(daily) * policy.daily_recall_ratio)]}
         cursor = 0
         for slot in (s for s in slots if s["split"] == split):
-            mode = ("daily_recall" if slot["slot_id"] in recalled else
+            mode = ("daily_recall" if slot["slot_id"] in recalled or
+                    (policy.require_each_reply and slot["topic"] == "daily") else
                     "knowledge" if slot["topic"] == "facts" else
-                    "protective" if slot["topic"] == "uncertainty" else "none")
+                    "protective" if slot["topic"] == "uncertainty" else
+                    "knowledge" if policy.require_each_reply else "none")
+            if policy.require_each_reply:
+                slot["require_each_reply"] = True
+                slot["require_experience"] = True
+                slot["allow_experience"] = True
             slot["experience_mode"] = mode
             slot["experience_ids"] = []
             if mode == "none":
                 continue
             if not pool:
-                if mode == "daily_recall":
+                if mode == "daily_recall" or policy.require_each_reply:
                     raise AdapterError("insufficient_experience", f"No public experiences in {split} for recall quota")
                 continue
             card = pool[cursor % len(pool)]
@@ -287,6 +322,8 @@ def annotation_errors(annotations, slot, cards, fact_ids):
         used.update(item.experience_ids)
     if slot.get("experience_mode") in {"daily_recall", "knowledge"} and allowed and not used:
         errors.append("missing_required_experience")
+    if slot.get("require_each_reply") and seen != set(range(slot["turns"])):
+        errors.append("missing_required_experience_turn")
     return sorted(set(errors))
 
 
@@ -300,6 +337,8 @@ def turn_errors(turn, slot, cards):
     """Check experience/claim provenance separately from linguistic judgment."""
     errors = []
     expected = {eid for eid in turn.evidence_ids if cards.get(eid, {}).get("kind") == "experience"}
+    if slot.get("require_each_reply") and not expected:
+        errors.append("missing_required_experience_turn")
     if set(turn.experience_ids) != expected:
         errors.append("experience_annotation_mismatch")
     allowed = {eid for cid in expected for eid in cards[cid]["evidence_ids"]}
@@ -307,4 +346,30 @@ def turn_errors(turn, slot, cards):
         errors.append("claim_evidence_annotation_mismatch")
     if expected and not slot.get("allow_experience", True):
         errors.append("experience_not_allowed_in_slot")
+    claims = getattr(turn, "experience_claims", [])
+    if slot.get("require_each_reply") and not claims:
+        errors.append("missing_experience_claim_span")
+    claimed = set()
+    for claim in claims:
+        if (not claim.claim_text.strip() or claim.claim_text not in turn.body
+                or claim.experience_id not in expected):
+            errors.append("experience_claim_span_mismatch")
+        card = cards.get(claim.experience_id, {})
+        if (not card.get("evidence_ids") or
+                set(claim.claim_evidence_ids) != set(card.get("evidence_ids", []))):
+            errors.append("experience_claim_source_mismatch")
+        claimed.add(claim.experience_id)
+    if slot.get("require_each_reply"):
+        if claimed != expected:
+            errors.append("experience_claim_coverage_mismatch")
+        for cid in expected:
+            card = cards[cid]
+            witnesses = card.get("source_witnesses", [])
+            if (card.get("source_binding_verified") is not True or
+                    {w.get("evidence_id") for w in witnesses} != set(card.get("evidence_ids", [])) or
+                    any(not w.get("quote", "").strip() or not w.get("version_id") or
+                        not w.get("text_sha256") or type(w.get("offset")) is not int or
+                        type(w.get("end")) is not int or w["offset"] < 0 or w["end"] <= w["offset"]
+                        for w in witnesses)):
+                errors.append("unbound_experience_source")
     return errors

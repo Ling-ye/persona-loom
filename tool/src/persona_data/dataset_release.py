@@ -1,0 +1,125 @@
+"""Finalize mixed-supervision SFT records without weakening review or quota gates."""
+import json
+import re
+from collections import Counter
+from pathlib import Path
+
+from .models import digest
+from .quality import atomic_json
+from .supervision import supervised_indices, validate_lyric_reference, verify_witness
+
+
+def read(path):
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def user_text(row):
+    return '\n'.join(m['content'] for m in row['messages'] if m['role'] == 'user')
+
+
+def grams(text):
+    text = re.sub(r'\W+', '', text).lower()
+    return {text[i:i+4] for i in range(max(1, len(text)-3))}
+
+
+def overlap_audit(records, historical=()):
+    findings = []
+    prepared = [(r, user_text(r), grams(user_text(r))) for r in records]
+    for i, (left, text, left_g) in enumerate(prepared):
+        for right, other, right_g in prepared[:i]:
+            score = len(left_g & right_g)/max(1, len(left_g | right_g))
+            if text == other or score >= .85:
+                findings.append({'left': left['sample_id'], 'right': right['sample_id'],
+                    'cross_split': left['split'] != right['split'], 'similarity': score})
+    prior = [(r, user_text(r), grams(user_text(r))) for r in historical]
+    for row, text, row_g in prepared:
+        if row.get('origin') in ('unchanged_replay', 'failure_repair'):
+            continue
+        for old, other, old_g in prior:
+            score = len(row_g & old_g)/max(1, len(row_g | old_g))
+            if text == other or score >= .85:
+                findings.append({'left': row['sample_id'], 'right': old.get('sample_id', digest(other)),
+                    'historical_overlap': True, 'cross_split': row['split'] != 'train', 'similarity': score})
+    return {'passed': not findings, 'threshold': .85, 'findings': findings,
+            'policy': 'Scenario overlap, not shared facts or lyrics; explicit replay/repair lineage allowed.'}
+
+
+def finalize(workspace, output, historical_path=None):
+    root, out = Path(workspace), Path(output)
+    manifest = read(root/'generated/manifest.json')
+    if manifest['status'] != 'complete':
+        raise ValueError('Curriculum still has gaps; cannot release a partial training set')
+    for name, expected in manifest['files'].items():
+        if digest((root/'generated'/name).read_bytes()) != expected:
+            raise ValueError(f'Generated artifact changed: {name}')
+    records = read(root/'generated/review.json')
+    sources = read(root/'generated/input_snapshot.json')
+    snapshot = read(root/'inputs/source-snapshot.json')
+    docs = {k: v['document'] for k,v in snapshot['versions'].items()}
+    for row in records:
+        row['origin'] = 'failure_repair' if row.get('failure_case') else 'new_synthetic'
+        if not row['review']['accepted'] or not row['review']['role_review']['accepted']:
+            raise ValueError('Unreviewed generated row')
+        indices = supervised_indices(row)
+        for claim in row['experience_claims']:
+            index = claim['message_index']
+            if index not in indices or claim['claim_text'] not in row['messages'][index]['content']:
+                raise ValueError('Claim bound to wrong supervised reply')
+            for witness in claim['source_witnesses']:
+                verify_witness(witness, docs)
+        for index in indices:
+            claims = [c for c in row['experience_claims'] if c['message_index'] == index]
+            refs = [r for r in row['lyrics'] if r['message_index'] == index]
+            if not claims or not refs:
+                raise ValueError('Missing per-supervised-reply experience/lyric provenance')
+            for ref in refs:
+                validate_lyric_reference(row['messages'][index]['content'], ref, sources['lines'])
+    replay = read(root/'inputs/replay.json')
+    ordered = sorted(replay, key=lambda r: digest(['v10-replay-system', r['sample_id']]))
+    for i, original in enumerate(ordered):
+        row = json.loads(json.dumps(original))
+        row.update(origin='unchanged_replay', split='train', supervision='all_assistant',
+                   historical_sample_id=row['sample_id'], sample_id='replay:'+row['sample_id'])
+        original_dialogue_hash = digest(row['messages'][1:])
+        row['messages'][0]['content'] = '' if i < round(len(ordered)*.75) else '你是ヰ世界情緒，昵称ヰヰ。'
+        if digest(row['messages'][1:]) != original_dialogue_hash:
+            raise ValueError('Replay dialogue changed')
+        row['inherited_dialogue_sha256'] = original_dialogue_hash
+        for index, review in zip(supervised_indices(row), row['reply_reviews']):
+            if digest(row['messages'][index]['content']) != review['assistant_content_sha256']:
+                raise ValueError('Replay changed after its source review')
+            for w in review['witnesses']:
+                verify_witness({'version_id': w['version_id'], 'offset': w['start'], 'end': w['end'],
+                    'quote': w['quote'], 'text_sha256': w['version_sha256']}, docs)
+        records.append(row)
+    counts = Counter(r['split'] for r in records)
+    systems = Counter('empty' if not r['messages'][0]['content'] else 'short' for r in records if r['split']=='train')
+    if counts != {'train':400, 'validation':40} or systems != {'empty':300, 'short':100}:
+        raise ValueError(f'Wrong final quota/system mix: {counts}, {systems}')
+    historical = read(historical_path) if historical_path else []
+    audit = overlap_audit(records, historical)
+    if out.exists() and any(out.iterdir()):
+        raise ValueError('Use an empty release directory')
+    out.mkdir(parents=True, exist_ok=True)
+    atomic_json(out/'overlap-audit.json', audit)
+    if not audit['passed']:
+        raise ValueError('Unresolved duplicate contexts; see overlap-audit.json')
+    text = ''.join(json.dumps(r, ensure_ascii=False)+'\n' for r in records)
+    (out/'records.jsonl').write_text(text, encoding='utf-8')
+    partitions = {s: [r for r in records if r['split']==s] for s in ('train','validation')}
+    partitions.update(train_all_assistant=[r for r in partitions['train'] if r.get('supervision')!='last_assistant'],
+                      train_last_assistant=[r for r in partitions['train'] if r.get('supervision')=='last_assistant'])
+    for name, subset in partitions.items():
+        (out/f'{name}.jsonl').write_text(''.join(json.dumps({'messages':r['messages']}, ensure_ascii=False)+'\n' for r in subset), encoding='utf-8')
+    tags = {'role_tag':'role','content_tag':'content','user_tag':'user','assistant_tag':'assistant','system_tag':'system'}
+    atomic_json(out/'dataset_info.json', {f'persona_{name}': {'file_name':name+'.jsonl','formatting':'sharegpt',
+        'columns':{'messages':'messages'}, 'tags':tags} for name in ('train_all_assistant','train_last_assistant','validation')})
+    result = {'schema_version':3, 'build_id':digest(text), 'counts':dict(counts), 'system_counts':dict(systems),
+        'parent_model_sha256':read(root/'input-receipt.json')['parent']['adapter_sha256'],
+        'curriculum_build_hash':manifest['build_hash'], 'replay_count':len(replay),
+        'supervision_counts':dict(Counter(r.get('supervision','all_assistant') for r in partitions['train'])),
+        'training_ready':False, 'requires_prepare_factory':True,
+        'generic_messages_warning':'Mixed train.jsonl is archival; plain Factory loading loses per-record loss masks.',
+        'files':{p.name:digest(p.read_bytes()) for p in out.iterdir() if p.is_file()}}
+    atomic_json(out/'manifest.json', result)
+    return result

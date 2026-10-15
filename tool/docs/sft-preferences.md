@@ -1,0 +1,45 @@
+# SFT 与偏好数据
+
+本流程在同一证据库上准备针对性 SFT，再接收选定 SFT 模型的真实回答构建 DPO 偏好对。PersonaLoom 不启动 GPU 训练；模型推理、优化器和检查点由训练项目管理。
+
+## 监督边界
+
+`curriculum` 保持旧配方默认行为，支持1–8轮对话。可选 `sources.response_cases` 指向带模型、参数和原始文件哈希的真实失败记录。修复组使用 `response_case_ids`，每个案例只生成一条新回答，历史原样保留，用户问题不能改写。记录中 `supervision` 为 `last_assistant`；普通对话为 `all_assistant`。
+
+通用 `messages` 不能表达逐条 loss mask。混合训练集的 `train.jsonl` 用于交换和审阅，不能直接按普通 Factory 数据加载。先在已有训练环境运行：
+
+```bash
+persona-data prepare-factory --records RELEASE/records.jsonl \
+  --model /path/to/Qwen3.5-4B --output /path/to/new-tokenized --cutoff-len 2048
+```
+
+此入口延迟导入 LLaMA-Factory，通过实际 `qwen3_5` 编码器生成 `input_ids/labels`，逐段验证用户/system不受监督、旧错误历史被屏蔽、全部目标回答完整。超长就报错，不截断。训练配置必须绑定生成的数据哈希并使用 `tokenized_path`。检查输出中的训练数量，不能根据原始文件行数推测 optimizer steps。
+
+## 歌词与来源
+
+`lyric_recognition: recognizable` 可选，默认仍为 `exact`。原文与 `lyric_text` 分开，改写记录需要独立审核接受、原文与改写哈希以及具体理由。歌曲标题、唱歌符号或泛化主题相似不足以通过。歌词不是人物经历的证据。训练可以选少量重点句，评测使用完整歌曲库；不把重点句当推理白名单。
+
+每个受监督回答的经历主张关联正文位置、经历卡、原文版本及字符位置。已有 `experience.require_each_reply` 和人物策略继续可选，不把某个角色要求写进通用默认行为。
+
+## 偏好数据接口
+
+输入为 JSONL，每行包含 `pair_id`、`split`（train/validation）、`category`、共享 `prompt` 消息、`evidence_ids`、两个 `candidates`。每个候选保存 `response`、`prompt_sha256`、`model_sha256` 和 `generation`。`parent_hash` 必须是已选 SFT adapter 的实际哈希。
+
+允许一个候选标为 `teacher_repair`，但必须保留教师模型、请求哈希、被修复回答哈希及其策略权重哈希；不能冒充模型自己生成的答案。两个分支始终使用相同 system、问题和历史。历史测试一旦用于修复或偏好训练，就从之后的独立评测中退役。
+
+```bash
+persona-data preferences build --input policy-candidates.jsonl \
+  --recipe curriculum.yaml --output new-preferences --parent-hash SHA256
+persona-data preferences validate new-preferences
+persona-data preferences export new-preferences
+```
+
+构建器独立审核任务完成、事实支持、角色自称和歌词来源。人物感不能抵消错误事实；无法确定谁更好或双方不合格的对话不强行选赢家。超过2:1字符长度差的配对拒绝入库。导出 TRL 的 `prompt/chosen/rejected`，同时保存原始候选、证据、自动审核和拒绝原因。导出完成不表示训练就绪，仍需要配额、token长度和参考策略检查。
+
+## 本轮实验复现
+
+`scripts/prepare_isekaijoucho_v10.py` 从既有 v9 实验核验80条回放、选取80条真实失败案例并冻结输入。生成320条新训练对话和40条开发对话，与回放合成400条训练数据。20条试批占用正式配额。新留出问题由 `scenario_sets.freeze` 在训练材料固定后独立生成，在任何新模型推理前冻结。
+
+`dataset_release.finalize` 重新核对审核记录、正文引用、原文哈希、300/100 system分配及场景重复；有缺口就拒绝发布完整版本。运行缓存留在忽略的 workspace；选定的发布数据放入版本化数据目录，旧数据库和数据版本保留。
+
+参考方法：[RoleLLM](https://github.com/InteractiveNLP-Team/RoleLLM-public)、[Character-LLM](https://github.com/choosewhatulike/trainable-agents)、[Tülu 3](https://allenai.org/blog/tulu-3-technical)。这些方法没有证明本项目的配额或参数最优，改善需要同条件的新测试验证。
