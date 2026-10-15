@@ -68,6 +68,13 @@ def read_rows(path):
     return [json.loads(s) for s in Path(path).read_text(encoding='utf-8').splitlines() if s.strip()]
 
 
+def length_diagnostic(chosen, rejected):
+    a, b = len(chosen), len(rejected)
+    return {'unit':'unicode_characters', 'chosen':a, 'rejected':b, 'difference':a-b,
+            'longer_to_shorter_ratio':max(a,b)/max(1,min(a,b)),
+            'policy':'Both continuations must be nonempty and within 2:1; lengths are not a preference label'}
+
+
 def validate_pair_input(row, parent_hash):
     validate_messages(row['prompt'], prompt=True)
     if row.get('split') not in ('train', 'validation'):
@@ -204,6 +211,8 @@ def build(input_path, recipe_path, output, parent_hash):
                 'rejected': [{'role': 'assistant', 'content': row['candidates'][1-chosen]['response']}],
                 'source_candidates': row['candidates'], 'review': checked,
                 'review_prompt_sha256': digest(prompt), 'human_reviewed': False,
+                'length_diagnostic': length_diagnostic(row['candidates'][chosen]['response'],
+                                                      row['candidates'][1-chosen]['response']),
                 'parent_hash': parent_hash,
             }
     workers = max(1, min(4, recipe.get('generation', {}).get('parallel_batches', 1)))
@@ -237,6 +246,9 @@ def validate(directory):
                 row['chosen'][0]['content'] != raw['candidates'][i]['response'] or
                 row['rejected'][0]['content'] != raw['candidates'][1-i]['response']):
             raise ValueError('Preference mapping/history changed')
+        if ('length_diagnostic' in row and row['length_diagnostic'] !=
+                length_diagnostic(row['chosen'][0]['content'],row['rejected'][0]['content'])):
+            raise ValueError('Preference length diagnostic changed')
         seen.add(key)
     return {'valid': True, 'counts': dict(Counter(r['split'] for r in state['accepted'].values())),
             'categories': dict(Counter(r['category'] for r in state['accepted'].values())),
@@ -247,6 +259,13 @@ def export(directory):
     root = Path(directory)
     report = validate(root)
     rows = list(json.loads((root / 'state.json').read_text())['accepted'].values())
+    lengths=[length_diagnostic(r['chosen'][0]['content'],r['rejected'][0]['content']) for r in rows]
+    report['length_diagnostics']={'pairs':len(lengths),
+        'chosen_longer':sum(r['difference']>0 for r in lengths),
+        'chosen_shorter':sum(r['difference']<0 for r in lengths),
+        'same_length':sum(r['difference']==0 for r in lengths),
+        'mean_chosen_minus_rejected_characters':sum(r['difference'] for r in lengths)/len(lengths) if lengths else None,
+        'maximum_ratio':max((r['longer_to_shorter_ratio'] for r in lengths),default=None)}
     for split in ('train', 'validation'):
         subset = [r for r in rows if r['split'] == split]
         text = ''.join(json.dumps({k: r[k] for k in ('prompt', 'chosen', 'rejected')}, ensure_ascii=False)+'\n'

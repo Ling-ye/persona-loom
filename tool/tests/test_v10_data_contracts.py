@@ -165,6 +165,8 @@ def test_preference_build_exports_both_frameworks_and_rejects_tampered_evidence(
     assert json.loads((out/'dataset_info.json').read_text())['persona_preference_train']['ranking']
     assert mod.build(data,tmp_path/'recipe',out,'a'*64)['counts']=={'train':1}
     state=json.loads((out/'state.json').read_text())
+    assert state['accepted']['p']['length_diagnostic']['difference']==0
+    assert report['length_diagnostics']['same_length']==1
     state['accepted']['p']['review']['error_category']='history'
     (out/'state.json').write_text(json.dumps(state))
     with pytest.raises(ValueError,match='allocated objective'):
@@ -176,6 +178,13 @@ def test_preference_build_exports_both_frameworks_and_rejects_tampered_evidence(
     (out/'sources.json').write_text(json.dumps(changed))
     with pytest.raises(ValueError,match='snapshot changed'):
         mod.validate(out)
+
+
+def test_length_advantage_alone_cannot_create_a_preference_pair():
+    row=pair()
+    row['candidates'][1]['response']='x'
+    with pytest.raises(ValueError,match='Length-confounded'):
+        validate_pair_input(row,'a'*64)
 
 
 def test_teacher_repair_remains_unlabelled_until_independent_audit(tmp_path, monkeypatch):
