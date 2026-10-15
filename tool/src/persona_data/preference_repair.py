@@ -63,7 +63,10 @@ def propose(input_path, recipe_path, output, parent_hash):
             'generation':recipe.get('teacher',{}),'response':repair['response'],
             'repair_reason':repair['repair_reason']}
         proposal={k:v for k,v in row.items() if k not in ('candidates','previous_review','reviewed_target')}
-        proposal.update(candidates=[candidate,original],proposal_only=True)
+        candidates=sorted([candidate,original],key=lambda c:digest(
+            [42,row['pair_id'],c.get('origin'),c['response']]))
+        proposal.update(candidates=candidates,proposal_only=True,
+                        candidate_order_policy='sha256(seed42,pair_id,origin,response)')
         try:
             validate_pair_input(proposal,parent_hash)
         except ValueError as exc:

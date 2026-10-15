@@ -194,6 +194,8 @@ def test_teacher_repair_remains_unlabelled_until_independent_audit(tmp_path, mon
     report=mod.propose(p,tmp_path/'recipe',out,'a'*64)
     result=json.loads((out/'proposals.jsonl').read_text())
     assert result['proposal_only'] and 'chosen' not in result
-    assert result['candidates'][0]['origin']=='teacher_repair'
-    assert result['candidates'][0]['parent_response_sha256']==digest(result['candidates'][1]['response'])
+    repair=next(c for c in result['candidates'] if c.get('origin')=='teacher_repair')
+    original=next(c for c in result['candidates'] if c.get('origin')!='teacher_repair')
+    assert repair['parent_response_sha256']==digest(original['response'])
+    assert result['candidate_order_policy'].startswith('sha256')
     assert not report['training_ready'] and report['requires_independent_preferences_build']
