@@ -52,7 +52,7 @@ def freeze(recipe_path, avoid_path, output):
                 '输出evidence_ids只用给定experience卡，purpose写判别目标，不给答案。'
                 '避免与avoid和已接受题目相同的实际情境、问题目的或仅换同义词的重复。'
                 '每个slot恰好对应turns条user，普通每条不超过120字。\n'+json.dumps({
-                    'slots':pending, 'cards':cards, 'avoid':avoid,
+                    'cards':cards, 'avoid':avoid, 'slots':pending,
                     'accepted':list(state['accepted'].values()), 'attempt':attempt,
                     'feedback':state['attempts']}, ensure_ascii=False))
             batch = teacher.generate(prompt, Scenarios)
