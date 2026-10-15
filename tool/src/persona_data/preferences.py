@@ -2,14 +2,18 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Literal
 
 from pydantic import Field
 
 from .curriculum import load_recipe, load_sources
+from .dataset_release import grams, same_specific_opening
+from .evidence_refs import bind_literal_fragments, resolve_evidence_ids
 from .generator import CodexCLI
 from .models import Generation, StrictModel, digest
 from .quality import atomic_json
@@ -89,6 +93,37 @@ def difficulty_diagnostic(review):
             'basis':'Independent review with exact response quotations and lyric source IDs; not symbol matching'}
 
 
+def prompt_overlap_audit(rows):
+    """System wording and generated histories cannot hide cross-split user exposure."""
+    prepared=[]
+    findings=[]
+    variants=[]
+    for row in rows:
+        prompt=validate_messages(row['prompt'],prompt=True)
+        text='\n'.join(m['content'] for m in prompt if m['role']=='user')
+        normalized=re.sub(r'\W+','',text).lower()
+        user_grams=grams(text)
+        dialogue_hash=digest([m for m in prompt if m['role']!='system'])
+        for other,other_text,other_grams,other_dialogue,other_normalized in prepared:
+            similarity=len(user_grams & other_grams)/max(1,len(user_grams | other_grams))
+            cross=row['split']!=other['split']
+            sequence_similarity=(SequenceMatcher(None,normalized,other_normalized,autojunk=False).ratio()
+                                 if cross and similarity>=.5 else 0.)
+            related=(text==other_text or similarity>=.85 or sequence_similarity>=.95 or
+                     same_specific_opening(text,other_text))
+            item={'left':row['pair_id'],'right':other['pair_id'],
+                  'cross_split':cross,'user_similarity':similarity,'sequence_similarity':sequence_similarity}
+            if dialogue_hash==other_dialogue or (cross and related):
+                findings.append(dict(item,reason='duplicate_dialogue' if dialogue_hash==other_dialogue
+                    else 'related_user_scenario_across_splits'))
+            elif related:
+                variants.append(item)
+        prepared.append((row,text,user_grams,dialogue_hash,normalized))
+    return {'passed':not findings,'findings':findings,'related_same_split_variants':variants,
+            'threshold':.85,'sequence_threshold':.95,
+            'policy':'Ignore system for duplicate dialogue; related user scenarios stay in one split'}
+
+
 def validate_pair_input(row, parent_hash):
     validate_messages(row['prompt'], prompt=True)
     if row.get('split') not in ('train', 'validation'):
@@ -166,8 +201,7 @@ def validate_judgment(row, result, sources):
         if (not quote or persona.get('self_reference', '') not in quote or quote not in answer or
                 quote in result['lyric_rendered_text']):
             raise ValueError('Body self-reference is absent or only part of lyrics')
-    if not result['lyric_rendered_text'] or result['lyric_rendered_text'] not in answer:
-        raise ValueError('Lyric review quotes absent text')
+    bind_literal_fragments(answer,result['lyric_rendered_text'])
     if not result['lyric_source_ids'] or not set(result['lyric_source_ids']) <= sources['lines'].keys():
         raise ValueError('Unknown lyric source')
     if result['rejected_nickname_self_reference']:
@@ -177,10 +211,13 @@ def validate_judgment(row, result, sources):
             raise ValueError('Rejected body self-reference quotation is invalid')
     if result['rejected_recognizable_lyrics']:
         quote=result['rejected_lyric_rendered_text']
-        if (not quote or quote not in rejected or not result['rejected_lyric_source_ids'] or
+        if (not quote or not result['rejected_lyric_source_ids'] or
                 not set(result['rejected_lyric_source_ids']) <= sources['lines'].keys()):
             raise ValueError('Rejected lyric recognition lacks response/source binding')
+        bind_literal_fragments(rejected,quote)
     for claim in result['supported_claims']:
+        claim['evidence_ids'],_=resolve_evidence_ids(claim['evidence_ids'],sources['cards'],
+                                                   allowed=set(row['evidence_ids']))
         if (not claim['text'].strip() or claim['text'] not in answer or not claim['evidence_ids'] or
                 not set(claim['evidence_ids']) <= set(row['evidence_ids'])):
             raise ValueError('Claim text/source binding mismatch')
@@ -220,6 +257,9 @@ def build(input_path, recipe_path, output, parent_hash):
         if pair_id in state['accepted'] or pair_id in state['rejected']:
             continue
         pending.append(row)
+    overlap=prompt_overlap_audit(rows)
+    if not overlap['passed']:
+        raise ValueError('Preference prompt overlap: '+json.dumps(overlap['findings'],ensure_ascii=False))
     atomic_json(root / 'build.json', config)
     atomic_json(root / 'sources.json', sources)
 
@@ -239,11 +279,16 @@ def build(input_path, recipe_path, output, parent_hash):
                 'chosen': [{'role': 'assistant', 'content': row['candidates'][chosen]['response']}],
                 'rejected': [{'role': 'assistant', 'content': row['candidates'][1-chosen]['response']}],
                 'source_candidates': row['candidates'], 'review': checked,
+                'raw_review':result,
                 'review_prompt_sha256': digest(prompt), 'human_reviewed': False,
                 'length_diagnostic': length_diagnostic(row['candidates'][chosen]['response'],
                                                       row['candidates'][1-chosen]['response']),
                 'difficulty_diagnostic': difficulty_diagnostic(checked),
                 'parent_hash': parent_hash,
+                'evidence_ids':row.get('evidence_ids',[]),
+                'input_record_sha256':digest(row),
+                'prompt_provenance':{k:row[k] for k in ('source_sample_id','source_record_sha256',
+                    'prompt_origin','scenario_group_id','purpose','teacher_request_sha256') if k in row},
             }
     workers = max(1, min(4, recipe.get('generation', {}).get('parallel_batches', 1)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -268,9 +313,11 @@ def validate(directory):
     for row in state['accepted'].values():
         raw = {'prompt': row['prompt'], 'split': row['split'], 'category':row['category'],
                'candidates': row['source_candidates'],
-               'evidence_ids': list({k for c in row['review']['supported_claims'] for k in c['evidence_ids']})}
+               'evidence_ids': row.get('evidence_ids',list({k for c in row['review']['supported_claims'] for k in c['evidence_ids']}))}
         key = validate_pair_input(raw, config['parent_hash'])
         validate_judgment(raw, row['review'], sources)
+        if row.get('raw_review') is not None and validate_judgment(raw,row['raw_review'],sources)!=row['review']:
+            raise ValueError('Raw and resolved preference reviews disagree')
         i = row['review']['chosen_index']
         if (key != row['prompt_sha256'] or key in seen or
                 row['chosen'][0]['content'] != raw['candidates'][i]['response'] or
@@ -282,15 +329,19 @@ def validate(directory):
         if ('difficulty_diagnostic' in row and row['difficulty_diagnostic'] != difficulty_diagnostic(row['review'])):
             raise ValueError('Preference difficulty diagnostic changed')
         seen.add(key)
+    overlap=prompt_overlap_audit(state['accepted'].values())
+    if not overlap['passed']:
+        raise ValueError('Preference prompt overlap: '+json.dumps(overlap['findings'],ensure_ascii=False))
     return {'valid': True, 'counts': dict(Counter(r['split'] for r in state['accepted'].values())),
             'categories': dict(Counter(r['category'] for r in state['accepted'].values())),
-            'rejected': len(state['rejected']), 'training_ready': False}
+            'rejected': len(state['rejected']), 'training_ready': False,'prompt_overlap':overlap}
 
 
 def export(directory):
     root = Path(directory)
     report = validate(root)
     rows = list(json.loads((root / 'state.json').read_text())['accepted'].values())
+    atomic_json(root/'overlap-audit.json',report['prompt_overlap'])
     lengths=[length_diagnostic(r['chosen'][0]['content'],r['rejected'][0]['content']) for r in rows]
     report['length_diagnostics']={'pairs':len(lengths),
         'chosen_longer':sum(r['difference']>0 for r in lengths),

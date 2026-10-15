@@ -167,13 +167,14 @@ def test_distinct_failure_histories_are_grouped_in_train_never_across_splits():
 def test_preference_build_exports_both_frameworks_and_rejects_tampered_evidence(tmp_path, monkeypatch):
     import json
     import persona_data.preferences as mod
-    source={'cards':{'e':{'kind':'experience','source_binding_verified':True}},
+    source={'cards':{'e':{'kind':'experience','source_binding_verified':True,
+                         'source_witnesses':[{'evidence_id':'original-fragment'}]}},
             'lines':{'l':{'id':'l','text':'answer','song_id':'original-fixture'}},'input_hashes':{}}
     monkeypatch.setattr(mod,'load_recipe',lambda p:{'generation':{'parallel_batches':2}})
     monkeypatch.setattr(mod,'preference_sources',lambda recipe:source)
     result={'chosen_index':0,'reason':'grounded','rejected_error':'invented memory','task_score':4,
         'error_category':'facts','rejected_quote':'invented',
-        'supported_claims':[{'text':'grounded','evidence_ids':['e']}],'unsupported_claims':[],
+        'supported_claims':[{'text':'grounded','evidence_ids':['original-fragment']}],'unsupported_claims':[],
         'nickname_self_reference':True,'recognizable_lyrics':True,'lyric_source_ids':['l'],
         'lyric_rendered_text':'answer','lyric_reason':'fixture source'}
     class Teacher:
@@ -182,6 +183,9 @@ def test_preference_build_exports_both_frameworks_and_rejects_tampered_evidence(
     monkeypatch.setattr(mod,'CodexCLI',lambda config,root:Teacher())
     p=pair()
     p['category']='facts'
+    p['source_sample_id']='source-sft-sample'
+    p['source_record_sha256']='d'*64
+    p['prompt_origin']='frozen_SFT_context_not_claimed_as_A_generated_history'
     data=tmp_path/'input.jsonl'
     data.write_text(json.dumps(p)+'\n')
     out=tmp_path/'build'
@@ -193,6 +197,11 @@ def test_preference_build_exports_both_frameworks_and_rejects_tampered_evidence(
     assert json.loads((out/'dataset_info.json').read_text())['persona_preference_train']['ranking']
     assert mod.build(data,tmp_path/'recipe',out,'a'*64)['counts']=={'train':1}
     state=json.loads((out/'state.json').read_text())
+    assert state['accepted']['p']['input_record_sha256']==digest(p)
+    assert state['accepted']['p']['prompt_provenance']['source_sample_id']=='source-sft-sample'
+    assert state['accepted']['p']['raw_review']['supported_claims'][0]['evidence_ids']==['original-fragment']
+    assert state['accepted']['p']['review']['supported_claims'][0]['evidence_ids']==['e']
+    assert report['prompt_overlap']['passed']
     assert state['accepted']['p']['length_diagnostic']['difference']==0
     assert report['length_diagnostics']['same_length']==1
     state['accepted']['p']['review']['error_category']='history'
