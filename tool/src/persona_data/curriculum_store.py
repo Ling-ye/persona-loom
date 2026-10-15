@@ -29,5 +29,9 @@ def persist(path, state, recipe, plan, sources, records):
                          for i, a in enumerate(attempts, 1)])
         for name, value in [('recipe', recipe), ('plan', plan), ('input_snapshot', sources)]:
             con.execute('INSERT OR REPLACE INTO artifacts VALUES (?,?,?,?)', (bid, name, digest(value), dump(value)))
+        if state.get('migration'):
+            value=state['migration']
+            con.execute('INSERT OR REPLACE INTO artifacts VALUES (?,?,?,?)',
+                        (bid,'migration',digest(value),dump(value)))
         if con.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
             raise ValueError('Curriculum audit database failed integrity check')

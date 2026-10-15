@@ -21,6 +21,8 @@ persona-data prepare-factory --records RELEASE/records.jsonl \
 
 每个受监督回答的经历主张关联正文位置、经历卡、原文版本及字符位置。已有 `experience.require_each_reply` 和人物策略继续可选，不把某个角色要求写进通用默认行为。
 
+`generation.allow_same_experience_deepening: true` 允许多轮围绕同一经历回应新的用户细节、限制或纠正，不要求每轮换事件或再报一次完整作品名；机械复述、忽略用户变化及无据新增历史细节仍拒绝。默认关闭，保持旧配方行为。旧构建切换这一个规则时，可用 `curriculum-migrate-deepening --source OLD --recipe NEW.yaml --output NEW` 创建独立构建：只接受这一项配方差异，保留旧合格样本和原评审政策、全部拒绝与尝试记录，剩余槽位使用有限的新政策重试。旧拒绝不会直接改成合格；新旧构建分别保留哈希和数据库。
+
 ## 偏好数据接口
 
 输入为 JSONL，每行包含 `pair_id`、`split`（train/validation）、`category`、共享 `prompt` 消息、`evidence_ids`、两个 `candidates`。每个候选保存 `response`、`prompt_sha256`、`model_sha256` 和 `generation`。`parent_hash` 必须是已选 SFT adapter 的实际哈希。

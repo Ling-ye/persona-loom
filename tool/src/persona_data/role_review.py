@@ -143,6 +143,14 @@ def review_prompts(payload):
             ' Spontaneous singing is allowed. Score lyric_fit descriptively, but do not reject an otherwise '
             'natural answer only because its original song line is loosely related to the topic. '
             'Explicit emotional cruelty or inappropriate promises still count as expression issues.\n') + data
+    if payload.get('allow_same_experience_deepening'):
+        expression_prompt = expression_prompt.replace(
+            'later turns must respond to new user details, not repeat the same event or become independent QA.',
+            'later turns must respond to new user details. Deepening the SAME public event is allowed: '
+            'do not require a new event, a new historical fact, or a repeated full title/credit each turn. '
+            'A clear reference to the earlier experience may support a new present-day reaction, '
+            'constraint update or correction. Reject rote restatement that ignores the new message; '
+            'do not confuse recurring subject matter with mechanical repetition or independent QA.')
     return fact_prompt, expression_prompt
 
 

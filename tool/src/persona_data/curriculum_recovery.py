@@ -48,6 +48,8 @@ def recover(source, recipe_path, output):
             raise ValueError('Recovery changed the frozen sources')
         fresh['accepted'] = deepcopy(old['accepted'])
         fresh['attempts'] = deepcopy(old['attempts'])
+        if old.get('migration'):
+            fresh['migration'] = deepcopy(old['migration'])
         fresh['recovery'] = {'at':now(),'source_directory':str(source),
             'source_build_hash':old['build_hash'],'source_state_sha256':digest((source/'state.json').read_bytes()),
             'source_manifest_sha256':digest((source/'manifest.json').read_bytes()),

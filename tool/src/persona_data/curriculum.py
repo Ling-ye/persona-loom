@@ -171,6 +171,8 @@ def load_recipe(path):
         raise ValueError('allow_same_fact_new_context must be boolean')
     if type(g.get('review_rendered_dialogues', False)) is not bool:
         raise ValueError('review_rendered_dialogues must be boolean')
+    if type(g.get('allow_same_experience_deepening', False)) is not bool:
+        raise ValueError('allow_same_experience_deepening must be boolean')
     if type(g.get('retry_budget_epoch', 0)) is not int or g.get('retry_budget_epoch', 0) not in (0, 1):
         raise ValueError('retry_budget_epoch supports only the original0 or one explicit repair1')
     bridge_examples = g.get('experience_bridge_examples', [])
@@ -755,6 +757,11 @@ def _generation_prompt(slots, recipe, sources, feedback, previous):
         instructions += (' frozen_case是模型真实失败记录，不是事实来源。仅生成当前user的一个正确回答；'
             'user必须逐字等于frozen_case.user，结合history承接，不复制或维护错误response。'
             'history会原样保留且屏蔽监督；failure_reason只用于纠错，事实仍必须由cards的原文支持。\n')
+    if recipe['generation'].get('allow_same_experience_deepening', False):
+        instructions += (' 同一段多轮对话可以深入同一经历，不要求每轮换事件或重新报作品名。'
+            '后轮用简短指代承接已说过的真实事件，回应新的用户细节、约束或纠正；'
+            '可以从同一事实产生新的当下判断，但不得添造新的历史细节。'
+            '只重复同一履历句而没有承接新信息仍不合格。\n')
     if recipe.get('lyric_recognition') == 'recognizable':
         instructions += (' 本配方允许可辨认的歌词改写：lyric_text可为空以使用原句，也可填写所选lyric_id'
             '的轻微改写、节选或翻译。必须仍能明确辨认原句，不编造无关唱词；歌词仍与body分开。'
@@ -823,6 +830,11 @@ def process_batch(teacher, slots, recipe, sources, feedback, previous):
         }, ensure_ascii=False)
     )
     focused = recipe.get('lyric_focus', {}).get('enabled', False)
+    if recipe['generation'].get('allow_same_experience_deepening', False):
+        prefix,data = review_prompt.split('\n',1)
+        review_prompt = prefix + (' 同一多轮对话允许继续谈同一公开经历，不要求每轮新事件、'
+            '新事实或再次报作品署名；应判断是否回应新用户细节、约束或纠错。'
+            '明确指代前文经历也可，事实仍须逐轮绑定原文；机械重复原话且不承接仍拒绝。\n') + data
     if any(s.get('frozen_case') for s in slots):
         prefix, data = review_prompt.split('\n', 1)
         prefix += (' frozen_case.history是模型旧回答，仅检查本次新回答如何承接/纠正；旧历史不作为正确答案。'
@@ -901,10 +913,14 @@ def process_batch(teacher, slots, recipe, sources, feedback, previous):
             "rendered_previews": [{'slot_id': c.slot_id, 'messages': assemble(
                 c, slot_map[c.slot_id], recipe, sources, {}, {})['messages']} for c in valid],
         }
+        if recipe['generation'].get('allow_same_experience_deepening', False):
+            payload['allow_same_experience_deepening'] = True
         try:
             pairs = paired_reviews(run_reviews(teacher, payload), payload["slots"], minimum,
                                    persona=persona_policy(recipe), lyric_fit_required=not focused)
             for c in valid:
+                if recipe['generation'].get('allow_same_experience_deepening', False):
+                    pairs[c.slot_id]['experience_continuity_policy'] = 'same-event-deepening-v1'
                 items[c.slot_id].setdefault("review", {})["role_review"] = pairs[c.slot_id]
                 items[c.slot_id]["errors"].extend(pairs[c.slot_id]["reasons"])
                 if slot_map[c.slot_id].get('require_each_reply'):
@@ -1028,6 +1044,8 @@ def _export(output, recipe, plan, sources, state):
                   ("train.jsonl", "validation.jsonl", "dataset_info.json", "review.json", "review.html",
                    "plan.json", "recipe.json", "input_snapshot.json", "state.json")},
     }
+    if state.get('migration'):
+        manifest['migration'] = state['migration']
     if plan.get('reservations'):
         manifest['reservations'] = plan['reservations']
         manifest['training_ready_reason'] = ('Generated portion only: requires an explicit preserved-preview/replay merge, '
@@ -1040,7 +1058,8 @@ def _export(output, recipe, plan, sources, state):
 
 def retry_budget_used(attempts, epoch=0):
     """One explicit repair epoch keeps actual old rejections in the audit log."""
-    return sum(a.get('budget_epoch', 0) == epoch and a['status'] != 'interrupted' for a in attempts)
+    return sum(a.get('budget_epoch', 0) == epoch and a['status'] != 'interrupted'
+               and not a.get('inherited_from_build') for a in attempts)
 
 
 def _run_curriculum(recipe_path, output, *, teacher=None, max_new=None, plan_only=False):
@@ -1074,10 +1093,14 @@ def _run_curriculum(recipe_path, output, *, teacher=None, max_new=None, plan_onl
         atomic_json(state_path, state)
     # A live process holds an OS lock. Once acquired, old running attempts are
     # known interrupted, so cached calls can be retried without consuming budget.
+    interrupted = False
     for attempts in state["attempts"].values():
         for attempt in attempts:
             if attempt.get("status") == "running":
                 attempt["status"] = "interrupted"
+                interrupted = True
+    if interrupted:
+        atomic_json(state_path,state)
     if plan_only:
         return _export(output, recipe, plan, sources, state)
     if max_new is not None and max_new < 1:

@@ -285,6 +285,13 @@ def prepare_factory(records: Path = typer.Option(...), model: Path = typer.Optio
     show({k: v for k, v in result.items() if k != 'rows'})
 
 
+@app.command('curriculum-migrate-deepening')
+def curriculum_migrate_deepening(source: Path=typer.Option(...), recipe: Path=typer.Option(...),
+                                output: Path=typer.Option(...)):
+    from .curriculum_migration import migrate_deepening
+    show(guarded(migrate_deepening,source,recipe,output))
+
+
 def benchmark_guard(fn, *args, **kwargs):
     try:
         return guarded(fn, *args, **kwargs)
