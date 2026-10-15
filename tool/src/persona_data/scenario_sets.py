@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from .curriculum import load_recipe, load_sources
-from .dataset_release import grams
+from .dataset_release import grams, same_specific_opening
 from .generator import CodexCLI
 from .models import Generation, StrictModel, digest
 from .quality import atomic_json
@@ -29,6 +29,7 @@ def freeze(recipe_path, avoid_path, output):
     if not isinstance(avoid, list) or any(not isinstance(x, str) for x in avoid):
         raise ValueError('Avoid material must be a list of user-context strings')
     binding = {'recipe':recipe, 'sources':sources['input_hashes'],
+               'overlap_code_sha256':digest(Path(__file__).with_name('dataset_release.py').read_bytes()),
                'avoid_sha256':digest(avoid), 'code_sha256':digest(Path(__file__).read_bytes())}
     state_file = root/'state.json'
     state = json.loads(state_file.read_text()) if state_file.exists() else {'hash':digest(binding), 'accepted':{}, 'attempts':{}}
@@ -70,7 +71,8 @@ def freeze(recipe_path, avoid_path, output):
                         text = '\n'.join(c['users'])
                         g = grams(text)
                         forbidden = avoid + ['\n'.join(x['users']) for x in state['accepted'].values()]
-                        if any(text==x or len(g & grams(x))/max(1,len(g | grams(x)))>=.85 for x in forbidden):
+                        if any(text==x or same_specific_opening(text,x) or
+                               len(g & grams(x))/max(1,len(g | grams(x)))>=.85 for x in forbidden):
                             error = 'duplicate_user_context'
                 state['attempts'].setdefault(slot['slot_id'], []).append({'error':error, 'request_sha256':digest(prompt)})
                 if not error:

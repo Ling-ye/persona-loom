@@ -22,6 +22,19 @@ def grams(text):
     return {text[i:i+4] for i in range(max(1, len(text)-3))}
 
 
+def opening(text):
+    return text.split('\n',1)[0]
+
+
+def same_specific_opening(left, right):
+    """Do not treat short greetings/identity prompts as a complete scene."""
+    a,b=opening(left),opening(right)
+    if min(len(re.sub(r'\W+','',s)) for s in (a,b))<12:
+        return False
+    ag,bg=grams(a),grams(b)
+    return a==b or len(ag&bg)/max(1,len(ag|bg))>=.85
+
+
 def overlap_audit(records, historical=()):
     findings = []
     failure_variants = []
@@ -29,7 +42,8 @@ def overlap_audit(records, historical=()):
     for i, (left, text, left_g) in enumerate(prepared):
         for right, other, right_g in prepared[:i]:
             score = len(left_g & right_g)/max(1, len(left_g | right_g))
-            if text == other or score >= .85:
+            shared_opening = left['split']!=right['split'] and same_specific_opening(text,other)
+            if text == other or score >= .85 or shared_opening:
                 # A real failure context includes the erroneous assistant history.
                 # Keep related repair variants together in TRAIN; never exempt
                 # cross-split overlap or two copies of the same actual history.
@@ -43,19 +57,22 @@ def overlap_audit(records, historical=()):
                         'scenario_group_sha256':digest(text),'reason':'Same user scenario, distinct recorded erroneous histories; both training only'})
                     continue
                 findings.append({'left': left['sample_id'], 'right': right['sample_id'],
-                    'cross_split': left['split'] != right['split'], 'similarity': score})
+                    'cross_split': left['split'] != right['split'], 'similarity': score,
+                    'shared_specific_opening':shared_opening})
     prior = [(r, user_text(r), grams(user_text(r))) for r in historical]
     for row, text, row_g in prepared:
         if row.get('origin') in ('unchanged_replay', 'failure_repair'):
             continue
         for old, other, old_g in prior:
             score = len(row_g & old_g)/max(1, len(row_g | old_g))
-            if text == other or score >= .85:
+            shared_opening=same_specific_opening(text,other)
+            if text == other or score >= .85 or shared_opening:
                 findings.append({'left': row['sample_id'], 'right': old.get('sample_id', digest(other)),
-                    'historical_overlap': True, 'cross_split': row['split'] != 'train', 'similarity': score})
+                    'historical_overlap': True, 'cross_split': row['split'] != 'train', 'similarity': score,
+                    'shared_specific_opening':shared_opening})
     return {'passed': not findings, 'threshold': .85, 'findings': findings,
             'related_failure_variants':failure_variants,
-            'policy': 'Scenario overlap, not shared facts or lyrics; explicit replay/repair lineage allowed.'}
+            'policy': 'Complete user contexts and specific opening contexts across splits/history; shared facts or lyrics alone are allowed; explicit replay/repair lineage retained.'}
 
 
 def finalize(workspace, output, historical_path=None, *, train_target=400,
@@ -148,6 +165,7 @@ def finalize(workspace, output, historical_path=None, *, train_target=400,
     atomic_json(out/'dataset_info.json', {f'persona_{name}': {'file_name':name+'.jsonl','formatting':'sharegpt',
         'columns':{'messages':'messages'}, 'tags':tags} for name in ('train_all_assistant','train_last_assistant','validation')})
     result = {'schema_version':3, 'build_id':digest(text), 'counts':dict(counts), 'system_counts':dict(systems),
+        'finalizer_sha256':digest(Path(__file__).read_bytes()),
         'parent_model_sha256':receipt['parent']['adapter_sha256'],
         'input_receipt_sha256':digest((root/'input-receipt.json').read_bytes()),
         'curriculum_build_hash':manifest['build_hash'], 'replay_count':len(replay),
