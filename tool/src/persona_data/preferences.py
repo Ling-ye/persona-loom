@@ -121,9 +121,9 @@ def judge_prompt(row, sources):
         'lyric_source_ids填写真实歌词行ID；lyric_rendered_text逐字引用chosen的唱词，lyric_reason解释可辨认对应。'
         'self_reference_text逐字引用正文的自称片段，system、歌名、歌词、引文中的昵称不算自称。'
         '只靠歌名、泛化意象或唱歌符号不算歌词。task_score至少3才能接受。\n' +
-        json.dumps({'prompt': row['prompt'], 'category':row.get('category'), 'responses': [c['response'] for c in row['candidates']],
-                    'cards': [sources['cards'][k] for k in ids], 'persona':sources.get('persona_policy',{}),
-                    'lyrics': lyric_prompt_lines(sources)}, ensure_ascii=False))
+        json.dumps({'lyrics': lyric_prompt_lines(sources), 'persona':sources.get('persona_policy',{}),
+                    'cards': [sources['cards'][k] for k in ids], 'category':row.get('category'),
+                    'prompt':row['prompt'], 'responses':[c['response'] for c in row['candidates']]}, ensure_ascii=False))
 
 
 def validate_judgment(row, result, sources):
