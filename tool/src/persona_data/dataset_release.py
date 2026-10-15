@@ -61,6 +61,10 @@ def overlap_audit(records, historical=()):
 def finalize(workspace, output, historical_path=None, *, train_target=400,
              validation_target=40, empty_target=300, short_prompt=None, generated_directory='generated'):
     root, out = Path(workspace), Path(output)
+    receipt = read(root/'input-receipt.json')
+    for name, expected in receipt.get('source_files', {}).items():
+        if Path(name).name != name or digest((root/'inputs'/name).read_bytes()) != expected:
+            raise ValueError('Frozen release input changed: '+name)
     generated = root/generated_directory
     manifest = read(generated/'manifest.json')
     if manifest['status'] != 'complete':
@@ -77,7 +81,7 @@ def finalize(workspace, output, historical_path=None, *, train_target=400,
     snapshot = read(root/'inputs/source-snapshot.json')
     docs = {k: v['document'] for k,v in snapshot['versions'].items()}
     for row in records:
-        row['category'] = row.get('category', row['topic'])
+        row['category'] = row.get('category') or row['topic']
         row['origin'] = 'failure_repair' if row.get('failure_case') else 'new_synthetic'
         if not row['review']['accepted'] or not row['review']['role_review']['accepted']:
             raise ValueError('Unreviewed generated row')
@@ -106,7 +110,13 @@ def finalize(workspace, output, historical_path=None, *, train_target=400,
         if digest(row['messages'][1:]) != original_dialogue_hash:
             raise ValueError('Replay dialogue changed')
         row['inherited_dialogue_sha256'] = original_dialogue_hash
-        for index, review in zip(supervised_indices(row), row['reply_reviews']):
+        indices = supervised_indices(row)
+        if len(indices) != len(row['reply_reviews']):
+            raise ValueError('Replay requires one audit per supervised reply')
+        for index, review in zip(indices, row['reply_reviews'], strict=True):
+            if not all(review.get(k) for k in ('accepted', 'self_reference_accepted',
+                                               'experience_supported', 'original_lyric')):
+                raise ValueError('Replay reply lacks accepted source and persona review')
             if digest(row['messages'][index]['content']) != review['assistant_content_sha256']:
                 raise ValueError('Replay changed after its source review')
             for w in review['witnesses']:
@@ -116,7 +126,8 @@ def finalize(workspace, output, historical_path=None, *, train_target=400,
     counts = Counter(r['split'] for r in records)
     systems = Counter('empty' if not r['messages'][0]['content'] else 'short' for r in records if r['split']=='train')
     expected_systems = {k:v for k,v in {'empty':empty_target,'short':train_target-empty_target}.items() if v}
-    if counts != {'train':train_target, 'validation':validation_target} or systems != expected_systems:
+    expected_counts = {k:v for k,v in {'train':train_target,'validation':validation_target}.items() if v}
+    if counts != expected_counts or systems != expected_systems:
         raise ValueError(f'Wrong final quota/system mix: {counts}, {systems}')
     historical = read(historical_path) if historical_path else []
     audit = overlap_audit(records, historical)
@@ -137,7 +148,8 @@ def finalize(workspace, output, historical_path=None, *, train_target=400,
     atomic_json(out/'dataset_info.json', {f'persona_{name}': {'file_name':name+'.jsonl','formatting':'sharegpt',
         'columns':{'messages':'messages'}, 'tags':tags} for name in ('train_all_assistant','train_last_assistant','validation')})
     result = {'schema_version':3, 'build_id':digest(text), 'counts':dict(counts), 'system_counts':dict(systems),
-        'parent_model_sha256':read(root/'input-receipt.json')['parent']['adapter_sha256'],
+        'parent_model_sha256':receipt['parent']['adapter_sha256'],
+        'input_receipt_sha256':digest((root/'input-receipt.json').read_bytes()),
         'curriculum_build_hash':manifest['build_hash'], 'replay_count':len(replay),
         'supervision_counts':dict(Counter(r.get('supervision','all_assistant') for r in partitions['train'])),
         'training_ready':False, 'requires_prepare_factory':True,
