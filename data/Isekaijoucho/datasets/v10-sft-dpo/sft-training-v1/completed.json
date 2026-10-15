@@ -1,0 +1,9 @@
+{
+  "steps": 100,
+  "parent_unchanged": true,
+  "checkpoints": {
+    "50": "786879188cc6f6a88147f355bf25fc53abd3e347235dfdc9b439ccd7f06f9bbe",
+    "100": "0c509f650f1b8476431db40e91480c1da904588b83aa89817668d3dfaf427f33"
+  },
+  "optimizer_started_fresh": true
+}
