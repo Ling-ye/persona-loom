@@ -277,6 +277,13 @@ def preferences_export(directory: Path):
     show(guarded(export, directory))
 
 
+@preferences_app.command('revalidate')
+def preferences_revalidate(directory: Path, input: Path = typer.Option(...),
+                           output: Path = typer.Option(...)):
+    from .preference_revalidate import revalidate
+    show(guarded(revalidate, directory, input, output))
+
+
 @app.command('prepare-factory')
 def prepare_factory(records: Path = typer.Option(...), model: Path = typer.Option(...),
                     output: Path = typer.Option(...), cutoff_len: int = 2048):

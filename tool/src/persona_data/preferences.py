@@ -17,6 +17,7 @@ from .evidence_refs import bind_literal_fragments, resolve_evidence_ids
 from .generator import CodexCLI
 from .models import Generation, StrictModel, digest
 from .quality import atomic_json
+from .preference_scope import resolve_legacy_claim_scope
 from .supervision import validate_messages
 
 
@@ -60,6 +61,7 @@ class PreferenceJudgment(StrictModel):
     task_score: int = Field(ge=0, le=4)
     supported_claims: list[PreferenceClaim]
     unsupported_claims: list[str]
+    rejected_unsupported_claims: list[str] = Field(default_factory=list)
     nickname_self_reference: bool
     self_reference_text: str = ''
     recognizable_lyrics: bool
@@ -164,7 +166,8 @@ def judge_prompt(row, sources):
         '合格chosen必须回应问题，正文按persona配置自称，有原文支持的公开经历，不冒充真人实时操作，'
         '并含可辨认来自给定歌词库的唱词；歌词允许节选/翻译/改写，不要求末尾或逐字一致。'
         'supported_claims逐项列正文中的精确经历主张与支持该主张的experience卡ID。'
-        '所有其他事实也须核对；任何未支持事实写入unsupported_claims，不选该方。'
+        '核对两方所有事实。unsupported_claims只列chosen的未支持事实，有任何一项就不能选该方。'
+        '被拒绝回答的未支持事实单独写入rejected_unsupported_claims，绝不能放入unsupported_claims。'
         '用户和对话内创作项目的细节依据prompt历史核对，不能仅因没有公开证据卡而判无据人物经历。'
         '历史中的旧错误不是事实；纠错不能被扣承接分。rejected_error必须指出具体事实、承接、任务或身份错误。'
         'error_category记录实际错误类别，rejected_quote逐字引用被拒绝回答的问题片段；不要依题目类别捏造错误。'
@@ -181,6 +184,7 @@ def judge_prompt(row, sources):
 
 
 def validate_judgment(row, result, sources):
+    result, _ = resolve_legacy_claim_scope(row, result)
     result = PreferenceJudgment.model_validate(result).model_dump()
     if (result['chosen_index'] == -1 or result['task_score'] < 3 or result['unsupported_claims'] or
             not result['nickname_self_reference'] or not result['recognizable_lyrics'] or
@@ -227,6 +231,24 @@ def validate_judgment(row, result, sources):
     return result
 
 
+def accepted_record(row, raw_review, checked, parent_hash, prompt_sha256):
+    chosen = checked['chosen_index']
+    return {
+        'pair_id': row['pair_id'], 'split': row['split'], 'category': row['category'],
+        'prompt': row['prompt'], 'prompt_sha256': digest(row['prompt']),
+        'chosen': [{'role': 'assistant', 'content': row['candidates'][chosen]['response']}],
+        'rejected': [{'role': 'assistant', 'content': row['candidates'][1-chosen]['response']}],
+        'source_candidates': row['candidates'], 'review': checked, 'raw_review': raw_review,
+        'review_prompt_sha256': prompt_sha256, 'human_reviewed': False,
+        'length_diagnostic': length_diagnostic(row['candidates'][chosen]['response'],
+                                              row['candidates'][1-chosen]['response']),
+        'difficulty_diagnostic': difficulty_diagnostic(checked), 'parent_hash': parent_hash,
+        'evidence_ids': row.get('evidence_ids', []), 'input_record_sha256': digest(row),
+        'prompt_provenance': {k: row[k] for k in ('source_sample_id', 'source_record_sha256',
+            'prompt_origin', 'scenario_group_id', 'purpose', 'teacher_request_sha256') if k in row},
+    }
+
+
 def build(input_path, recipe_path, output, parent_hash):
     recipe = load_recipe(recipe_path)
     sources = preference_sources(recipe)
@@ -236,7 +258,8 @@ def build(input_path, recipe_path, output, parent_hash):
     config = {'input_sha256': digest(Path(input_path).read_bytes()),
               'recipe': recipe, 'sources': sources['input_hashes'], 'parent_hash': parent_hash,
               'sources_snapshot_sha256': digest(sources),
-              'code_sha256': digest(Path(__file__).read_bytes())}
+              'code_sha256': digest(Path(__file__).read_bytes()),
+              'claim_scope_code_sha256': digest(Path(__file__).with_name('preference_scope.py').read_bytes())}
     key = digest(config)
     state_path = root / 'state.json'
     state = json.loads(state_path.read_text()) if state_path.exists() else {
@@ -272,24 +295,7 @@ def build(input_path, recipe_path, output, parent_hash):
         except ValueError as exc:
             return row['pair_id'], False, {'reason': str(exc), 'review': result, 'input': row}
         else:
-            chosen = checked['chosen_index']
-            return row['pair_id'], True, {
-                'pair_id': row['pair_id'], 'split': row['split'], 'category': row['category'],
-                'prompt': row['prompt'], 'prompt_sha256': digest(row['prompt']),
-                'chosen': [{'role': 'assistant', 'content': row['candidates'][chosen]['response']}],
-                'rejected': [{'role': 'assistant', 'content': row['candidates'][1-chosen]['response']}],
-                'source_candidates': row['candidates'], 'review': checked,
-                'raw_review':result,
-                'review_prompt_sha256': digest(prompt), 'human_reviewed': False,
-                'length_diagnostic': length_diagnostic(row['candidates'][chosen]['response'],
-                                                      row['candidates'][1-chosen]['response']),
-                'difficulty_diagnostic': difficulty_diagnostic(checked),
-                'parent_hash': parent_hash,
-                'evidence_ids':row.get('evidence_ids',[]),
-                'input_record_sha256':digest(row),
-                'prompt_provenance':{k:row[k] for k in ('source_sample_id','source_record_sha256',
-                    'prompt_origin','scenario_group_id','purpose','teacher_request_sha256') if k in row},
-            }
+            return row['pair_id'], True, accepted_record(row, result, checked, parent_hash, digest(prompt))
     workers = max(1, min(4, recipe.get('generation', {}).get('parallel_batches', 1)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for future in as_completed([pool.submit(review_one, row) for row in pending]):
@@ -315,8 +321,8 @@ def validate(directory):
                'candidates': row['source_candidates'],
                'evidence_ids': row.get('evidence_ids',list({k for c in row['review']['supported_claims'] for k in c['evidence_ids']}))}
         key = validate_pair_input(raw, config['parent_hash'])
-        validate_judgment(raw, row['review'], sources)
-        if row.get('raw_review') is not None and validate_judgment(raw,row['raw_review'],sources)!=row['review']:
+        checked = validate_judgment(raw, row['review'], sources)
+        if row.get('raw_review') is not None and validate_judgment(raw,row['raw_review'],sources)!=checked:
             raise ValueError('Raw and resolved preference reviews disagree')
         i = row['review']['chosen_index']
         if (key != row['prompt_sha256'] or key in seen or

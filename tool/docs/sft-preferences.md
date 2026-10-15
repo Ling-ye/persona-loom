@@ -42,6 +42,15 @@ persona-data preferences export new-preferences
 
 两边都具备正文自称和可辨认歌词的配对标为优先难例；被拒绝一方的自称与唱词也需单独给出原回答引用和歌词来源ID。不能只搜索昵称或音符号就认定两边形式均合格。旧记录缺少这项审核时仍可读取，但不自动获得难例标记。
 
+事实问题必须明确归属：`unsupported_claims`仅记录chosen的无据主张，非空就拒绝；`rejected_unsupported_claims`记录被拒绝回答的问题。旧版评审若误把明确以“回答0/回答1”开头的被拒绝方问题放入通用字段，可执行本地版本化复核：
+
+```bash
+persona-data preferences revalidate old-preferences --input original-candidates.jsonl \
+  --output preferences-scope-v2
+```
+
+此命令不调用模型。只处理明确指向被拒绝编号、且错误引用仅存在于该方回答的旧记录；归属模糊、涉及双方或chosen的问题仍拒绝。原始输入、来源、审核和构建文件逐字复制到`legacy/`，字段归属变化记入`scope-audit.json`，`raw_review`保持原样。旧构建须完整结束，输入与原哈希相符，新输出必须独立。已有新结构不会被重新解释；原来源绑定、任务、歌词和错误类别检查全部保留。
+
 同一用户场景下不同的真实错误历史可以作为同组训练修复变体，单独记录而不冒充全新场景；完全重复的历史仍拒绝，相关场景绝不能跨集合。
 
 偏好构建与导出也执行这一隔离检查：更换system不能掩盖重复对话，修改模型历史不能让同一用户场景跨入开发集。完整用户语境的近重复和具体的相同开场都会被检查。同集合中的历史或追问变体单独记录在`overlap-audit.json`；来源样本ID、记录哈希及真实历史来源保存在`prompt_provenance`，旧数据缺少这些可选字段时仍可读取。
