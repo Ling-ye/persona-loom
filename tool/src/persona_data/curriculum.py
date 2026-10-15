@@ -597,8 +597,13 @@ def _duplicate(candidate, accepted, threshold, slot=None):
     slot = slot or {}
     rehearsal = slot.get("topic") in REHEARSAL_TOPICS
 
-    def contexts(turns):
-        exact_prefix, text_prefix, result = [], [], []
+    def history_key(case):
+        return [(m['role'], normalize(m['content'])) for m in (case or {}).get('history', [])]
+
+    def contexts(turns, case=None):
+        exact_prefix = history_key(case)
+        text_prefix = [text for _, text in exact_prefix]
+        result = []
         for turn in turns:
             user, body = normalize(turn["user"]), normalize(turn["body"])
             exact_prefix.append(("user", user))
@@ -610,16 +615,33 @@ def _duplicate(candidate, accepted, threshold, slot=None):
             text_prefix.append(body)
         return result
 
-    inputs = contexts([t.model_dump() for t in candidate.turns])
+    frozen = slot.get('frozen_case')
+    inputs = contexts([t.model_dump() for t in candidate.turns], frozen)
     body = "\\n".join(t.body for t in candidate.turns)
     complete = [(normalize(t.user), normalize(t.body), t.lyric_id) for t in candidate.turns]
     same_body_count = 0
     for record in accepted:
         old = record["candidate"]
+        old_case = record.get('failure_case')
+        if frozen and old_case:
+            # A repair learns a correction in a real, immutable model history.
+            # Different wrong histories are legitimate same-scene train variants;
+            # another case/model ID alone never makes an identical input new.
+            left = history_key(frozen) + [('user', normalize(frozen['user']))]
+            right = history_key(old_case) + [('user', normalize(old_case['user']))]
+            if left == right:
+                return 'duplicate_input_context'
+            if slot.get('split') != record.get('split'):
+                a = '\n'.join(text for role, text in left if role == 'user')
+                b = '\n'.join(text for role, text in right if role == 'user')
+                if a == b or similarity(a, b) >= .8:
+                    return 'cross_split_near_input'
+            elif slot.get('split') == 'train':
+                continue
         old_complete = [(normalize(t["user"]), normalize(t["body"]), t["lyric_id"]) for t in old["turns"]]
-        if complete == old_complete:
+        if complete == old_complete and history_key(frozen) == history_key(old_case):
             return "duplicate_conversation"
-        old_inputs = contexts(old["turns"])
+        old_inputs = contexts(old["turns"], old_case)
         if any(left == right for left, _ in inputs for right, _ in old_inputs):
             return "duplicate_input_context"
         if slot.get("split") and slot["split"] != record.get("split"):
@@ -756,7 +778,9 @@ def _generation_prompt(slots, recipe, sources, feedback, previous):
     if any(s.get('frozen_case') for s in slots):
         instructions += (' frozen_case是模型真实失败记录，不是事实来源。仅生成当前user的一个正确回答；'
             'user必须逐字等于frozen_case.user，结合history承接，不复制或维护错误response。'
-            'history会原样保留且屏蔽监督；failure_reason只用于纠错，事实仍必须由cards的原文支持。\n')
+            'history会原样保留且屏蔽监督；failure_reason只用于纠错，事实仍必须由cards的原文支持。'
+            '冻结修复案例不要求另造新场景：同一训练场景的不同真实错误历史可以分别修复；'
+            '不要为了避开avoid_scenarios而改动冻结问题或历史。完整输入去重和跨集合隔离由程序另行检查。\n')
     if recipe['generation'].get('allow_same_experience_deepening', False):
         instructions += (' 同一段多轮对话可以深入同一经历，不要求每轮换事件或重新报作品名。'
             '后轮用简短指代承接已说过的真实事件，回应新的用户细节、约束或纠正；'
@@ -838,7 +862,10 @@ def process_batch(teacher, slots, recipe, sources, feedback, previous):
     if any(s.get('frozen_case') for s in slots):
         prefix, data = review_prompt.split('\n', 1)
         prefix += (' frozen_case.history是模型旧回答，仅检查本次新回答如何承接/纠正；旧历史不作为正确答案。'
-                   '新回答必须独立通过事实审核，不能以历史中的虚构内容作证据。')
+                   '新回答必须独立通过事实审核，不能以历史中的虚构内容作证据。'
+                   '对frozen_case槽位，问题与历史不可改写；同一训练场景的不同真实错误历史可分别修复，'
+                   '不能仅因其场景摘要与avoid_scenarios相似而拒绝。完整输入重复及跨集合隔离由程序另行检查。'
+                   '此例外只适用于冻结失败案例，普通新场景仍按原去重规则审核。')
         review_prompt = prefix + '\n' + data
     if recipe.get('lyric_recognition') == 'recognizable':
         prefix, data = review_prompt.split('\n', 1)

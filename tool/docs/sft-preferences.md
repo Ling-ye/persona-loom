@@ -40,6 +40,8 @@ persona-data preferences export new-preferences
 
 同一用户场景下不同的真实错误历史可以作为同组训练修复变体，单独记录而不冒充全新场景；完全重复的历史仍拒绝，相关场景绝不能跨集合。
 
+冻结失败案例不能为场景多样性改写原问题。此类样本按完整历史和当前问题去重，场景摘要相似本身不构成拒绝理由；事实、表达与来源审核保持。已有构建遇到旧版场景去重误拒时，可在旧进程退出且使用原版本 `curriculum --plan-only` 导出完整快照后，以 `curriculum-migrate-repair-context --source OLD --recipe SAME.yaml --output NEW` 创建一次性迁移。配方、来源和配额必须完全相同；旧合格样本和拒绝记录原样保留，剩余槽位按新规则重新生成和审核，不直接翻转旧判定。
+
 ## 本轮实验复现
 
 `scripts/prepare_isekaijoucho_v10.py` 从既有 v9 实验核验80条回放、选取80条真实失败案例并冻结输入。生成320条新训练对话和40条开发对话，与回放合成400条训练数据。20条试批占用正式配额。新留出问题由 `scenario_sets.freeze` 在训练材料固定后独立生成，在任何新模型推理前冻结。

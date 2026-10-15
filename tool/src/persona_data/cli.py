@@ -292,6 +292,13 @@ def curriculum_migrate_deepening(source: Path=typer.Option(...), recipe: Path=ty
     show(guarded(migrate_deepening,source,recipe,output))
 
 
+@app.command('curriculum-migrate-repair-context')
+def curriculum_migrate_repair_context(source: Path=typer.Option(...), recipe: Path=typer.Option(...),
+                                     output: Path=typer.Option(...)):
+    from .curriculum_migration import migrate_repair_context
+    show(guarded(migrate_repair_context,source,recipe,output))
+
+
 def benchmark_guard(fn, *args, **kwargs):
     try:
         return guarded(fn, *args, **kwargs)
