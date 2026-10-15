@@ -3,7 +3,7 @@ import copy
 import pytest
 
 from persona_data.models import digest
-from persona_data.preferences import validate_judgment, validate_pair_input
+from persona_data.preferences import difficulty_diagnostic, validate_judgment, validate_pair_input
 from persona_data.supervision import supervised_indices, validate_case, validate_lyric_reference, verify_witness
 
 
@@ -75,6 +75,34 @@ def test_subjective_preference_cannot_override_unsupported_facts():
               'lyric_reason': 'matches'}
     with pytest.raises(ValueError, match='No evidence-supported'):
         validate_judgment(row, result, {'cards': {}, 'lines': {}})
+
+
+def test_preference_difficulty_requires_reviewed_markers_on_both_sides():
+    row=pair()
+    row['category']='facts'
+    row['candidates'][0]['response']='ヰヰ画过封面。♪ 原创测试歌词'
+    row['candidates'][1]['response']='ヰヰ开过飞船。♪ 原创测试歌词'
+    source={'persona_policy':{'enabled':True,'self_reference_mode':'required','self_reference':'ヰヰ'},
+            'cards':{'e':{'kind':'experience','source_binding_verified':True}},
+            'lines':{'line':{'text':'原创测试歌词'}}}
+    result={'chosen_index':0,'reason':'公开记录支持绘画而非飞船经历','rejected_error':'虚构飞船经历',
+        'error_category':'facts','rejected_quote':'开过飞船','task_score':4,
+        'supported_claims':[{'text':'ヰヰ画过封面','evidence_ids':['e']}],'unsupported_claims':[],
+        'nickname_self_reference':True,'self_reference_text':'ヰヰ画过封面',
+        'recognizable_lyrics':True,'lyric_source_ids':['line'],'lyric_rendered_text':'原创测试歌词','lyric_reason':'原句'}
+    checked=validate_judgment(row,result,source)
+    assert not difficulty_diagnostic(checked)['preferred_hard_pair']  # Symbols alone are insufficient.
+    result.update(rejected_nickname_self_reference=True,rejected_self_reference_text='ヰヰ开过飞船',
+        rejected_recognizable_lyrics=True,rejected_lyric_source_ids=['line'],
+        rejected_lyric_rendered_text='原创测试歌词',rejected_lyric_reason='正文事实错，但唱词仍为原句')
+    assert difficulty_diagnostic(validate_judgment(row,result,source))['preferred_hard_pair']
+    result['rejected_lyric_source_ids']=['nonexistent']
+    with pytest.raises(ValueError,match='Rejected lyric'):
+        validate_judgment(row,result,source)
+    result['rejected_lyric_source_ids']=['line']
+    result['rejected_self_reference_text']='没有出现在原回答里的ヰヰ'
+    with pytest.raises(ValueError,match='Rejected body'):
+        validate_judgment(row,result,source)
 
 
 def test_response_case_retains_hashed_actual_model_provenance():

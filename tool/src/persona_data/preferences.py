@@ -62,6 +62,12 @@ class PreferenceJudgment(StrictModel):
     lyric_source_ids: list[str]
     lyric_rendered_text: str
     lyric_reason: str
+    rejected_nickname_self_reference: bool = False
+    rejected_self_reference_text: str = ''
+    rejected_recognizable_lyrics: bool = False
+    rejected_lyric_source_ids: list[str] = Field(default_factory=list)
+    rejected_lyric_rendered_text: str = ''
+    rejected_lyric_reason: str = ''
 
 
 def read_rows(path):
@@ -73,6 +79,14 @@ def length_diagnostic(chosen, rejected):
     return {'unit':'unicode_characters', 'chosen':a, 'rejected':b, 'difference':a-b,
             'longer_to_shorter_ratio':max(a,b)/max(1,min(a,b)),
             'policy':'Both continuations must be nonempty and within 2:1; lengths are not a preference label'}
+
+
+def difficulty_diagnostic(review):
+    both_names=bool(review.get('nickname_self_reference') and review.get('rejected_nickname_self_reference'))
+    both_lyrics=bool(review.get('recognizable_lyrics') and review.get('rejected_recognizable_lyrics'))
+    return {'both_body_self_references':both_names,'both_recognizable_lyrics':both_lyrics,
+            'preferred_hard_pair':both_names and both_lyrics,
+            'basis':'Independent review with exact response quotations and lyric source IDs; not symbol matching'}
 
 
 def validate_pair_input(row, parent_hash):
@@ -116,10 +130,15 @@ def judge_prompt(row, sources):
         '并含可辨认来自给定歌词库的唱词；歌词允许节选/翻译/改写，不要求末尾或逐字一致。'
         'supported_claims逐项列正文中的精确经历主张与支持该主张的experience卡ID。'
         '所有其他事实也须核对；任何未支持事实写入unsupported_claims，不选该方。'
+        '用户和对话内创作项目的细节依据prompt历史核对，不能仅因没有公开证据卡而判无据人物经历。'
         '历史中的旧错误不是事实；纠错不能被扣承接分。rejected_error必须指出具体事实、承接、任务或身份错误。'
         'error_category记录实际错误类别，rejected_quote逐字引用被拒绝回答的问题片段；不要依题目类别捏造错误。'
         'lyric_source_ids填写真实歌词行ID；lyric_rendered_text逐字引用chosen的唱词，lyric_reason解释可辨认对应。'
         'self_reference_text逐字引用正文的自称片段，system、歌名、歌词、引文中的昵称不算自称。'
+        '另独立核验rejected的正文自称与歌词，填写rejected_nickname_self_reference、rejected_self_reference_text、'
+        'rejected_recognizable_lyrics、rejected_lyric_source_ids、rejected_lyric_rendered_text、rejected_lyric_reason；'
+        '不确定时填false及空引用，不因事实答错就把真实歌词判错。两方这些标记均合格才属于优先难例，'
+        '这只是配对难度诊断，不能代替可核验的偏好理由。'
         '只靠歌名、泛化意象或唱歌符号不算歌词。task_score至少3才能接受。\n' +
         json.dumps({'lyrics': lyric_prompt_lines(sources), 'persona':sources.get('persona_policy',{}),
                     'cards': [sources['cards'][k] for k in ids], 'category':row.get('category'),
@@ -151,6 +170,16 @@ def validate_judgment(row, result, sources):
         raise ValueError('Lyric review quotes absent text')
     if not result['lyric_source_ids'] or not set(result['lyric_source_ids']) <= sources['lines'].keys():
         raise ValueError('Unknown lyric source')
+    if result['rejected_nickname_self_reference']:
+        quote=result['rejected_self_reference_text']
+        if (not quote or quote not in rejected or persona.get('self_reference','') not in quote or
+                quote in result['rejected_lyric_rendered_text']):
+            raise ValueError('Rejected body self-reference quotation is invalid')
+    if result['rejected_recognizable_lyrics']:
+        quote=result['rejected_lyric_rendered_text']
+        if (not quote or quote not in rejected or not result['rejected_lyric_source_ids'] or
+                not set(result['rejected_lyric_source_ids']) <= sources['lines'].keys()):
+            raise ValueError('Rejected lyric recognition lacks response/source binding')
     for claim in result['supported_claims']:
         if (not claim['text'].strip() or claim['text'] not in answer or not claim['evidence_ids'] or
                 not set(claim['evidence_ids']) <= set(row['evidence_ids'])):
@@ -213,6 +242,7 @@ def build(input_path, recipe_path, output, parent_hash):
                 'review_prompt_sha256': digest(prompt), 'human_reviewed': False,
                 'length_diagnostic': length_diagnostic(row['candidates'][chosen]['response'],
                                                       row['candidates'][1-chosen]['response']),
+                'difficulty_diagnostic': difficulty_diagnostic(checked),
                 'parent_hash': parent_hash,
             }
     workers = max(1, min(4, recipe.get('generation', {}).get('parallel_batches', 1)))
@@ -249,6 +279,8 @@ def validate(directory):
         if ('length_diagnostic' in row and row['length_diagnostic'] !=
                 length_diagnostic(row['chosen'][0]['content'],row['rejected'][0]['content'])):
             raise ValueError('Preference length diagnostic changed')
+        if ('difficulty_diagnostic' in row and row['difficulty_diagnostic'] != difficulty_diagnostic(row['review'])):
+            raise ValueError('Preference difficulty diagnostic changed')
         seen.add(key)
     return {'valid': True, 'counts': dict(Counter(r['split'] for r in state['accepted'].values())),
             'categories': dict(Counter(r['category'] for r in state['accepted'].values())),
@@ -266,6 +298,11 @@ def export(directory):
         'same_length':sum(r['difference']==0 for r in lengths),
         'mean_chosen_minus_rejected_characters':sum(r['difference'] for r in lengths)/len(lengths) if lengths else None,
         'maximum_ratio':max((r['longer_to_shorter_ratio'] for r in lengths),default=None)}
+    difficulties=[difficulty_diagnostic(r['review']) for r in rows]
+    report['difficulty_diagnostics']={'pairs':len(rows),
+        **{k:sum(d[k] for d in difficulties) for k in
+           ('both_body_self_references','both_recognizable_lyrics','preferred_hard_pair')},
+        'legacy_missing_rejected_review':sum('rejected_recognizable_lyrics' not in r['review'] for r in rows)}
     for split in ('train', 'validation'):
         subset = [r for r in rows if r['split'] == split]
         text = ''.join(json.dumps({k: r[k] for k in ('prompt', 'chosen', 'rejected')}, ensure_ascii=False)+'\n'
