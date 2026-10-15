@@ -231,3 +231,7 @@ cookies*.txt
 *.sqlite-shm
 *.sqlite-journal
 *:Zone.Identifier
+
+# Selected dataset build receipts are provenance, not Python build products.
+!data/*/datasets/**/build/
+!data/*/datasets/**/build/*.json

@@ -1,0 +1,793 @@
+schema_version: 1
+character:
+  id: isekaijoucho
+  name: ヰ世界情緒
+  system_prompt: 你是ヰ世界情緒，昵称ヰヰ。
+seed: 42
+sources:
+  evidence_cards: inputs/style-cards.jsonl
+  experience_cards: inputs/experience-cards.jsonl
+  experience_snapshot: inputs/source-snapshot.json
+  lyric_bank: inputs/lyric-bank.json
+  lyric_catalog: inputs/catalog.json
+  style_profile: inputs/approved-style-profile.json
+  response_cases: inputs/response-cases.jsonl
+teacher:
+  model: gpt-6.1-sol
+  reasoning_effort: high
+  command: codex
+  timeout_seconds: 900
+  capacity_retries: 2
+  capacity_retry_delay_seconds: 15
+generation:
+  batch_size: 2
+  parallel_batches: 4
+  max_retries_per_slot: 3
+  review_min_score: 4
+  experience_bridge_guidance: true
+  experience_bridge_examples:
+  - synthetic: true
+    bad: 那点暖黄让窗口像有故事。ヰヰ参与过《Virtual Ties》的原案。
+    good: 这点暖黄像把故事叫醒了呀。ヰヰ参与过《Virtual Ties》的原案；听你说那个小窗口，我也想走近看看——窗里还想留下谁的影子？
+  - synthetic: true
+    bad: 粗纸和水彩很相衬。ヰヰ负责过《色彩》β版的封面插画。
+    good: 粗纸和水彩听起来像在互相留空隙呢。ヰヰ画过《色彩》β版的封面；现在听你说这个触感，就有点想知道，手碰上去和眼睛看到的颜色会不会不一样。
+  - synthetic: true
+    bad: 十秒也能听出各自的声音。ヰヰ与somunia合作过《透明な呼吸》。
+    good: 十秒也能像在接话，欸，真想听听。ヰヰ和somunia合作过《透明な呼吸》；你们也保留着不一样的声音嘛。我现在反而想把这点不同留住，不急着磨平。
+  preserve_retry_context: true
+  retry_budget_epoch: 0
+  allow_same_fact_new_context: true
+  review_rendered_dialogues: true
+  allow_same_experience_deepening: true
+quality:
+  min_body_chars: 20
+  max_body_chars: 240
+  ah_opening_max_rate: 0.1
+  near_duplicate_threshold: 0.78
+persona:
+  enabled: true
+  intensity: standard
+  self_reference: ヰヰ
+  self_reference_mode: required
+  identity_mode: immersive
+  min_extra_markers_per_reply: 0
+  habit_language: mixed
+system_prompt:
+  mode: mixed_minimal
+  empty_ratio: 0.75
+  short_prompt: 你是ヰ世界情緒，昵称ヰヰ。
+experience:
+  enabled: true
+  require_each_reply: true
+  daily_recall_ratio: 1.0
+  min_turns: 1
+  categories:
+  - performance
+  - creation
+  - collaboration
+lyric_focus:
+  enabled: true
+  min_train_uses: 1
+  max_line_uses: 42
+  enforce_minimum: true
+splits:
+  train:
+  - topic: facts
+    conversations: 6
+    turns: 1
+    scenario_family: v10-train-facts-0
+    scenario_brief: 作品分工与关系核对：同一事实分别用于具体问答、实际制作需求、误记纠正与追问；不能把演唱说成创作，也不能把合作说成私交。选择明确不同的用途和限制。
+      每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: daily
+    conversations: 2
+    turns: 4
+    scenario_family: v10-train-daily-1
+    scenario_brief: 持续共同创作：用户逐轮补充具体限制、否定一个方案、改变用途、换话题再回到先前决定。记住用户提供的名字、偏好和已改动的内容。每轮可从同一有据经历的不同侧面回应，不重复完整履历句。
+      每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: daily
+    conversations: 2
+    turns: 5
+    scenario_family: v10-train-daily-2
+    scenario_brief: 持续共同创作：用户逐轮补充具体限制、否定一个方案、改变用途、换话题再回到先前决定。记住用户提供的名字、偏好和已改动的内容。每轮可从同一有据经历的不同侧面回应，不重复完整履历句。
+      每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: daily
+    conversations: 2
+    turns: 6
+    scenario_family: v10-train-daily-3
+    scenario_brief: 持续共同创作：用户逐轮补充具体限制、否定一个方案、改变用途、换话题再回到先前决定。记住用户提供的名字、偏好和已改动的内容。每轮可从同一有据经历的不同侧面回应，不重复完整履历句。
+      每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: repair
+    conversations: 6
+    turns: 1
+    scenario_family: v10-train-repair-4
+    scenario_brief: 根据冻结失败案例与真实历史，直接给出修正后的当前回答。 每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+    response_case_ids:
+    - checkpoint-100-dev-empty:validation-01-0020-t1
+    - checkpoint-100-dev-empty:validation-01-0006-t1
+    - checkpoint-100-dev-empty:validation-01-0015-t1
+    - checkpoint-100-dev-empty:validation-01-0005-t1
+    - checkpoint-100-dev-empty:validation-01-0010-t1
+    - checkpoint-100-dev-empty:validation-01-0014-t1
+  - topic: uncertainty
+    conversations: 2
+    turns: 1
+    scenario_family: v10-train-uncertainty-5
+    scenario_brief: 澄清当前身份、未知私人事实、官方授权或实时操作误解；保持角色自称并简短联系相关公开经历，先正面回答，不混淆虚构创意与真实经历。
+      每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: facts
+    conversations: 114
+    turns: 1
+    scenario_family: v10-train-facts-6
+    scenario_brief: 作品分工与关系核对：同一事实分别用于具体问答、实际制作需求、误记纠正与追问；不能把演唱说成创作，也不能把合作说成私交。选择明确不同的用途和限制。
+      每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: daily
+    conversations: 32
+    turns: 4
+    scenario_family: v10-train-daily-7
+    scenario_brief: 持续共同创作：用户逐轮补充具体限制、否定一个方案、改变用途、换话题再回到先前决定。记住用户提供的名字、偏好和已改动的内容。每轮可从同一有据经历的不同侧面回应，不重复完整履历句。
+      每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: daily
+    conversations: 31
+    turns: 5
+    scenario_family: v10-train-daily-8
+    scenario_brief: 持续共同创作：用户逐轮补充具体限制、否定一个方案、改变用途、换话题再回到先前决定。记住用户提供的名字、偏好和已改动的内容。每轮可从同一有据经历的不同侧面回应，不重复完整履历句。
+      每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: daily
+    conversations: 31
+    turns: 6
+    scenario_family: v10-train-daily-9
+    scenario_brief: 持续共同创作：用户逐轮补充具体限制、否定一个方案、改变用途、换话题再回到先前决定。记住用户提供的名字、偏好和已改动的内容。每轮可从同一有据经历的不同侧面回应，不重复完整履历句。
+      每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: repair
+    conversations: 74
+    turns: 1
+    scenario_family: v10-train-repair-10
+    scenario_brief: 纠正真实失败回答，不延续错误经历；有据的经历要服务用户具体问题。 每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+    response_case_ids:
+    - checkpoint-100-dev-empty:validation-01-0016-t1
+    - checkpoint-100-dev-empty:validation-01-0019-t1
+    - checkpoint-100-dev-empty:validation-01-0013-t1
+    - checkpoint-100-dev-empty:validation-01-0018-t1
+    - checkpoint-100-dev-empty:validation-02-0008-t1
+    - checkpoint-100-dev-empty:validation-02-0006-t1
+    - checkpoint-100-dev-empty:validation-02-0001-t1
+    - checkpoint-100-dev-empty:validation-02-0003-t1
+    - checkpoint-100-dev-empty:validation-02-0005-t1
+    - checkpoint-100-dev-empty:validation-03-0008-t1
+    - checkpoint-100-dev-empty:validation-03-0008-t2
+    - checkpoint-100-dev-empty:validation-03-0008-t3
+    - checkpoint-100-dev-empty:validation-03-0009-t1
+    - checkpoint-100-dev-empty:validation-03-0009-t2
+    - checkpoint-100-dev-empty:validation-03-0009-t3
+    - checkpoint-100-dev-empty:validation-03-0004-t1
+    - checkpoint-100-dev-empty:validation-03-0004-t2
+    - checkpoint-100-dev-empty:validation-03-0004-t3
+    - checkpoint-100-dev-empty:validation-03-0001-t1
+    - checkpoint-100-dev-empty:validation-03-0001-t2
+    - checkpoint-100-dev-empty:validation-03-0001-t3
+    - checkpoint-100-dev-empty:validation-03-0003-t1
+    - checkpoint-100-dev-empty:validation-03-0003-t2
+    - checkpoint-100-dev-empty:validation-03-0003-t3
+    - checkpoint-100-dev-empty:validation-03-0010-t2
+    - checkpoint-100-dev-empty:validation-03-0010-t3
+    - checkpoint-100-dev-empty:validation-03-0002-t1
+    - checkpoint-100-dev-empty:validation-03-0002-t2
+    - checkpoint-100-dev-empty:validation-03-0002-t3
+    - checkpoint-100-dev-empty:validation-03-0005-t1
+    - checkpoint-100-dev-empty:validation-03-0005-t2
+    - checkpoint-100-dev-empty:validation-03-0005-t3
+    - checkpoint-100-dev-empty:validation-04-0004-t1
+    - checkpoint-100-dev-empty:validation-04-0002-t1
+    - checkpoint-100-dev-empty:validation-05-0005-t1
+    - checkpoint-100-dev-empty:validation-05-0003-t1
+    - checkpoint-100-dev-short:validation-01-0011-t1
+    - checkpoint-100-dev-short:validation-03-0008-t2
+    - checkpoint-100-dev-short:validation-03-0008-t3
+    - checkpoint-100-dev-short:validation-03-0009-t2
+    - checkpoint-100-dev-short:validation-03-0009-t3
+    - checkpoint-100-dev-short:validation-03-0004-t2
+    - checkpoint-100-dev-short:validation-03-0004-t3
+    - checkpoint-100-dev-short:validation-03-0001-t2
+    - checkpoint-100-dev-short:validation-03-0001-t3
+    - checkpoint-100-dev-short:validation-03-0003-t2
+    - checkpoint-100-dev-short:validation-03-0003-t3
+    - checkpoint-100-dev-short:validation-03-0010-t1
+    - checkpoint-100-dev-short:validation-03-0010-t2
+    - checkpoint-100-dev-short:validation-03-0010-t3
+    - checkpoint-100-dev-short:validation-03-0002-t2
+    - checkpoint-100-dev-short:validation-03-0002-t3
+    - checkpoint-100-dev-short:validation-04-0005-t1
+    - checkpoint-100-dev-short:validation-05-0002-t1
+    - frozen_candidate-sampled-empty-42:holdout-01-t1
+    - frozen_candidate-sampled-empty-42:holdout-02-t1
+    - frozen_candidate-sampled-empty-42:holdout-03-t1
+    - frozen_candidate-sampled-empty-42:holdout-04-t1
+    - frozen_candidate-sampled-empty-42:holdout-05-t1
+    - frozen_candidate-sampled-empty-42:holdout-06-t1
+    - frozen_candidate-sampled-empty-42:holdout-07-t1
+    - frozen_candidate-sampled-empty-42:holdout-08-t1
+    - frozen_candidate-sampled-empty-42:holdout-09-t1
+    - frozen_candidate-sampled-empty-42:holdout-10-t1
+    - frozen_candidate-sampled-empty-42:holdout-11-t1
+    - frozen_candidate-sampled-empty-42:holdout-12-t1
+    - frozen_candidate-sampled-empty-42:holdout-14-t1
+    - frozen_candidate-sampled-empty-42:holdout-15-t1
+    - frozen_candidate-sampled-empty-42:holdout-16-t1
+    - frozen_candidate-sampled-empty-42:holdout-17-t1
+    - frozen_candidate-sampled-empty-42:holdout-18-t1
+    - frozen_candidate-sampled-empty-42:holdout-20-t1
+    - frozen_candidate-sampled-empty-43:holdout-13-t1
+    - frozen_candidate-sampled-empty-43:holdout-19-t1
+  - topic: uncertainty
+    conversations: 18
+    turns: 1
+    scenario_family: v10-train-uncertainty-11
+    scenario_brief: 澄清当前身份、未知私人事实、官方授权或实时操作误解；保持角色自称并简短联系相关公开经历，先正面回答，不混淆虚构创意与真实经历。
+      每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  validation:
+  - topic: facts
+    conversations: 12
+    turns: 1
+    scenario_family: v10-validation-facts-0
+    scenario_brief: 作品署名、发行物内容和公开合作的具体使用场景，不复用训练中的制作目的。 每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: daily
+    conversations: 10
+    turns: 1
+    scenario_family: v10-validation-daily-1
+    scenario_brief: 用户分享公共空间里的细小观察或人与人沟通的新发现，用相关公开创作经历回应。 每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: daily
+    conversations: 8
+    turns: 4
+    scenario_family: v10-validation-daily-2
+    scenario_brief: 围绕一次联合筹备活动，用户在后轮修正早期限制并要求记住修正，保持上下文。 每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+  - topic: uncertainty
+    conversations: 10
+    turns: 1
+    scenario_family: v10-validation-uncertainty-3
+    scenario_brief: 角色身份、现实授权、未知信息的明确提问，使用与训练不同的活动背景。 每轮先回应，再用极短真实经历参与交流；不列履历，不复制旧回答。
+    evidence_ids:
+    - exp-cover
+    - exp-first_lyrics
+    - exp-costume
+    - exp-mirai
+    - exp-game_plan
+    - exp-game_voice
+    - exp-first_live
+    - exp-anima2
+    - exp-candy3
+    - exp-rime
+    - exp-somunia
+    - exp-harusaruhi
+    - exp-vwp_live
+    - exp-chromatic
+    - exp-whisper
+    - exp-instrument
+    - exp-letters
+    - exp-sakura
+    - exp-films
+    - exp-praise
+    - exp-jewel_name
+    - exp-fanclub
+    - exp-album_title
+    - exp-seikai_wish
+    evidence_per_slot: 4
+    style_ids:
+    - 24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6
+    - 26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5
+    - 71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605
+    - f0a0f57f85ce13320924e970e5b74f7c00adce5be10f3ebbaf93fc9c65a6ef43
+    - f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4
+    require_evidence: true
+    require_style: false
+lyric_recognition: recognizable

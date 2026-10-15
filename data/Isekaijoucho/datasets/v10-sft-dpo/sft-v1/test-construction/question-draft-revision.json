@@ -1,0 +1,11 @@
+{
+  "draft_state_sha256": "07a4c2a64e8c0e9f1b9f6b3c4722bd61e29539f03e34d0b186c612aeba3a0c3e",
+  "draft_code_sha256": "e81d36ca4bb9b6ae2081073d4a45f4f836dfcbf585fa37c29d2cba796bf298a0",
+  "seed_scenarios": 20,
+  "reason": "Main factual evaluation must bind facts actually supervised during SFT. Several draft questions requested supported adjacent-document details absent from discovered training targets.",
+  "model_answers_generated": false,
+  "training_started": false,
+  "human_reviewed": false,
+  "inspection": "Codex agent inspected 20 daily questions and checked factual draft fields against supervised training text.",
+  "seed_sha256": "1944528fc6658aebc4ea7d95f1ca7b4235f534339bae10c8f5c4c245a8457809"
+}

@@ -1,0 +1,388 @@
+{
+  "character_id": "isekaijoucho",
+  "lines": [
+    {
+      "song_id": "7zBL",
+      "version_id": "a74d62b3f7e233e505f6f4e1546e83e4905f5fbfaf4451ea12c6261ba9d6981c",
+      "title": "霞がついてくる",
+      "url": "https://piapro.jp/t/7zBL",
+      "line_number": 34,
+      "text": "どんな色かわからないけど",
+      "id": "lyric-7zBL-34",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "ctmb",
+      "version_id": "e8e78be993f30be9bbd57e712ec64b3b0f141110c9f887f50c6d3af38bc9d8bc",
+      "title": "誰もいない絵で",
+      "url": "https://piapro.jp/t/ctmb",
+      "line_number": 10,
+      "text": "描いて 届いて",
+      "id": "lyric-ctmb-10",
+      "old_train_occurrences": 4
+    },
+    {
+      "song_id": "C7HQ",
+      "version_id": "85457ce1cc222d2eee17cee425dc022a0a0f6b9106166b3f477dba52b4d14b4c",
+      "title": "眠りゆく芽吹き",
+      "url": "https://piapro.jp/t/C7HQ",
+      "line_number": 36,
+      "text": "形のない想いと",
+      "id": "lyric-C7HQ-36",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "g1l9",
+      "version_id": "ad1319c2fc3ae892e5727438693be859c673f4d7e95981577161864f51e0bde5",
+      "title": "生存",
+      "url": "https://piapro.jp/t/g1l9",
+      "line_number": 11,
+      "text": "ありふれた喜びや希望",
+      "id": "lyric-g1l9-11",
+      "old_train_occurrences": 4
+    },
+    {
+      "song_id": "bZDA",
+      "version_id": "fc7f8c8d287513b25456b98bc8c8523d9cd97429f5a2dc0db473938e065948b3",
+      "title": "物語りのワルツ",
+      "url": "https://piapro.jp/t/bZDA",
+      "line_number": 14,
+      "text": "新しい世界を君と視ていたいよ",
+      "id": "lyric-bZDA-14",
+      "old_train_occurrences": 3
+    },
+    {
+      "song_id": "tLvg",
+      "version_id": "a58c39efadfe997597c4ecdbee613e375067b47e1a7faa68df787acd402f2958",
+      "title": "深淵",
+      "url": "https://piapro.jp/t/tLvg",
+      "line_number": 13,
+      "text": "正解なんてきっと誰にも分かるはずないのに",
+      "id": "lyric-tLvg-13",
+      "old_train_occurrences": 3
+    },
+    {
+      "song_id": "cz9f",
+      "version_id": "d1b4db2e5a7fd71a953969f1e9537a3e22f18b32cbab85d35b4fba855e029530",
+      "title": "深海のフレイム",
+      "url": "https://piapro.jp/t/cz9f",
+      "line_number": 3,
+      "text": "洞窟の奥深くへと",
+      "id": "lyric-cz9f-3",
+      "old_train_occurrences": 1
+    },
+    {
+      "song_id": "Qh9F",
+      "version_id": "579594201e979e1827915497ff4adb96ac37a5d6f0b31b29f46b6505f0573757",
+      "title": "泡沫",
+      "url": "https://piapro.jp/t/Qh9F",
+      "line_number": 21,
+      "text": "未完成ストーリー　『私と行こうか』",
+      "id": "lyric-Qh9F-21",
+      "old_train_occurrences": 3
+    },
+    {
+      "song_id": "DaG4",
+      "version_id": "2144193ca63c8df4796af260c362bcbb20c7a99416549532d969af2782ced463",
+      "title": "永久に枯れぬ花",
+      "url": "https://piapro.jp/t/DaG4",
+      "line_number": 23,
+      "text": "失くしたくないときめきで溢れた夢",
+      "id": "lyric-DaG4-23",
+      "old_train_occurrences": 2
+    },
+    {
+      "song_id": "i-46",
+      "version_id": "1795b4a6e44ef37b807aed98b1334c4fc268c8d2553586999a4f83c9a654adc5",
+      "title": "果てなきソラへ",
+      "url": "https://piapro.jp/t/i-46",
+      "line_number": 6,
+      "text": "自由に描くから",
+      "id": "lyric-i-46-6",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "cUV9",
+      "version_id": "85f4436c295aefb8338262d8bfaa48c172fbc98d59ad29089ffc73276db5104a",
+      "title": "暮れなずむ約束",
+      "url": "https://piapro.jp/t/cUV9",
+      "line_number": 3,
+      "text": "今も残るこの心に",
+      "id": "lyric-cUV9-3",
+      "old_train_occurrences": 4
+    },
+    {
+      "song_id": "rFnn",
+      "version_id": "57d93e2c224d99ab621c2abb0b0a0cda3d7757371f30fcd6c582ad52a485c414",
+      "title": "斯く美しき造花",
+      "url": "https://piapro.jp/t/rFnn",
+      "line_number": 29,
+      "text": "今、触れる空想から",
+      "id": "lyric-rFnn-29",
+      "old_train_occurrences": 4
+    },
+    {
+      "song_id": "mxZx",
+      "version_id": "4d6b796d702994b36608e5148956789530f287bd1de2b34cca51cb39a3129341",
+      "title": "描き続けた君へ",
+      "url": "https://piapro.jp/t/mxZx",
+      "line_number": 3,
+      "text": "初めて生まれた気持ちに名はなくて一つ一つに問うよ",
+      "id": "lyric-mxZx-3",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "mFFg",
+      "version_id": "fa2d227e62ca4adceae298f5bdd01a0cd45c020c2350d7a18bfcba586a0cf3ff",
+      "title": "刻印",
+      "url": "https://piapro.jp/t/mFFg",
+      "line_number": 2,
+      "text": "残した振動は微かに伝わる",
+      "id": "lyric-mFFg-2",
+      "old_train_occurrences": 3
+    },
+    {
+      "song_id": "EnDW",
+      "version_id": "b75710eff71bb241bf8884cabd17b2094889c8d3e63d272d6714d1dabcb607ee",
+      "title": "ヰ世界の宝石譚",
+      "url": "https://piapro.jp/t/EnDW",
+      "line_number": 67,
+      "text": "それは 宝石なんだ！",
+      "id": "lyric-EnDW-67",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "mk3w",
+      "version_id": "dfe530ff3d5321b35a3d8828ba30b62ef520c16ab4b030698cb8fb7478731819",
+      "title": "ラピスのお人形",
+      "url": "https://piapro.jp/t/mk3w",
+      "line_number": 19,
+      "text": "有り余る時間の",
+      "id": "lyric-mk3w-19",
+      "old_train_occurrences": 1
+    },
+    {
+      "song_id": "dWTd",
+      "version_id": "2533ead65b83f6390fe8c418418dd16b73a783851c26aa077ace1eab905f36b5",
+      "title": "ラケナリアの夢",
+      "url": "https://piapro.jp/t/dWTd",
+      "line_number": 46,
+      "text": "ただ知りたかった",
+      "id": "lyric-dWTd-46",
+      "old_train_occurrences": 4
+    },
+    {
+      "song_id": "lsLH",
+      "version_id": "8d8c7fe844f023230b4226be93addfb74455292d74bd21a29427457bf26a0d33",
+      "title": "モシモノセカイ",
+      "url": "https://piapro.jp/t/lsLH",
+      "line_number": 5,
+      "text": "伸ばしたキミの手で　物語が動き出す",
+      "id": "lyric-lsLH-5",
+      "old_train_occurrences": 4
+    },
+    {
+      "song_id": "aSt1",
+      "version_id": "1aefb60f328648caa80a14dbfa4f191756ea5bbde87bc902633bfda2399c4a29",
+      "title": "パンドラコール",
+      "url": "https://piapro.jp/t/aSt1",
+      "line_number": 2,
+      "text": "理解　旋律を前に",
+      "id": "lyric-aSt1-2",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "uMip",
+      "version_id": "7862e1cc0e1837f5b08077f7823a214113cb1cce9fb7714958bc3dcc3d59275b",
+      "title": "ハイドレンジア",
+      "url": "https://piapro.jp/t/uMip",
+      "line_number": 3,
+      "text": "私が空白を埋める度",
+      "id": "lyric-uMip-3",
+      "old_train_occurrences": 4
+    },
+    {
+      "song_id": "7WFN",
+      "version_id": "042ded6a23baf527a66868d365b766c849314f00b01817a5a985443344e007fa",
+      "title": "ディメンション",
+      "url": "https://piapro.jp/t/7WFN",
+      "line_number": 47,
+      "text": "忘れないように——。",
+      "id": "lyric-7WFN-47",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "-mIL",
+      "version_id": "2ab9d94aea6e3a0a414a48848deb37eb9e89940dca06821756c3d9ce7ce36d5b",
+      "title": "ジオラマドラマ",
+      "url": "https://piapro.jp/t/-mIL",
+      "line_number": 31,
+      "text": "僕だけの色 画を 描くのさ",
+      "id": "lyric--mIL-31",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "S1w7",
+      "version_id": "08000779675154043c02a1be54e6d2ef0985c23291688d40f6031958700c3b83",
+      "title": "シリウスの心臓",
+      "url": "https://piapro.jp/t/S1w7",
+      "line_number": 6,
+      "text": "明かりになったあなたへ",
+      "id": "lyric-S1w7-6",
+      "old_train_occurrences": 4
+    },
+    {
+      "song_id": "kR4Z",
+      "version_id": "454743673d330f0fbe68fb6c6e54f21de2aaf26c92bea781903b7f704308e951",
+      "title": "システムズコア",
+      "url": "https://piapro.jp/t/kR4Z",
+      "line_number": 11,
+      "text": "私定義　LOCK ON RAID",
+      "id": "lyric-kR4Z-11",
+      "old_train_occurrences": 1
+    },
+    {
+      "song_id": "04e1",
+      "version_id": "460192f164d22b9c374076ecedff70e07721301102f9b7b79aad811205676041",
+      "title": "キミ消失セカイ",
+      "url": "https://piapro.jp/t/04e1",
+      "line_number": 21,
+      "text": "誰かにとって価値ある構成",
+      "id": "lyric-04e1-21",
+      "old_train_occurrences": 3
+    },
+    {
+      "song_id": "Yapr",
+      "version_id": "e2407ebadcd0ab7f84b9050c188f6dce4252964baef052325b5c6df47e9893fa",
+      "title": "アンビバレント",
+      "url": "https://piapro.jp/t/Yapr",
+      "line_number": 47,
+      "text": "その光を見せてよ",
+      "id": "lyric-Yapr-47",
+      "old_train_occurrences": 2
+    },
+    {
+      "song_id": "XwRC",
+      "version_id": "a8468cb60b3b903e9efb99d921a413e20c9c392fa4bb9c71a11df8fb48e10ffd",
+      "title": "みらいのかたち",
+      "url": "https://piapro.jp/t/XwRC",
+      "line_number": 11,
+      "text": "声に宿し　紡ぎだす",
+      "id": "lyric-XwRC-11",
+      "old_train_occurrences": 2
+    },
+    {
+      "song_id": "pdHW",
+      "version_id": "57684788ce147a9e476cffedd483c9b736270ab2899be662a57f972a1ae26ca4",
+      "title": "まぼろしの行方",
+      "url": "https://piapro.jp/t/pdHW",
+      "line_number": 42,
+      "text": "誰かのそばで",
+      "id": "lyric-pdHW-42",
+      "old_train_occurrences": 4
+    },
+    {
+      "song_id": "oaHL",
+      "version_id": "657163a2fba12d921e43ccd0a1db83ef3447e2e4e4b876ce27f80f7fbb430666",
+      "title": "とめどなき白情",
+      "url": "https://piapro.jp/t/oaHL",
+      "line_number": 25,
+      "text": "何色に映るのかな",
+      "id": "lyric-oaHL-25",
+      "old_train_occurrences": 4
+    },
+    {
+      "song_id": "yJ2e",
+      "version_id": "2c1d5aaeb171736b72c046dcd69beea9763ca952dbfabeabaadbe1b5d41c93a9",
+      "title": "そして白に還る",
+      "url": "https://piapro.jp/t/yJ2e",
+      "line_number": 17,
+      "text": "愛も悲しみも悠久に残り、輝く！",
+      "id": "lyric-yJ2e-17",
+      "old_train_occurrences": 3
+    },
+    {
+      "song_id": "G8D0",
+      "version_id": "792dc9b6fcbd167e56cd2c878e9da621525899fc730354b9b8bb58da616bf4d2",
+      "title": "かたちなきもの",
+      "url": "https://piapro.jp/t/G8D0",
+      "line_number": 23,
+      "text": "あなたと刻む",
+      "id": "lyric-G8D0-23",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "q3mE",
+      "version_id": "4a55181f9d1b6f5405f16dadea54af90920a0e9f446598e9623de0a61864de3a",
+      "title": "いろはに咲きて",
+      "url": "https://piapro.jp/t/q3mE",
+      "line_number": 50,
+      "text": "真っ新な画を描いて",
+      "id": "lyric-q3mE-50",
+      "old_train_occurrences": 3
+    },
+    {
+      "song_id": "eIzE",
+      "version_id": "3ef416b7c94a7f5d098ca7178478827e86cd590ef48750d565f7ef1497f67af0",
+      "title": "LOVEぃ",
+      "url": "https://piapro.jp/t/eIzE",
+      "line_number": 12,
+      "text": "単調なリズムも",
+      "id": "lyric-eIzE-12",
+      "old_train_occurrences": 1
+    },
+    {
+      "song_id": "7zgH",
+      "version_id": "7d6f862e2e0b19a038ed4effa38b1b3f94607d762fba12c019a93414d7396df5",
+      "title": "FARAWAY",
+      "url": "https://piapro.jp/t/7zgH",
+      "line_number": 27,
+      "text": "希望であってほしい",
+      "id": "lyric-7zgH-27",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "YFZq",
+      "version_id": "357430241e269e4a5800d615853868527519dc7c68742f73c13247799f05cb97",
+      "title": "ETERNAL",
+      "url": "https://piapro.jp/t/YFZq",
+      "line_number": 1,
+      "text": "どこかで見失った君をまだ探してる",
+      "id": "lyric-YFZq-1",
+      "old_train_occurrences": 2
+    },
+    {
+      "song_id": "bmeD",
+      "version_id": "3441559753f603abd3fa78b092c29bca057bfbfe4051cc66ceab899fd2ae2725",
+      "title": "BREATHE",
+      "url": "https://piapro.jp/t/bmeD",
+      "line_number": 28,
+      "text": "未来図など描けなくても",
+      "id": "lyric-bmeD-28",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "GAj2",
+      "version_id": "0aca5b07b18d0fb82c95f0a0cf67e91a9832206599cc270aa5f5dea366a38918",
+      "title": "ARCADIA",
+      "url": "https://piapro.jp/t/GAj2",
+      "line_number": 13,
+      "text": "耳を澄ませた",
+      "id": "lyric-GAj2-13",
+      "old_train_occurrences": 5
+    },
+    {
+      "song_id": "g8x9",
+      "version_id": "53d685f770dd48e4860a0038640fbc4c2d32e4fa27f3189b648263ee1f7991eb",
+      "title": "ANGELIC",
+      "url": "https://piapro.jp/t/g8x9",
+      "line_number": 24,
+      "text": "わたしに何が出来るのだろう",
+      "id": "lyric-g8x9-24",
+      "old_train_occurrences": 4
+    }
+  ],
+  "inference_whitelist": false,
+  "full_catalog_sha256": "72f8cea33aaf89d4dcd7978fa1e04738e23b9b904ee955f588953631b6dd0dcd",
+  "purpose": "Training focus only; full38 catalog remains the scoring library."
+}
