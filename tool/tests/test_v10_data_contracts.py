@@ -164,6 +164,13 @@ def test_preference_build_exports_both_frameworks_and_rejects_tampered_evidence(
     assert factory['chosen']=={'role':'assistant','content':'grounded answer'}
     assert json.loads((out/'dataset_info.json').read_text())['persona_preference_train']['ranking']
     assert mod.build(data,tmp_path/'recipe',out,'a'*64)['counts']=={'train':1}
+    state=json.loads((out/'state.json').read_text())
+    state['accepted']['p']['review']['error_category']='history'
+    (out/'state.json').write_text(json.dumps(state))
+    with pytest.raises(ValueError,match='allocated objective'):
+        mod.validate(out)
+    state['accepted']['p']['review']['error_category']='facts'
+    (out/'state.json').write_text(json.dumps(state))
     changed=json.loads((out/'sources.json').read_text())
     changed['lines']['l']['text']='a changed source'
     (out/'sources.json').write_text(json.dumps(changed))

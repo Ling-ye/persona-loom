@@ -44,4 +44,14 @@ persona-data preferences export new-preferences
 
 `dataset_release.finalize` 重新核对审核记录、正文引用、原文哈希、300/100 system分配及场景重复；有缺口就拒绝发布完整版本。运行缓存留在忽略的 workspace；选定的发布数据放入版本化数据目录，旧数据库和数据版本保留。
 
+如果全部普通重试已用完但仍有缺口，可以复制同一配方，仅将 `generation.retry_budget_epoch` 从0改为1，再创建独立修复构建：
+
+```bash
+persona-data curriculum-recover --source workspace/original-build \
+  --recipe curriculum-retry.yaml --output workspace/recovery-build
+persona-data curriculum --recipe curriculum-retry.yaml --output workspace/recovery-build
+```
+
+恢复入口核对构建代码、来源、场景配额和审核规则相同，原样保留合格样本、缓存与失败历史，并记录原构建哈希。不会放宽门槛、无限重试或覆盖旧结果。原构建仍在运行、尚有普通重试，或源文件发生变化时拒绝恢复。
+
 参考方法：[RoleLLM](https://github.com/InteractiveNLP-Team/RoleLLM-public)、[Character-LLM](https://github.com/choosewhatulike/trainable-agents)、[Tülu 3](https://allenai.org/blog/tulu-3-technical)。这些方法没有证明本项目的配额或参数最优，改善需要同条件的新测试验证。

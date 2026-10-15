@@ -59,20 +59,21 @@ def overlap_audit(records, historical=()):
 
 
 def finalize(workspace, output, historical_path=None, *, train_target=400,
-             validation_target=40, empty_target=300, short_prompt=None):
+             validation_target=40, empty_target=300, short_prompt=None, generated_directory='generated'):
     root, out = Path(workspace), Path(output)
-    manifest = read(root/'generated/manifest.json')
+    generated = root/generated_directory
+    manifest = read(generated/'manifest.json')
     if manifest['status'] != 'complete':
         raise ValueError('Curriculum still has gaps; cannot release a partial training set')
     for name, expected in manifest['files'].items():
-        if digest((root/'generated'/name).read_bytes()) != expected:
+        if digest((generated/name).read_bytes()) != expected:
             raise ValueError(f'Generated artifact changed: {name}')
-    records = read(root/'generated/review.json')
-    recipe = read(root/'generated/recipe.json')
+    records = read(generated/'review.json')
+    recipe = read(generated/'recipe.json')
     short_prompt = short_prompt or recipe.get('system_prompt', {}).get('short_prompt') or recipe['character'].get('system_prompt')
     if not short_prompt or not 0 <= empty_target <= train_target or train_target <= 0:
         raise ValueError('Specify a short persona prompt and consistent release quotas')
-    sources = read(root/'generated/input_snapshot.json')
+    sources = read(generated/'input_snapshot.json')
     snapshot = read(root/'inputs/source-snapshot.json')
     docs = {k: v['document'] for k,v in snapshot['versions'].items()}
     for row in records:

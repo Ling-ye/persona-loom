@@ -247,6 +247,13 @@ def curriculum_command(recipe: Path = typer.Option(...), output: Path = typer.Op
 benchmark_app = typer.Typer(help="冻结自由演唱评测协议、保存评分并公平比较模型。")
 app.add_typer(benchmark_app, name="benchmark")
 
+
+@app.command('curriculum-recover')
+def curriculum_recover(source: Path = typer.Option(...), recipe: Path = typer.Option(...),
+                       output: Path = typer.Option(...)):
+    from .curriculum_recovery import recover
+    show(guarded(recover, source, recipe, output))
+
 preferences_app = typer.Typer(help="从同题同历史的真实模型候选构建、核验并导出DPO偏好对。")
 app.add_typer(preferences_app, name="preferences")
 

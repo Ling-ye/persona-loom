@@ -227,7 +227,8 @@ def validate(directory):
         raise ValueError('Preference source snapshot changed')
     seen = set()
     for row in state['accepted'].values():
-        raw = {'prompt': row['prompt'], 'split': row['split'], 'candidates': row['source_candidates'],
+        raw = {'prompt': row['prompt'], 'split': row['split'], 'category':row['category'],
+               'candidates': row['source_candidates'],
                'evidence_ids': list({k for c in row['review']['supported_claims'] for k in c['evidence_ids']})}
         key = validate_pair_input(raw, config['parent_hash'])
         validate_judgment(raw, row['review'], sources)
