@@ -1,0 +1,19 @@
+{
+  "status": "pilot_validated_full_build_in_progress",
+  "count": 20,
+  "counts_toward_training_quota": true,
+  "training_target": 400,
+  "development_target": 40,
+  "heldout_target": 60,
+  "training_started": false,
+  "training_ready": false,
+  "parent_version": "v9",
+  "builder": "23d2fd7d2bf683aac2198a320a33eba172741358",
+  "files": {
+    "factory-validation.json": "3097df5789df39a7b6ef7aac1c110fb544a8bc76476324eba421f9d3d5eee353",
+    "README.md": "5d4227a8c953b79c5cf792ba0996a8c74220c2ddf978bac3512b757fa59bf400",
+    "records.jsonl": "a0b1af4cf0394cde76e2da5ba6f99b52ec080211957cf1626b465a49326fdb28",
+    "dpo-long-answer-smoke.json": "8c35e3b33b9dbfe23f7560368083136f3b0d571467ee02c50e7febd4350a2357",
+    "dpo-long-prompt-smoke.json": "067c031460a350389f4c5001a5ffa7f7ab3e0ceb7bc2d91c55117622ab12fa3f"
+  }
+}

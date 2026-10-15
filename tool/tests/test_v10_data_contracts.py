@@ -105,3 +105,88 @@ def test_duplicate_contexts_cannot_cross_splits():
     b = dict(a, sample_id='b', split='validation')
     report = overlap_audit([a,b])
     assert not report['passed'] and report['findings'][0]['cross_split']
+
+
+def test_preference_assessment_accepts_nonfocused_original_lines(tmp_path, monkeypatch):
+    import json
+    import persona_data.preferences as mod
+    path=tmp_path/'catalog.json'
+    path.write_text(json.dumps({'songs':[{'song_id':'s1','full_text':'原创重点训练句\n原创其他可选句'}]}))
+    monkeypatch.setattr(mod,'load_sources',lambda recipe:{'lines':{'focus':{'id':'focus','text':'原创重点训练句'}},
+        'cards':{},'response_cases':{'old':'not evidence'},
+        'input_hashes':{'lyric_catalog':{'sha256':digest(path.read_bytes())}}})
+    sources=mod.preference_sources({'sources':{'lyric_catalog':str(path)}})
+    assert any(x['text']=='原创其他可选句' for x in sources['lines'].values())
+    assert 'response_cases' not in sources
+
+
+def test_distinct_failure_histories_are_grouped_in_train_never_across_splits():
+    from persona_data.dataset_release import overlap_audit
+    a={'sample_id':'a','split':'train','origin':'failure_repair','messages':messages(),
+       'failure_case':{'history':messages()[1:3],'source_file_sha256':'a'*64}}
+    b=copy.deepcopy(a)
+    b['sample_id']='b'
+    b['failure_case']['history'][1]['content']='a different recorded error'
+    report=overlap_audit([a,b])
+    assert report['passed'] and len(report['related_failure_variants'])==1
+    b['split']='validation'
+    assert not overlap_audit([a,b])['passed']
+    b['split']='train'
+    b['failure_case']=a['failure_case']
+    assert not overlap_audit([a,b])['passed']
+
+
+def test_preference_build_exports_both_frameworks_and_rejects_tampered_evidence(tmp_path, monkeypatch):
+    import json
+    import persona_data.preferences as mod
+    source={'cards':{'e':{'kind':'experience','source_binding_verified':True}},
+            'lines':{'l':{'id':'l','text':'answer','song_id':'original-fixture'}},'input_hashes':{}}
+    monkeypatch.setattr(mod,'load_recipe',lambda p:{'generation':{'parallel_batches':2}})
+    monkeypatch.setattr(mod,'preference_sources',lambda recipe:source)
+    result={'chosen_index':0,'reason':'grounded','rejected_error':'invented memory','task_score':4,
+        'error_category':'facts','rejected_quote':'invented',
+        'supported_claims':[{'text':'grounded','evidence_ids':['e']}],'unsupported_claims':[],
+        'nickname_self_reference':True,'recognizable_lyrics':True,'lyric_source_ids':['l'],
+        'lyric_rendered_text':'answer','lyric_reason':'fixture source'}
+    class Teacher:
+        def generate(self,prompt,schema):
+            return schema.model_validate(result)
+    monkeypatch.setattr(mod,'CodexCLI',lambda config,root:Teacher())
+    p=pair()
+    p['category']='facts'
+    data=tmp_path/'input.jsonl'
+    data.write_text(json.dumps(p)+'\n')
+    out=tmp_path/'build'
+    report=mod.build(data,tmp_path/'recipe',out,'a'*64)
+    assert report['counts']=={'train':1} and not report['training_ready']
+    factory=json.loads((out/'factory_train.jsonl').read_text())
+    assert factory['messages']==p['prompt']
+    assert factory['chosen']=={'role':'assistant','content':'grounded answer'}
+    assert json.loads((out/'dataset_info.json').read_text())['persona_preference_train']['ranking']
+    assert mod.build(data,tmp_path/'recipe',out,'a'*64)['counts']=={'train':1}
+    changed=json.loads((out/'sources.json').read_text())
+    changed['lines']['l']['text']='a changed source'
+    (out/'sources.json').write_text(json.dumps(changed))
+    with pytest.raises(ValueError,match='snapshot changed'):
+        mod.validate(out)
+
+
+def test_teacher_repair_remains_unlabelled_until_independent_audit(tmp_path, monkeypatch):
+    import json
+    import persona_data.preference_repair as mod
+    monkeypatch.setattr(mod,'load_recipe',lambda p:{'teacher':{'model':'test-teacher'}})
+    monkeypatch.setattr(mod,'preference_sources',lambda recipe:{'cards':{'e':{}},'bank':{'lines':[]}})
+    class Teacher:
+        def generate(self,prompt,schema):
+            return schema(response='fixed grounded answer',repair_reason='proposal needing verification')
+    monkeypatch.setattr(mod,'CodexCLI',lambda config,root:Teacher())
+    raw=pair()
+    p=tmp_path/'input.jsonl'
+    p.write_text(json.dumps(raw)+'\n')
+    out=tmp_path/'repairs'
+    report=mod.propose(p,tmp_path/'recipe',out,'a'*64)
+    result=json.loads((out/'proposals.jsonl').read_text())
+    assert result['proposal_only'] and 'chosen' not in result
+    assert result['candidates'][0]['origin']=='teacher_repair'
+    assert result['candidates'][0]['parent_response_sha256']==digest(result['candidates'][1]['response'])
+    assert not report['training_ready'] and report['requires_independent_preferences_build']

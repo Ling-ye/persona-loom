@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "initial_reference_delta": 0.0,
+  "loss": 0.69140625,
+  "parent_hash": "9d66629018a2365dc4b1bb655d140023e56404850227af638e813a45e286708f",
+  "reference_adapter": "reference",
+  "policy_adapter": "default",
+  "max_allocated_gib": 11.94706678390503,
+  "token_audits": [
+    {
+      "split": "train",
+      "row": 0,
+      "lengths": [
+        1006,
+        1006
+      ],
+      "prompt_sha256": "7fb0a599d13b2286d2f9986d4c502154b47a69502541ac4804a513428d53af12"
+    },
+    {
+      "split": "validation",
+      "row": 0,
+      "lengths": [
+        1006,
+        1006
+      ],
+      "prompt_sha256": "7fb0a599d13b2286d2f9986d4c502154b47a69502541ac4804a513428d53af12"
+    }
+  ],
+  "optimizer_steps": 0,
+  "smoke_only": true
+}

@@ -24,11 +24,24 @@ def grams(text):
 
 def overlap_audit(records, historical=()):
     findings = []
+    failure_variants = []
     prepared = [(r, user_text(r), grams(user_text(r))) for r in records]
     for i, (left, text, left_g) in enumerate(prepared):
         for right, other, right_g in prepared[:i]:
             score = len(left_g & right_g)/max(1, len(left_g | right_g))
             if text == other or score >= .85:
+                # A real failure context includes the erroneous assistant history.
+                # Keep related repair variants together in TRAIN; never exempt
+                # cross-split overlap or two copies of the same actual history.
+                lc, rc = left.get('failure_case', {}), right.get('failure_case', {})
+                if (text == other and left.get('origin') == right.get('origin') == 'failure_repair'
+                        and left['split'] == right['split'] == 'train'
+                        and lc.get('history') and rc.get('history')
+                        and digest(lc['history']) != digest(rc['history'])
+                        and lc.get('source_file_sha256') and rc.get('source_file_sha256')):
+                    failure_variants.append({'left':left['sample_id'],'right':right['sample_id'],
+                        'scenario_group_sha256':digest(text),'reason':'Same user scenario, distinct recorded erroneous histories; both training only'})
+                    continue
                 findings.append({'left': left['sample_id'], 'right': right['sample_id'],
                     'cross_split': left['split'] != right['split'], 'similarity': score})
     prior = [(r, user_text(r), grams(user_text(r))) for r in historical]
@@ -41,10 +54,12 @@ def overlap_audit(records, historical=()):
                 findings.append({'left': row['sample_id'], 'right': old.get('sample_id', digest(other)),
                     'historical_overlap': True, 'cross_split': row['split'] != 'train', 'similarity': score})
     return {'passed': not findings, 'threshold': .85, 'findings': findings,
+            'related_failure_variants':failure_variants,
             'policy': 'Scenario overlap, not shared facts or lyrics; explicit replay/repair lineage allowed.'}
 
 
-def finalize(workspace, output, historical_path=None):
+def finalize(workspace, output, historical_path=None, *, train_target=400,
+             validation_target=40, empty_target=300, short_prompt=None):
     root, out = Path(workspace), Path(output)
     manifest = read(root/'generated/manifest.json')
     if manifest['status'] != 'complete':
@@ -53,10 +68,15 @@ def finalize(workspace, output, historical_path=None):
         if digest((root/'generated'/name).read_bytes()) != expected:
             raise ValueError(f'Generated artifact changed: {name}')
     records = read(root/'generated/review.json')
+    recipe = read(root/'generated/recipe.json')
+    short_prompt = short_prompt or recipe.get('system_prompt', {}).get('short_prompt') or recipe['character'].get('system_prompt')
+    if not short_prompt or not 0 <= empty_target <= train_target or train_target <= 0:
+        raise ValueError('Specify a short persona prompt and consistent release quotas')
     sources = read(root/'generated/input_snapshot.json')
     snapshot = read(root/'inputs/source-snapshot.json')
     docs = {k: v['document'] for k,v in snapshot['versions'].items()}
     for row in records:
+        row['category'] = row.get('category', row['topic'])
         row['origin'] = 'failure_repair' if row.get('failure_case') else 'new_synthetic'
         if not row['review']['accepted'] or not row['review']['role_review']['accepted']:
             raise ValueError('Unreviewed generated row')
@@ -81,7 +101,7 @@ def finalize(workspace, output, historical_path=None):
         row.update(origin='unchanged_replay', split='train', supervision='all_assistant',
                    historical_sample_id=row['sample_id'], sample_id='replay:'+row['sample_id'])
         original_dialogue_hash = digest(row['messages'][1:])
-        row['messages'][0]['content'] = '' if i < round(len(ordered)*.75) else '你是ヰ世界情緒，昵称ヰヰ。'
+        row['messages'][0]['content'] = '' if i < round(len(ordered)*empty_target/train_target) else short_prompt
         if digest(row['messages'][1:]) != original_dialogue_hash:
             raise ValueError('Replay dialogue changed')
         row['inherited_dialogue_sha256'] = original_dialogue_hash
@@ -94,7 +114,8 @@ def finalize(workspace, output, historical_path=None):
         records.append(row)
     counts = Counter(r['split'] for r in records)
     systems = Counter('empty' if not r['messages'][0]['content'] else 'short' for r in records if r['split']=='train')
-    if counts != {'train':400, 'validation':40} or systems != {'empty':300, 'short':100}:
+    expected_systems = {k:v for k,v in {'empty':empty_target,'short':train_target-empty_target}.items() if v}
+    if counts != {'train':train_target, 'validation':validation_target} or systems != expected_systems:
         raise ValueError(f'Wrong final quota/system mix: {counts}, {systems}')
     historical = read(historical_path) if historical_path else []
     audit = overlap_audit(records, historical)

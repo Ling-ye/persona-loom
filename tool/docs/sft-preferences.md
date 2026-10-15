@@ -34,7 +34,9 @@ persona-data preferences validate new-preferences
 persona-data preferences export new-preferences
 ```
 
-构建器独立审核任务完成、事实支持、角色自称和歌词来源。人物感不能抵消错误事实；无法确定谁更好或双方不合格的对话不强行选赢家。超过2:1字符长度差的配对拒绝入库。导出 TRL 的 `prompt/chosen/rejected`，同时保存原始候选、证据、自动审核和拒绝原因。导出完成不表示训练就绪，仍需要配额、token长度和参考策略检查。
+构建器独立审核任务完成、事实支持、角色自称和歌词来源。人物感不能抵消错误事实；无法确定谁更好或双方不合格的对话不强行选赢家。超过2:1字符长度差的配对拒绝入库。导出 TRL 的 `prompt/chosen/rejected`，以及 Factory 的 ShareGPT ranking 文件与 `dataset_info.json`，同时保存原始候选、证据、自动审核和拒绝原因。导出完成不表示训练就绪，仍需要配额、token长度和参考策略检查。
+
+同一用户场景下不同的真实错误历史可以作为同组训练修复变体，单独记录而不冒充全新场景；完全重复的历史仍拒绝，相关场景绝不能跨集合。
 
 ## 本轮实验复现
 

@@ -60,3 +60,16 @@ def prepare(records_path, model_path, output, cutoff_len=2048, template_name='qw
         'max_tokens': max(a['tokens'] for a in audits), 'no_truncation': True}
     atomic_json(output.parent / (output.name + '-validation.json'), report)
     return report
+
+
+if __name__ == '__main__':
+    # The training environment can use this entry without loading channel adapters.
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--records', required=True)
+    ap.add_argument('--model', required=True)
+    ap.add_argument('--output', required=True)
+    ap.add_argument('--cutoff-len', type=int, default=2048)
+    a = ap.parse_args()
+    result = prepare(a.records, a.model, a.output, a.cutoff_len)
+    print(json.dumps({k:v for k,v in result.items() if k!='rows'}, ensure_ascii=False))
