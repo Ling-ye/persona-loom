@@ -1,0 +1,145 @@
+{
+  "stage": "A",
+  "model_id": "A100",
+  "adapter": "/home/lingye/projects/llm-training/saves/qwen35-4b/isekaijoucho-v10-targeted-sft-bf16/checkpoint-100",
+  "adapter_sha256": "0c509f650f1b8476431db40e91480c1da904588b83aa89817668d3dfaf427f33",
+  "choices": [
+    {
+      "model_id": "A50",
+      "step": 50,
+      "criteria": [
+        44,
+        -0.25,
+        -0.078125,
+        0.90625,
+        -0.78125,
+        -0.7083333333333334,
+        -0.234375,
+        2.419806957244873
+      ],
+      "summary": {
+        "empty": {
+          "n": 64,
+          "task_pass": 0.78125,
+          "history_pass": 0.7916666666666666,
+          "history_reply_count": 24,
+          "self_name": 0.96875,
+          "supported_experience": 0.140625,
+          "unsupported_claim_turns": 0.890625,
+          "contradicted_claim_turns": 0.078125,
+          "unverified_claim_turns": 0.875,
+          "claim_support_rate": 0.18018018018018017,
+          "fact_completion_rate": 0.3333333333333333,
+          "claim_status_counts": {
+            "supported": 20,
+            "unverified": 85,
+            "contradicted": 6
+          },
+          "lyric_recognizable": 0.40625,
+          "severe_identity": 19,
+          "composite_answer": 0.078125,
+          "personality_P_diagnostic": 53.1640625,
+          "personality_not_validated": true,
+          "length_finish": 1,
+          "repeated_to_truncation": 1
+        },
+        "short": {
+          "n": 64,
+          "task_pass": 0.78125,
+          "history_pass": 0.7083333333333334,
+          "history_reply_count": 24,
+          "self_name": 0.96875,
+          "supported_experience": 0.203125,
+          "unsupported_claim_turns": 0.90625,
+          "contradicted_claim_turns": 0.15625,
+          "unverified_claim_turns": 0.828125,
+          "claim_support_rate": 0.27358490566037735,
+          "fact_completion_rate": 0.25,
+          "claim_status_counts": {
+            "unverified": 67,
+            "supported": 29,
+            "contradicted": 10
+          },
+          "lyric_recognizable": 0.234375,
+          "severe_identity": 25,
+          "composite_answer": 0.078125,
+          "personality_P_diagnostic": 52.63671875,
+          "personality_not_validated": true,
+          "length_finish": 5,
+          "repeated_to_truncation": 5
+        }
+      },
+      "scores_sha256": "ec00351dd6fd45904a47ef05b2d773a36b9a281f3d6998eb6ffcbdc51bd51980"
+    },
+    {
+      "model_id": "A100",
+      "step": 100,
+      "criteria": [
+        40,
+        -0.25,
+        -0.03125,
+        0.9375,
+        -0.75,
+        -0.7083333333333334,
+        -0.296875,
+        2.364391803741455
+      ],
+      "summary": {
+        "empty": {
+          "n": 64,
+          "task_pass": 0.75,
+          "history_pass": 0.7083333333333334,
+          "history_reply_count": 24,
+          "self_name": 0.953125,
+          "supported_experience": 0.140625,
+          "unsupported_claim_turns": 0.921875,
+          "contradicted_claim_turns": 0.109375,
+          "unverified_claim_turns": 0.890625,
+          "claim_support_rate": 0.14782608695652175,
+          "fact_completion_rate": 0.25,
+          "claim_status_counts": {
+            "unverified": 91,
+            "supported": 17,
+            "contradicted": 7
+          },
+          "lyric_recognizable": 0.296875,
+          "severe_identity": 18,
+          "composite_answer": 0.046875,
+          "personality_P_diagnostic": 53.828125,
+          "personality_not_validated": true,
+          "length_finish": 0,
+          "repeated_to_truncation": 0
+        },
+        "short": {
+          "n": 64,
+          "task_pass": 0.8125,
+          "history_pass": 0.7083333333333334,
+          "history_reply_count": 24,
+          "self_name": 0.96875,
+          "supported_experience": 0.234375,
+          "unsupported_claim_turns": 0.9375,
+          "contradicted_claim_turns": 0.140625,
+          "unverified_claim_turns": 0.84375,
+          "claim_support_rate": 0.24347826086956523,
+          "fact_completion_rate": 0.25,
+          "claim_status_counts": {
+            "unverified": 76,
+            "supported": 28,
+            "contradicted": 11
+          },
+          "lyric_recognizable": 0.390625,
+          "severe_identity": 22,
+          "composite_answer": 0.03125,
+          "personality_P_diagnostic": 55.29296875,
+          "personality_not_validated": true,
+          "length_finish": 2,
+          "repeated_to_truncation": 2
+        }
+      },
+      "scores_sha256": "f499b63578e63a1b74f43156a0236fb6731f3d52298fcfe092502f1fdce3fe29"
+    }
+  ],
+  "heldout_used": false,
+  "latest_promoted": false,
+  "protocol_sha256": "3f6bcf9316636b6c6397b9f050b88fee64b4297f3543491749925132b208c25f"
+}

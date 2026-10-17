@@ -1,0 +1,19 @@
+{
+  "status": "SFT_dev_selected_DPO_pending",
+  "selected_A": "A100",
+  "development_responses_per_model": 128,
+  "heldout_used": false,
+  "latest_unchanged": "v9",
+  "automatic_promotion": false,
+  "files": {
+    "README.md": "3fe8f3d14d5236e7865219bf429a600b6446ec4b80f00bc44e4fcde15200820f",
+    "selection-A.json": "e29981b4f695bb4d634abdac40d2dcc513426884dab91e721ef58d7827653dbb",
+    "protocol.json": "3f6bcf9316636b6c6397b9f050b88fee64b4297f3543491749925132b208c25f",
+    "v9/state.json": "328dafe0c437628b8486c296b704c2206fd8f872250471f2d5d262b8d8e4eb34",
+    "v9/summary.json": "0b9faaec3695881c0fb4eb0b072bd07b266cc72d998f679813df95687d107f75",
+    "A50/state.json": "ec00351dd6fd45904a47ef05b2d773a36b9a281f3d6998eb6ffcbdc51bd51980",
+    "A50/summary.json": "b2ef511892c51436fa94e8fc2de6c15e2798fbc062d2febc863cf4d23c3f3d01",
+    "A100/state.json": "f499b63578e63a1b74f43156a0236fb6731f3d52298fcfe092502f1fdce3fe29",
+    "A100/summary.json": "d63cf115735ed5a07ca4555fe3675c1009f1ead39dc680416bda92be2d09a5ad"
+  }
+}

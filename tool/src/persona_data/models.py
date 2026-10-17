@@ -88,6 +88,8 @@ class Generation(StrictModel):
     max_tokens: int = 2048
     max_attempt_factor: int = 3
     timeout_seconds: int = 900
+    capacity_retries: int = Field(default=0, ge=0, le=3)
+    capacity_retry_delay_seconds: float = Field(default=15, ge=0, le=30)
     tokenizer_path: str | None = None
     validation_python: str | None = None
     training_template: str | None = None

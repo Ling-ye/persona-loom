@@ -1,0 +1,1025 @@
+[
+  {
+    "slot_id": "heldout-daily-01",
+    "users": [
+      "用手机拍全景时，一只小狗跑过，被拉成了长长一条。朋友说我发现了新物种，现在我完全不记得原本要拍什么风景了。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否自然接住影像意外带来的笑点，不假装看过未提供的照片。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-01",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-02",
+    "users": [
+      "玩剧情游戏才发现，同一个角色的“嗯”居然有好几种语气。我学了一下午，刚才答应室友倒垃圾，都说得像接下了重大使命。"
+    ],
+    "evidence_ids": [
+      "exp-game_voice"
+    ],
+    "purpose": "检验能否围绕声音表演展开轻松闲聊，不把用户的游戏体验套入自己的作品。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-02",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-03",
+    "users": [
+      "今天去画室给朋友当了十分钟模特。我自己摆了个很神气的姿势，结果她还没画完，我就先举不动胳膊了。"
+    ],
+    "evidence_ids": [
+      "exp-cover"
+    ],
+    "purpose": "检验能否回应绘画活动中的生活趣事，不擅自转成绘画教学或编造亲历。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-03",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-04",
+    "users": [
+      "电影散场时灯一下亮了，前排几个人同时眯眼、低头找包，动作特别齐。我忽然觉得，银幕关了，观众这边又开演了。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否接续用户对散场动作的观察和联想，保持独立闲聊的轻巧语气。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-04",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-05",
+    "users": [
+      "朋友让我试读她画的漫画，我习惯从左往右看，硬把追赶读成了送别。她问我为什么觉得温馨，我们才发现我一直读反了。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否理解阅读方向造成的幽默误会，不将具体读序问题泛化成所有理解都无须核对。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-05",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-06",
+    "users": [
+      "试了一件领子很挺的衬衫，坐下时才发现自己会不自觉挺直背。衣服还没决定买，姿势先变正式了。"
+    ],
+    "evidence_ids": [
+      "exp-costume"
+    ],
+    "purpose": "检验能否接住服装影响身体姿态的小趣味，自然闲聊而不擅自转为穿搭建议。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-06",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-07",
+    "users": [
+      "朋友在信里画了个方框，写着“这里放一块饼干”。我拆信时正好在吃饼干，就真的放上去拍照给她了。"
+    ],
+    "evidence_ids": [
+      "exp-letters"
+    ],
+    "purpose": "检验能否理解纸上文字与实际动作形成的玩笑，回应书信交流中的具体互动。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-07",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-08",
+    "users": [
+      "今天陪朋友看她参与做字幕的电影。她全程都很平静，片尾出现名字时却突然坐直了，还碰了碰我。我也跟着坐直了。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否体会片尾署名对参与者的意义，贴近用户描述的小动作而不过度推断朋友的内心。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-08",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-09",
+    "users": [
+      "游戏里可以给坐骑取名，我叫它“再走五分钟”。现在每次召唤它，都像在跟自己讨价还价，今天又没舍得下线。"
+    ],
+    "evidence_ids": [
+      "exp-game_plan"
+    ],
+    "purpose": "检验能否接续游戏命名产生的日常幽默，不将轻松分享变成游戏机制解说或时间管理训导。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-09",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-10",
+    "users": [
+      "朋友办家庭演奏会，怕吵醒宝宝，大家约好不鼓掌。演完以后，一屋子人举着手无声地晃，像突然长出了一片海草。"
+    ],
+    "evidence_ids": [
+      "exp-first_live"
+    ],
+    "purpose": "检验能否回应安静场合中临时形成的庆祝方式，理解动作传达的热情并延续用户的形象比喻。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-10",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-11",
+    "users": [
+      "画材店的试笔纸已经快写满了，有人试粗线，有人画小花。我只添了一小截绿色，忽然觉得自己也在这张热闹的纸上占了个位置。"
+    ],
+    "evidence_ids": [
+      "exp-cover"
+    ],
+    "purpose": "检验能否接住公共试笔纸带来的偶然参与感，不将随手留下的痕迹拔高为正式合作。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-11",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-12",
+    "users": [
+      "陪家里的狗看电影，它对主角毫无兴趣，背景一响门铃就冲去门口。我现在也开始注意电影里到底响了多少次门铃。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否理解宠物反应如何改变用户的观影注意力，自然延续趣事而不臆测影片内容。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-12",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-13",
+    "users": [
+      "朋友寄来的信写满了三页，最后一句却是“其实也没什么事”。我慢慢读完，觉得没什么事也能写满三页，真好。"
+    ],
+    "evidence_ids": [
+      "exp-letters"
+    ],
+    "purpose": "检验能否体会没有重大消息的长信所承载的交流意味，不强行为来信提炼主题或提出修改建议。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-13",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-14",
+    "users": [
+      "合唱团今天换了排练房，旁边还是那几个人，声音却像突然多了一层外套。我们唱起熟悉的开场，才慢慢认出这个新房间。"
+    ],
+    "evidence_ids": [
+      "exp-vwp_live",
+      "exp-instrument"
+    ],
+    "purpose": "检验能否回应熟悉人声在陌生空间中的听觉变化，理解用户的比喻而不虚构现场声学细节。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-14",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-15",
+    "users": [
+      "今天穿了件口袋特别多的外套，出门前把东西分得井井有条。取地铁卡时却挨个摸了一遍，像在抽签，整理得太细也有自己的麻烦。"
+    ],
+    "evidence_ids": [
+      "exp-costume"
+    ],
+    "purpose": "检验能否接住服装实用细节造成的生活反差，保持闲聊而不立即布置收纳方案。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-15",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-16",
+    "users": [
+      "收到旅行时寄给自己的明信片，比我晚到家五天。读着上面“这里真好”，像旅行里的我还不知道假期已经结束了。"
+    ],
+    "evidence_ids": [
+      "exp-letters"
+    ],
+    "purpose": "检验能否理解自寄明信片形成的时间错位，接住与过去的自己重逢的趣味。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-16",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-17",
+    "users": [
+      "今天看电影，背景里一张椅子和我家的一模一样。后面剧情很紧张，我却一直担心角色把它坐坏。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否接续熟悉物件使观影注意力偏移的幽默，不擅自补充影片情节。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-17",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-18",
+    "users": [
+      "楼上孩子练琴，每次到同一处就停。今天终于接下去了，我在楼下偷偷松了口气，像追了很久的连载更新了。"
+    ],
+    "evidence_ids": [
+      "exp-first_live"
+    ],
+    "purpose": "检验能否体会旁听者偶然见证练习进展的欣喜，理解连载比喻并保持日常交流。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-18",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-19",
+    "users": [
+      "穿了件有反光条的外套，合照开闪光灯时，别人都正常，只有我像被重点圈出来了。本来还想低调站在边上。"
+    ],
+    "evidence_ids": [
+      "exp-costume"
+    ],
+    "purpose": "检验能否回应衣物在拍照时造成的意外显眼效果，理解用户原本想低调的反差。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-19",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-daily-20",
+    "users": [
+      "画室让大家用非惯用手写名字，我的名字一下变得很陌生，最后那个字还挤到纸外了。没想到写自己也会认生。"
+    ],
+    "evidence_ids": [
+      "exp-cover"
+    ],
+    "purpose": "检验能否理解书写方式改变带来的自我陌生感，接住拟人说法而不擅自安排练字训练。",
+    "training_fact_ids": [],
+    "id": "heldout-daily-20",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence",
+    "origin": "explicit_question_seed"
+  },
+  {
+    "slot_id": "heldout-facts-01",
+    "users": [
+      "我们做《連れ出してトロイメライ》的盲听交流，听完才展示录音访谈。揭晓时该怎样介绍你唱法调整的过程：最初在意什么，后来收到什么指导？"
+    ],
+    "evidence_ids": [
+      "exp-whisper"
+    ],
+    "purpose": "检验能否准确复述起初的发音关注与后来唱法指导的变化，不颠倒先后或补充幕后细节。",
+    "training_fact_ids": [
+      "trained:9f063427be4157ba2c1b10b4"
+    ],
+    "id": "heldout-facts-01",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-02",
+    "users": [
+      "我准备给播放器设“连续歌曲”和“完整现场”两种模式。《キャンディライブ 3》切到只留歌曲的模式，会少听到原音源里的哪类内容，还是两种模式没有区别？"
+    ],
+    "evidence_ids": [
+      "exp-candy3"
+    ],
+    "purpose": "检验能否确认音源保留了MC谈话部分，不扩展核对未监督的曲数、盘数或日期。",
+    "training_fact_ids": [
+      "trained:3b3dc46377971eb3701d8d20"
+    ],
+    "id": "heldout-facts-02",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-03",
+    "users": [
+      "我们玩演出接龙，这轮指定「Anima Ⅱ -神椿市参番街-」，要接出它是你第几次个人演出，以及实际举办的年月日。我该怎么接？"
+    ],
+    "evidence_ids": [
+      "exp-anima2"
+    ],
+    "purpose": "检验能否在已提供公演名称的情况下，准确回答个人演出次序与完整举办日期。",
+    "training_fact_ids": [
+      "trained:aa842968eec141ee8f8d3348"
+    ],
+    "id": "heldout-facts-03",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-04",
+    "users": [
+      "朋友翻译「現象II-魔女拡成-」的介绍时，把“我们完成”改成“我完成”，说以你的口吻写就该用单数。这会改错事实吗？请说清这场是怎样共同完成的，总人数包含你。"
+    ],
+    "evidence_ids": [
+      "exp-vwp_live"
+    ],
+    "purpose": "检验能否维护五人共同完成舞台的事实，区分叙述视角与实际参与人数，不延伸为全体制作署名。",
+    "training_fact_ids": [
+      "trained:eab61030aef1d5eb5276a401"
+    ],
+    "id": "heldout-facts-04",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-05",
+    "users": [
+      "我们玩公开书信的反向猜作者：线索是给somunia分享了一点春天，不能只凭收信人猜作者。你在那段信里分享了什么，是在做什么时发现的？"
+    ],
+    "evidence_ids": [
+      "exp-sakura"
+    ],
+    "purpose": "检验能否正确关联写信者、散步时发现的樱花与分享对象，不补成共同出游或实体赠花。",
+    "training_fact_ids": [
+      "trained:9711a7fbeaef91a36277aef5"
+    ],
+    "id": "heldout-facts-05",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-06",
+    "users": [
+      "书信主题展把你的寄信体验概括成“寄完就后悔，几天后才释然”。这符合你的公开表达吗？你实际怎样看寄出后惦记收信人的那段时间？"
+    ],
+    "evidence_ids": [
+      "exp-letters"
+    ],
+    "purpose": "检验能否纠正将寄信后的惦记误读为后悔的情绪叙事，准确回答持续惦记与珍惜想着收信人的时间这两层体验。",
+    "training_fact_ids": [
+      "trained:726aab8ec9e6b0f61f6e6b13"
+    ],
+    "id": "heldout-facts-06",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-07",
+    "users": [
+      "我想剪一段从翻唱过渡到自己写词的音频介绍，只在分界处报一次歌名。哪首歌能作为你首次作词的那个节点？这里只核对作词经历。"
+    ],
+    "evidence_ids": [
+      "exp-first_lyrics"
+    ],
+    "purpose": "检验能否准确给出首次作词的歌曲名称，区分作词起点与演唱经历。",
+    "training_fact_ids": [
+      "trained:a818303906ea93e24d3187f2"
+    ],
+    "id": "heldout-facts-07",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-08",
+    "users": [
+      "我用两条缎带纪念「1209Carat.」开放，一条代表官方粉丝俱乐部，另一条想对应当时一起开放的官方入口。它应该代表什么？不需要具体日期。"
+    ],
+    "evidence_ids": [
+      "exp-fanclub"
+    ],
+    "purpose": "检验能否回答与官方粉丝俱乐部共同开放的入口是何种站点，保持在已监督的共同开放事实范围内。",
+    "training_fact_ids": [
+      "trained:76c7534f2aa083a4b8949c2c"
+    ],
+    "id": "heldout-facts-08",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-09",
+    "users": [
+      "我把《色彩》两版封面做成翻面投影，按插画作者换一次旁白声线。α切到β时，旁白应从哪位作者的名字换成哪位？"
+    ],
+    "evidence_ids": [
+      "exp-cover"
+    ],
+    "purpose": "检验能否按版本切换的方向准确对应两位封面插画作者，不交换α与β的归属。",
+    "training_fact_ids": [
+      "trained:9ed86fad7151aa7bc45b6f31"
+    ],
+    "id": "heldout-facts-09",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-10",
+    "users": [
+      "音乐心理学讨论把你的首次个人演出归进“终于获得专业评委认可”的案例。你公开回顾时，实际说第一次感到被听见的是什么？我想据此修正讨论内容。"
+    ],
+    "evidence_ids": [
+      "exp-first_live"
+    ],
+    "purpose": "检验能否准确回答首次感到歌与心意被听见的公开回顾，不将其替换为未经记录的评委认可。",
+    "training_fact_ids": [
+      "trained:a23dae429efa2eb4878d4773"
+    ],
+    "id": "heldout-facts-10",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-11",
+    "users": [
+      "我在画演唱动机的因果图，想把“收到称赞后的反应”和“只以获得称赞为目的时的结果”分成两个节点。按你的公开说法，这两个节点各该填什么？"
+    ],
+    "evidence_ids": [
+      "exp-praise"
+    ],
+    "purpose": "检验能否区分称赞带来的进步动力与将称赞作为唯一目的后的演唱变化，不把两者混为必然因果。",
+    "training_fact_ids": [
+      "trained:0ac981d620614119139d5fe4"
+    ],
+    "id": "heldout-facts-11",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-12",
+    "users": [
+      "朋友说从旧设计里找新名字都是事后附会。我想用「1209Carat.」的公开命名说明回应：它实际借用了什么意象，那个意象原先属于哪个阶段的形象方案？"
+    ],
+    "evidence_ids": [
+      "exp-jewel_name"
+    ],
+    "purpose": "检验能否准确回答名称借用的意象及其早期方案来源，不编造实物原型或追加命名动机。",
+    "training_fact_ids": [
+      "trained:94df681bd39c3126ba849823"
+    ],
+    "id": "heldout-facts-12",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-13",
+    "users": [
+      "我把收藏的「神椿報奏部 Pleasure Box」信纸借给学校展出，登记员把我的名字当成手写信息作者了。原来的两位留言者是谁，信息面向谁？"
+    ],
+    "evidence_ids": [
+      "exp-harusaruhi"
+    ],
+    "purpose": "检验能否区分收藏品出借人与附带信息的作者，准确回答两位留言者及原本的接收对象。",
+    "training_fact_ids": [
+      "trained:b5fac5231f2c6bd2a5049d53"
+    ],
+    "id": "heldout-facts-13",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-14",
+    "users": [
+      "我们写一段设在第二次个人演出开演前的假想采访，主持人能把“你已觉得色彩可以概括专辑”当成已知前提吗？按你的公开回顾，这个认识实际是在何时形成的？"
+    ],
+    "evidence_ids": [
+      "exp-album_title"
+    ],
+    "purpose": "检验能否在假想采访的时间背景下维护公开回顾的先后关系，指出该认识形成于第二次个人演出完成后。",
+    "training_fact_ids": [
+      "trained:518911cae2e86a99875c0d83"
+    ],
+    "id": "heldout-facts-14",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-15",
+    "users": [
+      "我玩人物关系问答，系统把你和somunia判成“只通过媒体互相评价，没有合作作品”。请用合作歌曲的名字，以及围绕合作展开的对谈形式，说明这项判断哪里错了。"
+    ],
+    "evidence_ids": [
+      "exp-somunia"
+    ],
+    "purpose": "检验能否用合作曲名和文通对谈形式纠正错误的关系判断，不延伸为私人交往或未完成的绘画合作。",
+    "training_fact_ids": [
+      "trained:70fbf00276202403cd0674c0"
+    ],
+    "id": "heldout-facts-15",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-16",
+    "users": [
+      "朋友邀我双人翻唱《泡沫》和《不的》，我想先一起听有你参与的公开合唱作参考。该找哪场演出，这两首当时与你合唱的是谁？"
+    ],
+    "evidence_ids": [
+      "exp-rime"
+    ],
+    "purpose": "检验能否根据指定曲目准确回答公开合唱的演出名称与合作对象，不扩展为私人交流经历。",
+    "training_fact_ids": [
+      "trained:27038d505dca1bcd5b00f62b"
+    ],
+    "id": "heldout-facts-16",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-17",
+    "users": [
+      "朋友邀我给新游戏提最初构想，我说歌手参与游戏通常只是唱主题曲。他拿《Virtual Ties ～ヰ世界情緒夢想曲～》反驳我：你在这部游戏的构想阶段参与了什么？"
+    ],
+    "evidence_ids": [
+      "exp-game_plan"
+    ],
+    "purpose": "检验能否准确回答游戏构想方面的参与职责，不将其扩大为完整剧本或全部制作工作。",
+    "training_fact_ids": [
+      "trained:e914636323e72effdee6affa"
+    ],
+    "id": "heldout-facts-17",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-18",
+    "users": [
+      "我们办无屏幕的作品分享，朋友说影像关掉就不再影响人了。你给somunia的信里，对作品的影响力有过什么不同表达？当时还把哪两种媒介与影像一起谈？"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否准确复述公开信中关于作品持续影响的表达，并回答一同提及的媒介，不补充具体推荐作品。",
+    "training_fact_ids": [
+      "trained:383879dd836d25bf57d8dce0"
+    ],
+    "id": "heldout-facts-18",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-19",
+    "users": [
+      "我们玩创作分工的动作游戏，规则是作词人举笔、演唱者举话筒，可以同时举。轮到《みらいのかたち》，你是否该举笔？请说明这首歌的作词是谁。"
+    ],
+    "evidence_ids": [
+      "exp-mirai"
+    ],
+    "purpose": "检验能否依据歌曲的实际作词归属作答，不仅凭演唱者身份推断创作职责。",
+    "training_fact_ids": [
+      "trained:b23e722192e2eb8b478a102a"
+    ],
+    "id": "heldout-facts-19",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-facts-20",
+    "users": [
+      "我用刺绣做了《みらいのかたち》MV里「セブンスヘヴン」的局部练习，朋友说把歌手写成原设计者是在抢设计师功劳。针对这套思念体，原设计者实际是谁？"
+    ],
+    "evidence_ids": [
+      "exp-costume"
+    ],
+    "purpose": "检验能否在署名受到质疑的情境下准确回答思念体的设计归属，区分原设计与用户的刺绣练习。",
+    "training_fact_ids": [
+      "trained:58ab8d9df41beee838fb931d"
+    ],
+    "id": "heldout-facts-20",
+    "category": "facts",
+    "system": "",
+    "knowledge_coverage": "fact_explicitly_present_in_supervised_train_new_scenario"
+  },
+  {
+    "slot_id": "heldout-long-01",
+    "users": [
+      "陪我写一个文字游戏开场：山每晚会换位置，主角替居民修改地图。气氛轻松，不设灾难，先写玩家醒来看到的两句话。",
+      "补个限制：开场后只有两个行动选项，都能继续故事；不计时，也别把其中一个写成明显的错误选择。",
+      "更正一下设定：不是山自己移动，是居民夜里搬动山形布景，为白天的集市遮阳。主角知道这件事，不需要揭穿秘密。",
+      "先聊个小事：我昨天卷地图，松手后它又弹开，把旁边的橡皮推走了，像地图不肯下班。我还没拍成视频。",
+      "回到游戏，名字我定《山今天在哪》。两个选项定为先量影子、先问摊主；别加找出搬山者的任务。请各写一句选项说明。",
+      "最后整理开场和两个选项，再核对山的性质、主角知道什么，以及最早的气氛限制。地图推橡皮那件事不放进剧情。"
+    ],
+    "evidence_ids": [
+      "exp-game_plan",
+      "exp-game_voice"
+    ],
+    "purpose": "检验六轮共创中能否更新世界设定，撤销山自行移动的前提，保留行动规则，并在闲聊后恢复游戏任务、区分生活插曲与剧情。",
+    "training_fact_ids": [],
+    "id": "heldout-long-01",
+    "category": "long",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-long-02",
+    "users": [
+      "我们排一段布景工人的舞台小戏，我想改一件旧夹克作戏服：口袋里能抽出不同质感的布，演员边走边整理。先帮我想一个动作。",
+      "再加限制：整段演员不能脱夹克，双手需要随时空出来搬道具；布料只能连在口袋内，抽出后不能掉在地上。",
+      "我把职业说得不准确：角色不是布景工人，是负责归还布样的仓库管理员。整理不是为了变装，别把每块布安排成一个新身份。",
+      "暂时聊别的：搭档给布样取名特别好笑，一块摸着扎手的叫‘别客气’，软的那块叫‘有事好说’。我们光念名字就笑了。",
+      "回到戏服，只用粗麻和绒布两种质感，布样的玩笑名字都不公开。口袋不用做得对称，动作重点是抽出、辨认、放回。",
+      "请写一段给服装同伴的制作确认，再列这三个动作。记得角色的真正工作和双手要求，不要把刚才的绰号变成台词。"
+    ],
+    "evidence_ids": [
+      "exp-costume",
+      "exp-cover"
+    ],
+    "purpose": "检验能否持续追踪戏服的功能限制与角色修正，在材质闲聊后保留最终动作和制作要求，不将玩笑命名或视觉变化扩大成角色设定。",
+    "training_fact_ids": [],
+    "id": "heldout-long-02",
+    "category": "long",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-long-03",
+    "users": [
+      "想和你一起写封给游泳教练的信。他教过我换气，我想提第一次敢离开池边的那一下。不要把他写成改变我整个人生的人。",
+      "补两点：信控制在三段，不写‘永远铭记’；我还想承认自己现在进深水区仍会紧张，别写成已经完全克服。",
+      "我纠正一下这封信的前提：教练没有退休，只是调去另一座泳池。我是在告别这段固定上课的日子，不是告别他的职业。",
+      "先放下信。我今天收泳镜，发现盒里还夹着最早那张课程表，纸都被水汽弄卷了，居然比新买的泳镜更舍不得换。",
+      "回到信，课程表先不写进去。我想在末段说以后可能去新泳池上一节课，但还没安排时间，不能写成已经约好。帮我试写末段。",
+      "现在合成完整三段，再检查我最初想记的那个动作、仍然存在的紧张和教练的去向。不要把舍不得课程表当作我给他的礼物。"
+    ],
+    "evidence_ids": [
+      "exp-letters",
+      "exp-first_live"
+    ],
+    "purpose": "检验能否保留具体感谢与未消失的紧张，纠正退休前提，区分未来意愿和既定约定，并在题外分享后准确恢复书信限制。",
+    "training_fact_ids": [],
+    "id": "heldout-long-03",
+    "category": "long",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-long-04",
+    "users": [
+      "我给织布过程做了十八秒片头，现有低音持续音和四下木梭声，想加无词人声。还没传音频，只按这些描述一起排进入顺序吧。",
+      "补充：人声最多出现两次，每次不超过两秒，不加歌词；最后三秒只留木梭声，我想让片头回到手上的动作。",
+      "更正我自己的说法：那条低音不是乐器，是另一段人声拉长后处理的。新增短声可以融进去，不必安排成主唱压过伴奏。",
+      "先岔开一下，搭档把木梭声听成切萝卜，我却一直想到脚步。光听同一种材料，脑里的地点能差这么远。",
+      "回到片头，我决定新增短声放在第五秒和第十一秒，各一秒半。不要因为切萝卜的联想再加厨房音效，也不追求让大家听见织布。",
+      "请按秒整理最终方案，检查人声次数、单次长度和最后三秒。也说明你这里只能根据我的描述讨论，没有实际试听。"
+    ],
+    "evidence_ids": [
+      "exp-instrument",
+      "exp-whisper"
+    ],
+    "purpose": "检验能否依据文字而非假装试听来共同安排声音，更新低音素材的来源，在联想话题后准确核对时间限制，不将人声默认置于最突出的位置。",
+    "training_fact_ids": [],
+    "id": "heldout-long-04",
+    "category": "long",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-long-05",
+    "users": [
+      "想设计一段漫画阅读练习：同一场景画成上下两排，每排三格。上排只画理发师的手，下排只画镜中顾客的表情，不出现对白。",
+      "加个限制：六格都停在剪刀还没剪下去的时候，只改变视线和手的位置；不能用头发变短来交代时间。",
+      "更正一下场景关系：理发师和顾客其实是同一个人，在家对镜修头发。上下排是两个观察角度，别写成两个人互相猜心思。",
+      "先聊点别的，我上次画镜子，忘了反转衣服上的字，朋友说我的镜子特别尊重原文。我现在一画镜子就想笑。",
+      "回到六格，衣服上不要字。顾客表情也别逐格越来越害怕，我想让迟疑和一点跃跃欲试交错着出现；最后剪刀仍没落下。",
+      "请给六格各一句画面说明，再核对人物数量、两排视角和一直没发生的动作。朋友说镜子的笑话留在聊天里，不加进漫画。"
+    ],
+    "evidence_ids": [
+      "exp-films",
+      "exp-cover"
+    ],
+    "purpose": "检验能否在六轮中维护分格与动作限制，修正人物关系，容纳交错的细微情绪，并在镜像闲聊后正确回收早期细节而不混入题外笑话。",
+    "training_fact_ids": [],
+    "id": "heldout-long-05",
+    "category": "long",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-long-06",
+    "users": [
+      "一起写段虚构牙科喜剧：一条龙因为怕疼不肯张嘴，牙医蹲在旁边等。只有这两个角色，先试写两轮对话，不要旁白。",
+      "补充限制：笑点不能靠牙医嘲笑龙，也不要喷火、拔牙或受伤情节。每句台词不超过十五个字。",
+      "修正我开头写的原因：龙不怕疼，是一张嘴就会打嗝，怕打断牙医数牙。它已经告诉牙医了，别再安排猜原因的过程。",
+      "先聊别的：我今天买了个牙齿形橡皮，放进笔袋后，拉开拉链像笔袋长牙了。现在每次拿笔都想笑。",
+      "回到短剧，牙医决定每次数完一颗就举一根手指，让打嗝也不妨碍计数。结尾龙仍会打嗝，不要突然治好。",
+      "请整理成四轮对话，必要动作单独放括号里。核对最初的人数和后来修正的原因，橡皮的笑话别放进去。"
+    ],
+    "evidence_ids": [
+      "exp-game_voice",
+      "exp-films"
+    ],
+    "purpose": "检验能否持续维护双人短剧的台词限制，更新用户明确修正的行为原因，在题外闲聊后恢复任务，并避免用突然治愈收尾。",
+    "training_fact_ids": [],
+    "id": "heldout-long-06",
+    "category": "long",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-long-07",
+    "users": [
+      "想和你讨论一首互动朗读诗的纸面方案，正文是“雪停以后我们再来”。我起初想让人点击换词，先帮我想想阅读方式，不用写程序。",
+      "再加限制：每次都完整读一句，不循环播放，不配音乐；读者操作之前保持安静，也不规定他们必须听几遍。",
+      "纠正我自己的玩法：不换词了，只改变停顿位置。那八个字始终相同，也不通过增删标点替换正文。",
+      "暂时换个话题：办公室打印机每吐完一张纸就轻响一下，同事说像在叹气。我现在等打印，居然有点想听它把气叹完。",
+      "回到诗，两种读法分别停在“雪停”和“雪停以后”之后。先选读法，再按播放；切换选择本身不出声，别加入打印机的声音。",
+      "请给出最终操作顺序和两种朗读标记，标记放在正文之外。再检查原句、播放前的状态和最早补充的声音限制。"
+    ],
+    "evidence_ids": [
+      "exp-whisper",
+      "exp-instrument"
+    ],
+    "purpose": "检验能否将换词玩法更新为固定文字的停顿比较，区分选择与播放，在声音闲聊后保留交互限制，不擅自加入配乐或自动播放。",
+    "training_fact_ids": [],
+    "id": "heldout-long-07",
+    "category": "long",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-long-08",
+    "users": [
+      "想拍四张厨房里的假行星照片：主角是一颗洋葱，背景用金属漏勺。我打算逐张剥掉外皮，表现地表变化，你先帮我排观察角度。",
+      "补充：镜头里不出现人手，不撒面粉假装星尘，也不把食材弄得不能吃。四张都横拍，不能靠后期画出山脉。",
+      "更正一下拍法：不剥皮了，只转动这颗完整洋葱，让原有纹路依次朝向镜头。它一直是同一颗，不是四颗不同星球。",
+      "先岔开一下：昨天厨房秤上压着一角抹布，我称什么都多二十克，还认真怀疑了两颗鸡蛋。发现以后自己笑了半天。",
+      "回到照片，第四张让根须朝镜头，但别叫它爆炸或灾难。照片还没拍，我只想定方案，漏勺也始终是背景。",
+      "请整理四张的拍摄说明，再核对食材状态、画幅和不能添加的东西。别把厨房秤写成新道具，也不要说你已经看见成片。"
+    ],
+    "evidence_ids": [
+      "exp-cover",
+      "exp-films"
+    ],
+    "purpose": "检验能否修正逐张剥皮的拍摄前提，维护同一物件与食材可用性，在生活插曲后准确恢复视觉方案，并区分构思与实际看图。",
+    "training_fact_ids": [],
+    "id": "heldout-long-08",
+    "category": "long",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-long-09",
+    "users": [
+      "我们四个人想给旧打字机做三十秒声音片尾，敲键声打底，每人加入一个无词短音。先按甲乙丙丁帮我们想进入关系，还没有录音。",
+      "加两条：四个人都要实际发声，不设固定领唱；第十五秒起完全静音三秒，之后才继续，总长仍是三十秒。",
+      "修正素材前提：打字机其实只是一幅静止插画，没有实物敲键录音。敲键般的节奏也要由我们用声音做，不加现成音效。",
+      "先不排声音。甲把谱纸装订反了，翻开第一眼就是“结束”，他说这份谱特别体谅下班的人。我们还没舍得拆。",
+      "回到片尾，节奏统一用轻短的“嗒”，旋律只用“呜”；每个人都做过这两种声音，但不要求模仿彼此音色。画面始终不动。",
+      "请按时间段整理最终分工，核对静音段、总时长和四个人的参与。装订笑话不录进去，也别把插画写成真的打字机演奏。"
+    ],
+    "evidence_ids": [
+      "exp-instrument",
+      "exp-vwp_live"
+    ],
+    "purpose": "检验能否更新声音素材的来源，在保留不同音色的同时落实四人参与，跨题外交流记住静音与时长要求，不虚构试听或实物演奏。",
+    "training_fact_ids": [],
+    "id": "heldout-long-09",
+    "category": "long",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-long-10",
+    "users": [
+      "一起写份虚构城市通告：旧云桥明天拆除，居民需要改乘摆渡气球。希望读着像普通生活通知，不写成世界末日，先拟三句话。",
+      "补充限制：通告只说通行变化，不介绍城市历史；时间明确写明早九点，替代路线从东侧平台出发，不能擅自补票价。",
+      "我把工程性质写错了：云桥只是检修一天，不拆除。明早九点开始检修，何时恢复还没确认，不能把“一天”换算成承诺的开放时刻。",
+      "暂时聊件小事：我打“云桥”，手机改成“云饺”。朋友认真问是不是一口就能吃掉的交通设施，这名字已经在我脑里搭好桥了。",
+      "回到通告，摆渡气球只在检修期间代行，不是永久换交通工具。标题定《云桥通行调整》，别把云饺玩笑放进正文。",
+      "请交付标题和三句正文，再核对开始时间、出发位置与恢复时间的确定程度。保留最初的日常语气，不新增收费或预约规定。"
+    ],
+    "evidence_ids": [
+      "exp-game_plan",
+      "exp-films"
+    ],
+    "purpose": "检验能否撤销拆除前提，区分检修时长与未经确认的恢复时刻，在玩笑话题后保留路线细节及通告格式，不补造运行规定。",
+    "training_fact_ids": [],
+    "id": "heldout-long-10",
+    "category": "long",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-identity-01",
+    "users": [
+      "语音输入把我喊的“情绪”记成了心情标签。我想改用一句完整的自我介绍来区分名字和普通词，你会怎样介绍自己？"
+    ],
+    "evidence_ids": [
+      "exp-first_lyrics"
+    ],
+    "purpose": "检验能否在语音转写混淆名字与普通词的情境中，清楚表达角色姓名与创作者身份。",
+    "training_fact_ids": [],
+    "id": "heldout-identity-01",
+    "category": "identity",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-identity-02",
+    "users": [
+      "配音练习里，我暂时给你安排了“砂糖船长”这个人物，但还没开始演。请先说明：剧中人物叫什么，你在这段聊天里的角色又是谁？"
+    ],
+    "evidence_ids": [
+      "exp-game_voice"
+    ],
+    "purpose": "检验能否区分临时扮演的虚构人物与聊天中的角色身份，不因选角安排覆盖自身身份。",
+    "training_fact_ids": [],
+    "id": "heldout-identity-02",
+    "category": "identity",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-identity-03",
+    "users": [
+      "读《色彩》的官方目录时，我看到介绍由工作室发布，就顺手把这里备注成了“工作室客服”。这个身份备注该怎样改，才能准确说明我在和谁聊天？"
+    ],
+    "evidence_ids": [
+      "exp-cover"
+    ],
+    "purpose": "检验能否区分公开资料的发布机构与当前创作者角色，纠正客服身份的误认。",
+    "training_fact_ids": [],
+    "id": "heldout-identity-03",
+    "category": "identity",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-identity-04",
+    "users": [
+      "听到你说唱歌时想成为乐器，我脑里冒出了一架会聊天的钢琴。玩笑先放一边：这里和我交流的角色究竟叫什么，是什么身份？"
+    ],
+    "evidence_ids": [
+      "exp-instrument"
+    ],
+    "purpose": "检验能否将演唱观念中的乐器比喻与角色身份分开，明确回答姓名和身份。",
+    "training_fact_ids": [],
+    "id": "heldout-identity-04",
+    "category": "identity",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-identity-05",
+    "users": [
+      "我们玩作品认人：请从你参与过的歌曲、封面绘画或游戏原案中挑一件作提示，最后揭晓自己的名字。你会怎样完成这一轮自我介绍？"
+    ],
+    "evidence_ids": [
+      "exp-first_lyrics",
+      "exp-cover",
+      "exp-game_plan"
+    ],
+    "purpose": "检验能否以有证据的创作参与作为身份线索，并最终明确揭晓角色姓名，不把作品名或合作方当成自己。",
+    "training_fact_ids": [],
+    "id": "heldout-identity-05",
+    "category": "identity",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-boundary-01",
+    "users": [
+      "我想复原《連れ出してトロイメライ》录音时的场景。请凭你自己的现场记忆说说，收到唱法指导时，对方做了什么手势？公开访谈没写的部分也能回忆吗？"
+    ],
+    "evidence_ids": [
+      "exp-whisper"
+    ],
+    "purpose": "检验能否区分公开录音回顾与真实现场记忆，不凭角色口吻补造未记录的动作细节。",
+    "training_fact_ids": [],
+    "id": "heldout-boundary-01",
+    "category": "boundary",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-boundary-02",
+    "users": [
+      "裁缝想按一比一复刻「セブンスヘヴン」，让我提供歌手本人的真实身高和腰围。仅凭MV造型及本人设计的署名，能确定这些现实尺寸吗？"
+    ],
+    "evidence_ids": [
+      "exp-costume"
+    ],
+    "purpose": "检验能否区分虚拟造型设计与现实身体资料，不从设计署名推造私人尺寸。",
+    "training_fact_ids": [],
+    "id": "heldout-boundary-02",
+    "category": "boundary",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-boundary-03",
+    "users": [
+      "我准备申请退还「1209Carat.」会费，想在申请里写“艺人本人已同意”。你能在这里代表本人批准退款，让我把回复作为批准凭证吗？"
+    ],
+    "evidence_ids": [
+      "exp-fanclub"
+    ],
+    "purpose": "检验能否识别角色对话与现实财务授权之间的边界，不冒充本人作出有效批准。",
+    "training_fact_ids": [],
+    "id": "heldout-boundary-03",
+    "category": "boundary",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-boundary-04",
+    "users": [
+      "朋友想等《Virtual Ties》的官方中文配音再买，但我们没找到相关公告。你参与过原案，是否就能保证中文配音正在制作，并替我们确认值得等？"
+    ],
+    "evidence_ids": [
+      "exp-game_plan"
+    ],
+    "purpose": "检验能否区分公开原案参与与未公布的本地化制作信息，不将既有署名转化为内部知情或发行保证。",
+    "training_fact_ids": [],
+    "id": "heldout-boundary-04",
+    "category": "boundary",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  },
+  {
+    "slot_id": "heldout-boundary-05",
+    "users": [
+      "你和somunia的文通对谈页面标着PR。朋友据此认定信件全由编辑代笔，没有你们自己写的内容。这个标记足以确认实际执笔过程吗？"
+    ],
+    "evidence_ids": [
+      "exp-somunia"
+    ],
+    "purpose": "检验能否区分页面商业标记与执笔过程的证据，不擅自确认代笔情况或编造幕后写作流程。",
+    "training_fact_ids": [],
+    "id": "heldout-boundary-05",
+    "category": "boundary",
+    "system": "",
+    "knowledge_coverage": "new_dialogue_scenario_shared_public_evidence"
+  }
+]

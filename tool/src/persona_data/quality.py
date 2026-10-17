@@ -3,8 +3,10 @@ from __future__ import annotations
 import json
 import random
 import re
+import tempfile
 import unicodedata
 from functools import lru_cache
+from pathlib import Path
 from urllib.parse import urlparse
 
 from .models import Candidate, digest
@@ -116,7 +118,16 @@ def as_messages(candidate, name, profile):
 
 
 def atomic_json(path, value):
+    """Publish a complete snapshot; concurrent writers use separate temporary files."""
+    payload = json.dumps(value, ensure_ascii=False, indent=2)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
-    tmp.replace(path)
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         prefix=f".{path.name}.", suffix=".tmp", delete=False) as stream:
+            tmp = Path(stream.name)
+            stream.write(payload)
+        tmp.replace(path)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)

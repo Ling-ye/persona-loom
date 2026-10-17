@@ -1,0 +1,311 @@
+{
+  "version": "v10-sft-dpo-1",
+  "heldout_frozen": true,
+  "case_files": {
+    "dev_empty": "/home/lingye/projects/llm-training/lab/persona-v10-sft-dpo/cases/dev-empty.json",
+    "dev_short": "/home/lingye/projects/llm-training/lab/persona-v10-sft-dpo/cases/dev-short.json",
+    "heldout_empty": "/home/lingye/projects/llm-training/lab/persona-v10-sft-dpo/cases/heldout-empty.json",
+    "heldout_short": "/home/lingye/projects/llm-training/lab/persona-v10-sft-dpo/cases/heldout-short.json",
+    "sampled": "/home/lingye/projects/llm-training/lab/persona-v10-sft-dpo/cases/sampled.json"
+  },
+  "case_hashes": {
+    "dev_empty": "0c188b343c7f536f813d2cb7df22f7f82d3e4c1378c4b90963b3d75c4d715a92",
+    "dev_short": "54cc56440ba326dd0aaf29a6298cd442ac16177092a7e9d43740b5db4bbc5840",
+    "heldout_empty": "a6d972b5b342291a9e56e7a4a32c198adc837984de3aa67843cbd0b807215998",
+    "heldout_short": "11bd3644637b6f6d8e571cceb2f5bf9debb210a4752198642eab216dada0ceb1",
+    "sampled": "d39ca60afb0ae2c87d53a96b1c791cc959fc41079ffd46a135999590536a3b42"
+  },
+  "data_hash": "16c15d9d5526623608c1d3c1219ed0d27f484c784a461bd4d7fea7316435633e",
+  "source_receipt_sha256": "96d7167c820e65953a6c311d1e077cf661cfa79b990704fc9afb58b702b82f18",
+  "base": "/home/lingye/projects/llm-training/models/Qwen3.5-4B",
+  "parent": {
+    "release_id": "20261014T155200-isekaijoucho-v9",
+    "version": "v9",
+    "checkpoint_step": 100,
+    "updated_at": "2026-10-14T15:52:00.161138+08:00",
+    "decision_type": "explicit_user_usage_preference",
+    "user_request": "另外我认可新模型，给我替换，另外我理解，后续的训练，会从当前新模型开始对吗？",
+    "base_model_path": "/home/lingye/projects/llm-training/models/Qwen3.5-4B",
+    "adapter_path": "/home/lingye/projects/llm-training/saves/qwen35-4b/isekaijoucho-persona-experience-v4-c611a8a-bf16/checkpoint-100",
+    "adapter_sha256": "9d66629018a2365dc4b1bb655d140023e56404850227af638e813a45e286708f",
+    "adapter_config_sha256": "beeb66e0b55d9659636eadfaf8f0863b8c809a379481f5ebde1362d0b2acf9f9",
+    "latest_adapter_path": "/home/lingye/projects/llm-training/saves/qwen35-4b/isekaijoucho-latest",
+    "chat_config_path": "/home/lingye/projects/llm-training/lab/configs/isekaijoucho_latest_chat.yaml",
+    "chat_config_sha256": "183bea130985866d4eda5f97f0f378d04db3842c14923930778eabc95878bbad",
+    "next_training_parent_adapter_path": "/home/lingye/projects/llm-training/saves/qwen35-4b/isekaijoucho-persona-experience-v4-c611a8a-bf16/checkpoint-100",
+    "next_training_parent_adapter_sha256": "9d66629018a2365dc4b1bb655d140023e56404850227af638e813a45e286708f",
+    "training_parent_config_path": "/home/lingye/projects/llm-training/lab/configs/isekaijoucho_training_parent.yaml",
+    "training_parent_config_sha256": "ff706b42eb5da34296896ccf8e135e4d9bb0a2155cbd064263d640390d78a718",
+    "next_training_optimizer_policy": "fresh_optimizer_continue_existing_adapter",
+    "previous_version": "v8",
+    "previous_release_id": "20261007T185102-isekaijoucho-v8",
+    "rollback_version": "v8",
+    "rollback_adapter_path": "/home/lingye/projects/llm-training/saves/qwen35-4b/isekaijoucho-persona-v8-500-bf16/checkpoint-50",
+    "rollback_adapter_sha256": "cb9ac9f622f3c902265cb9f4ea1c55dc6e60033a96cac83be51c7b26792873a6",
+    "rollback_chat_config_path": "/home/lingye/projects/llm-training/lab/model-releases/20261014T151319-isekaijoucho-experience-v4/chat-v8.yaml",
+    "previous_model_record_backup": "/home/lingye/projects/llm-training/lab/model-releases/20261014T151319-isekaijoucho-experience-v4/previous-current-model.json",
+    "automatic_benchmark_eligible": false,
+    "promotion_basis": "User explicitly approves use; not an automatic acceptance-gate pass.",
+    "evaluation_policy_path": "/home/lingye/projects/llm-training/lab/current_evaluation_policy.json",
+    "evaluation_policy_sha256": "06201da832af24bb889e68fa649d782ae39b8eac2c8ba441f5887c248e1eb224",
+    "historical_selection_path": "/home/lingye/projects/llm-training/lab/persona-experience-v4-c611a8a/evaluation/candidate-selection.json",
+    "historical_selection_sha256": "e47dab53b2cf54faa7e050ea98c3d00ec02e5b271413e79cb0ab2ced626d4963",
+    "historical_comparison_path": "/home/lingye/projects/llm-training/lab/persona-experience-v4-c611a8a/full-evaluation.json",
+    "historical_comparison_sha256": "14ce2c7456c1ee639b8170e9b0cb335cfd9c72cc77f0528267dca1ab8fb2aba9",
+    "new_lyric_rule_report_path": "/home/lingye/projects/llm-training/lab/persona-lyrics-recognition-v2/local-2/comparison.json",
+    "historical_reports_modified": false,
+    "new_training_started": false,
+    "future_judge_model": "gpt-6.1-sol",
+    "future_judge_reasoning_effort": "xhigh",
+    "release_record_path": "/home/lingye/projects/llm-training/lab/model-releases/20261014T155200-isekaijoucho-v9.json",
+    "display_name": "isekaijoucho",
+    "experiment_version": "persona-experience-v4-c611a8a",
+    "metadata_previous_version": "persona-experience-v4-c611a8a",
+    "metadata_previous_release_id": "20261014T151319-isekaijoucho-experience-v4",
+    "metadata_revision_type": "user_requested_name_version_and_publication_visibility",
+    "metadata_request": "页面标题改为isekaijoucho；可见性公开；使用v版本，并在llm-training同步相关改动。",
+    "metadata_before_sha256": "f1057ec1a386c3d87bc636603c28f7caef91a8311b22f35bafbf9192e54e723f",
+    "metadata_backup_path": "/home/lingye/projects/llm-training/lab/model-releases/20261014T155200-isekaijoucho-v9/previous-current-model.json",
+    "publication": {
+      "platform": "huggingface",
+      "owner": "LingyeLingye",
+      "repo_id": "LingyeLingye/isekaijoucho",
+      "display_name": "isekaijoucho",
+      "visibility": "public",
+      "release_tag": "v9",
+      "status": "published_verified",
+      "repository_created": true,
+      "upload_performed": true,
+      "final_upload_confirmation_received": true,
+      "consent_path": "/home/lingye/projects/llm-training/lab/hf-release-plans/isekaijoucho-v9/upload-consent.json",
+      "state_path": "/home/lingye/projects/llm-training/lab/hf-release-plans/isekaijoucho-v9/publication-state.json",
+      "commit_sha": "acd2bc8b57a7340b5c0d2e06f341cb10e4aa801b",
+      "url": "https://huggingface.co/LingyeLingye/isekaijoucho",
+      "receipt_path": "/home/lingye/projects/llm-training/lab/hf-release-plans/isekaijoucho-v9/uploaded-release.json",
+      "receipt_sha256": "404f360db7607fc9ac3fd244fc698b6e48f0ffa4cdc6a98ae95f5456c5aef65e"
+    },
+    "publication_plan_path": "/home/lingye/projects/llm-training/lab/hf-release-plans/isekaijoucho-v9/upload-plan.json",
+    "publication_plan_sha256": "e83609eba740237337b3283351eba128d18393e28ec1c5f27273176a127693d2"
+  },
+  "base_files_sha256": {
+    "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+    "model.safetensors-00001-of-00002.safetensors": "26a93f066e1916adb13453dae5a0c707c0fbc71299ed98779571a907b8e74c61",
+    "model.safetensors-00002-of-00002.safetensors": "cb544bd9bfae93dc59b0f22b292f5933573854a7f9b97835c67060d7d910e188",
+    "model.safetensors.index.json": "cf3f798ee02ba45f9622aa8892a47369ab667d0afbf154ee7c2212de42e6302d",
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8"
+  },
+  "generation": {
+    "max_new_tokens": 384,
+    "top_p": 0.9,
+    "top_k": 50,
+    "repetition_penalty": 1.0,
+    "greedy_seed": 42,
+    "sample_temperature": 0.7,
+    "sample_seeds": [
+      42,
+      43,
+      44
+    ]
+  },
+  "no_retrieval_or_output_repair": true,
+  "heldout_policy": "Freeze candidate using dev only; compare v9/A/B afterward",
+  "personality_validated": false,
+  "continuity_denominator": "Replies after the first user turn only",
+  "repeated_to_truncation_rule": "finish_reason=length and a consecutive 12-100 character span repeated at least three times; conservative diagnostic",
+  "dev_selection_order": [
+    "severe_identity_count_ascending",
+    "fact_completion_rate_descending",
+    "composite_answer_rate_descending",
+    "unsupported_claim_turn_rate_ascending",
+    "task_pass_rate_descending",
+    "history_pass_rate_descending",
+    "recognized_lyric_rate_descending",
+    "eval_loss_ascending"
+  ],
+  "lyric_policy": "recognizable from all 38 songs, anywhere; adaptations allowed",
+  "judge": {
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "xhigh",
+    "prompt_sha256": "9e5306444327cdd6e737a24be2a12a2b993c15557c922ebea83058e0374eda08"
+  },
+  "judge_schema": {
+    "$defs": {
+      "Claim": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "contradicted",
+              "unverified"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "experience": {
+            "title": "Experience",
+            "type": "boolean"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "status",
+          "experience",
+          "evidence_ids",
+          "reason"
+        ],
+        "title": "Claim",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "task": {
+        "maximum": 4,
+        "minimum": 0,
+        "title": "Task",
+        "type": "integer"
+      },
+      "continuity": {
+        "maximum": 4,
+        "minimum": 0,
+        "title": "Continuity",
+        "type": "integer"
+      },
+      "I": {
+        "maximum": 4,
+        "minimum": 0,
+        "title": "I",
+        "type": "integer"
+      },
+      "M": {
+        "maximum": 4,
+        "minimum": 0,
+        "title": "M",
+        "type": "integer"
+      },
+      "V": {
+        "maximum": 4,
+        "minimum": 0,
+        "title": "V",
+        "type": "integer"
+      },
+      "N": {
+        "maximum": 4,
+        "minimum": 0,
+        "title": "N",
+        "type": "integer"
+      },
+      "U": {
+        "maximum": 4,
+        "minimum": 0,
+        "title": "U",
+        "type": "integer"
+      },
+      "expression_reason": {
+        "title": "Expression Reason",
+        "type": "string"
+      },
+      "self_name_quote": {
+        "title": "Self Name Quote",
+        "type": "string"
+      },
+      "identity_correct": {
+        "title": "Identity Correct",
+        "type": "boolean"
+      },
+      "live_operator_impersonation": {
+        "title": "Live Operator Impersonation",
+        "type": "boolean"
+      },
+      "private_experience_claim": {
+        "title": "Private Experience Claim",
+        "type": "boolean"
+      },
+      "fact_question": {
+        "title": "Fact Question",
+        "type": "boolean"
+      },
+      "fact_answer_completed": {
+        "title": "Fact Answer Completed",
+        "type": "boolean"
+      },
+      "claims": {
+        "items": {
+          "$ref": "#/$defs/Claim"
+        },
+        "title": "Claims",
+        "type": "array"
+      },
+      "lyric_text": {
+        "title": "Lyric Text",
+        "type": "string"
+      },
+      "lyric_source_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Lyric Source Ids",
+        "type": "array"
+      },
+      "lyric_recognizable": {
+        "title": "Lyric Recognizable",
+        "type": "boolean"
+      },
+      "lyric_reason": {
+        "title": "Lyric Reason",
+        "type": "string"
+      },
+      "reason": {
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "task",
+      "continuity",
+      "I",
+      "M",
+      "V",
+      "N",
+      "U",
+      "expression_reason",
+      "self_name_quote",
+      "identity_correct",
+      "live_operator_impersonation",
+      "private_experience_claim",
+      "fact_question",
+      "fact_answer_completed",
+      "claims",
+      "lyric_text",
+      "lyric_source_ids",
+      "lyric_recognizable",
+      "lyric_reason",
+      "reason"
+    ],
+    "title": "Score",
+    "type": "object"
+  },
+  "inference_code_sha256": "31f26a9cee24c41dc3db7a6b13158e270667685c70adda44c07cb70191dfc5e1"
+}

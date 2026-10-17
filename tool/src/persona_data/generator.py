@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -98,12 +99,28 @@ class CodexCLI:
                 + ("Use only web search to discover source URLs. " if search else
                    "Use only the supplied evidence. No search and no external tools. ")
             )
-            try:
-                result = subprocess.run(command, input=instruction + "\n\n" + prompt,
-                                        encoding="utf-8", errors="replace", capture_output=True,
-                                        timeout=self.config.timeout_seconds)
-            except subprocess.TimeoutExpired as exc:
-                raise AdapterError("teacher_timeout", "Codex generation timed out; completed calls are cached", True) from exc
+            for retry in range(self.config.capacity_retries + 1):
+                try:
+                    result = subprocess.run(command, input=instruction + "\n\n" + prompt,
+                                            encoding="utf-8", errors="replace", capture_output=True,
+                                            timeout=self.config.timeout_seconds)
+                except subprocess.TimeoutExpired as exc:
+                    raise AdapterError("teacher_timeout", "Codex generation timed out; completed calls are cached", True) from exc
+                capacity = 'selected model is at capacity' in (result.stderr + '\n' + result.stdout).lower()
+                if not result.returncode or not capacity or retry == self.config.capacity_retries:
+                    break
+                # A transport failure is not a semantic rejection. Retry exactly
+                # this prompt/model/effort, without fallback or schema relaxation.
+                if output.exists():
+                    output.unlink()
+                delay = min(30, self.config.capacity_retry_delay_seconds * (retry + 1))
+                event = {'event':'teacher_capacity_retry','request':request_hash,
+                    'model':self.config.model,'effort':self.config.reasoning_effort,
+                    'retry':retry+1,'delay_seconds':delay,'at':now()}
+                print(json.dumps(event),flush=True)
+                with (self.workspace/'teacher_retries.jsonl').open('a',encoding='utf-8') as log:
+                    log.write(json.dumps(event)+'\n')
+                time.sleep(delay)
             usage = []
             for line in result.stdout.splitlines():
                 try:

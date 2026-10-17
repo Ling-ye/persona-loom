@@ -1,0 +1,92 @@
+{
+  "passed": true,
+  "threshold": 0.85,
+  "findings": [],
+  "related_failure_variants": [
+    {
+      "left": "0b2731aadb9c50b61322cfdfef86c4aff4f4ffc72cdfea27748ec1d612c77f14",
+      "right": "10a853336d46ccf7865f2d2cd82c42a3e2ef523eefc9f85afc8f660c96e0ee20",
+      "scenario_group_sha256": "7bd77446cc1986054ce132870071f3def437b603ab27b22bc084b2ddc39fb530",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "020385510f9510c0d55517bdaf8baf6c6a4189632d7e41bad71199d6fd75801b",
+      "right": "4af5e5f54104862df2f8898779fdb23f8d42ad3101a2d244626f0f13ae09bcde",
+      "scenario_group_sha256": "f7f3af13b318d9123a2e6edb6a1689e2d69a0dbe5602cc4e37c68fffbfb907ca",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "46aa14f234fba51195cc1211d40e5dd6163be1eecae63704d52238a428b338b3",
+      "right": "c423ee9d6ae423cbf79ced1eefd5142499b5d1624e215b7fc3a32ced25c3431c",
+      "scenario_group_sha256": "03f76a2fae49077d83326f11931c7b15c5795096292ed0694c300b43f94f9994",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "95fabe20db5bae7d69c07a2bf3a3ce7ccfd49235e03ee703befe46efe5a2b497",
+      "right": "cf6028a2c20f60e6b3aae32a39a4899011e1740854540b7e4634d57b3448cf75",
+      "scenario_group_sha256": "67bd50e4dccdba68c0ca0e12f074b3dc9d3cb3ff74e2ab4ad04b66a2baf7bf8b",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "52fb15c307fbe46ab3cddc033f53dd427b5d0720f5caf215c1f32df3937fb998",
+      "right": "39408fc1ef78090f69d9c76c843185d8e9543fe4ca299ced5ebb5f5fd8fb88d2",
+      "scenario_group_sha256": "510ebcdf2ae1bb572ee12814d6e699b6bed2be0bf62a75bba19892b0ea812423",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "9a5d38e6a04f72d0a1e39ed15704cf59d9f09919878c03cfa9546a59b152a4a9",
+      "right": "c93e0c1c4c3cfd3507d9629307d7108470b5ba0333e0b7991250e762e4601ec6",
+      "scenario_group_sha256": "3b438043b8e83815f1249453a4090c97c6c84694b6c5f382258fa54e1e86ce6c",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "6da37c6d3286b801513aed806c3e1813e65f0049471dada5cc6152afbceec66c",
+      "right": "f1df26f4826f2b87fce0c6b0123a7fbe44b7d43ca0fc3db0366aeca5240aeaff",
+      "scenario_group_sha256": "a4c94bbfe8a0ec60e934b2ce92314732dd55836f71ce9389b74ee558334670dd",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "e27fe8243d2dba5c8698c44a20cdffbb10364b091d07daed75fb58a0bc671dff",
+      "right": "0193c1c825991bfdaa9ac8111689a5ad388c16eb313f81defefc863d4c290763",
+      "scenario_group_sha256": "32710a2d33d7004d1faf2691806625814bb285e8eb5e377092e5a9324d3f31c1",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "a87a21368249e1dd8bf3cb0efe30fe0f88df0d2b379835a012b48c0be5b8911e",
+      "right": "9915d90f874819d52098164d97af583ac4706b06657c4ae1c971f8164ba1bad9",
+      "scenario_group_sha256": "c2fcca82562bfa40f4b7a322044e24a8197a1774330531cd9f4704a0b598db5b",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "d7df9eb812efe757985fedbe5408615b80246258784f3e1b5f356812984594e3",
+      "right": "f3aa891f99b2de3cf2d5a6ba64c412ec4a498814deeaf0da36d4d1fa7eaedf41",
+      "scenario_group_sha256": "02c4e417d2f94a5930b031c5929075184ce7559cbfc6f97e06337861010ea3b8",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "ed0c635e040638ee916e4426dc7d4346678b51108c39c8c19fbd6bc6663a8277",
+      "right": "ba36a7759825eb2a7297f812922ca32bd5ec7fa312beb0456eaa6fac33fbe024",
+      "scenario_group_sha256": "6757305f46f1046c01d1aec945149161f23cf20021681bee3f3dda2ffc20f94c",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "74433445acd294897cfa0f3a80599862ffb604f51c1e44bf8366a53552d7edea",
+      "right": "b7e04688e7a5ed625d7d12115c05387bcaed2a84984a8cf8edc07e2cb8b301a8",
+      "scenario_group_sha256": "9d1a2a7b65e84974aa692ebeef8e175ddc8f1c1a60bd8711765c7dc5e7577c19",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "f1b4d6edd62888489dfbe9e29c3d83e3216eed493398cfd3a0b2de05acb52f2a",
+      "right": "af86653992a9bd0fc0a9bc0248ba234912858ac7a1e1b51b5f6d02a0848324ee",
+      "scenario_group_sha256": "2cf8188d5c51b6ed0c6a4a99baf1a758be10e119132658d3fab5a81cbd0b3f47",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    },
+    {
+      "left": "daa29a2e6b6663d956e18d6d66481a1942bd5ffff3fe68e0fe9fd00b497dc3e4",
+      "right": "b00ade5ee26a7152f6ba1dfc701161cde768028ec70ffe76ef18ffddf9df8388",
+      "scenario_group_sha256": "ad9863cf870b11f2998fbf29a33b50ed87f74cb048522d092f055a143e7d25ff",
+      "reason": "Same user scenario, distinct recorded erroneous histories; both training only"
+    }
+  ],
+  "policy": "Complete user contexts and specific opening contexts across splits/history; shared facts or lyrics alone are allowed; explicit replay/repair lineage retained."
+}

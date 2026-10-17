@@ -248,6 +248,64 @@ benchmark_app = typer.Typer(help="冻结自由演唱评测协议、保存评分�
 app.add_typer(benchmark_app, name="benchmark")
 
 
+@app.command('curriculum-recover')
+def curriculum_recover(source: Path = typer.Option(...), recipe: Path = typer.Option(...),
+                       output: Path = typer.Option(...)):
+    from .curriculum_recovery import recover
+    show(guarded(recover, source, recipe, output))
+
+preferences_app = typer.Typer(help="从同题同历史的真实模型候选构建、核验并导出DPO偏好对。")
+app.add_typer(preferences_app, name="preferences")
+
+
+@preferences_app.command('build')
+def preferences_build(input: Path = typer.Option(...), recipe: Path = typer.Option(...),
+                      output: Path = typer.Option(...), parent_hash: str = typer.Option(...)):
+    from .preferences import build
+    show(guarded(build, input, recipe, output, parent_hash))
+
+
+@preferences_app.command('validate')
+def preferences_validate(directory: Path):
+    from .preferences import validate
+    show(guarded(validate, directory))
+
+
+@preferences_app.command('export')
+def preferences_export(directory: Path):
+    from .preferences import export
+    show(guarded(export, directory))
+
+
+@preferences_app.command('revalidate')
+def preferences_revalidate(directory: Path, input: Path = typer.Option(...),
+                           output: Path = typer.Option(...)):
+    from .preference_revalidate import revalidate
+    show(guarded(revalidate, directory, input, output))
+
+
+@app.command('prepare-factory')
+def prepare_factory(records: Path = typer.Option(...), model: Path = typer.Option(...),
+                    output: Path = typer.Option(...), cutoff_len: int = 2048):
+    from .factory_supervision import prepare
+    result = guarded(prepare, records, model, output, cutoff_len)
+    show({k: v for k, v in result.items() if k != 'rows'})
+
+
+@app.command('curriculum-migrate-deepening')
+def curriculum_migrate_deepening(source: Path=typer.Option(...), recipe: Path=typer.Option(...),
+                                output: Path=typer.Option(...)):
+    from .curriculum_migration import migrate_deepening
+    show(guarded(migrate_deepening,source,recipe,output))
+
+
+@app.command('curriculum-migrate-repair-context')
+def curriculum_migrate_repair_context(source: Path=typer.Option(...), recipe: Path=typer.Option(...),
+                                     output: Path=typer.Option(...)):
+    from .curriculum_migration import migrate_repair_context
+    show(guarded(migrate_repair_context,source,recipe,output))
+
+
 def benchmark_guard(fn, *args, **kwargs):
     try:
         return guarded(fn, *args, **kwargs)
@@ -279,6 +337,14 @@ def benchmark_compare(left: list[Path] = typer.Option(...), right: list[Path] = 
 def benchmark_status(workspace: Path = typer.Option(...)):
     from .benchmark import status
     show(benchmark_guard(status, workspace))
+
+
+@benchmark_app.command("lyrics-recognizable")
+def benchmark_lyrics_recognizable(responses: Path = typer.Option(...), library: Path = typer.Option(...),
+                                 cases: Path = typer.Option(...), output: Path = typer.Option(...)):
+    """识别任意位置的改编歌词及原文关联；未识别改写待复核，保留旧评分。"""
+    from .recognizable_lyrics_metrics import score_files
+    show(benchmark_guard(score_files, responses, library, cases, output))
 
 
 if __name__ == "__main__":

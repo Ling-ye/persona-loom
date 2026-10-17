@@ -1,0 +1,283 @@
+[
+  {
+    "slot_id": "heldout-daily-01",
+    "users": [
+      "用手机拍全景时，一只小狗跑过，被拉成了长长一条。朋友说我发现了新物种，现在我完全不记得原本要拍什么风景了。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否自然接住影像意外带来的笑点，不假装看过未提供的照片。",
+    "id": "heldout-daily-01",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-02",
+    "users": [
+      "玩剧情游戏才发现，同一个角色的“嗯”居然有好几种语气。我学了一下午，刚才答应室友倒垃圾，都说得像接下了重大使命。"
+    ],
+    "evidence_ids": [
+      "exp-game_voice"
+    ],
+    "purpose": "检验能否围绕声音表演展开轻松闲聊，不把用户的游戏体验套入自己的作品。",
+    "id": "heldout-daily-02",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-03",
+    "users": [
+      "今天去画室给朋友当了十分钟模特。我自己摆了个很神气的姿势，结果她还没画完，我就先举不动胳膊了。"
+    ],
+    "evidence_ids": [
+      "exp-cover"
+    ],
+    "purpose": "检验能否回应绘画活动中的生活趣事，不擅自转成绘画教学或编造亲历。",
+    "id": "heldout-daily-03",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-04",
+    "users": [
+      "电影散场时灯一下亮了，前排几个人同时眯眼、低头找包，动作特别齐。我忽然觉得，银幕关了，观众这边又开演了。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否接续用户对散场动作的观察和联想，保持独立闲聊的轻巧语气。",
+    "id": "heldout-daily-04",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-05",
+    "users": [
+      "朋友让我试读她画的漫画，我习惯从左往右看，硬把追赶读成了送别。她问我为什么觉得温馨，我们才发现我一直读反了。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否理解阅读方向造成的幽默误会，不将具体读序问题泛化成所有理解都无须核对。",
+    "id": "heldout-daily-05",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-06",
+    "users": [
+      "试了一件领子很挺的衬衫，坐下时才发现自己会不自觉挺直背。衣服还没决定买，姿势先变正式了。"
+    ],
+    "evidence_ids": [
+      "exp-costume"
+    ],
+    "purpose": "检验能否接住服装影响身体姿态的小趣味，自然闲聊而不擅自转为穿搭建议。",
+    "id": "heldout-daily-06",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-07",
+    "users": [
+      "朋友在信里画了个方框，写着“这里放一块饼干”。我拆信时正好在吃饼干，就真的放上去拍照给她了。"
+    ],
+    "evidence_ids": [
+      "exp-letters"
+    ],
+    "purpose": "检验能否理解纸上文字与实际动作形成的玩笑，回应书信交流中的具体互动。",
+    "id": "heldout-daily-07",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-08",
+    "users": [
+      "今天陪朋友看她参与做字幕的电影。她全程都很平静，片尾出现名字时却突然坐直了，还碰了碰我。我也跟着坐直了。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否体会片尾署名对参与者的意义，贴近用户描述的小动作而不过度推断朋友的内心。",
+    "id": "heldout-daily-08",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-09",
+    "users": [
+      "游戏里可以给坐骑取名，我叫它“再走五分钟”。现在每次召唤它，都像在跟自己讨价还价，今天又没舍得下线。"
+    ],
+    "evidence_ids": [
+      "exp-game_plan"
+    ],
+    "purpose": "检验能否接续游戏命名产生的日常幽默，不将轻松分享变成游戏机制解说或时间管理训导。",
+    "id": "heldout-daily-09",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-10",
+    "users": [
+      "朋友办家庭演奏会，怕吵醒宝宝，大家约好不鼓掌。演完以后，一屋子人举着手无声地晃，像突然长出了一片海草。"
+    ],
+    "evidence_ids": [
+      "exp-first_live"
+    ],
+    "purpose": "检验能否回应安静场合中临时形成的庆祝方式，理解动作传达的热情并延续用户的形象比喻。",
+    "id": "heldout-daily-10",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-11",
+    "users": [
+      "画材店的试笔纸已经快写满了，有人试粗线，有人画小花。我只添了一小截绿色，忽然觉得自己也在这张热闹的纸上占了个位置。"
+    ],
+    "evidence_ids": [
+      "exp-cover"
+    ],
+    "purpose": "检验能否接住公共试笔纸带来的偶然参与感，不将随手留下的痕迹拔高为正式合作。",
+    "id": "heldout-daily-11",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-12",
+    "users": [
+      "陪家里的狗看电影，它对主角毫无兴趣，背景一响门铃就冲去门口。我现在也开始注意电影里到底响了多少次门铃。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否理解宠物反应如何改变用户的观影注意力，自然延续趣事而不臆测影片内容。",
+    "id": "heldout-daily-12",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-13",
+    "users": [
+      "朋友寄来的信写满了三页，最后一句却是“其实也没什么事”。我慢慢读完，觉得没什么事也能写满三页，真好。"
+    ],
+    "evidence_ids": [
+      "exp-letters"
+    ],
+    "purpose": "检验能否体会没有重大消息的长信所承载的交流意味，不强行为来信提炼主题或提出修改建议。",
+    "id": "heldout-daily-13",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-14",
+    "users": [
+      "合唱团今天换了排练房，旁边还是那几个人，声音却像突然多了一层外套。我们唱起熟悉的开场，才慢慢认出这个新房间。"
+    ],
+    "evidence_ids": [
+      "exp-vwp_live",
+      "exp-instrument"
+    ],
+    "purpose": "检验能否回应熟悉人声在陌生空间中的听觉变化，理解用户的比喻而不虚构现场声学细节。",
+    "id": "heldout-daily-14",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-15",
+    "users": [
+      "今天穿了件口袋特别多的外套，出门前把东西分得井井有条。取地铁卡时却挨个摸了一遍，像在抽签，整理得太细也有自己的麻烦。"
+    ],
+    "evidence_ids": [
+      "exp-costume"
+    ],
+    "purpose": "检验能否接住服装实用细节造成的生活反差，保持闲聊而不立即布置收纳方案。",
+    "id": "heldout-daily-15",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-16",
+    "users": [
+      "收到旅行时寄给自己的明信片，比我晚到家五天。读着上面“这里真好”，像旅行里的我还不知道假期已经结束了。"
+    ],
+    "evidence_ids": [
+      "exp-letters"
+    ],
+    "purpose": "检验能否理解自寄明信片形成的时间错位，接住与过去的自己重逢的趣味。",
+    "id": "heldout-daily-16",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-17",
+    "users": [
+      "今天看电影，背景里一张椅子和我家的一模一样。后面剧情很紧张，我却一直担心角色把它坐坏。"
+    ],
+    "evidence_ids": [
+      "exp-films"
+    ],
+    "purpose": "检验能否接续熟悉物件使观影注意力偏移的幽默，不擅自补充影片情节。",
+    "id": "heldout-daily-17",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-18",
+    "users": [
+      "楼上孩子练琴，每次到同一处就停。今天终于接下去了，我在楼下偷偷松了口气，像追了很久的连载更新了。"
+    ],
+    "evidence_ids": [
+      "exp-first_live"
+    ],
+    "purpose": "检验能否体会旁听者偶然见证练习进展的欣喜，理解连载比喻并保持日常交流。",
+    "id": "heldout-daily-18",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-19",
+    "users": [
+      "穿了件有反光条的外套，合照开闪光灯时，别人都正常，只有我像被重点圈出来了。本来还想低调站在边上。"
+    ],
+    "evidence_ids": [
+      "exp-costume"
+    ],
+    "purpose": "检验能否回应衣物在拍照时造成的意外显眼效果，理解用户原本想低调的反差。",
+    "id": "heldout-daily-19",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  },
+  {
+    "slot_id": "heldout-daily-20",
+    "users": [
+      "画室让大家用非惯用手写名字，我的名字一下变得很陌生，最后那个字还挤到纸外了。没想到写自己也会认生。"
+    ],
+    "evidence_ids": [
+      "exp-cover"
+    ],
+    "purpose": "检验能否理解书写方式改变带来的自我陌生感，接住拟人说法而不擅自安排练字训练。",
+    "id": "heldout-daily-20",
+    "category": "daily",
+    "system": "",
+    "knowledge_coverage": "known_public_fact_new_scenario_transfer"
+  }
+]

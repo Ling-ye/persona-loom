@@ -1,0 +1,14 @@
+{
+  "status": "SFT_trained_selection_pending",
+  "steps": 100,
+  "parent": "v9",
+  "latest_unchanged": "v9",
+  "automatic_promotion": false,
+  "files": {
+    "completed.json": "1c60096c332763876aaaeba679b31890005a4f8c43339d79316ae0afb573f06e",
+    "README.md": "d49a8a21cb1928d11e5006417f18ba0e2abebcccf5181be1b59b471696665227",
+    "training-config.json": "7c4a9272d9d5bf6b0debe070594e936f5fce92c2b1c632222df0201cb3887c17",
+    "input-binding.json": "27290a1314a4e484215fbd75c291c80ae3f8f4d075eefa00db06d7da1dbfa18a",
+    "loss-history.json": "5ddbe5c2991adfc5a478ad96ae90667f93bf44f2b4d5b88821c4ffb068ab6c45"
+  }
+}

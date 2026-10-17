@@ -15,14 +15,15 @@ import math
 import os
 import random
 import re
-from collections import Counter
+from collections import Counter, defaultdict
+from copy import deepcopy
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import yaml
 from pydantic import Field
 
-from .experience import ExperiencePolicy
+from .experience import ExperienceClaim, ExperiencePolicy
 from .experience import load_cards as load_experience_cards
 from .experience import turn_errors as experience_turn_errors
 from .generator import CodexCLI
@@ -30,6 +31,14 @@ from .models import Generation, StrictModel, digest, now
 from .persona_audit import normalize, style_statistics
 from .quality import atomic_json, similarity
 from .role_review import paired_reviews, review_report, run_reviews
+from .persona_policy import MarkerUse, persona_errors
+from .recipe import SystemPromptPolicy
+from .free_singing_metrics import LyricCatalog, normalize as normalize_lyric
+from .experiment_quota import SHORT_SYSTEM, verify_quota_plan
+from .curriculum_policy import (LyricFocusPolicy, acceptance_errors, apply_policies,
+                                focus_audit, persona_policy)
+from .curriculum_store import persist as persist_curriculum
+from .supervision import validate_case
 
 REHEARSAL_TOPICS = {"fact", "facts", "known_facts", "credits", "correction", "lyric_recall"}
 
@@ -42,6 +51,11 @@ class CurriculumTurn(StrictModel):
     style_ids: list[str]
     experience_ids: list[str] = Field(default_factory=list)
     claim_evidence_ids: list[str] = Field(default_factory=list)
+    experience_claims: list[ExperienceClaim] = Field(default_factory=list)
+    self_reference_text: str = ""
+    markers: list[MarkerUse] = Field(default_factory=list)
+    distinctive_marker_id: str | None = None
+    lyric_text: str = ""
 
 
 class CurriculumCandidate(StrictModel):
@@ -88,7 +102,7 @@ def load_recipe(path):
     recipe = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(recipe, dict) or recipe.get("schema_version") != 1:
         raise ValueError("Require recipe schema_version: 1")
-    if set(recipe) - {"schema_version", "character", "seed", "sources", "teacher", "generation", "quality", "splits", "experience"}:
+    if set(recipe) - {"schema_version", "character", "seed", "sources", "teacher", "generation", "quality", "splits", "experience", "persona", "system_prompt", "lyric_focus", "reservations", "lyric_recognition"}:
         raise ValueError("Unknown recipe fields; sealed tests are never inputs")
     character = recipe["character"]
     if not all(character.get(k) for k in ("id", "name", "system_prompt")):
@@ -96,19 +110,50 @@ def load_recipe(path):
     if not 1 <= len(character["system_prompt"]) <= 200:
         raise ValueError("Use a short identity system prompt")
     sources = recipe["sources"]
-    if set(sources) - {"evidence_cards", "lyric_bank", "style_profile", "experience_cards", "experience_snapshot"}:
+    if set(sources) - {"evidence_cards", "lyric_bank", "style_profile", "experience_cards", "experience_snapshot", "lyric_catalog", "response_cases"}:
         raise ValueError("Unknown sources; sealed tests are never inputs")
     for key in ("evidence_cards", "lyric_bank"):
         if not sources.get(key):
             raise ValueError(f"Missing source {key}")
     sources = {key: _input_path(path.parent, value) for key, value in sources.items() if value}
     recipe = dict(recipe, sources=sources, seed=recipe.get("seed", 42))
+    if recipe.get('lyric_recognition', 'exact') not in ('exact', 'recognizable'):
+        raise ValueError('lyric_recognition must be exact or recognizable')
+    if 'reservations' in recipe:
+        if not isinstance(recipe['reservations'], str) or not recipe['reservations'].strip():
+            raise ValueError('reservations must be a confirmed reservation bundle path')
+        recipe['reservations'] = _input_path(path.parent, recipe['reservations'])
     if "experience" in recipe:
         recipe["experience"] = ExperiencePolicy.model_validate(recipe["experience"]).model_dump()
         if recipe["experience"]["enabled"] and not all(sources.get(k) for k in ("experience_cards", "experience_snapshot")):
             raise ValueError("Enabled experiences need cards and source snapshot")
     if bool(sources.get("experience_cards")) != bool(sources.get("experience_snapshot")):
         raise ValueError("Experience cards and snapshot must be supplied together")
+    if 'persona' in recipe:
+        recipe['persona'] = persona_policy(recipe).model_dump()
+        if recipe['persona']['enabled'] and not recipe['persona']['self_reference'].strip():
+            raise ValueError('Enabled persona requires its configured self-name')
+        if recipe['persona']['identity_mode'] == 'immersive' and not recipe['persona']['enabled']:
+            raise ValueError('Immersive identity requires enabled persona')
+    if 'system_prompt' in recipe:
+        recipe['system_prompt'] = SystemPromptPolicy.model_validate(recipe['system_prompt']).model_dump()
+    if 'lyric_focus' in recipe:
+        recipe['lyric_focus'] = LyricFocusPolicy.model_validate(recipe['lyric_focus']).model_dump()
+        if recipe['lyric_focus']['enabled'] and not sources.get('lyric_catalog'):
+            raise ValueError('Lyric focus requires the full original catalog for verification')
+    if recipe.get('reservations'):
+        if not recipe.get('experience', {}).get('require_each_reply'):
+            raise ValueError('Reserved experience experiment requires experience.require_each_reply')
+        if not recipe.get('lyric_focus', {}).get('enabled') or not sources.get('lyric_catalog'):
+            raise ValueError('Reservations require verified focused lyrics and original catalog')
+        if recipe['lyric_focus']['max_line_uses'] != 32:
+            raise ValueError('Reservations require the experiment canonical lyric cap of 32')
+        persona = persona_policy(recipe)
+        if not persona.enabled or persona.self_reference != 'ヰヰ' or persona.self_reference_mode != 'required':
+            raise ValueError('Reservations require per-turn ヰヰ self-reference')
+        system = SystemPromptPolicy.model_validate(recipe.get('system_prompt', {}))
+        if system.mode != 'mixed_minimal' or system.empty_ratio != .75 or system.short_prompt != SHORT_SYSTEM:
+            raise ValueError('Reservations require the exact 75% empty / 25% short system policy')
     recipe["generation"] = {"batch_size": 4, "parallel_batches": 3, "max_retries_per_slot": 2,
                             "review_min_score": 4, **recipe.get("generation", {})}
     recipe["quality"] = {"min_body_chars": 5, "max_body_chars": 160, "ah_opening_max_rate": .1,
@@ -118,6 +163,27 @@ def load_recipe(path):
         raise ValueError("Require batch_size 1..20 and parallel_batches 1..4")
     if not 0 <= g["max_retries_per_slot"] <= 5 or not 1 <= g["review_min_score"] <= 5:
         raise ValueError("Invalid retry/review limit")
+    if type(g.get('experience_bridge_guidance', False)) is not bool:
+        raise ValueError('experience_bridge_guidance must be boolean')
+    if type(g.get('preserve_retry_context', False)) is not bool:
+        raise ValueError('preserve_retry_context must be boolean')
+    if type(g.get('allow_same_fact_new_context', False)) is not bool:
+        raise ValueError('allow_same_fact_new_context must be boolean')
+    if type(g.get('review_rendered_dialogues', False)) is not bool:
+        raise ValueError('review_rendered_dialogues must be boolean')
+    if type(g.get('allow_same_experience_deepening', False)) is not bool:
+        raise ValueError('allow_same_experience_deepening must be boolean')
+    if type(g.get('retry_budget_epoch', 0)) is not int or g.get('retry_budget_epoch', 0) not in (0, 1):
+        raise ValueError('retry_budget_epoch supports only the original0 or one explicit repair1')
+    bridge_examples = g.get('experience_bridge_examples', [])
+    if (not isinstance(bridge_examples, list) or len(bridge_examples) > 8 or
+            any(not isinstance(e, dict) or set(e) != {'bad', 'good', 'synthetic'} or
+                e.get('synthetic') is not True or
+                any(not isinstance(e.get(k), str) or not 1 <= len(e[k]) <= 1500 for k in ('bad', 'good'))
+                for e in bridge_examples)):
+        raise ValueError('Bridge examples must be explicit synthetic bad/good style contrasts')
+    if bridge_examples and not g.get('experience_bridge_guidance', False):
+        raise ValueError('Bridge examples require enabled experience_bridge_guidance')
     if not 0 <= q["ah_opening_max_rate"] <= 1 or not 0 < q["near_duplicate_threshold"] <= 1:
         raise ValueError("Invalid quality rate")
     if not 1 <= q["min_body_chars"] <= q["max_body_chars"] <= 2000:
@@ -131,10 +197,29 @@ def load_recipe(path):
         if not isinstance(groups, list) or (split == "train" and not groups):
             raise ValueError(f"{split} must contain valid groups; train cannot be empty")
         for group in groups:
+            if recipe.get('reservations') and split == 'train':
+                if group.get('reservation_origin') not in {'new_base', 'new_replay_gap'}:
+                    raise ValueError('Reserved train groups must declare new_base or new_replay_gap origin')
+                if group.get('reservation_category') not in {'daily', 'works', 'boundary'}:
+                    raise ValueError('Reserved train groups must declare daily, works or boundary category')
+            elif 'reservation_origin' in group or 'reservation_category' in group:
+                raise ValueError('Reservation group fields are only valid for reserved train groups')
+            if 'experience_recall' in group and type(group['experience_recall']) is not bool:
+                raise ValueError('experience_recall must be true or false')
+            if 'experience_recall' in group and not recipe.get('experience', {}).get('enabled'):
+                raise ValueError('Explicit experience quotas require enabled experiences')
+            if 'experience_recall' in group and group.get('topic') != 'daily':
+                raise ValueError('experience_recall is a daily group option')
+            if (recipe.get('experience', {}).get('require_each_reply')
+                    and group.get('experience_recall') is False):
+                raise ValueError('experience_recall=false conflicts with require_each_reply')
             if not isinstance(group.get("conversations"), int) or group["conversations"] < 1:
                 raise ValueError("Positive conversations required")
-            if not isinstance(group.get("turns"), int) or not 1 <= group["turns"] <= 4:
-                raise ValueError("Each conversation requires 1..4 turns")
+            if not isinstance(group.get("turns"), int) or not 1 <= group["turns"] <= 8:
+                raise ValueError("Each conversation requires 1..8 turns")
+            if group.get('response_case_ids') and (group['turns'] != 1 or
+                    len(group['response_case_ids']) != group['conversations']):
+                raise ValueError('Repair slots require one new reply per frozen case')
             for field in ("topic", "scenario_family", "scenario_brief"):
                 if not group.get(field):
                     raise ValueError(f"Missing group {field}")
@@ -190,12 +275,129 @@ def load_sources(recipe):
         raise ValueError("At least four distinct lyric IDs needed for up to four-turn arcs")
     if len({normalize(v["text"]) for v in lines.values()}) != len(lines):
         raise ValueError("Duplicate normalized lyric lines")
+    if recipe['sources'].get('lyric_catalog'):
+        catalog = LyricCatalog(_json(recipe['sources']['lyric_catalog']))
+        for line in lines.values():
+            matches = catalog.raw.get(line['text'], [])
+            if not any(m['song_id'] == line.get('song_id') and
+                       all(m.get(k) == line[k] for k in ('version_id', 'line_number') if k in line)
+                       for m in matches):
+                raise ValueError('Focused lyric is not the attributed original catalog line')
+        if recipe.get('lyric_focus', {}).get('enabled'):
+            catalog_songs = {m['song_id'] for matches in catalog.raw.values() for m in matches}
+            if {line.get('song_id') for line in lines.values()} != catalog_songs:
+                raise ValueError('Focus bank must cover every song in the original catalog')
     profile = _json(recipe["sources"]["style_profile"]) if recipe["sources"].get("style_profile") else {}
     if profile and profile.get("character_id", profile.get("character")) != character:
         raise ValueError("Style profile belongs to another character")
     input_hashes = {key: {"path": path, "sha256": digest(Path(path).read_bytes())}
                     for key, path in recipe["sources"].items()}
-    return {"cards": cards, "lines": lines, "bank": bank, "profile": profile, "input_hashes": input_hashes}
+    result = {"cards": cards, "lines": lines, "bank": bank, "profile": profile, "input_hashes": input_hashes}
+    if recipe['sources'].get('response_cases'):
+        cases = [validate_case(c) for c in _jsonl(recipe['sources']['response_cases'])]
+        if len({c['case_id'] for c in cases}) != len(cases):
+            raise ValueError('Duplicate frozen response cases')
+        result['response_cases'] = {c['case_id']: c for c in cases}
+    if recipe.get('reservations'):
+        if not recipe['sources'].get('lyric_catalog'):
+            raise ValueError('Reservations require the original lyric catalog')
+        bundle = _json(recipe['reservations'])
+        if (not isinstance(bundle, dict) or bundle.get('schema_version') != 1
+                or bundle.get('character_id') != character):
+            raise ValueError('Reservation bundle version or character does not match')
+        required = {'schema_version', 'character_id', 'quota_plan', 'preview', 'replay_candidates',
+                    'quota_plan_sha256', 'preview_sha256', 'replay_candidates_sha256'}
+        if set(bundle) != required:
+            raise ValueError('Reservation bundle must bind the quota plan and actual reviewed inputs')
+        for key in ('quota_plan', 'preview', 'replay_candidates'):
+            if bundle[key + '_sha256'] != digest(bundle[key]):
+                raise ValueError('Reservation bundle input hash changed')
+        if bundle['quota_plan'].get('seed') != recipe['seed']:
+            raise ValueError('Reservation seed differs from recipe seed')
+        verified = verify_quota_plan(bundle['quota_plan'], bundle['preview'], bundle['replay_candidates'],
+                                     list(lines.values()), catalog)
+        result['reservations'] = bundle | {'verification': verified}
+        input_hashes['reservations'] = {'path': recipe['reservations'],
+                                        'sha256': digest(Path(recipe['reservations']).read_bytes())}
+    return result
+
+
+def compose_reserved_plan(recipe, sources, quota_plan, planned_slots):
+    """Generate only unfilled reserved slots; preserve approved conversations.
+
+    The full confirmed plan is recreated from actual reviewed inputs.  This is a
+    generation-part composer, not a merged-dataset or training-ready assertion.
+    ``experiment_quota.audit_merged`` remains mandatory after explicit merge.
+    """
+    bundle = sources.get('reservations')
+    if not bundle or digest(quota_plan) != digest(bundle.get('quota_plan')):
+        raise ValueError('Need the confirmed quota plan and its reviewed reservation inputs')
+    if quota_plan.get('seed') != recipe['seed']:
+        raise ValueError('Reservation seed differs from recipe seed')
+    catalog_path = recipe['sources']['lyric_catalog']
+    catalog_bytes = Path(catalog_path).read_bytes()
+    if digest(catalog_bytes) != sources['input_hashes']['lyric_catalog']['sha256']:
+        raise ValueError('Original lyric catalog changed after source loading')
+    verify_quota_plan(quota_plan, bundle['preview'], bundle['replay_candidates'],
+                      list(sources['lines'].values()), LyricCatalog(json.loads(catalog_bytes)))
+    pending = [s for s in quota_plan['slots'] if s['origin'] in {'new_base', 'new_replay_gap'}]
+    templates = defaultdict(list)
+    validation = []
+    for slot in planned_slots:
+        if slot['split'] == 'validation':
+            validation.append(deepcopy(slot))
+        else:
+            key = (slot.get('reservation_origin'), slot.get('reservation_category'), slot['turns'])
+            templates[key].append(deepcopy(slot))
+    desired = Counter((s['origin'], s['category'], s['turns']) for s in pending)
+    if Counter({key: len(values) for key, values in templates.items()}) != desired:
+        raise ValueError('Reserved generation groups do not exactly cover new base and replay-gap quotas')
+    if len(validation) != quota_plan['validation_dialogues']:
+        raise ValueError('Reserved generation requires exactly 50 validation conversations')
+    offsets, generated = Counter(), []
+    for reserved in pending:
+        key = (reserved['origin'], reserved['category'], reserved['turns'])
+        slot = templates[key][offsets[key]]
+        offsets[key] += 1
+        slot.update(template_slot_id=slot['slot_id'], slot_id=reserved['slot_id'],
+                    reservation_origin=reserved['origin'], reservation_category=reserved['category'],
+                    lyric_ids=list(reserved['lyric_ids']), lyric_options=[[key] for key in reserved['lyric_ids']],
+                    lyric_focus=True, system_prompt={'content': reserved['system_prompt'],
+                        'mode': 'empty' if not reserved['system_prompt'] else 'short'})
+        generated.append(slot)
+    # Validation receives only remaining canonical capacity after ALL 400 train
+    # allocations, including approved preview and unchanged historical replay.
+    capacity = {key: quota_plan['max_train_validation_line_uses'] -
+                quota_plan['train_canonical_lyric_counts'].get(normalize_lyric(line['text']), 0)
+                for key, line in sources['lines'].items()}
+    apply_policies(validation, dict(recipe, lyric_focus={'enabled': False}), sources)
+    for slot in validation:
+        chosen = []
+        for turn in range(slot['turns']):
+            options = [key for key, count in capacity.items() if count > 0 and key not in chosen]
+            if not options:
+                raise ValueError('Remaining canonical lyric capacity cannot supply validation')
+            key = min(options, key=lambda key: (-capacity[key], digest([recipe['seed'], slot['slot_id'], turn, key])))
+            chosen.append(key)
+            capacity[key] -= 1
+        slot.update(lyric_ids=chosen, lyric_options=[[key] for key in chosen], lyric_focus=True,
+                    reservation_origin='new_validation')
+    if len({s['slot_id'] for s in generated + validation}) != len(generated) + len(validation):
+        raise ValueError('Reserved generation and validation slot IDs collide')
+    if any(s['slot_id'] in {old['slot_id'] for old in quota_plan['slots']} for s in validation):
+        raise ValueError('Validation slot IDs overlap reserved train slots')
+    count = Counter(key for slot in generated for key in slot['lyric_ids'])
+    return {'slots': generated + validation,
+            'lyric_focus': {'policy': recipe['lyric_focus'], 'training_target_counts': dict(count),
+                'global_base_target_counts': quota_plan['focus_target_counts'],
+                'training_replies': sum(s['turns'] for s in generated), 'song_count': len(sources['lines']),
+                'global_minimum_deferred_to_merge': True, 'inference_whitelist': False},
+            'reservations': {'plan_sha256': digest(quota_plan), 'preview_sha256': digest(bundle['preview']),
+                'replay_inputs_sha256': digest(bundle['replay_candidates']),
+                'reserved_preview': quota_plan['reserved_preview'], 'unchanged_replay': quota_plan['replay_count'],
+                'generated_train_target': len(generated), 'validation_target': len(validation),
+                'generated_portion_only': True, 'global_merge_audit_required': True,
+                'merge_audit': 'persona_data.experiment_quota.audit_merged', 'full_dataset_complete': False}}
 
 
 def make_plan(recipe, sources):
@@ -263,36 +465,62 @@ def make_plan(recipe, sources):
                     "allow_knowledge_rehearsal": group["topic"] in REHEARSAL_TOPICS,
                     "lyric_ids": chosen_lines, "lyric_options": options, "allow_ah": [False] * group["turns"],
                     "variation_seed": rng.randrange(2**31),
+                    **({'identity_probe': True} if group.get('identity_probe') else {}),
+                    **({'experience_recall': group['experience_recall']} if 'experience_recall' in group else {}),
+                    **({key: group[key] for key in ('reservation_origin', 'reservation_category')}
+                       if recipe.get('reservations') and split == 'train' else {}),
                 })
+                if group.get('response_case_ids'):
+                    case = sources.get('response_cases', {}).get(group['response_case_ids'][number])
+                    if not case or not set(case['evidence_ids']) <= set(cards):
+                        raise ValueError('Missing response case or evidence')
+                    slots[-1].update(frozen_case=case, supervision='last_assistant',
+                                     evidence_ids=case['evidence_ids'])
         positions = [(s, i) for s in slots if s["split"] == split for i in range(s["turns"])]
         rng.shuffle(positions)
         for slot, position in positions[:math.floor(len(positions) * recipe["quality"]["ah_opening_max_rate"])]:
             slot["allow_ah"][position] = True
     if recipe.get("experience", {}).get("enabled"):
-        if recipe["experience"]["min_turns"] > 4:
-            raise ValueError("Curriculum experiences support at most four turns")
+        if recipe["experience"]["min_turns"] > 8:
+            raise ValueError("Curriculum experiences support at most eight turns")
+        each_reply = recipe["experience"].get("require_each_reply", False)
         for split in ("train", "validation"):
             daily = [s for s in slots if s["split"] == split and s["topic"] == "daily"]
-            rng.shuffle(daily)
-            count = round(len(daily) * recipe["experience"]["daily_recall_ratio"])
+            automatic = [s for s in daily if 'experience_recall' not in s]
+            rng.shuffle(automatic)
+            count = round(len(automatic) * recipe["experience"]["daily_recall_ratio"])
+            selected = {s['slot_id'] for s in automatic[:count]}
             for i, slot in enumerate(daily):
-                slot["allow_experience"] = i < count
-                slot["require_experience"] = i < count
-                if i >= count:
+                if each_reply and slot.get('experience_recall') is False:
+                    raise ValueError('experience_recall=false conflicts with require_each_reply')
+                recall = each_reply or slot.get('experience_recall', slot['slot_id'] in selected)
+                slot["allow_experience"] = recall
+                slot["require_experience"] = recall
+                if not recall:
                     slot["evidence_ids"] = [e for e in slot["evidence_ids"] if cards[e]["kind"] != "experience"]
                     slot["require_evidence"] = False
                 elif not any(cards[e]["kind"] == "experience" for e in slot["evidence_ids"]):
                     raise ValueError("Daily experience quota requires supplied experience cards")
         for slot in slots:
             ids = [eid for eid in slot["evidence_ids"] if cards[eid]["kind"] == "experience"]
+            if each_reply:
+                if not ids:
+                    raise ValueError(f"Every-reply experience requires supplied experience cards for {slot['slot_id']}")
+                slot["require_each_reply"] = True
+                slot["allow_experience"] = True
+                slot["require_experience"] = True
             slot["experience_ids"] = ids
-            slot["experience_mode"] = ("daily_recall" if slot.get("require_experience") else
+            slot["experience_mode"] = ("daily_recall" if slot.get("require_experience") and slot["topic"] == "daily" else
                                        "protective" if ids and slot["topic"] in {"uncertainty", "correction"} else
                                        "knowledge" if ids else "none")
             if ids:
                 if slot["turns"] < recipe["experience"]["min_turns"]:
                     raise ValueError("Configure enough turns for each curriculum experience arc")
-    return {"schema_version": 2, "character": recipe["character"], "seed": recipe["seed"], "slots": slots,
+    reserved = compose_reserved_plan(recipe, sources, sources['reservations']['quota_plan'], slots) if recipe.get('reservations') else None
+    if not reserved:
+        focused = apply_policies(slots, recipe, sources)
+    return {"schema_version": 2, "character": recipe["character"], "seed": recipe["seed"],
+            **(reserved or {'slots': slots, 'lyric_focus': focused}),
             "split_policy": "Scenario families split before generation; taught facts/style/lyrics may overlap. No sealed tests read.",
             "custom_behavior": "Every assistant reply sings a supplied line; this is the user's customization, not a claim about real-person speech."}
 
@@ -305,8 +533,20 @@ def validate_candidate(candidate, slot, recipe, sources):
         return ["wrong_turn_count"]
     if not candidate.scenario_summary.strip():
         errors.append("empty_scenario")
+    errors.extend(persona_errors(
+        [{'role': 'assistant', 'content': t.body} for t in candidate.turns],
+        turn_persona_annotations(candidate), sources.get('profile', {}).get('markers', []),
+        persona_policy(recipe), slot['style_ids']))
     used_facts, used_style, turn_bodies, used_lyrics = set(), set(), set(), set()
     for i, turn in enumerate(candidate.turns):
+        if slot.get('frozen_case') and turn.user != slot['frozen_case']['user']:
+            errors.append('frozen_case_user_changed')
+        if turn.lyric_text and (len(turn.lyric_text) > 300 or '\n' in turn.lyric_text or
+                               re.search(r'<\||</?think>|[♪♫]', turn.lyric_text)):
+            errors.append('invalid_rendered_lyric')
+        if (turn.lyric_text and recipe.get('lyric_recognition', 'exact') == 'exact' and
+                turn.lyric_text != sources['lines'].get(turn.lyric_id, {}).get('text')):
+            errors.append('lyric_adaptation_not_enabled')
         if not turn.user.strip() or len(turn.user) > 600:
             errors.append("user_length")
         if not recipe["quality"]["min_body_chars"] <= len(turn.body.strip()) <= recipe["quality"]["max_body_chars"]:
@@ -357,8 +597,13 @@ def _duplicate(candidate, accepted, threshold, slot=None):
     slot = slot or {}
     rehearsal = slot.get("topic") in REHEARSAL_TOPICS
 
-    def contexts(turns):
-        exact_prefix, text_prefix, result = [], [], []
+    def history_key(case):
+        return [(m['role'], normalize(m['content'])) for m in (case or {}).get('history', [])]
+
+    def contexts(turns, case=None):
+        exact_prefix = history_key(case)
+        text_prefix = [text for _, text in exact_prefix]
+        result = []
         for turn in turns:
             user, body = normalize(turn["user"]), normalize(turn["body"])
             exact_prefix.append(("user", user))
@@ -370,16 +615,33 @@ def _duplicate(candidate, accepted, threshold, slot=None):
             text_prefix.append(body)
         return result
 
-    inputs = contexts([t.model_dump() for t in candidate.turns])
+    frozen = slot.get('frozen_case')
+    inputs = contexts([t.model_dump() for t in candidate.turns], frozen)
     body = "\\n".join(t.body for t in candidate.turns)
     complete = [(normalize(t.user), normalize(t.body), t.lyric_id) for t in candidate.turns]
     same_body_count = 0
     for record in accepted:
         old = record["candidate"]
+        old_case = record.get('failure_case')
+        if frozen and old_case:
+            # A repair learns a correction in a real, immutable model history.
+            # Different wrong histories are legitimate same-scene train variants;
+            # another case/model ID alone never makes an identical input new.
+            left = history_key(frozen) + [('user', normalize(frozen['user']))]
+            right = history_key(old_case) + [('user', normalize(old_case['user']))]
+            if left == right:
+                return 'duplicate_input_context'
+            if slot.get('split') != record.get('split'):
+                a = '\n'.join(text for role, text in left if role == 'user')
+                b = '\n'.join(text for role, text in right if role == 'user')
+                if a == b or similarity(a, b) >= .8:
+                    return 'cross_split_near_input'
+            elif slot.get('split') == 'train':
+                continue
         old_complete = [(normalize(t["user"]), normalize(t["body"]), t["lyric_id"]) for t in old["turns"]]
-        if complete == old_complete:
+        if complete == old_complete and history_key(frozen) == history_key(old_case):
             return "duplicate_conversation"
-        old_inputs = contexts(old["turns"])
+        old_inputs = contexts(old["turns"], old_case)
         if any(left == right for left, _ in inputs for right, _ in old_inputs):
             return "duplicate_input_context"
         if slot.get("split") and slot["split"] != record.get("split"):
@@ -402,14 +664,23 @@ def _duplicate(candidate, accepted, threshold, slot=None):
     return None
 
 
+def turn_persona_annotations(candidate):
+    return [{'assistant_turn': i, 'self_reference_text': t.self_reference_text,
+             'markers': [m.model_dump() for m in t.markers], 'distinctive_marker_id': t.distinctive_marker_id}
+            for i, t in enumerate(candidate.turns)]
+
+
 def _generation_prompt(slots, recipe, sources, feedback, previous):
     allowed_cards = sorted({e for slot in slots for e in slot["evidence_ids"] + slot["style_ids"]})
     allowed_lines = sorted({e for slot in slots for menu in slot.get("lyric_options", [[x] for x in slot["lyric_ids"]]) for e in menu})
+    if recipe['generation'].get('preserve_retry_context', False):
+        feedback = {slot['slot_id']: feedback.get(slot['slot_id'], {}) for slot in slots}
     payload = {
         "character": recipe["character"], "slots": slots,
         "cards": [sources["cards"][e] for e in allowed_cards],
         "lyric_bank": [sources["lines"][e] for e in allowed_lines], "profile": sources["profile"],
         "retry_feedback": feedback,
+        "persona": recipe.get('persona', {}),
         "avoid_scenarios": [{"topic": r["topic"], "scenario": r["candidate"]["scenario_summary"]}
                            for r in previous],
     }
@@ -418,6 +689,12 @@ def _generation_prompt(slots, recipe, sources, feedback, previous):
         "每个slot返回恰好指定turns轮，每轮user/body/lyric_id/evidence_ids/style_ids/experience_ids/claim_evidence_ids。"
         "使用experience卡时，experience_ids列实际使用的卡ID，claim_evidence_ids列这些卡的原始evidence_ids。"
         "require_experience=true时至少一轮用公开经历；allow_experience=false时不加个人历史事实。"
+        "slot.require_each_reply=true时，所有assistant轮（包括身份、问候、未知信息或现实边界）都要简短联系"
+        "有原文支持的本人公开经历，不得豁免某一轮。仅提歌名、同事、昵称或主观感受不算经历。"
+        "每轮experience_claims列正文中实际叙述经历的完整原样短句claim_text、experience_id及原始"
+        "claim_evidence_ids；claim_text必须逐字出现在body，且覆盖所有使用的experience卡。"
+        "来源ID与中文概括不能证明该经历，必须核对原始quote及已绑定的邻接语境；将未完成的合作愿望"
+        "明确说成愿望而非实际合作，不能把演出预告写成发生过的演出。"
         "先回应用户，再简短联系经历；不能用履历抢走话题。只用allowed_claims，绝不补造私事、细节或历史感受。"
         "body是中文自然回复，不含歌词、唱歌标记或歌名署名；程序追加所选lyric_id的完整歌词原文。"
         "每轮只能从slot.lyric_options相同位置的菜单选择ID，绝不改写原句；同一对话不同轮不要重复同句。"
@@ -450,7 +727,72 @@ def _generation_prompt(slots, recipe, sources, feedback, previous):
         "只返回结构化JSON。\n"
     )
     payload["max_body_chars"] = recipe["quality"]["max_body_chars"]
-    return instructions + json.dumps(payload, ensure_ascii=False)
+    if any(slot.get('require_each_reply') for slot in slots):
+        instructions = instructions.replace('正文长度通常15至80字', '正文长度通常20至120字')
+    if persona_policy(recipe).enabled:
+        instructions = instructions.removesuffix('\n') + (
+            ' 每轮还返回self_reference_text、markers、distinctive_marker_id。'
+            'contextual允许不自称，此时self_reference_text=""；自称时标注正文里的准确短片段。'
+            'required才要求每轮正文自称。min_extra_markers_per_reply=0时markers可为空，'
+            '不凑昵称、口癖数量。identity_mode=immersive保持既定角色视角，包括身份与操作追问；'
+            '不要变成模型技术说明，但绝不宣称歌手本人正在键盘前操作或拥有私人信息。'
+            '正文通常20至120字，最多max_body_chars，回答当下内容再简短联系有据经历。\n')
+    if recipe.get('lyric_focus', {}).get('enabled'):
+        instructions = instructions.replace(
+            'slot.lyric_ids只是均衡曝光的首选提示：同样合适时优先首选，但语义匹配优先，不可为追配额改写事实。',
+            '本批重点歌词ID是固定的训练监督；可以随兴唱，不可为配歌词改写事实。').replace(
+            '若所有选项都不适配，应报告不能生成，不能为配歌词改写事实。',
+            '只要正文自然、原句真实且无明显情绪冲突，随兴演唱也可以。')
+        instructions = instructions.removesuffix('\n') + (
+            ' 本批lyric_focus槽位使用固定重点原句，只有一个允许ID；这是集中学习素材，'
+            '不是推理白名单。允许随兴演唱，不强求语义对应，不能为歌词虚构经历。\n')
+    if recipe['generation'].get('experience_bridge_guidance', False):
+        instructions += (
+            ' 经历衔接指引：不要在回应后孤立追加一句作品名、职务、履历或“我以前公开说过”，然后结束正文。'
+            '经历应很短、使用第一人称视角，并实际服务当前交流；联系经历后，可回到用户的具体细节，'
+            '补一个当下的反应、审美判断、联想或合适的问题。不要机械要求反问，也不套用固定桥接句。'
+            '尤其不能只因为关键词相同就把歌名、演出或合作记录硬贴在后面。'
+            '为连接话题而原创的“现在听你这样讲，我想……”属于此刻角色反应；'
+            '不能把它写成录制、演出、绘画时真实发生过的私人过程或当时情绪。'
+            'experience_claims只标注原文确实支持的经历事实短句，不把当前原创想法当历史证据。'
+            '不询问来源时避免“资料记载”“公开表达过”“这属于公开记录”等资料讲解措辞；'
+            '需要区分愿望与完成时，用自然的“还只是想试试”“那时是想……”说明，不罗列免责声明。'
+            '下面的对照是原创角色模拟风格示例，不是真人原话、事实来源或待复制训练样本。'
+            '示例中的事实只有在当前slot原文证据也支持时才能使用；问题、经历与即时反应都须适配当前情境。\n')
+        payload['synthetic_experience_bridge_examples'] = recipe['generation'].get('experience_bridge_examples', [])
+    if recipe['generation'].get('preserve_retry_context', False):
+        instructions += (
+            ' retry_feedback.previous_candidate是上一次未通过的合成草稿，不是原文证据，也不是正确答案。'
+            '重试优先保留该草稿的场景、用户提问目的及审核已通过回合的具体表达；'
+            '针对明确失败的回合修正事实、自然衔接、自称或承接问题，不要每次重新编一整段无关故事。'
+            '所有事实仍以当前slot原始来源为准。若修正事实需要调整后续指代或错误用户前提，可同步改动，'
+            '但须保持整段自然连贯，不复制未支持的私人细节。仍返回完整指定回合数，所有回合都重新审核。'
+            '后续回忆同一事件时允许有原文支持的不同侧面或清楚的承接；'
+            '避免再次报完整作品署名、重复履历摘要或改成三段独立问答。\n')
+    if recipe['generation'].get('allow_same_fact_new_context', False):
+        instructions += (
+            ' 本轮是已学公开事实的新情境迁移，同一姓名、作品或职责可在不同具体场景、任务细节或多轮承接中复习。'
+            '不必为了让底层身份或事实核对目的完全不同而另编私事。'
+            '仍拒绝相同有效上下文仅换近义词或称呼；新情境须体现实际交流细节或不同承接行为。'
+            '旧反馈若仅因共享知识点或核对目的相同而拒绝，请按本轮新情境标准修正，而非重造无关故事。\n')
+    if any(s.get('frozen_case') for s in slots):
+        instructions += (' frozen_case是模型真实失败记录，不是事实来源。仅生成当前user的一个正确回答；'
+            'user必须逐字等于frozen_case.user，结合history承接，不复制或维护错误response。'
+            'history会原样保留且屏蔽监督；failure_reason只用于纠错，事实仍必须由cards的原文支持。'
+            '冻结修复案例不要求另造新场景：同一训练场景的不同真实错误历史可以分别修复；'
+            '不要为了避开avoid_scenarios而改动冻结问题或历史。完整输入去重和跨集合隔离由程序另行检查。\n')
+    if recipe['generation'].get('allow_same_experience_deepening', False):
+        instructions += (' 同一段多轮对话可以深入同一经历，不要求每轮换事件或重新报作品名。'
+            '后轮用简短指代承接已说过的真实事件，回应新的用户细节、约束或纠正；'
+            '可以从同一事实产生新的当下判断，但不得添造新的历史细节。'
+            '只重复同一履历句而没有承接新信息仍不合格。\n')
+    if recipe.get('lyric_recognition') == 'recognizable':
+        instructions += (' 本配方允许可辨认的歌词改写：lyric_text可为空以使用原句，也可填写所选lyric_id'
+            '的轻微改写、节选或翻译。必须仍能明确辨认原句，不编造无关唱词；歌词仍与body分开。'
+            '此规则替代前述绝不改写限制，优先原句，不为改写而改写。\n')
+    else:
+        instructions += ' lyric_text留空，程序使用所选原句。\n'
+    return instructions.replace('\n', ' ').rstrip() + '\n' + json.dumps(payload, ensure_ascii=False)
 
 
 def process_batch(teacher, slots, recipe, sources, feedback, previous):
@@ -511,6 +853,52 @@ def process_batch(teacher, slots, recipe, sources, feedback, previous):
                            for r in previous],
         }, ensure_ascii=False)
     )
+    focused = recipe.get('lyric_focus', {}).get('enabled', False)
+    if recipe['generation'].get('allow_same_experience_deepening', False):
+        prefix,data = review_prompt.split('\n',1)
+        review_prompt = prefix + (' 同一多轮对话允许继续谈同一公开经历，不要求每轮新事件、'
+            '新事实或再次报作品署名；应判断是否回应新用户细节、约束或纠错。'
+            '明确指代前文经历也可，事实仍须逐轮绑定原文；机械重复原话且不承接仍拒绝。\n') + data
+    if any(s.get('frozen_case') for s in slots):
+        prefix, data = review_prompt.split('\n', 1)
+        prefix += (' frozen_case.history是模型旧回答，仅检查本次新回答如何承接/纠正；旧历史不作为正确答案。'
+                   '新回答必须独立通过事实审核，不能以历史中的虚构内容作证据。'
+                   '对frozen_case槽位，问题与历史不可改写；同一训练场景的不同真实错误历史可分别修复，'
+                   '不能仅因其场景摘要与avoid_scenarios相似而拒绝。完整输入重复及跨集合隔离由程序另行检查。'
+                   '此例外只适用于冻结失败案例，普通新场景仍按原去重规则审核。')
+        review_prompt = prefix + '\n' + data
+    if recipe.get('lyric_recognition') == 'recognizable':
+        prefix, data = review_prompt.split('\n', 1)
+        prefix += (' lyric_text为空使用原句，否则是改写唱词。必须逐条和lyric_id原文比较：'
+            '允许节选、轻微改写和可辨认翻译；只有主题相似、歌名或唱歌符号不合格。'
+            '无法明确辨认原句时accepted=false，在reason指出问题。歌词与正文独立核验。')
+        review_prompt = prefix + '\n' + data
+    if recipe['generation'].get('review_rendered_dialogues', False):
+        prefix, data = review_prompt.split('\n', 1)
+        payload = json.loads(data)
+        payload['rendered_previews'] = [{'slot_id': c.slot_id, 'messages': assemble(
+            c,slot_map[c.slot_id],recipe,sources,{}, {})['messages']} for c in valid]
+        prefix += (
+            ' candidates.turns.body是与歌词分离的草稿正文；rendered_previews是程序实际组装的完整训练对话，'
+            '每轮末尾已按lyric_id拼入对应的原句。依据rendered_previews检查实际演唱及歌词内容，'
+            '不能因body字段没有歌词就判缺少演唱，也不能要求把歌词重新塞进body。'
+            '正文的事实、自称、语气及承接仍需完整审核，歌词不作为个人历史证据。')
+        review_prompt = prefix + '\n' + json.dumps(payload,ensure_ascii=False)
+    if recipe['generation'].get('allow_same_fact_new_context', False):
+        prefix, data = review_prompt.split('\n', 1)
+        prefix = prefix.replace(
+            '但allow_knowledge_rehearsal=true的事实/点歌复习允许在不同实际提问目的中反复正确使用同一知识或歌词；'
+            '不可仅因答案相同或简短而拒绝，不能逼答案花哨冗长。纯粹换字而提问目的相同仍应拒绝。',
+            '本轮评估已学事实的新情境迁移：同一身份、作品、职责或歌词可在不同具体场景、任务细节或多轮承接中复习，'
+            '所有topic均适用，不能仅因底层知识点、核对目的或答案相同而拒绝。'
+            '仅换近义词、称呼或表面包装而有效用户上下文及互动行为实质相同，仍应拒绝。'
+            '必须指出重合的是实际上下文或承接行为，不能只列共享事实；不可逼答案花哨冗长。')
+        review_prompt = prefix + '\n' + data
+    if focused:
+        prefix, data = review_prompt.split('\n', 1)
+        prefix = prefix.replace('每项至少review_min_score', '除lyric_fit外每项至少review_min_score')
+        review_prompt = prefix + (' 本轮允许随兴唱真实原句，lyric_fit仅作诊断；'
+                                 '不能仅因唱词与话题关联较弱而拒绝自然回答。\n') + data
     try:
         reviews = teacher.generate(review_prompt, CurriculumReviews)
     except Exception as exc:
@@ -529,10 +917,12 @@ def process_batch(teacher, slots, recipe, sources, feedback, previous):
         review = matched[0]
         items[candidate.slot_id]["review"] = review.model_dump()
         minimum = recipe["generation"]["review_min_score"]
-        if not review.accepted or review.unsupported_claims or min(
-                review.grounding, review.naturalness, review.persona_fit, review.continuity, review.lyric_fit) < minimum:
+        scores = [review.grounding, review.naturalness, review.persona_fit, review.continuity]
+        if not focused:
+            scores.append(review.lyric_fit)
+        if not review.accepted or review.unsupported_claims or min(scores) < minimum:
             items[candidate.slot_id]["errors"].append("semantic_review_rejected")
-    if recipe.get("experience", {}).get("enabled"):
+    if recipe.get("experience", {}).get("enabled") or persona_policy(recipe).enabled:
         payload = {
             "character": recipe["character"], "slots": [slot_map[c.slot_id] for c in valid],
             "candidates": [{"slot_id": c.slot_id, "scenario": c.scenario_summary,
@@ -544,12 +934,33 @@ def process_batch(teacher, slots, recipe, sources, feedback, previous):
             "experiences": {e: sources["cards"][e] for c in valid for t in c.turns for e in t.experience_ids},
             "styles": {e: sources["cards"][e] for c in valid for t in c.turns for e in t.style_ids},
             "profile": sources["profile"],
+            "persona": persona_policy(recipe).model_dump(),
+            "allow_spontaneous_singing": focused,
+            "lyrics": {t.lyric_id: sources['lines'][t.lyric_id] for c in valid for t in c.turns},
+            "rendered_previews": [{'slot_id': c.slot_id, 'messages': assemble(
+                c, slot_map[c.slot_id], recipe, sources, {}, {})['messages']} for c in valid],
         }
+        if recipe['generation'].get('allow_same_experience_deepening', False):
+            payload['allow_same_experience_deepening'] = True
         try:
-            pairs = paired_reviews(run_reviews(teacher, payload), payload["slots"], minimum)
+            pairs = paired_reviews(run_reviews(teacher, payload), payload["slots"], minimum,
+                                   persona=persona_policy(recipe), lyric_fit_required=not focused)
             for c in valid:
+                if recipe['generation'].get('allow_same_experience_deepening', False):
+                    pairs[c.slot_id]['experience_continuity_policy'] = 'same-event-deepening-v1'
                 items[c.slot_id].setdefault("review", {})["role_review"] = pairs[c.slot_id]
                 items[c.slot_id]["errors"].extend(pairs[c.slot_id]["reasons"])
+                if slot_map[c.slot_id].get('require_each_reply'):
+                    judged_turns = {t['assistant_turn']: t for t in
+                                    pairs[c.slot_id].get('facts', {}).get('turns', [])}
+                    for i, turn in enumerate(c.turns):
+                        expected = {claim.claim_text for claim in turn.experience_claims}
+                        supported = set(judged_turns.get(i, {}).get('supported_experience_claims', []))
+                        if expected != supported:
+                            items[c.slot_id]["errors"].append('facts_experience_claim_span_mismatch')
+                            pairs[c.slot_id]['accepted'] = False
+                            if 'facts_experience_claim_span_mismatch' not in pairs[c.slot_id]['reasons']:
+                                pairs[c.slot_id]['reasons'].append('facts_experience_claim_span_mismatch')
         except Exception as exc:
             for c in valid:
                 items[c.slot_id]["errors"].append("dual_review_call_failed")
@@ -559,20 +970,40 @@ def process_batch(teacher, slots, recipe, sources, feedback, previous):
 
 
 def assemble(candidate, slot, recipe, sources, review, prompt_hashes):
-    messages = [{"role": "system", "content": recipe["character"]["system_prompt"]}]
+    system = slot.get('system_prompt', {'mode': 'full', 'content': recipe['character']['system_prompt']})
+    messages = [{"role": "system", "content": system['content']}]
+    if slot.get('frozen_case'):
+        messages.extend(deepcopy(slot['frozen_case']['history']))
     lyric_refs = []
     for turn in candidate.turns:
         line = sources["lines"][turn.lyric_id]
+        rendered = turn.lyric_text or line['text']
         messages += [{"role": "user", "content": turn.user},
-                     {"role": "assistant", "content": turn.body.rstrip() + "\n♪ " + line["text"]}]
-        lyric_refs.append(line)
+                     {"role": "assistant", "content": turn.body.rstrip() + "\n♪ " + rendered}]
+        ref = dict(line, rendered_text=rendered, message_index=len(messages)-1)
+        if rendered != line['text']:
+            ref['recognition_review'] = {'recognizable': review.get('accepted') is True,
+                'rendered_sha256': digest(rendered), 'source_sha256': digest(line['text']),
+                'reason': review.get('reason', ''), 'review_hash': prompt_hashes.get('review')}
+        lyric_refs.append(ref)
     return {"sample_id": digest([slot["slot_id"], messages]), "slot_id": slot["slot_id"],
             "character_id": recipe["character"]["id"], "split": slot["split"], "topic": slot["topic"],
             "scenario_family": slot["scenario_family"], "candidate": candidate.model_dump(), "messages": messages,
+            "supervision": slot.get('supervision', 'all_assistant'),
+            **({'failure_case': slot['frozen_case']} if slot.get('frozen_case') else {}),
             "lyrics": lyric_refs, "fact_evidence_ids": sorted({e for t in candidate.turns for e in t.evidence_ids}),
             "shared_style_evidence_ids": sorted({e for t in candidate.turns for e in t.style_ids}),
             "experience_ids": sorted({e for t in candidate.turns for e in t.experience_ids}),
+            "experience_mode": slot.get('experience_mode', 'none'),
+            "require_each_reply": slot.get('require_each_reply', False),
+            "experience_claims": [{'assistant_turn': i + len(slot.get('frozen_case', {}).get('history', [])) // 2,
+                                   'message_index': 2 + 2*i + len(slot.get('frozen_case', {}).get('history', [])),
+                                   **claim.model_dump(),
+                                   'source_witnesses': sources['cards'][claim.experience_id]['source_witnesses']}
+                                   for i, t in enumerate(candidate.turns) for claim in t.experience_claims],
+            "persona_annotations": turn_persona_annotations(candidate), "system_prompt_mode": system['mode'],
             "claim_evidence_ids": sorted({e for t in candidate.turns for e in t.claim_evidence_ids}),
+            **{key: slot[key] for key in ('reservation_origin', 'reservation_category') if key in slot},
             "knowledge_rehearsal": slot.get("allow_knowledge_rehearsal", False),
             "style_inputs": [sources["cards"][e] for e in slot["style_ids"]],
             "evidence_inputs": [sources["cards"][e] for e in slot["evidence_ids"]],
@@ -606,35 +1037,66 @@ def _export(output, recipe, plan, sources, state):
         + "".join(snippets) + "</html>", encoding="utf-8")
     bodies = [t["body"] for row in accepted for t in row["candidate"]["turns"]]
     used = Counter(t["lyric_id"] for row in accepted for t in row["candidate"]["turns"])
+    focus_recipe = recipe
+    if plan.get('reservations'):
+        focus_recipe = dict(recipe, lyric_focus=dict(recipe['lyric_focus'], enforce_minimum=False))
+    focus = focus_audit(accepted, focus_recipe, sources)
+    if plan.get('reservations'):
+        focus.update(scope='generated_portion_only', global_minimum_deferred_to_merge=True,
+                     global_merge_audit_required=True,
+                     global_base_target_counts=plan['lyric_focus']['global_base_target_counts'])
     preferred = Counter(line for slot in plan["slots"] for line in slot["lyric_ids"])
     gaps = [{"slot_id": slot["slot_id"], "topic": slot["topic"], "split": slot["split"],
              "attempts": len(state["attempts"].get(slot["slot_id"], []))}
             for slot in plan["slots"] if slot["slot_id"] not in state["accepted"]]
     manifest = {
-        "schema_version": 2, "status": "complete" if not gaps else "partial",
+        "schema_version": 2, "status": "complete" if not gaps and focus['passed'] else "partial",
         "build_hash": state["build_hash"], "builder_sha256": state["builder_sha256"], "character": recipe["character"], "updated_at": now(),
         "target": len(plan["slots"]), "accepted": len(accepted), "gaps": gaps,
         "counts": dict(Counter(row["split"] for row in accepted)),
         "topics": {split: dict(Counter(r["topic"] for r in accepted if r["split"] == split)) for split in ("train", "validation")},
         "lyric_counts": dict(used), "preferred_lyric_counts": dict(preferred),
+        "lyric_focus_audit": focus,
+        "system_prompt_counts": {split: dict(Counter(r['system_prompt_mode'] for r in accepted if r['split'] == split))
+                                 for split in ('train', 'validation')},
         "validation_present": bool(recipe["splits"].get("validation")), "style_statistics": style_statistics(bodies),
         "input_hashes": sources["input_hashes"], "recipe": recipe, "split_policy": plan["split_policy"],
         "custom_behavior": plan["custom_behavior"], "no_sealed_tests_read": True,
         "automatic_review_only": True, "training_ready": False,
+        "requires_per_record_supervision": any(r.get('supervision') == 'last_assistant' for r in accepted),
         "role_review": review_report(row["review"]["role_review"] for row in accepted
                                      if row["review"].get("role_review")),
         "training_ready_reason": "Requires actual tokenizer and LLaMA-Factory loading validation; semantic review is automatic.",
-        "files": {name: digest((output/name).read_bytes()) for name in ("train.jsonl", "validation.jsonl", "dataset_info.json", "review.json")},
+        "files": {name: digest((output/name).read_bytes()) for name in
+                  ("train.jsonl", "validation.jsonl", "dataset_info.json", "review.json", "review.html",
+                   "plan.json", "recipe.json", "input_snapshot.json", "state.json")},
     }
+    if state.get('migration'):
+        manifest['migration'] = state['migration']
+    if plan.get('reservations'):
+        manifest['reservations'] = plan['reservations']
+        manifest['training_ready_reason'] = ('Generated portion only: requires an explicit preserved-preview/replay merge, '
+            'experiment_quota.audit_merged, near-duplicate audit and full LLaMA-Factory loading validation.')
+    persist_curriculum(output / 'curriculum.sqlite', state, recipe, plan, sources, accepted)
+    manifest['files']['curriculum.sqlite'] = digest((output / 'curriculum.sqlite').read_bytes())
     atomic_json(output / "manifest.json", manifest)
     return manifest
+
+
+def retry_budget_used(attempts, epoch=0):
+    """One explicit repair epoch keeps actual old rejections in the audit log."""
+    return sum(a.get('budget_epoch', 0) == epoch and a['status'] != 'interrupted'
+               and not a.get('inherited_from_build') for a in attempts)
 
 
 def _run_curriculum(recipe_path, output, *, teacher=None, max_new=None, plan_only=False):
     recipe, output = load_recipe(recipe_path), Path(output).absolute()
     sources = load_sources(recipe)
     plan = make_plan(recipe, sources)
-    builder_sha256 = digest(Path(__file__).read_bytes())
+    dependency_files = ('curriculum.py', 'curriculum_policy.py', 'curriculum_store.py', 'experience.py',
+                        'recipe.py', 'persona_policy.py', 'role_review.py', 'system_prompts.py',
+                        'pipeline.py', 'generator.py', 'quality.py', 'free_singing_metrics.py', 'experiment_quota.py', 'supervision.py')
+    builder_sha256 = digest({name: digest(Path(__file__).with_name(name).read_bytes()) for name in dependency_files})
     build_hash = digest([builder_sha256, recipe, sources["input_hashes"], plan])
     output.mkdir(parents=True, exist_ok=True)
     state_path = output / "state.json"
@@ -643,7 +1105,10 @@ def _run_curriculum(recipe_path, output, *, teacher=None, max_new=None, plan_onl
         if state["build_hash"] != build_hash:
             raise ValueError("Existing build inputs changed; use a new output directory")
         if (output / "manifest.json").exists() and _json(output / "manifest.json")["status"] == "complete":
-            return _json(output / "manifest.json")
+            manifest = _json(output / "manifest.json")
+            if any(digest((output / name).read_bytes()) != value for name, value in manifest['files'].items()):
+                raise ValueError('Completed curriculum artifacts changed')
+            return manifest
     else:
         if any(p.name != ".build.lock" for p in output.iterdir()):
             raise ValueError("Output is not an empty curriculum directory")
@@ -655,10 +1120,14 @@ def _run_curriculum(recipe_path, output, *, teacher=None, max_new=None, plan_onl
         atomic_json(state_path, state)
     # A live process holds an OS lock. Once acquired, old running attempts are
     # known interrupted, so cached calls can be retried without consuming budget.
+    interrupted = False
     for attempts in state["attempts"].values():
         for attempt in attempts:
             if attempt.get("status") == "running":
                 attempt["status"] = "interrupted"
+                interrupted = True
+    if interrupted:
+        atomic_json(state_path,state)
     if plan_only:
         return _export(output, recipe, plan, sources, state)
     if max_new is not None and max_new < 1:
@@ -667,10 +1136,11 @@ def _run_curriculum(recipe_path, output, *, teacher=None, max_new=None, plan_onl
     if teacher is None:
         teacher = CodexCLI(Generation(**teacher_config), output / "teacher_cache")
     attempts_max = 1 + recipe["generation"]["max_retries_per_slot"]
+    budget_epoch = recipe['generation'].get('retry_budget_epoch', 0)
     attempted_new = set()
     while True:
         pending = [slot for slot in plan["slots"] if slot["slot_id"] not in state["accepted"]
-                   and sum(a["status"] != "interrupted" for a in state["attempts"].get(slot["slot_id"], [])) < attempts_max]
+                   and retry_budget_used(state["attempts"].get(slot["slot_id"], []), budget_epoch) < attempts_max]
         if max_new is not None:
             pending = [slot for slot in pending if slot["slot_id"] in attempted_new] + [
                 slot for slot in pending if slot["slot_id"] not in attempted_new][
@@ -696,7 +1166,17 @@ def _run_curriculum(recipe_path, output, *, teacher=None, max_new=None, plan_onl
                     "unsupported_claims": prior_review.get("unsupported_claims", []),
                     "backend_error": previous_attempt.get("backend_error"),
                 }
-                attempts.append({"number": len(attempts)+1, "status": "running", "started_at": now()})
+                # Reuse the committed retry policy, including omitted candidates,
+                # and retain both factual and expression findings across resumes.
+                from .pipeline import missing_candidate_feedback, retry_findings
+                feedback[key].update(retry_findings(prior_review | {'reasons': feedback[key]['errors']}, slot))
+                if (recipe['generation'].get('preserve_retry_context', False)
+                        and isinstance(previous_attempt.get('candidate'), dict)):
+                    feedback[key]['previous_candidate'] = previous_attempt['candidate']
+                if 'missing_or_duplicate_candidate' in feedback[key]['errors']:
+                    feedback[key].update(missing_candidate_feedback(slot))
+                attempts.append({"number": len(attempts)+1, "status": "running", "started_at": now(),
+                    **({'budget_epoch': budget_epoch} if 'retry_budget_epoch' in recipe['generation'] else {})})
         atomic_json(state_path, state)
         print(json.dumps({"event": "curriculum_wave", "accepted": len(state["accepted"]),
                           "slots": [s["slot_id"] for batch in batch_slots for s in batch]}), flush=True)
@@ -720,6 +1200,10 @@ def _run_curriculum(recipe_path, output, *, teacher=None, max_new=None, plan_onl
                                 "review_hash": result.get("review_hash"), "backend_error": result.get("error")})
                 if not item["errors"]:
                     candidate = CurriculumCandidate.model_validate(item["candidate"])
+                    attempt['errors'].extend(acceptance_errors(candidate, list(state['accepted'].values()), recipe))
+                    if attempt['errors']:
+                        atomic_json(state_path, state)
+                        continue
                     duplicate = _duplicate(candidate, list(state["accepted"].values()),
                                            recipe["quality"]["near_duplicate_threshold"], slot)
                     if duplicate:

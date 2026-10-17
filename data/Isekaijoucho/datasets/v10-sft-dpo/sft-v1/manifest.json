@@ -1,0 +1,33 @@
+{
+  "schema_version": 3,
+  "build_id": "16c15d9d5526623608c1d3c1219ed0d27f484c784a461bd4d7fea7316435633e",
+  "counts": {
+    "train": 400,
+    "validation": 40
+  },
+  "system_counts": {
+    "short": 100,
+    "empty": 300
+  },
+  "finalizer_sha256": "2f48c6713664df6c36065201e23e32f6b9bdee6c18e7cea49961cee651a798df",
+  "parent_model_sha256": "9d66629018a2365dc4b1bb655d140023e56404850227af638e813a45e286708f",
+  "input_receipt_sha256": "96d7167c820e65953a6c311d1e077cf661cfa79b990704fc9afb58b702b82f18",
+  "curriculum_build_hash": "f813894250d4aa14f571f0b5dff6ddfc5521620c20344edf03edb8f5531db28d",
+  "replay_count": 80,
+  "supervision_counts": {
+    "all_assistant": 320,
+    "last_assistant": 80
+  },
+  "training_ready": false,
+  "requires_prepare_factory": true,
+  "generic_messages_warning": "Mixed train.jsonl is archival; plain Factory loading loses per-record loss masks.",
+  "files": {
+    "dataset_info.json": "1cb1fbe3097e9f074e0e3fd7e1dbe6d7ff036f2c804de8b766fe10efa927d174",
+    "records.jsonl": "16c15d9d5526623608c1d3c1219ed0d27f484c784a461bd4d7fea7316435633e",
+    "train_last_assistant.jsonl": "2d396bcd03d524184df9ecd41992db601ddff339399c66cbab18d9a73d628fdf",
+    "overlap-audit.json": "b921243e9f4855e7acd448b19019a6970e7d111cb7efebfb625b1e93e3149f18",
+    "validation.jsonl": "9a631beae7b349ebba0f1c8560422e9b49a68c318b6f2bebbda77b43b41449b3",
+    "train.jsonl": "cfd83afc933fff9c936553b5af5642ac38e71d9da96d85e0e2715db310550e32",
+    "train_all_assistant.jsonl": "41019823f0c26a52bec2e048fcd35ac6828b4fa7b0b8a3e142fa432d02f2d754"
+  }
+}
