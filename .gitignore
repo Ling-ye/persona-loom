@@ -227,11 +227,37 @@ models/
 .codex/
 auth.json
 cookies*.txt
-*.sqlite-wal
-*.sqlite-shm
-*.sqlite-journal
 *:Zone.Identifier
+
+# Shared assets belong in the sibling llm-training-assets directory
+/llm-training-assets/
+/artifacts/
+/archive/
+/tmp/
+/icl_inference_output/
+
+# Model weights and disposable optimizer state
+*.safetensors
+*.gguf
+*.ggml
+pytorch_model*.bin
+adapter_model*.bin
+optimizer*.pt
+scheduler*.pt
+rng_state*.pth
+
+# Local configuration and SQLite runtime sidecars (keep dataset databases)
+*.local.yaml
+*.local.yml
+*.local.json
+*.sqlite*-wal
+*.sqlite*-shm
+*.sqlite*-journal
+
+# Local environments and credentials
+.venv-*/
 
 # Selected dataset build receipts are provenance, not Python build products.
 !data/*/datasets/**/build/
+data/*/datasets/**/build/*
 !data/*/datasets/**/build/*.json
