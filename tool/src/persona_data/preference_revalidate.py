@@ -8,7 +8,7 @@ from .preferences import accepted_record, export, read_rows, validate_judgment, 
 from .quality import atomic_json
 
 
-def revalidate(directory, input_path, output):
+def revalidate(directory, input_path, output, allow_incomplete=False):
     old, target, input_path = Path(directory), Path(output), Path(input_path)
     if target.resolve() == old.resolve() or old.resolve() in target.resolve().parents:
         raise ValueError('Revalidation requires a separate versioned output')
@@ -21,8 +21,9 @@ def revalidate(directory, input_path, output):
         raise ValueError('Original preference inputs changed')
     rows = read_rows(input_path)
     ids = {r['pair_id'] for r in rows}
+    reviewed = set(state['accepted']) | set(state['rejected'])
     if (len(ids) != len(rows) or set(state['accepted']) & set(state['rejected']) or
-            ids != set(state['accepted']) | set(state['rejected'])):
+            not reviewed <= ids or (ids != reviewed and not allow_incomplete)):
         raise ValueError('Original review must be complete and have unique input IDs')
     parent = config['parent_hash']
     binding = {
@@ -36,6 +37,7 @@ def revalidate(directory, input_path, output):
             'validator_sha256': digest(Path(__file__).with_name('preferences.py').read_bytes()),
             'migration_sha256': digest(Path(__file__).read_bytes()),
             'remote_requests': 0,
+            'pending_ids_not_reviewed': sorted(ids - reviewed),
         },
     }
     if target.exists():
@@ -50,6 +52,8 @@ def revalidate(directory, input_path, output):
     audit = []
     for row in rows:
         pair_id = row['pair_id']
+        if pair_id not in reviewed:
+            continue
         validate_pair_input(row, parent)
         previous = state['accepted'].get(pair_id)
         if previous is not None:

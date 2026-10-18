@@ -135,3 +135,9 @@ def test_incomplete_review_cannot_be_migrated(tmp_path):
     (old/'state.json').write_text(json.dumps(state))
     with pytest.raises(ValueError, match='must be complete'):
         revalidate(old, input_path, tmp_path/'incomplete')
+    target=tmp_path/'explicit-partial'
+    report=revalidate(old,input_path,target,allow_incomplete=True)
+    assert report['counts']=={}
+    binding=json.loads((target/'build.json').read_text())['revalidation']
+    assert binding['pending_ids_not_reviewed']==['p']
+    assert not json.loads((target/'state.json').read_text())['accepted']

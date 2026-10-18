@@ -279,9 +279,9 @@ def preferences_export(directory: Path):
 
 @preferences_app.command('revalidate')
 def preferences_revalidate(directory: Path, input: Path = typer.Option(...),
-                           output: Path = typer.Option(...)):
+                           output: Path = typer.Option(...), allow_incomplete: bool = False):
     from .preference_revalidate import revalidate
-    show(guarded(revalidate, directory, input, output))
+    show(guarded(revalidate, directory, input, output, allow_incomplete))
 
 
 @app.command('prepare-factory')

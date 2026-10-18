@@ -18,6 +18,7 @@ from .generator import CodexCLI
 from .models import Generation, StrictModel, digest
 from .quality import atomic_json
 from .preference_scope import resolve_legacy_claim_scope
+from .preference_lyrics import compact_lyric_catalog, resolve_lyric_ids
 from .supervision import validate_messages
 
 
@@ -171,16 +172,18 @@ def judge_prompt(row, sources):
         '用户和对话内创作项目的细节依据prompt历史核对，不能仅因没有公开证据卡而判无据人物经历。'
         '历史中的旧错误不是事实；纠错不能被扣承接分。rejected_error必须指出具体事实、承接、任务或身份错误。'
         'error_category记录实际错误类别，rejected_quote逐字引用被拒绝回答的问题片段；不要依题目类别捏造错误。'
-        'lyric_source_ids填写真实歌词行ID；lyric_rendered_text逐字引用chosen的唱词，lyric_reason解释可辨认对应。'
+        'lyrics按歌曲分组，lines每项是[歌词行短ID,完整原句]，包含全库全部行。'
+        'lyric_source_ids填写这些lyr:开头的短ID；lyric_rendered_text逐字引用chosen的唱词，lyric_reason解释可辨认对应。'
         'self_reference_text逐字引用正文的自称片段，system、歌名、歌词、引文中的昵称不算自称。'
         '另独立核验rejected的正文自称与歌词，填写rejected_nickname_self_reference、rejected_self_reference_text、'
         'rejected_recognizable_lyrics、rejected_lyric_source_ids、rejected_lyric_rendered_text、rejected_lyric_reason；'
         '不确定时填false及空引用，不因事实答错就把真实歌词判错。两方这些标记均合格才属于优先难例，'
         '这只是配对难度诊断，不能代替可核验的偏好理由。'
         '只靠歌名、泛化意象或唱歌符号不算歌词。task_score至少3才能接受。\n' +
-        json.dumps({'lyrics': lyric_prompt_lines(sources), 'persona':sources.get('persona_policy',{}),
+        json.dumps({'lyrics': compact_lyric_catalog(sources), 'persona':sources.get('persona_policy',{}),
                     'cards': [sources['cards'][k] for k in ids], 'category':row.get('category'),
-                    'prompt':row['prompt'], 'responses':[c['response'] for c in row['candidates']]}, ensure_ascii=False))
+                    'prompt':row['prompt'], 'responses':[c['response'] for c in row['candidates']]},
+                   ensure_ascii=False,separators=(',',':')))
 
 
 def validate_judgment(row, result, sources):
@@ -192,6 +195,12 @@ def validate_judgment(row, result, sources):
         raise ValueError('No evidence-supported preference')
     answer = row['candidates'][result['chosen_index']]['response']
     rejected = row['candidates'][1-result['chosen_index']]['response']
+    result['lyric_source_ids'] = resolve_lyric_ids(result['lyric_source_ids'], sources)
+    if result['rejected_recognizable_lyrics']:
+        try:
+            result['rejected_lyric_source_ids'] = resolve_lyric_ids(result['rejected_lyric_source_ids'], sources)
+        except ValueError as exc:
+            raise ValueError('Rejected lyric recognition lacks response/source binding') from exc
     allowed = {'facts':{'facts'}, 'history':{'history'}, 'task':{'task','repetition'},
                'identity':{'identity','facts'}}
     if row.get('category') in allowed:
@@ -259,7 +268,8 @@ def build(input_path, recipe_path, output, parent_hash):
               'recipe': recipe, 'sources': sources['input_hashes'], 'parent_hash': parent_hash,
               'sources_snapshot_sha256': digest(sources),
               'code_sha256': digest(Path(__file__).read_bytes()),
-              'claim_scope_code_sha256': digest(Path(__file__).with_name('preference_scope.py').read_bytes())}
+              'claim_scope_code_sha256': digest(Path(__file__).with_name('preference_scope.py').read_bytes()),
+              'lyric_payload_code_sha256': digest(Path(__file__).with_name('preference_lyrics.py').read_bytes())}
     key = digest(config)
     state_path = root / 'state.json'
     state = json.loads(state_path.read_text()) if state_path.exists() else {
@@ -298,10 +308,18 @@ def build(input_path, recipe_path, output, parent_hash):
             return row['pair_id'], True, accepted_record(row, result, checked, parent_hash, digest(prompt))
     workers = max(1, min(4, recipe.get('generation', {}).get('parallel_batches', 1)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        for future in as_completed([pool.submit(review_one, row) for row in pending]):
-            pair_id, accepted, value = future.result()
-            state['accepted' if accepted else 'rejected'][pair_id] = value
-            atomic_json(state_path, state)
+        futures = [pool.submit(review_one, row) for row in pending]
+        try:
+            for future in as_completed(futures):
+                pair_id, accepted, value = future.result()
+                state['accepted' if accepted else 'rejected'][pair_id] = value
+                atomic_json(state_path, state)
+        except BaseException:
+            # Drain only already running calls. Do not keep submitting the whole
+            # remaining dataset after a transport failure or user interruption.
+            for future in futures:
+                future.cancel()
+            raise
     atomic_json(state_path, state)
     return export(root)
 
