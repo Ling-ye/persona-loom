@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "PersonaEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "experience",
+            "expression",
+            "reaction",
+            "boundary"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        },
+        "situation": {
+          "title": "Situation",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "limitations": {
+          "title": "Limitations",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "statement",
+        "situation",
+        "evidence_ids",
+        "limitations"
+      ],
+      "title": "PersonaEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "language": {
+      "default": "zh",
+      "title": "Language",
+      "type": "string"
+    },
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/PersonaEntry"
+      },
+      "title": "Entries",
+      "type": "array"
+    },
+    "unknown_boundaries": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unknown Boundaries",
+      "type": "array"
+    },
+    "evidence_snapshot": {
+      "title": "Evidence Snapshot",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "entries",
+    "unknown_boundaries",
+    "evidence_snapshot"
+  ],
+  "title": "PersonaSpec",
+  "type": "object"
+}

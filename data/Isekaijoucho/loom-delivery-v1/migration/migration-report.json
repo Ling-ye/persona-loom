@@ -1,0 +1,27 @@
+{
+  "legacy_counts": {
+    "documents": 138,
+    "versions": 247,
+    "evidence": 503,
+    "builds": 12,
+    "samples": 2734
+  },
+  "imported_evidence": 503,
+  "interactions": 86,
+  "question_origins": {
+    "recovered_exact": 20,
+    "missing": 46,
+    "source_field": 20
+  },
+  "eligible_by_split": {
+    "train": 281,
+    "validation": 92,
+    "test": 39
+  },
+  "unresolved": 46,
+  "legacy_database_sha256": "ff6e4e4e3f00f6722650e8fc9890421478323a5d6cf9804df956e2942325b14e",
+  "source_unchanged": true,
+  "asset_count": 149,
+  "persona_id": "isekaijoucho-evidence-v1",
+  "natural_interaction_gap": "直播字幕仍需说话人及语义核查，不能当作已审核的自然互动"
+}

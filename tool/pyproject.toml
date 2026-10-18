@@ -19,6 +19,7 @@ test = ["pytest>=8,<10", "ruff>=0.11,<1"]
 
 [project.scripts]
 persona-data = "persona_data.cli:app"
+persona-loom = "persona_data.loom.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]

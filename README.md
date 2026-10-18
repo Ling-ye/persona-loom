@@ -1,7 +1,9 @@
 # PersonaLoom · 织语
 
 从所选公开渠道或本地资料建立证据数据库，再生成可追溯的角色 SFT 数据集。独立 Python 工具，采用 CLI、YAML 配置、SQLite 和原文缓存。
-默认忠于本人公开表达，输出语言和可选行为按人物/配方配置；项目主流程止于训练数据集，不启动训练或模型评测。
+新入口 `persona-loom` 将证据、情境、逐轮生成、独立审核、发布和训练评测接入统一起来。训练由相邻 LLaMA-Factory 工程执行；旧 `persona-data` 入口保留兼容。
+
+安装、分阶段命令、数据契约和交付边界见 [新流水线操作说明](tool/docs/loom-v1.md)。首版配方为 `custom_strict_v1`；自然版单独生成和训练。当前模型指针仍为 v9。
 
 
 源码工作区包含本仓库、LLaMA-Factory 和 `llm-training-assets/`；共享模型、产物和归档位于资产目录中。双工程目录、离线快照导出和训练桥接见 [工作区说明](tool/docs/workspace-layout.md)。

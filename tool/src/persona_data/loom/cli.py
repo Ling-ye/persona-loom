@@ -1,0 +1,221 @@
+"""The unified PersonaLoom CLI. Historical persona-data commands remain available."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import typer
+import yaml
+
+from ..generator import CodexCLI
+from ..models import load_config
+from .contracts import Recipe
+from .store import Store, writer_lock
+from .teacher import Teacher
+
+app = typer.Typer(no_args_is_help=True, pretty_exceptions_enable=False)
+
+
+def show(value):
+    typer.echo(json.dumps(value, ensure_ascii=False, indent=2, default=str))
+
+
+def recipe_at(path):
+    return Recipe.model_validate(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+
+
+def teacher_at(store, config):
+    return Teacher(store, CodexCLI(load_config(config).generation, store.root / "teacher-runtime"))
+
+
+@app.command("import-legacy")
+def import_legacy(workspace: Path, source: Path):
+    """只读登记旧资产、恢复原始互动上下文、创建版本化规则。"""
+    from .legacy import import_legacy as run
+    with writer_lock(workspace), Store(workspace) as store:
+        show(run(store, source))
+
+
+@app.command("plan")
+def plan(workspace: Path, recipe: Path, teacher_config: Path, batch_size: int = 6, limit: int | None = None):
+    from .planning import plan as run
+    from .training import approved_calibration
+    config = recipe_at(recipe)
+    with writer_lock(workspace), Store(workspace) as store:
+        if sum(config.targets.values()) > 120 and not approved_calibration(store, behavior_id=config.behavior_id):
+            raise typer.BadParameter("先完成 120 段试样与人工校准，再扩量")
+        show(run(store, teacher_at(store, teacher_config), config, batch_size, limit))
+
+
+@app.command("ingest")
+def ingest(workspace: Path, package: Path):
+    from .ingest import ingest as run
+    with writer_lock(workspace), Store(workspace) as store:
+        show(run(store, package))
+
+
+@app.command("register")
+def register(workspace: Path, kind: str, document: Path):
+    """登记新的 BehaviorPack 或有证据的 PersonaSpec，禁止修改旧版本。"""
+    from .contracts import BehaviorPack, PersonaSpec
+    if kind not in {"behavior", "persona"}:
+        raise typer.BadParameter("kind 必须是 behavior 或 persona")
+    cls = BehaviorPack if kind == "behavior" else PersonaSpec
+    value = cls.model_validate_json(document.read_text(encoding="utf-8"))
+    with writer_lock(workspace), Store(workspace) as store:
+        if kind == "persona":
+            for entry in value.entries:
+                if entry.kind != "boundary" and (not entry.evidence_ids or not entry.situation or not entry.limitations):
+                    raise typer.BadParameter("人物条目需要证据、适用情境与限制")
+                for ref in entry.evidence_ids:
+                    if store.get("evidence", ref)["status"] != "eligible":
+                        raise typer.BadParameter("不能使用未核查证据")
+        show({"id": value.id, "sha256": store.put(kind, value.id, value)})
+
+
+@app.command("generate")
+def generate(workspace: Path, recipe: Path, teacher_config: Path,
+             persona_id: str = "isekaijoucho-evidence-v1", limit: int | None = None,
+             plan_id: str | None = None):
+    from .generation import generate as run
+    with writer_lock(workspace), Store(workspace) as store:
+        show(run(store, teacher_at(store, teacher_config), recipe_at(recipe), persona_id, limit, plan_id))
+
+
+@app.command("publish")
+def publish(workspace: Path, recipe: Path, output: Path, persona_id: str = "isekaijoucho-evidence-v1",
+            factory_python: Path | None = None, model: Path | None = None, records: Path | None = None):
+    from .release import publish as run
+    with writer_lock(workspace), Store(workspace) as store:
+        show(run(store, recipe_at(recipe), persona_id, output, factory_python=factory_python, model=model,
+                 records_path=records))
+
+
+@app.command("verify")
+def verify(release: Path):
+    from .release import verify_release
+    show(verify_release(release).model_dump(mode="json"))
+
+
+@app.command("calibrate-mixture")
+def calibrate_mixture(pilot_release: Path, recipe: Path, output: Path, new_id: str):
+    """用试样正文 token 的类别平均长度，换算正式规划的条数预算。"""
+    from .release import verify_release
+    manifest = verify_release(pilot_release)
+    stats = manifest.statistics
+    config = recipe_at(recipe)
+    if stats["supervision_measure"] != "token":
+        raise typer.BadParameter("需要真实 tokenizer 统计")
+    weights = {}
+    for category, fraction in config.token_mixture.items():
+        n = stats["categories"].get(category, 0)
+        tokens = stats["supervised_body"].get(category, 0)
+        if not n or not tokens:
+            raise typer.BadParameter("试样缺少类别：" + category)
+        weights[category] = fraction / (tokens / n)
+    total = sum(weights.values())
+    config.planned_count_weights = {k: v / total for k, v in weights.items()}
+    config.id = new_id
+    if output.exists():
+        raise typer.BadParameter("不能覆盖已版本化配方")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(yaml.safe_dump(config.model_dump(mode="json"), allow_unicode=True, sort_keys=False),
+                      encoding="utf-8")
+    show({"output": str(output), "planned_count_weights": config.planned_count_weights,
+          "note": "发布时仍需检查实际正文 token 配比，不能仅凭规划比例宣称达标"})
+
+
+@app.command("freeze-eval")
+def freeze_eval(workspace: Path, output: Path, behavior_id: str = "custom_strict_v1"):
+    from .evaluation import freeze_suite
+    with writer_lock(workspace), Store(workspace) as store:
+        show(freeze_suite(store, output, behavior_id))
+
+
+@app.command("calibration")
+def calibration(workspace: Path, recipe: Path, teacher_config: Path, output: Path):
+    from .calibration import prepare_calibration
+    with writer_lock(workspace), Store(workspace) as store:
+        show(prepare_calibration(store, teacher_at(store, teacher_config), recipe_at(recipe), output))
+
+
+@app.command("import-calibration")
+def import_calibration(workspace: Path, bundle: Path, pairs: Path, multi: Path, approve_expansion: bool = False):
+    from .calibration import import_calibration as run
+    with writer_lock(workspace), Store(workspace) as store:
+        show(run(store, bundle, pairs, multi, approve_expansion))
+
+
+@app.command("factory-audit")
+def factory_audit(release: Path, model: Path, output: Path, factory_python: Path):
+    from .training import audit_factory
+    show(audit_factory(release, model, output, factory_python))
+
+
+@app.command("segment")
+def segment(workspace: Path, records: Path, factory_python: Path, model: Path, output: Path, teacher_config: Path):
+    from .segmentation import segment_file
+    with writer_lock(workspace), Store(workspace) as store:
+        show(segment_file(store, teacher_at(store, teacher_config), records, factory_python, model, output))
+
+
+@app.command("experiments")
+def experiments(workspace: Path, release: Path, factory_root: Path, model: Path, suite: Path,
+                output: Path, calibration_id: str):
+    from .training import write_experiments
+    with writer_lock(workspace), Store(workspace) as store:
+        show(write_experiments(store, release, factory_root, model, suite, output, calibration_id))
+
+
+@app.command("preferences")
+def preferences(workspace: Path, pairs: Path, parent_sha256: str, output: Path,
+                responses: list[Path] = typer.Option(...)):
+    from .training import preference_release
+    with writer_lock(workspace), Store(workspace) as store:
+        show(preference_release(store, pairs, responses, parent_sha256, output))
+
+
+@app.command("export-candidates")
+def export_candidates(run: Path, output: Path):
+    from .training import export_candidates as run_export
+    show(run_export(run, output))
+
+
+@app.command("dpo-experiment")
+def dpo_experiment(preferences: Path, parent: Path, model: Path, factory_root: Path, suite: Path, output: Path):
+    from .training import write_dpo_experiment
+    show(write_dpo_experiment(preferences, parent, model, factory_root, suite, output))
+
+
+@app.command("compare")
+def compare(output: Path, runs: list[Path] = typer.Option(...)):
+    from .evaluation import comparison_report
+    show(comparison_report(runs, output))
+
+
+@app.command("score-run")
+def score_run(workspace: Path, suite: Path, run: Path, version: str, output: Path, teacher_config: Path):
+    from .evaluation import score_run as run_score
+    with writer_lock(workspace), Store(workspace) as store:
+        show(run_score(store, teacher_at(store, teacher_config), suite, run, version, output))
+
+
+@app.command("repair")
+def repair(workspace: Path, record: Path, actual_responses: Path, response_id: str, teacher_config: Path):
+    from .repair import import_repair
+    with writer_lock(workspace), Store(workspace) as store:
+        show(import_repair(store, teacher_at(store, teacher_config), record, actual_responses, response_id))
+
+
+@app.command("status")
+def status(workspace: Path):
+    with Store(workspace) as store:
+        show({"objects": {row[0]: row[1] for row in store.connection.execute(
+            "SELECT kind,count(*) FROM objects GROUP BY kind")},
+              "stages": [dict(row) for row in store.connection.execute(
+                  "SELECT stage,status,count(*) AS count FROM stages GROUP BY stage,status")],
+              "retired_evaluations": sorted(store.used_evaluations())})
+
+
+if __name__ == "__main__":
+    app()

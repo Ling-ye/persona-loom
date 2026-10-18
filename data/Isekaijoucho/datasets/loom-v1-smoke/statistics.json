@@ -1,0 +1,48 @@
+{
+  "supervision_measure": "token",
+  "supervised_body": {
+    "reaction": 101
+  },
+  "lyrics": {
+    "reaction": 9
+  },
+  "body_distribution": {
+    "reaction": 1.0
+  },
+  "dialogue_turns": {
+    "1": 1
+  },
+  "categories": {
+    "reaction": 1
+  },
+  "human_reviewed": 0,
+  "same_source_judges": 1,
+  "conversation_tokens": {
+    "custom_strict_v1-pilot:train:0008:attempt:0": 577
+  },
+  "over_cutoff": [],
+  "isolation": {
+    "groups": 8,
+    "records": 1,
+    "cross_split_conflicts": 0
+  },
+  "token_target": {
+    "alignment": 0.2,
+    "knowledge": 0.2,
+    "reaction": 0.3,
+    "memory": 0.2,
+    "general": 0.1
+  },
+  "token_deviation": {
+    "alignment": -0.2,
+    "knowledge": -0.2,
+    "reaction": 0.7,
+    "memory": -0.2,
+    "general": -0.1
+  },
+  "gaps": {
+    "train": 99,
+    "validation": 20
+  },
+  "training_ready": false
+}

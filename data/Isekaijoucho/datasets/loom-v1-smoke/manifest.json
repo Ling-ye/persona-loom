@@ -1,0 +1,79 @@
+{
+  "schema_version": "loom/1",
+  "id": "loom-v1-smoke",
+  "behavior_id": "custom_strict_v1",
+  "behavior_sha256": "a560e399c014be154a7074320718b652983f5315bf6f49dcf1513dc4facf5c97",
+  "persona_sha256": "18051c23ee37bf94ddc268d0b168cc96cfeb57cdbf7a47dbd4d78168ca98550d",
+  "recipe_sha256": "d8859c99e94f3d9f66cd30dedd7cfd803e694a7e7c92e3edac8e64ae7efbb56c",
+  "files": {
+    "behavior.json": "8a1797517408ebb2eedc57a9916dd51bb2abee0b154c9ee3c98fbcd7bb1602ee",
+    "retired-cases.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "dialogues.jsonl": "50efad26654bdc3b5143230c0b6f125b5432b0e55e269c44d778183d5c0fbf02",
+    "records.jsonl": "539275b4ae88309cdc4083b6babc36d5ee85bc49dc185d755dd9ceacb1edb145",
+    "evidence.jsonl": "94c8f4bb1078e105204d3cbdd2b6155eedfb672e005a1ed19d1da383b021bc1c",
+    "persona.json": "3a10ae1e2ff9ee09e7b7fa01cf4d68ea26c9a47887ecedbaff72fc65ea1b5c55",
+    "calls.jsonl": "136f0f923f6337be1aed81d91055d215ec18de32e6ca26d2164a58fc4f219c3a",
+    "statistics.json": "e12f12c069a2d8a4f7bdb03a447a3b54a27e3e0f1c92c8b54d9b95a5779c782b",
+    "validation.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "train.jsonl": "539275b4ae88309cdc4083b6babc36d5ee85bc49dc185d755dd9ceacb1edb145",
+    "recipe.json": "de4254021d5c18b3eab208824e1d0e447d0e1b10d95700bbf81d4366e10f00dc"
+  },
+  "counts": {
+    "train": 1
+  },
+  "targets": {
+    "train": 100,
+    "validation": 20
+  },
+  "complete": false,
+  "audit_status": "candidate",
+  "statistics": {
+    "supervision_measure": "token",
+    "supervised_body": {
+      "reaction": 101
+    },
+    "lyrics": {
+      "reaction": 9
+    },
+    "body_distribution": {
+      "reaction": 1.0
+    },
+    "dialogue_turns": {
+      "1": 1
+    },
+    "categories": {
+      "reaction": 1
+    },
+    "human_reviewed": 0,
+    "same_source_judges": 1,
+    "conversation_tokens": {
+      "custom_strict_v1-pilot:train:0008:attempt:0": 577
+    },
+    "over_cutoff": [],
+    "isolation": {
+      "groups": 8,
+      "records": 1,
+      "cross_split_conflicts": 0
+    },
+    "token_target": {
+      "alignment": 0.2,
+      "knowledge": 0.2,
+      "reaction": 0.3,
+      "memory": 0.2,
+      "general": 0.1
+    },
+    "token_deviation": {
+      "alignment": -0.2,
+      "knowledge": -0.2,
+      "reaction": 0.7,
+      "memory": -0.2,
+      "general": -0.1
+    },
+    "gaps": {
+      "train": 99,
+      "validation": 20
+    },
+    "training_ready": false
+  },
+  "created_at": "2026-10-18T13:47:21.289205+00:00"
+}

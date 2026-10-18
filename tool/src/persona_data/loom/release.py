@@ -1,0 +1,235 @@
+"""Leakage checks, exact target export and atomic immutable dataset publication."""
+from __future__ import annotations
+
+import shutil
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+from ..models import digest, now
+from .contracts import BehaviorPack, DatasetRelease, DialogueRecord
+from .generation import deterministic_checks
+from .store import file_hash, read_rows, write_json, write_rows
+
+
+def assert_isolation(records, store=None):
+    groups, signatures, ids = {}, {}, set()
+    for record in records:
+        if record.id in ids:
+            raise ValueError("Duplicate record: " + record.id)
+        ids.add(record.id)
+        keys = set(record.plan.group_ids) | {"scenario:" + record.plan.family}
+        keys.update("failure:" + key for key in record.failure_case_ids)
+        for transform in record.lineage:
+            keys.update("parent:" + p for p in transform.parent_ids)
+        if store:
+            for ref in record.plan.evidence_ids:
+                evidence = store.get("evidence", ref)
+                if evidence["split"] != record.plan.split:
+                    raise ValueError("Evidence split differs from dialogue: " + ref)
+                keys.update(evidence["group_ids"])
+        for key in keys:
+            previous = groups.setdefault(key, record.plan.split)
+            if previous != record.plan.split:
+                raise ValueError("Cross-split source/event/family/derivation: " + key)
+        signature = digest([m.content for m in record.messages if m.role == "user"])
+        if signature in signatures:
+            raise ValueError("Duplicate user conversation: " + record.id)
+        signatures[signature] = record.id
+    # Transitive overlap is covered: every shared node must have a single split.
+    return {"groups": len(groups), "records": len(ids), "cross_split_conflicts": 0}
+
+
+def factory_rows(record: DialogueRecord):
+    """Factory supports all/last; arbitrary target sets become masked prefixes."""
+    n = record.plan.turns
+    targets = record.supervised_assistant_indices
+    base = {
+        "sample_id": record.id, "split": record.plan.split, "kind": "rewritten" if record.plan.category == "alignment"
+        else "synthetic", "category": record.plan.category, "group_id": record.plan.family,
+        "group_ids": record.plan.group_ids, "evidence_ids": record.plan.evidence_ids,
+        "failure_case_ids": record.failure_case_ids, "behavior_id": record.plan.behavior_id,
+        "behavior_sha256": record.plan.behavior_sha256,
+        "review": {"accepted": bool(record.reviews) and all(r.accepted for r in record.reviews),
+                   "reason": "Independent source/behavior/multi-turn review", "reviews": [r.model_dump() for r in record.reviews]},
+        "human_reviewed": any(r.human for r in record.reviews),
+        "record_sha256": digest(record.model_dump(mode="json")),
+    }
+    if targets == list(range(n)) or targets == [n - 1]:
+        return [{**base, "messages": [m.model_dump() for m in record.messages],
+                 "supervision": "all_assistant" if targets == list(range(n)) else "last_assistant"}]
+    offset = int(record.messages[0].role == "system")
+    return [{**base, "sample_id": record.id + f":target:{target}",
+             "messages": [m.model_dump() for m in record.messages[:offset + 2 * (target + 1)]],
+             "supervision": "last_assistant"} for target in targets]
+
+
+def turn_bucket(turns):
+    return "1" if turns == 1 else "2-6" if turns <= 6 else "7-12"
+
+
+def supervision_statistics(records):
+    """Report source dialogues and actual training sequences separately.
+
+    A long source can become short segments or target prefixes. Only the
+    exported sequences tell us whether SFT still sees multi-turn context.
+    """
+    def profile(items):
+        buckets = Counter(turn_bucket(r.plan.turns) for r in items)
+        exported = [row for r in items for row in factory_rows(r)]
+        exported_buckets = Counter(turn_bucket(sum(m["role"] == "assistant" for m in row["messages"]))
+                                   for row in exported)
+        assistant_turns = sum(r.plan.turns for r in items)
+        supervised_turns = sum(len(r.supervised_assistant_indices) for r in items)
+        multi = sum(r.plan.turns > 1 for r in items)
+        return {
+            "dialogue_records": len(items),
+            "turn_buckets": {key: buckets[key] for key in ("1", "2-6", "7-12")},
+            "multi_turn_records": multi,
+            "multi_turn_fraction": multi / len(items) if items else 0,
+            "assistant_turns": assistant_turns,
+            "supervised_assistant_turns": supervised_turns,
+            "supervised_continuations": sum(i > 0 for r in items for i in r.supervised_assistant_indices),
+            "history_only_assistant_turns": assistant_turns - supervised_turns,
+            "exported_sequences": len(exported),
+            "exported_turn_buckets": {key: exported_buckets[key] for key in ("1", "2-6", "7-12")},
+        }
+    records = list(records)
+    return {**profile(records), "by_split": {
+        split: profile([r for r in records if r.plan.split == split])
+        for split in sorted({r.plan.split for r in records})}}
+
+
+def statistics(records, count_text=None):
+    body, lyrics = Counter(), Counter()
+    for r in records:
+        replies = [m.content for m in r.messages if m.role == "assistant"]
+        for i in r.supervised_assistant_indices:
+            lyric = r.annotations[i].lyric_text or ""
+            text = replies[i].replace(lyric, "") if lyric else replies[i]
+            count = count_text or len
+            body[r.plan.category] += count(text)
+            lyrics[r.plan.category] += count(lyric) if lyric else 0
+    total = sum(body.values())
+    return {
+        "supervision_measure": "token" if count_text else "character_only_not_training_token",
+        "token_measure_method": "encode each supervised body/lyric without special tokens; Factory audits full labels separately",
+        "supervised_body": dict(body), "lyrics": dict(lyrics),
+        "body_distribution": {k: v / total for k, v in body.items()} if total else {},
+        "dialogue_turns": dict(Counter(str(r.plan.turns) for r in records)),
+        "multi_turn_supervision": supervision_statistics(records),
+        "categories": dict(Counter(r.plan.category for r in records)),
+        "human_reviewed": sum(any(j.human for j in r.reviews) for r in records),
+        "same_source_judges": sum(any(j.same_source_judge for j in r.reviews) for r in records),
+    }
+
+
+def publish(store, recipe, persona_id, output, count_text=None, factory_python=None, model=None, records_path=None):
+    output = Path(output).resolve()
+    if output.exists():
+        raise ValueError("Release is immutable; choose a new directory")
+    pack = BehaviorPack.model_validate(store.get("behavior", recipe.behavior_id))
+    persona = store.get("persona", persona_id)
+    human_reviews = store.objects("human_review")
+    records = [DialogueRecord.model_validate(r) for r in store.objects("accepted")
+               if r["plan"]["id"].startswith(recipe.id + ":")]
+    if records_path:
+        records = [DialogueRecord.model_validate(r) for r in read_rows(records_path)]
+        for record in records:
+            reviewed = DialogueRecord.model_validate(store.get("reviewed", record.id))
+            if reviewed != record:
+                raise ValueError("Imported segment differs from its independently reviewed record")
+    if not records:
+        raise ValueError("No accepted dialogues to publish")
+    for r in records:
+        if any(h["record_id"] == r.id and not h["accepted"] for h in human_reviews):
+            raise ValueError("Human review rejected this record; repair it under a new ID: " + r.id)
+        if r.persona_sha256 != digest(persona):
+            raise ValueError("Dialogue belongs to a different or unbound PersonaSpec: " + r.id)
+        if r.plan.behavior_id != pack.id or not r.reviews or not all(j.accepted for j in r.reviews):
+            raise ValueError("Unreviewed/rejected/wrong-policy record: " + r.id)
+        errors = deterministic_checks(r, pack, store)
+        if errors:
+            raise ValueError(f"Record {r.id}: {errors}")
+    isolation = assert_isolation(records, store)
+    conversations = {}
+    for r in records:
+        key = r.conversation_id or r.plan.id
+        previous = conversations.setdefault(key, r.plan.split)
+        if previous != r.plan.split:
+            raise ValueError("Conversation segments cross splits")
+    counts = dict(Counter(conversations.values()))
+    complete = all(counts.get(k, 0) == n for k, n in recipe.targets.items())
+    lengths = None
+    if factory_python and model:
+        from .tokenization import record_counts
+        text_counts, lengths = record_counts(factory_python, model, records)
+        count_text = text_counts.__getitem__
+    stats = statistics(records, count_text)
+    stats["human_reviewed"] = sum(any(h["record_id"] == r.id for h in human_reviews) for r in records)
+    stats["conversation_tokens"] = lengths
+    stats["training_segments"] = len(records)
+    stats["over_cutoff"] = [key for key, length in (lengths or {}).items() if length > recipe.cutoff_len]
+    stats["isolation"] = isolation
+    stats["token_target"] = recipe.token_mixture
+    stats["turn_target"] = recipe.turn_mixture
+    stats["token_deviation"] = ({k: stats["body_distribution"].get(k, 0) - v
+                                 for k, v in recipe.token_mixture.items()} if count_text else None)
+    stats["gaps"] = {k: max(0, n - counts.get(k, 0)) for k, n in recipe.targets.items()}
+    stats["training_ready"] = False
+    output.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix="." + output.name + "-", dir=output.parent))
+    try:
+        write_rows(stage / "dialogues.jsonl", records)
+        rows = [row for r in records for row in factory_rows(r)]
+        for row in rows:
+            original_id = row["sample_id"].split(":target:")[0]
+            labels = [h for h in human_reviews if h["record_id"] == original_id]
+            if labels:
+                row["human_reviewed"] = True
+                row["review"]["human_reviews"] = labels
+        write_rows(stage / "records.jsonl", rows)
+        for split in recipe.targets:
+            write_rows(stage / (split + ".jsonl"), [r for r in rows if r["split"] == split])
+        write_json(stage / "behavior.json", pack)
+        write_json(stage / "persona.json", persona)
+        write_json(stage / "recipe.json", recipe)
+        write_json(stage / "statistics.json", stats)
+        write_json(stage / "retired-cases.json", sorted(store.used_evaluations()))
+        write_rows(stage / "human-reviews.jsonl", [h for h in human_reviews if h["record_id"] in {r.id for r in records}])
+        evidence_ids = sorted({ref for r in records for ref in r.plan.evidence_ids})
+        write_rows(stage / "evidence.jsonl", [store.get("evidence", ref) for ref in evidence_ids])
+        call_ids = {c for r in records for c in r.generation_call_ids}
+        for r in records:
+            for kind, key in (("review_provenance", r.id), ("plan_provenance", r.plan.id)):
+                try:
+                    call_ids.add(store.get(kind, key)["call_id"])
+                except ValueError:
+                    # Human/imported records may have no teacher call for that stage.
+                    pass
+        write_rows(stage / "calls.jsonl", [{"id": ref, **store.get("teacher_call", ref)} for ref in sorted(call_ids)])
+        manifest = DatasetRelease(
+            id=output.name, behavior_id=pack.id, behavior_sha256=pack.fingerprint,
+            persona_sha256=digest(persona), recipe_sha256=digest(recipe.model_dump()),
+            files={p.name: file_hash(p) for p in stage.iterdir() if p.is_file()},
+            counts=counts, targets=recipe.targets, complete=complete, audit_status="candidate",
+            statistics=stats, created_at=now())
+        write_json(stage / "manifest.json", manifest)
+        stage.rename(output)
+    except Exception:
+        shutil.rmtree(stage)
+        raise
+    return manifest.model_dump(mode="json")
+
+
+def verify_release(root):
+    root = Path(root)
+    manifest = DatasetRelease.model_validate_json((root / "manifest.json").read_text(encoding="utf-8"))
+    for name, expected in manifest.files.items():
+        path = (root / name).resolve()
+        if not path.is_relative_to(root.resolve()) or file_hash(path) != expected:
+            raise ValueError("Release hash mismatch: " + name)
+    actual = {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()} - {"manifest.json"}
+    if actual != set(manifest.files):
+        raise ValueError("Unmanifested or missing release files")
+    return manifest

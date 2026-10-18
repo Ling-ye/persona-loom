@@ -1,0 +1,92 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "self_reference": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Self Reference"
+    },
+    "lyric_policy": {
+      "enum": [
+        "recognizable_each_turn",
+        "exact_suffix",
+        "optional",
+        "unknown"
+      ],
+      "title": "Lyric Policy",
+      "type": "string"
+    },
+    "song_library_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Song Library Sha256"
+    },
+    "public_experience_each_turn": {
+      "title": "Public Experience Each Turn",
+      "type": "boolean"
+    },
+    "min_traits_each_turn": {
+      "minimum": 0,
+      "title": "Min Traits Each Turn",
+      "type": "integer"
+    },
+    "distinctive_trait_each_turn": {
+      "title": "Distinctive Trait Each Turn",
+      "type": "boolean"
+    },
+    "identity": {
+      "title": "Identity",
+      "type": "string"
+    },
+    "language": {
+      "default": "zh",
+      "title": "Language",
+      "type": "string"
+    },
+    "historical_status": {
+      "default": "confirmed",
+      "enum": [
+        "confirmed",
+        "partially_known",
+        "unknown"
+      ],
+      "title": "Historical Status",
+      "type": "string"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "self_reference",
+    "lyric_policy",
+    "song_library_sha256",
+    "public_experience_each_turn",
+    "min_traits_each_turn",
+    "distinctive_trait_each_turn",
+    "identity"
+  ],
+  "title": "BehaviorPack",
+  "type": "object"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "custom_strict_v1-pilot",
+  "behavior_id": "custom_strict_v1",
+  "targets": {
+    "train": 100,
+    "validation": 20
+  },
+  "token_mixture": {
+    "alignment": 0.2,
+    "knowledge": 0.2,
+    "reaction": 0.3,
+    "memory": 0.2,
+    "general": 0.1
+  },
+  "turn_mixture": {
+    "1": 0.2,
+    "2-6": 0.6,
+    "7-12": 0.2
+  },
+  "cutoff_len": 4096,
+  "seed": 42,
+  "max_attempts_per_slot": 3,
+  "calibration_pairs": 40,
+  "calibration_dialogues": 8
+}

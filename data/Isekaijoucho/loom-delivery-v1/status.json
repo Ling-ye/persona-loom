@@ -1,0 +1,71 @@
+{
+  "status": "engineering_verified_pilot_incomplete",
+  "tests": {
+    "persona_loom_passed": 605,
+    "persona_loom_skipped": 12,
+    "factory_project_passed": 72
+  },
+  "migration": {
+    "documents": 138,
+    "evidence": 503,
+    "interaction_fragments": 86,
+    "questions_confirmed": 40,
+    "questions_missing": 46,
+    "legacy_sha256": "ff6e4e4e3f00f6722650e8fc9890421478323a5d6cf9804df956e2942325b14e",
+    "read_only_and_idempotent": true,
+    "current_workspace": "workspace/loom-v2"
+  },
+  "pilot": {
+    "planned": 12,
+    "accepted": 2,
+    "target_dialogues": 120,
+    "complete": false,
+    "diagnostic_workspace": "workspace/loom-v1",
+    "diagnostic_release": "data/Isekaijoucho/datasets/loom-v1-smoke-2",
+    "note": "诊断样本使用早期上下文恢复快照；保留独立来源，不冒充完成的新试样"
+  },
+  "evaluation": {
+    "suite": "data/Isekaijoucho/evaluation/loom-v1.2",
+    "cases": 200,
+    "long_cases": 20,
+    "total_turns": 1150,
+    "input_validation_passed": true,
+    "models_run": []
+  },
+  "factory_audit": {
+    "actual_model": "Qwen3.5-4B",
+    "template": "qwen3_5",
+    "thinking": false,
+    "sample_max_tokens": 701,
+    "all_assistant_indices": [
+      2,
+      4
+    ],
+    "repair_fixture_indices": [
+      4
+    ],
+    "no_truncation": true,
+    "multi_turn_encoding_validation": "multiturn-sft-validation.json",
+    "multi_turn_encoding_turns": [4, 12],
+    "gpu_training_preflight_run": false
+  },
+  "human_calibration": {
+    "pairs_completed": 0,
+    "pairs_required": 40,
+    "multi_turn_completed": 0,
+    "multi_turn_required": 8
+  },
+  "training": {
+    "sft_run": false,
+    "dpo_run": false,
+    "current_model": "v9 unchanged"
+  },
+  "remaining": [
+    "补充并核查自然互动材料与反应档案",
+    "完成120段试样及类别token校准",
+    "产出40组匿名比较和8段人工抽查并导入标签",
+    "正式扩量、显存预检、SFT与实际模型评测",
+    "满足300/60真实偏好条件后运行DPO",
+    "模型验收后再撤下历史生成入口"
+  ]
+}

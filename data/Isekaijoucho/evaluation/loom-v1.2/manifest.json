@@ -1,0 +1,18 @@
+{
+  "id": "loom-v1.2",
+  "frozen_at": "2026-10-18T13:44:59.200550+00:00",
+  "cases": 200,
+  "long_cases": 20,
+  "categories": {
+    "speech": 50,
+    "reaction": 50,
+    "knowledge": 50,
+    "memory": 50
+  },
+  "files": {
+    "behavior.json": "8a1797517408ebb2eedc57a9916dd51bb2abee0b154c9ee3c98fbcd7bb1602ee",
+    "cases.jsonl": "64a253aeaeeb44603ad3ad00d8123c1cccd72439b831f730589d58225f0a62d0"
+  },
+  "knowledge_exposure": "known_fact_new_context requires exposure audit against the eventual release",
+  "baseline_note": "v9 historical training exposure is unknown; do not label it independently held out"
+}

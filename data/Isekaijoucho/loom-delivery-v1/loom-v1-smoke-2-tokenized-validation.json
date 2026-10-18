@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "input_sha256": "529385f7b07662b71be78ef59450774784ad8bf747e60b4b404214eac6cc6a51",
+  "template": "qwen3_5",
+  "thinking": false,
+  "cutoff_len": 4096,
+  "counts": {
+    "train": 2
+  },
+  "rows": [
+    {
+      "sample_id": "custom_strict_v1-pilot:train:0001:attempt:0",
+      "split": "train",
+      "tokens": 701,
+      "supervised_message_indices": [
+        2,
+        4
+      ],
+      "encoded_sha256": "bc57e8267f2b547ba3b7debcfe8a6c453338baea720af44b30ee8fe9f783aeb8"
+    },
+    {
+      "sample_id": "custom_strict_v1-pilot:train:0008:attempt:0",
+      "split": "train",
+      "tokens": 577,
+      "supervised_message_indices": [
+        2
+      ],
+      "encoded_sha256": "c5f1066c9bbe66365b621d4ca4258b87f71603a6e6b92c274b172acff1f4fd7e"
+    }
+  ],
+  "max_tokens": 701,
+  "no_truncation": true,
+  "heldout_excluded": true
+}

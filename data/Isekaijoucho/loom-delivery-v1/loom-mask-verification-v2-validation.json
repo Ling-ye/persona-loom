@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "input_sha256": "25bc095ddef8035aac9ddf2c21b97f7ee4da96728dfcf2e150bc5db69be6c434",
+  "template": "qwen3_5",
+  "thinking": false,
+  "cutoff_len": 4096,
+  "counts": {
+    "train": 1
+  },
+  "rows": [
+    {
+      "sample_id": "mask-only-fixture",
+      "split": "train",
+      "tokens": 49,
+      "supervised_message_indices": [
+        4
+      ],
+      "encoded_sha256": "9485b4e5c0ee60023f99ad97b8b6c5dd7c9ea16581426297c6f21c339a77c122"
+    }
+  ],
+  "max_tokens": 49,
+  "no_truncation": true,
+  "heldout_excluded": true
+}

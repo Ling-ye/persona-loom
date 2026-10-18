@@ -12,6 +12,7 @@ from .dataset_io import validate_export
 from .engine import collect
 from .generator import CodexCLI
 from .http_client import Http
+from .loom.cli import app as loom_app
 from .models import AdapterError, Source, load_config
 from .pipeline import build_dataset as build
 from .store import Store
@@ -353,6 +354,8 @@ def export_records_command(records: Path = typer.Option(...), output: Path = typ
     from .record_export import export_records
     show(guarded(export_records, records, output))
 
+
+app.add_typer(loom_app, name="loom", help="统一证据、逐轮生成、审核与不可变发布流水线")
 
 if __name__ == "__main__":
     app()

@@ -1,0 +1,265 @@
+{
+  "$defs": {
+    "Transform": {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "enum": [
+            "original",
+            "translation",
+            "rewrite",
+            "simulation",
+            "repair"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "parent_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Parent Ids",
+          "type": "array"
+        },
+        "actor": {
+          "title": "Actor",
+          "type": "string"
+        },
+        "prompt_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Hash"
+        }
+      },
+      "required": [
+        "operation",
+        "parent_ids",
+        "actor"
+      ],
+      "title": "Transform",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "loom/1",
+      "default": "loom/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "document_id": {
+      "title": "Document Id",
+      "type": "string"
+    },
+    "version_id": {
+      "title": "Version Id",
+      "type": "string"
+    },
+    "source_sha256": {
+      "title": "Source Sha256",
+      "type": "string"
+    },
+    "url": {
+      "title": "Url",
+      "type": "string"
+    },
+    "source_type": {
+      "title": "Source Type",
+      "type": "string"
+    },
+    "source_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Ids",
+      "type": "array"
+    },
+    "quote": {
+      "title": "Quote",
+      "type": "string"
+    },
+    "meaning": {
+      "title": "Meaning",
+      "type": "string"
+    },
+    "language": {
+      "default": "ja",
+      "title": "Language",
+      "type": "string"
+    },
+    "speaker": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Speaker"
+    },
+    "attribution": {
+      "title": "Attribution",
+      "type": "string"
+    },
+    "start": {
+      "minimum": 0,
+      "title": "Start",
+      "type": "integer"
+    },
+    "end": {
+      "exclusiveMinimum": 0,
+      "title": "End",
+      "type": "integer"
+    },
+    "context_before": {
+      "default": "",
+      "title": "Context Before",
+      "type": "string"
+    },
+    "context_after": {
+      "default": "",
+      "title": "Context After",
+      "type": "string"
+    },
+    "preceding_question": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Preceding Question"
+    },
+    "published_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Published At"
+    },
+    "time_locator": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Time Locator"
+    },
+    "auto_captions": {
+      "default": false,
+      "title": "Auto Captions",
+      "type": "boolean"
+    },
+    "uses": {
+      "items": {
+        "enum": [
+          "fact",
+          "expression",
+          "reaction",
+          "lyrics",
+          "discovery"
+        ],
+        "type": "string"
+      },
+      "title": "Uses",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "eligible",
+        "needs_review"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "human_verification": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Human Verification"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "group_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Group Ids",
+      "type": "array"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "validation",
+        "test"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "lineage": {
+      "items": {
+        "$ref": "#/$defs/Transform"
+      },
+      "title": "Lineage",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "document_id",
+    "version_id",
+    "source_sha256",
+    "url",
+    "source_type",
+    "source_ids",
+    "quote",
+    "meaning",
+    "attribution",
+    "start",
+    "end",
+    "uses",
+    "status",
+    "group_ids",
+    "split",
+    "lineage"
+  ],
+  "title": "EvidenceItem",
+  "type": "object"
+}

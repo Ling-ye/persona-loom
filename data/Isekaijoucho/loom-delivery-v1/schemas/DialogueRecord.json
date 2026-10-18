@@ -1,0 +1,605 @@
+{
+  "$defs": {
+    "AgentContext": {
+      "additionalProperties": false,
+      "properties": {
+        "current_time": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Time"
+        },
+        "relationship": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relationship"
+        },
+        "memories": {
+          "items": {
+            "$ref": "#/$defs/Memory"
+          },
+          "title": "Memories",
+          "type": "array"
+        },
+        "scene": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scene"
+        },
+        "supplemental_facts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supplemental Facts",
+          "type": "array"
+        }
+      },
+      "title": "AgentContext",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "evidence_ids"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Memory": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        },
+        "available_after_turn": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Available After Turn",
+          "type": "integer"
+        },
+        "supersedes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supersedes",
+          "type": "array"
+        },
+        "status": {
+          "default": "confirmed",
+          "enum": [
+            "confirmed",
+            "uncertain",
+            "retracted"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "Memory",
+      "type": "object"
+    },
+    "Message": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "system",
+            "user",
+            "assistant"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "content": {
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "content"
+      ],
+      "title": "Message",
+      "type": "object"
+    },
+    "Review": {
+      "additionalProperties": false,
+      "properties": {
+        "reviewer": {
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model"
+        },
+        "prompt_sha256": {
+          "title": "Prompt Sha256",
+          "type": "string"
+        },
+        "same_source_judge": {
+          "title": "Same Source Judge",
+          "type": "boolean"
+        },
+        "human": {
+          "default": false,
+          "title": "Human",
+          "type": "boolean"
+        },
+        "factual_support": {
+          "title": "Factual Support",
+          "type": "boolean"
+        },
+        "reaction_fit": {
+          "title": "Reaction Fit",
+          "type": "boolean"
+        },
+        "body_style": {
+          "title": "Body Style",
+          "type": "boolean"
+        },
+        "continuity": {
+          "title": "Continuity",
+          "type": "boolean"
+        },
+        "customization": {
+          "title": "Customization",
+          "type": "boolean"
+        },
+        "chinese_naturalness": {
+          "title": "Chinese Naturalness",
+          "type": "boolean"
+        },
+        "responsive": {
+          "title": "Responsive",
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "unsupported_claims": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unsupported Claims",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reviewer",
+        "model",
+        "prompt_sha256",
+        "same_source_judge",
+        "factual_support",
+        "reaction_fit",
+        "body_style",
+        "continuity",
+        "customization",
+        "chinese_naturalness",
+        "responsive",
+        "reasons",
+        "unsupported_claims"
+      ],
+      "title": "Review",
+      "type": "object"
+    },
+    "ScenarioPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "validation",
+            "test"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "alignment",
+            "knowledge",
+            "reaction",
+            "memory",
+            "general"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "user_goal": {
+          "title": "User Goal",
+          "type": "string"
+        },
+        "opening": {
+          "title": "Opening",
+          "type": "string"
+        },
+        "user_background": {
+          "title": "User Background",
+          "type": "string"
+        },
+        "emotional_cues": {
+          "title": "Emotional Cues",
+          "type": "string"
+        },
+        "development": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Development",
+          "type": "array"
+        },
+        "ending": {
+          "title": "Ending",
+          "type": "string"
+        },
+        "turns": {
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Turns",
+          "type": "integer"
+        },
+        "context": {
+          "$ref": "#/$defs/AgentContext"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "interaction_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Interaction Ids",
+          "type": "array"
+        },
+        "group_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Group Ids",
+          "type": "array"
+        },
+        "behavior_id": {
+          "title": "Behavior Id",
+          "type": "string"
+        },
+        "behavior_sha256": {
+          "title": "Behavior Sha256",
+          "type": "string"
+        },
+        "song_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Song Ids",
+          "type": "array"
+        },
+        "seed": {
+          "default": 42,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "split",
+        "category",
+        "family",
+        "user_goal",
+        "opening",
+        "user_background",
+        "emotional_cues",
+        "development",
+        "ending",
+        "turns",
+        "context",
+        "evidence_ids",
+        "group_ids",
+        "behavior_id",
+        "behavior_sha256",
+        "song_ids"
+      ],
+      "title": "ScenarioPlan",
+      "type": "object"
+    },
+    "Transform": {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "enum": [
+            "original",
+            "translation",
+            "rewrite",
+            "simulation",
+            "repair"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "parent_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Parent Ids",
+          "type": "array"
+        },
+        "actor": {
+          "title": "Actor",
+          "type": "string"
+        },
+        "prompt_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Hash"
+        }
+      },
+      "required": [
+        "operation",
+        "parent_ids",
+        "actor"
+      ],
+      "title": "Transform",
+      "type": "object"
+    },
+    "TurnAnnotation": {
+      "additionalProperties": false,
+      "properties": {
+        "assistant_index": {
+          "minimum": 0,
+          "title": "Assistant Index",
+          "type": "integer"
+        },
+        "public_claims": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "title": "Public Claims",
+          "type": "array"
+        },
+        "lyric_song_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lyric Song Id"
+        },
+        "lyric_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lyric Text"
+        },
+        "traits": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Traits",
+          "type": "array"
+        },
+        "distinctive_trait": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distinctive Trait"
+        },
+        "simulated_reaction": {
+          "default": true,
+          "title": "Simulated Reaction",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "assistant_index",
+        "public_claims",
+        "lyric_song_id",
+        "lyric_text",
+        "traits",
+        "distinctive_trait"
+      ],
+      "title": "TurnAnnotation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "loom/1",
+      "default": "loom/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "plan": {
+      "$ref": "#/$defs/ScenarioPlan"
+    },
+    "messages": {
+      "items": {
+        "$ref": "#/$defs/Message"
+      },
+      "title": "Messages",
+      "type": "array"
+    },
+    "supervised_assistant_indices": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Supervised Assistant Indices",
+      "type": "array"
+    },
+    "annotations": {
+      "items": {
+        "$ref": "#/$defs/TurnAnnotation"
+      },
+      "title": "Annotations",
+      "type": "array"
+    },
+    "lineage": {
+      "items": {
+        "$ref": "#/$defs/Transform"
+      },
+      "title": "Lineage",
+      "type": "array"
+    },
+    "generation_call_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Generation Call Ids",
+      "type": "array"
+    },
+    "persona_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Persona Sha256"
+    },
+    "conversation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Conversation Id"
+    },
+    "reviews": {
+      "items": {
+        "$ref": "#/$defs/Review"
+      },
+      "title": "Reviews",
+      "type": "array"
+    },
+    "failure_case_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Failure Case Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "plan",
+    "messages",
+    "supervised_assistant_indices",
+    "annotations",
+    "lineage",
+    "generation_call_ids"
+  ],
+  "title": "DialogueRecord",
+  "type": "object"
+}

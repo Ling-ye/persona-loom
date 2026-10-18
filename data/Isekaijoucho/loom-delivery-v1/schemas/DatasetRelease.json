@@ -1,0 +1,90 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "loom/1",
+      "default": "loom/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "behavior_id": {
+      "title": "Behavior Id",
+      "type": "string"
+    },
+    "behavior_sha256": {
+      "title": "Behavior Sha256",
+      "type": "string"
+    },
+    "persona_sha256": {
+      "title": "Persona Sha256",
+      "type": "string"
+    },
+    "recipe_sha256": {
+      "title": "Recipe Sha256",
+      "type": "string"
+    },
+    "files": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Files",
+      "type": "object"
+    },
+    "counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Counts",
+      "type": "object"
+    },
+    "targets": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Targets",
+      "type": "object"
+    },
+    "complete": {
+      "title": "Complete",
+      "type": "boolean"
+    },
+    "audit_status": {
+      "enum": [
+        "candidate",
+        "calibrated",
+        "training_ready"
+      ],
+      "title": "Audit Status",
+      "type": "string"
+    },
+    "statistics": {
+      "additionalProperties": true,
+      "title": "Statistics",
+      "type": "object"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "behavior_id",
+    "behavior_sha256",
+    "persona_sha256",
+    "recipe_sha256",
+    "files",
+    "counts",
+    "targets",
+    "complete",
+    "audit_status",
+    "statistics",
+    "created_at"
+  ],
+  "title": "DatasetRelease",
+  "type": "object"
+}
