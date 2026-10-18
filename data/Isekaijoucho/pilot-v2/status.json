@@ -1,6 +1,6 @@
 {
-  "recorded_at": "2026-10-18T16:48:33.919947+00:00",
-  "status": "pilot_pre_run_in_progress",
+  "recorded_at": "2026-10-18T16:59:28.364705+00:00",
+  "status": "paused_by_user",
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r3",
   "workspace": "workspace/loom-pilot-v2",
@@ -14,7 +14,7 @@
   "human_confirmed_clips": 24,
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r3",
-    "planned": 0,
+    "planned": 9,
     "accepted": 0,
     "counts": {},
     "targets": {
@@ -76,8 +76,8 @@
   },
   "human_confirmation": "source-confirmation-v1/confirmation-provenance.json",
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
-  "pilot_teacher_calls": 9,
-  "pilot_teacher_seconds": 725.129175328002,
+  "pilot_teacher_calls": 24,
+  "pilot_teacher_seconds": 1320.7384260060062,
   "pipeline_incidents": [
     {
       "id": "pilot-v2-datetime-serialization",
@@ -104,5 +104,7 @@
       "reason": "Saved first-batch plans used assistant instructions as opening and leaked lyric/trait directions into development. R1 was interrupted before accepting plans or generating dialogues.",
       "resolution": "Explicit user-role field contract, independent user_role_integrity/category_fit/history_skill_fit checks, deterministic metadata leak check, and regression coverage. Continue in custom_strict_v1-pilot-v2-r2."
     }
-  ]
+  ],
+  "automatic_resume": false,
+  "pause_checkpoint": "pause-checkpoint.json"
 }

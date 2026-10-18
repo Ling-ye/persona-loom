@@ -2,6 +2,8 @@
 
 本阶段交付状态记录在 `data/Isekaijoucho/pilot-v2/status.json`。现有 2 段诊断数据不在本工作区，也不计入 120 段。源字幕、候选、修订转写和人工确认凭据分别保存。自动字幕不会自动成为可用于生成的证据。
 
+**当前已按用户要求暂停（2026-10-19 00:59，北京时间）。** 24 段材料已确认，r3 已完成 9 个合格情境计划，尚未生成对话。恢复时先使用 `data/Isekaijoucho/pilot-v2/pause-checkpoint.json` 中 `--limit 3` 的命令补齐预跑，随后才生成 12 段；下方 `--limit 12` 是从零启动的示例。数据库备份、哈希及断点均已记录，不会自动恢复。
+
 ## 源片段确认
 
 用浏览器打开 `data/Isekaijoucho/pilot-v2/source-review-v2/review.html`。无需启动服务。

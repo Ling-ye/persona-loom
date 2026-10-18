@@ -1,0 +1,28 @@
+{
+  "status": "paused_by_user",
+  "paused_at": "2026-10-18T16:59:28.364705+00:00",
+  "user_message": "先暂停并保留现状吧，我要关电脑了",
+  "recipe_id": "custom_strict_v1-pilot-v2-r3",
+  "workspace": "workspace/loom-pilot-v2",
+  "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
+  "confirmed_sources": 24,
+  "planned": 9,
+  "accepted_dialogues": 0,
+  "missing_warmup_slots": [
+    "custom_strict_v1-pilot-v2-r3:train:0003",
+    "custom_strict_v1-pilot-v2-r3:train:0006",
+    "custom_strict_v1-pilot-v2-r3:train:0007"
+  ],
+  "interrupted_stage": {
+    "id": "a4044f9560ce94f97c63e9d59778b8acb64f9bae3e0b20fefee15903c8b2564c",
+    "stage": "teacher:pilot_plan",
+    "updated_at": "2026-10-18T16:57:43.973148+00:00"
+  },
+  "resume_commands_from_persona_loom_root": [
+    ".venv/bin/persona-loom plan workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r3.yaml tool/configs/isekaijoucho-v5.yaml --persona-id isekaijoucho-pilot-v2-d70a058c897b --limit 3 --batch-size 3",
+    ".venv/bin/persona-loom generate workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r3.yaml tool/configs/isekaijoucho-v5.yaml --persona-id isekaijoucho-pilot-v2-d70a058c897b --max-new 12 --factory-python ../llama-factory/.venv/bin/python --model ../llm-training-assets/models/Qwen3.5-4B"
+  ],
+  "automatic_resume": false,
+  "database_backup": "workspace/loom-pilot-v2/checkpoints/paused-2026-10-19.sqlite",
+  "database_backup_sha256": "3233a6efb5fca97fccf7d2d88cc22160d54333029a2add07d2524b121f8d9597"
+}
