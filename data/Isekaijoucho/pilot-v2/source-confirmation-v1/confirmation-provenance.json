@@ -1,0 +1,16 @@
+{
+  "id": "source-confirmation-7fa322991147b66cebabb08244ac85ccf62793911b5d3604d705e7ae54e88d0f",
+  "draft_sha256": "7fa322991147b66cebabb08244ac85ccf62793911b5d3604d705e7ae54e88d0f",
+  "labels_sha256": "471824e8dfdd9f5b76cefea11df22ae2b26748109f606744373111133d17dba8",
+  "binding": {
+    "kind": "source-review-v1",
+    "clips_sha256": "11443c4f814d6fd5653c057bcfba33d3bef2562f48361f2810f82f0daa8c7624",
+    "count": 24,
+    "sources": 6
+  },
+  "human_message": "我确认了原文",
+  "human_message_date_local": "2026-10-19",
+  "timezone": "Asia/Shanghai",
+  "decision_origin": "User-saved draft: 24 accept decisions, no revisions.",
+  "reason_origin": "Assistant records the explicit user message; no per-clip reason was filled in the draft."
+}

@@ -2,13 +2,19 @@
 
 本阶段交付状态记录在 `data/Isekaijoucho/pilot-v2/status.json`。现有 2 段诊断数据不在本工作区，也不计入 120 段。源字幕、候选、修订转写和人工确认凭据分别保存。自动字幕不会自动成为可用于生成的证据。
 
-## 当前需要人工完成的步骤
+## 源片段确认
 
 用浏览器打开 `data/Isekaijoucho/pilot-v2/source-review-v2/review.html`。无需启动服务。
 
 逐段播放原视频定位，确认说话人、日文原意、中文译文及前置发言。可以确认、修订或拒绝，填写简短理由。没有可确认的提问就保持缺失，不补写推测的问题。全部完成后导出 `source-clips-labels.jsonl`；未完成时可下载草稿，或依靠本机浏览器的自动保存。可导入草稿文件、已完成标签，也可粘贴 JSON/JSONL。原审核包保持不变，导出答案保存到其他位置。
 
-目前 24 段候选来自 6 个官方视频，训练 20 / 开发 4，9 段带可定位的前置发言。全部源字幕是自动生成的。候选选择与中文译文来自教师，**还没有任何人工确认**。若拒绝片段导致训练 20 / 开发 4 或来源数 4 / 2 不足，先补材料，不能用自动判断替代人工确认。
+2026-10-19，用户提交的审核草稿对 24 段均选择确认，并在对话中确认原文。已校验草稿与审核包哈希、登记人工确认凭据，并构建新证据版本。草稿未填写逐段理由，导入时明确记录由助手根据用户这条消息补记理由；没有修改原文或译文。凭据保存在 `data/Isekaijoucho/pilot-v2/source-confirmation-v1/`，原审核包保持不变。
+
+24 段来自 6 个官方视频，训练 20 / 开发 4，独立来源 4 / 2，9 段带可定位的前置发言。原字幕的自动生成标记保留，人工确认是额外的可追溯记录。预检已通过，新档案 ID 为 `isekaijoucho-pilot-v2-d70a058c897b`。后续若拒绝或修订片段，应登记新版本并重新预检。
+
+当前运行配方为 `tool/configs/loom-pilot-v2-r3.yaml`（ID `custom_strict_v1-pilot-v2-r3`）。最初 v2 在计划审核时暴露日期序列化问题；检查保存的候选又发现角色指令混入用户设定，因而停止 r1，收紧用户字段契约并新增独立审核后建立 r2。这些旧运行没有产生合格对话；原调用和故障记录保留，数量配方、教师和人工证据不变。
+
+r2 的真实规划进一步暴露长证据哈希抄写错误和修复时遗漏经历数量要求。r3 给教师使用槽位内的 `F01` 等短编号，由程序恢复原始证据 ID，并在审核记录中保存对应表；修复提示保留明确数量约束。只有原始互动对齐类要求保留原场景目的，其他类别可在证据适用边界内迁移反应结构。
 
 ## 命令顺序
 
@@ -23,12 +29,12 @@
 # 人工审核完成后执行，路径替换为实际答案文件。
 .venv/bin/persona-loom import-source-review workspace/loom-pilot-v2 data/Isekaijoucho/pilot-v2/source-review-v2 /path/to/source-clips-labels.jsonl
 .venv/bin/persona-loom source-persona workspace/loom-pilot-v2
-.venv/bin/persona-loom pilot-preflight workspace/loom-pilot-v2 tool/configs/loom-pilot-v2.yaml
+.venv/bin/persona-loom pilot-preflight workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r3.yaml
 
 # 只有预检 ready=true 才会调用教师生成试样。
-.venv/bin/persona-loom plan workspace/loom-pilot-v2 tool/configs/loom-pilot-v2.yaml tool/configs/isekaijoucho-v5.yaml --persona-id PERSONA_ID --limit 12
-.venv/bin/persona-loom generate workspace/loom-pilot-v2 tool/configs/loom-pilot-v2.yaml tool/configs/isekaijoucho-v5.yaml --persona-id PERSONA_ID --max-new 12 --factory-python ../llama-factory/.venv/bin/python --model ../llm-training-assets/models/Qwen3.5-4B
-.venv/bin/persona-loom status workspace/loom-pilot-v2 --recipe tool/configs/loom-pilot-v2.yaml
+.venv/bin/persona-loom plan workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r3.yaml tool/configs/isekaijoucho-v5.yaml --persona-id PERSONA_ID --limit 12 --batch-size 3
+.venv/bin/persona-loom generate workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r3.yaml tool/configs/isekaijoucho-v5.yaml --persona-id PERSONA_ID --max-new 12 --factory-python ../llama-factory/.venv/bin/python --model ../llm-training-assets/models/Qwen3.5-4B
+.venv/bin/persona-loom status workspace/loom-pilot-v2 --recipe tool/configs/loom-pilot-v2-r3.yaml
 ```
 
 预跑固定涵盖五类、三种长度与 12 轮对话。检查逐轮拒绝原因、真实 token、耗时和来源匹配后，再规划与生成下一批：`--limit` 对计划、`--max-new` 对生成均表示本次新增处理的槽位数。已有接受或已用完 3 次语义尝试的槽位跳过；`status` 按全工作区累计。12→24 通常新增 12 槽，24→60 新增 36 槽，60→120 新增 60 槽；有拒绝时以实际累计结果为准。
@@ -37,8 +43,8 @@
 
 ```bash
 # 达到 120 个独立情境后，发布同时执行真实 Factory 标签验证。
-.venv/bin/persona-loom publish workspace/loom-pilot-v2 tool/configs/loom-pilot-v2.yaml data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2 --persona-id PERSONA_ID --factory-python ../llama-factory/.venv/bin/python --model ../llm-training-assets/models/Qwen3.5-4B
-.venv/bin/persona-loom calibration workspace/loom-pilot-v2 tool/configs/loom-pilot-v2.yaml tool/configs/isekaijoucho-v5.yaml data/Isekaijoucho/pilot-v2/calibration-v1 --release data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2
+.venv/bin/persona-loom publish workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r3.yaml data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r3 --persona-id PERSONA_ID --factory-python ../llama-factory/.venv/bin/python --model ../llm-training-assets/models/Qwen3.5-4B
+.venv/bin/persona-loom calibration workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r3.yaml tool/configs/isekaijoucho-v5.yaml data/Isekaijoucho/pilot-v2/calibration-v1 --release data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r3
 ```
 
 `calibration` 从不可变发布中按 8/8/12/8/4 选 40 组。同历史的另一候选最多 3 次尝试，必须先通过独立事实与规则审核。多轮抽查包含 4 段 2–6 轮、4 段 7–12 轮，均覆盖纠正、话题变化和记忆更新。HTML 不嵌入评委结论或 A/B 来源；私有映射在独立文件。所有人工标签初始为空。
@@ -49,6 +55,7 @@
 
 - `run_binding` 绑定配方、人物档案、证据、互动、歌曲、冻结评测保留项、教师参数哈希、生成及审核代码。运行版本与记录 ID、缓存共享边界。
 - 情境先匹配原互动，再从公开事实候选中挑选适用经历。独立计划审核检查依据和同一互动的情境差异；每段互动最多支持 3 个逻辑情境。
+- 用户开场必须能直接作为 user 消息；用户目标、背景与后续变化不能包含角色的歌词、昵称、特征或事实引用任务。独立审核同时检查用户/角色边界、类别适配及指定历史能力，失败时修复计划；元数据泄漏直接拒绝。
 - 逐轮审核保存事实支持、回应性、记忆一致、风格、规则、自然度、使用的前文索引和解释。第二轮起必须指出此前回合。生成器自己的特征与事实标注不传给评委作质量结论。
 - 长度通过本地 Factory `SupervisedDatasetProcessor` 实际编码计算。先精炼重试，再按完整回合分段，分段重新审核。发布区分 `conversations.jsonl` 的逻辑对话与 `dialogues.jsonl` 的训练片段。两个划分均必须保留 7–12 轮训练序列。
 - 发布检查 100/20、五类数量、单/中/长配额、48 段新自然依据、12 段新互动对齐、来源及事件分组、逐轮审核、真实 token 和标签。部分完成留在工作区；不能冒充完整发布。

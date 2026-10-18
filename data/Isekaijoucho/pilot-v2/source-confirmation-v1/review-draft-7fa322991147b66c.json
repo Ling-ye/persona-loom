@@ -1,0 +1,82 @@
+{
+  "binding": {
+    "kind": "source-review-v1",
+    "clips_sha256": "11443c4f814d6fd5653c057bcfba33d3bef2562f48361f2810f82f0daa8c7624",
+    "count": 24,
+    "sources": 6
+  },
+  "labels": {
+    "source-clips:clip-974b7b2d809b48a4d3eae06dcd58f56c7d6432b9ad890661d2de33995bc959db": {
+      "decision": "accept"
+    },
+    "source-clips:clip-a9a50d3e032f4b6274c468160b7322cebfc768a6938ccb3bfcba9ca9aa4583ae": {
+      "decision": "accept"
+    },
+    "source-clips:clip-b22b0463182158306b05a80bfd15faa3ad605e015f16debd5199ad15e782b39c": {
+      "decision": "accept"
+    },
+    "source-clips:clip-8260288c758eb9bb202eacd0f7243d6aa7b1269a046033e3fff91a9c0d6aa4f9": {
+      "decision": "accept"
+    },
+    "source-clips:clip-e485c3205b9f329ae57e9cedf973439b5b807eb83852b8fbf800d184c281fc4f": {
+      "decision": "accept"
+    },
+    "source-clips:clip-f713e43e463d1cf27c97e2d2b419be13bc4e1cca3eb1fe10a28b7243e6d412d7": {
+      "decision": "accept"
+    },
+    "source-clips:clip-c5bdc01b6112575c848efdd807e9f4431f26c50be9e0ade7383475f3206ff0ed": {
+      "decision": "accept"
+    },
+    "source-clips:clip-9d3e97ebeed200c1945a22726beaf44f76c2c06bbc0ecbc8fc8a0af0480cec86": {
+      "decision": "accept"
+    },
+    "source-clips:clip-a8ada4ae9b9263c6f582f683f99831c1c5e74b6577b4d7546a04c3cf62f46b94": {
+      "decision": "accept"
+    },
+    "source-clips:clip-8199cd6b57ca5b5cc71c98876da92f5f63a3d46f16c5458510090eb6345f208b": {
+      "decision": "accept"
+    },
+    "source-clips:clip-d665c71e1a35271ff08555b978b1f8a6de9c2e888106518035d932d5a3f2743a": {
+      "decision": "accept"
+    },
+    "source-clips:clip-885a4fa0401e8f0ba78bd7097cef2a1dd6c699177805c1457b28248e859fbdfb": {
+      "decision": "accept"
+    },
+    "source-clips:clip-519a4df86d4bd9c5a8fa7dde83f9a7860f3357c45609c916b0407b4f79905902": {
+      "decision": "accept"
+    },
+    "source-clips:clip-23a5631bc8db523e2494f78cfb43012cd2340da620b32f3b67c8952bd5579747": {
+      "decision": "accept"
+    },
+    "source-clips:clip-b4a7088b93023f8d798507524115b6672292f6b7f617c35ac2998cd0c43e1d0f": {
+      "decision": "accept"
+    },
+    "source-clips:clip-519fe187b699be0d7c736a85f67430c507d5da1bf791ef8a554ebe9f5139b142": {
+      "decision": "accept"
+    },
+    "source-clips:clip-352e541870d9a70e2853f3592dd174a750b1ac5476b4cbf15ef75c255be85600": {
+      "decision": "accept"
+    },
+    "source-clips:clip-393a9969ad1a84513305ae18f73f5dd9f66aedc14d02b071ea2ebb130522e196": {
+      "decision": "accept"
+    },
+    "source-clips:clip-d0ece97983dd29a247944157049328a41cd101bada64ed0681e3692e423b1d2e": {
+      "decision": "accept"
+    },
+    "source-clips:clip-95bcbcd438c50bc1674fe813c919adde1a0c16d70532d4db8dbbcb1e80a7418a": {
+      "decision": "accept"
+    },
+    "source-clips:clip-2bcd04cbb3d0146ab97cf4725cb7237a5968586ece2e61c7958bfce33e3acbf9": {
+      "decision": "accept"
+    },
+    "source-clips:clip-19e3e466ea8be6f48c53d92f324802b9e352d3aa31f4534d4a1d4d3c265de082": {
+      "decision": "accept"
+    },
+    "source-clips:clip-26d85eeae526a33a52e31f983cc82d05bfe3d543f35e086e3704be1b70f71623": {
+      "decision": "accept"
+    },
+    "source-clips:clip-3ad897a11a093d1640b3dee55b744f3422b27c705579657308a002bf0f9bb21c": {
+      "decision": "accept"
+    }
+  }
+}

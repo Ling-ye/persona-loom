@@ -17,11 +17,11 @@ FAMILIES = {
 
 class Planned(StrictModel):
     slot_id: str
-    user_goal: str
-    opening: str
-    user_background: str
-    emotional_cues: str
-    development: list[str]
+    user_goal: str = Field(description="普通用户自己的交流目的；不是角色回复的写作任务。")
+    opening: str = Field(description="可以原样作为 messages 中首条 user 消息的中文原话；不是如何回答的说明。")
+    user_background: str = Field(description="仅用户自身背景和开始前已知信息；不含角色的昵称、歌词、事实或特征任务。")
+    emotional_cues: str = Field(description="用户的情绪线索。")
+    development: list[str] = Field(description="用户可能补充、纠正、反驳、转题或更新的信息；只写用户行动，不指挥角色如何回应。")
     ending: str
     context: AgentContext
     fact_ids: list[str] = Field(default_factory=list)
@@ -35,7 +35,31 @@ class PlanBatch(StrictModel):
 class PlanFit(StrictModel):
     evidence_fit: bool
     distinct_situation: bool
+    user_role_integrity: bool
+    category_fit: bool
+    history_skill_fit: bool
     reason: str = Field(min_length=1)
+
+
+PILOT_USER_CONTRACT = (
+    "opening 必须是一条可原样发出的真实用户消息，例如‘我只是想分享今天画完的小画，先别提修改建议。’，"
+    "不能写‘先承接用户、再感谢’等角色作答说明。"
+    "user_goal、user_background、emotional_cues、development、ending 会提供给独立用户模拟器；"
+    "这些字段只能描述用户自己的目的、状态、可能发言及收尾，不得含角色应说什么、该引用什么经历或如何插入歌词。"
+    "角色的昵称、歌词和特征要求由角色生成器单独接收，不能泄漏进用户设定。"
+    "落实 slot.category：memory 需要实际使用 context 中的既有关系/记忆；general 包含可验证的通用任务。"
+    "development 的变化须能检验 history_skill，但不能预定角色回答。"
+    "计划保持简洁：opening 为一至三句用户原话；development 为二至五个可能变化，每个一两句话，"
+    "单轮可以为空。不要罗列角色作答步骤来填充计划。"
+)
+
+
+def pilot_plan_input(slot):
+    """Short selection IDs prevent copy errors; canonical evidence stays in the store."""
+    return {**slot, "fact_pool": [{**e, "id": f"F{i:02d}"}
+                                  for i, e in enumerate(slot["fact_pool"], 1)],
+            "fact_selection": {"minimum": 3 if slot["turns"] >= 7 else 1,
+                               "instruction": "fact_ids 仅填写本槽位 fact_pool 的 F01、F02 等短编号。"}}
 
 
 def allocation(n, weights):
@@ -178,14 +202,16 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
         output, call_id, _ = teacher.call("pilot_plan",
             "为固定 slot 制定中文对话计划，不预写角色回答。严格保留 slot_id。"
             "以 primary 原互动的情境、反应为依据，再从 fact_pool 选择可自然联系的公开经历 fact_ids；"
-            "7–12 轮选择至少三个独立事实，其他至少一个。不能把未发生的愿望写成已经发生的经历。"
+            "7–12 轮选择至少三个独立事实，其他至少一个；fact_ids 只填写 F01、F02 等本槽位的短编号。"
+            "不能把未发生的愿望写成已经发生的经历。"
             "evidence_fit 说明这些原文与用户目标为什么匹配；不匹配不能强凑。"
             "alignment 必须保持原问题的交流目的及原回复反应结构。"
             "每个用户有独立目的，development 写可能的后续变化，落实 history_skill，不写固定顺畅剧本。"
             "context 仅含开始前已知的模拟关系与记忆；available_after_turn=0。"
             "多轮记忆更新放在 development，由用户实际说出新信息。用户设定不包含昵称、歌词或特征任务。"
-            "关系覆盖陌生、熟悉与亲近。避免只换名字重写其他 slot。",
-            {"slots": batch, "behavior": pack.model_dump(), "run_fingerprint": binding["id"]}, PlanBatch)
+            "关系覆盖陌生、熟悉与亲近。避免只换名字重写其他 slot。" + PILOT_USER_CONTRACT,
+            {"slots": [pilot_plan_input(s) for s in batch], "behavior": pack.model_dump(),
+             "run_fingerprint": binding["id"]}, PlanBatch)
         by_id = {p.slot_id: p for p in output.plans}
         if len(by_id) != len(batch) or set(by_id) != {s["id"] for s in batch}:
             raise ValueError("Planner changed/duplicated slots")
@@ -193,16 +219,25 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
             p = by_id[slot["id"]]
             slot_call_id = call_id
             for attempt in range(recipe.max_attempts_per_slot):
-                available = {e["id"]: e for e in slot["fact_pool"]}
+                available = {f"F{i:02d}": e for i, e in enumerate(slot["fact_pool"], 1)}
                 reasons = []
-                if len(set(p.fact_ids)) < (3 if slot["turns"] >= 7 else 1) or not set(p.fact_ids) <= available.keys():
-                    reasons.append("missing_or_invalid_public_experiences")
+                minimum = 3 if slot["turns"] >= 7 else 1
+                if len(set(p.fact_ids)) < minimum:
+                    reasons.append(f"public_experiences_count: need>={minimum}; got={len(set(p.fact_ids))}")
+                invalid = sorted(set(p.fact_ids) - available.keys())
+                if invalid:
+                    reasons.append("invalid_fact_selection:" + ",".join(invalid)
+                                   + "; allowed=" + ",".join(available))
                 if not p.evidence_fit.strip():
                     reasons.append("missing_evidence_fit")
                 if any(m.available_after_turn for m in p.context.memories):
                     reasons.append("future_memory")
                 if slot["turns"] > 1 and not p.development:
                     reasons.append("missing_multi_turn_development")
+                user_setup = "\n".join([p.opening, p.user_goal, p.user_background, p.emotional_cues,
+                                         *p.development, p.ending])
+                if any(token in user_setup for token in ("BehaviorPack", "fact_ids", "song_ids", "public_claims")):
+                    reasons.append("character_generation_metadata_in_user_setup")
                 if not reasons:
                     previous = [r for r in store.objects("plan")
                                 if r["id"].startswith(recipe.id + ":")
@@ -210,16 +245,28 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                     fit, fit_call, _ = teacher.call("pilot_plan_fit",
                         "独立检查候选情境是否适合所给原互动与公开经历。不能靠生硬提及经历来声称匹配。"
                         "对齐类必须保留原问题目的及原回复反应。与 previous 比较用户目的、信息变化、关系情境，"
+                        "只有 alignment 要求保留原场景交流目的；其他类别可以迁移到不同话题和新情境，"
+                        "检查所借鉴的具体反应结构是否有依据及适用限制，而不是要求复演原视频事件。"
+                        "例如日常询问和玩笑中的互动方式可用于新的分享，但不能据此推断长期私人偏好。"
                         "只换措辞、名字或细枝末节不算新情境。没有前例时 distinct_situation=true。"
-                        "不要相信候选的自我解释，只依据给定原文和计划判断。",
-                        {"candidate": p.model_dump(exclude={"evidence_fit"}), "category": slot["category"],
-                         "interaction": slot["interaction"], "facts": [available[k] for k in p.fact_ids],
+                        "不要相信候选的自我解释，只依据给定原文和计划判断。"
+                        "user_role_integrity 检查 opening 是否真实用户原话，以及用户字段是否混入角色回答指令。"
+                        "如‘先感谢、再回应’、‘每回合自称/唱词/引用经历’出现在用户设定中则失败；"
+                        "用户可以自然请求任务，但不能扮演角色导演。category_fit 检查计划是否实际训练指定类别，"
+                        "memory 要使用既有关系/记忆，general 要有可验证通用任务。history_skill_fit 检查用户后续变化"
+                        "能否检验指定能力，不接受仅贴标签。" + PILOT_USER_CONTRACT,
+                        {"candidate": p.model_dump(mode="json", exclude={"evidence_fit"}), "category": slot["category"],
+                         "history_skill": slot["history_skill"],
+                         "interaction": slot["interaction"], "facts": [{**available[k], "id": k} for k in p.fact_ids],
                          "previous": previous, "run_fingerprint": binding["id"]}, PlanFit)
                     audit = {"slot_id": slot["id"], "attempt": attempt, "call_id": fit_call,
-                             "plan_sha256": digest(p.model_dump(mode="json")), **fit.model_dump()}
+                             "plan_sha256": digest(p.model_dump(mode="json")),
+                             "fact_selection": {k: available[k]["id"] for k in p.fact_ids}, **fit.model_dump()}
                     store.put("plan_fit", digest(audit), audit)
-                    if not fit.evidence_fit or not fit.distinct_situation:
-                        reasons.append("independent_plan_review:" + fit.reason)
+                    failed = [name for name in ("evidence_fit", "distinct_situation", "user_role_integrity",
+                                               "category_fit", "history_skill_fit") if not getattr(fit, name)]
+                    if failed:
+                        reasons.append("independent_plan_review:" + ",".join(failed) + ":" + fit.reason)
                 if not reasons:
                     break
                 rejection = {"recipe_id": recipe.id, "slot_id": slot["id"], "attempt": attempt,
@@ -228,8 +275,11 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                 if attempt + 1 == recipe.max_attempts_per_slot:
                     break
                 p, slot_call_id, _ = teacher.call("pilot_plan_repair",
-                    "修复这一个计划的指定错误；只能使用提供的原文，不得伪装未来记忆。保持 slot_id。",
-                    {"slot": slot, "rejected": p.model_dump(mode="json"), "reasons": reasons,
+                    "修复这一个计划的指定错误；只能使用提供的原文，不得伪装未来记忆。保持 slot_id。"
+                    "所有原约束仍然有效：7–12 轮至少三个不同公开事实，其他至少一个；"
+                    "fact_ids 必须用本槽位 fact_pool 的 F01、F02 等短编号，不能复制哈希或引用其他槽位。"
+                    + PILOT_USER_CONTRACT,
+                    {"slot": pilot_plan_input(slot), "rejected": p.model_dump(mode="json"), "reasons": reasons,
                      "attempt": attempt + 1, "run_fingerprint": binding["id"]}, Planned)
                 if p.slot_id != slot["id"]:
                     raise ValueError("Repair changed slot identity")
