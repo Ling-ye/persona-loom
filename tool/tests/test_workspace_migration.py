@@ -62,10 +62,10 @@ def test_packaged_configs_write_to_repository_workspace():
         assert Path(config.workspace).is_relative_to(tool.parent / "workspace")
 
 
-def test_historical_references_follow_external_asset_root(tmp_path, monkeypatch):
+def test_historical_references_follow_workspace_asset_root(tmp_path, monkeypatch):
     workspace = tmp_path / "llm-training"
     workspace.mkdir()
-    external = tmp_path / "llm-training-assets"
+    external = workspace / "llm-training-assets"
     (external / "archive/migration").mkdir(parents=True)
     target = external / "archive/lab/source.json"
     target.parent.mkdir()
@@ -74,6 +74,7 @@ def test_historical_references_follow_external_asset_root(tmp_path, monkeypatch)
     assert archived_reference(workspace / "lab/source.json") == target
     assert archived_reference(workspace / "archive/lab/source.json") == target
     assert history_path(workspace, "source.json") == target
+    assert archived_reference(workspace.parent / "llm-training-assets/archive/lab/source.json") == target
     assert not (workspace / "archive").exists()
 
 

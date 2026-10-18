@@ -16,7 +16,7 @@ MIGRATIONS = {
 
 def assets_root(root):
     configured = os.environ.get("LLM_TRAINING_ASSETS")
-    return Path(configured).expanduser().absolute() if configured else Path(root).parent / "llm-training-assets"
+    return Path(configured).expanduser().absolute() if configured else Path(root) / "llm-training-assets"
 
 
 def history_path(root, relative=""):
@@ -31,20 +31,28 @@ def archived_reference(path):
     path = Path(os.path.abspath(Path(path).expanduser()))
     if path.exists():
         return path
-    for root in path.parents:
-        external = assets_root(root)
-        for base in (external, root):
-            if not (base / "archive/migration").is_dir():
-                continue
-            relative = path.relative_to(root)
-            for old, new in MIGRATIONS.items():
-                try:
-                    tail = relative.relative_to(old)
-                except ValueError:
-                    continue
-                candidate = (root / "persona-loom/workspace/runtime" if new == "runtime" else base / new) / tail
+    for ancestor in path.parents:
+        for root in (ancestor, ancestor / "llm-training"):
+            assets = assets_root(root)
+            previous_assets = root.parent / "llm-training-assets"
+            if (assets / "archive/migration").is_dir() and path.is_relative_to(previous_assets):
+                candidate = assets / path.relative_to(previous_assets)
                 if candidate.exists():
                     return candidate
+            for base in (assets, root):
+                if not (base / "archive/migration").is_dir():
+                    continue
+                if not path.is_relative_to(root):
+                    continue
+                relative = path.relative_to(root)
+                for old, new in MIGRATIONS.items():
+                    try:
+                        tail = relative.relative_to(old)
+                    except ValueError:
+                        continue
+                    candidate = (root / "persona-loom/workspace/runtime" if new == "runtime" else base / new) / tail
+                    if candidate.exists():
+                        return candidate
     return path
 
 

@@ -19,7 +19,7 @@ PersonaLoom 保持 `tool/`、`data/`、`benchmarks/`、`workspace/` 四部分。
 ```bash
 .venv/bin/persona-data prepare-factory \
   --records workspace/exports/my-sft/records.jsonl \
-  --model ../../llm-training-assets/models/Qwen3.5-4B --output ../../llm-training-assets/artifacts/prepared/my-tokens \
+  --model ../llm-training-assets/models/Qwen3.5-4B --output ../llm-training-assets/artifacts/prepared/my-tokens \
   --factory-python ../llama-factory/.venv/bin/python
 ```
 
@@ -29,10 +29,10 @@ PersonaLoom 保持 `tool/`、`data/`、`benchmarks/`、`workspace/` 四部分。
 
 旧 `persona-data/.venv` 已退出活跃入口。本机生成 CLI 在 `workspace/runtime/`；四份旧角色配置已调整相对路径。历史评分工具的 CLI 还可由 `PERSONA_CODEX_COMMAND` 显式配置。
 
-共享模型、训练产物与历史归档现在位于源码工作区同级的 `llm-training-assets/`。源码工作区只保留两个 Git 仓库。
+共享模型、训练产物与历史归档现在位于源码工作区内的 `llm-training-assets/`，与两个 Git 仓库并列。
 
 旧 `lab/` 位于 `llm-training-assets/archive/lab/`。历史 sources/manifest 原文不变，`workspace_paths.py` 将旧引用解析到归档位置；内容哈希不匹配仍会拒绝读取为有效冻结来源。
 
 两个依赖真实 v8 材料的历史测试通过 `PERSONA_HISTORICAL_SCORING_ROOT` 显式启用；当前 v9 状态不能作为冻结 v8 夹具。普通测试和基于临时夹具的评分测试仍默认执行。
 
-最终目录迁移记录在训练仓库的 `project/docs/external-assets-20261018.md`；首次整理记录仍在 `project/docs/migration-20261018.md`。本次未恢复 v10，也未将任何烟测结果作为正式模型发布。
+当前目录迁移记录在训练仓库的 `project/docs/workspace-assets-20261018.md`；首次整理记录仍在 `project/docs/migration-20261018.md`。本次未恢复 v10，也未将任何烟测结果作为正式模型发布。

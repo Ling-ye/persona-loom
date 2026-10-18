@@ -4,7 +4,7 @@
 默认忠于本人公开表达，输出语言和可选行为按人物/配方配置；项目主流程止于训练数据集，不启动训练或模型评测。
 
 
-源码工作区只保留本仓库与 LLaMA-Factory；共享模型、产物和归档位于同级 `llm-training-assets/`。双工程目录、离线快照导出和训练桥接见 [工作区说明](tool/docs/workspace-layout.md)。
+源码工作区包含本仓库、LLaMA-Factory 和 `llm-training-assets/`；共享模型、产物和归档位于资产目录中。双工程目录、离线快照导出和训练桥接见 [工作区说明](tool/docs/workspace-layout.md)。
 
 ## 目录
 
