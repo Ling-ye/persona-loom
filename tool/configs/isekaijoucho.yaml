@@ -91,6 +91,6 @@ generation:
   parallel_batches: 3
   seed: 42
   max_tokens: 2048
-  tokenizer_path: ../../../models/Qwen3.5-4B
+  tokenizer_path: ../../../../llm-training-assets/models/Qwen3.5-4B
   validation_python: ../../../llama-factory/.venv/bin/python
   discovery_search: true

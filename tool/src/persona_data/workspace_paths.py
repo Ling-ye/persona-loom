@@ -3,6 +3,10 @@ import os
 from pathlib import Path
 
 MIGRATIONS = {
+    "persona-data/workspace/runtime": "runtime",
+    "models": "models",
+    "artifacts": "artifacts",
+    "archive": "archive",
     "lab": "archive/lab",
     "saves": "artifacts/legacy-saves",
     "posttrain/workspace": "artifacts/legacy-posttrain",
@@ -10,31 +14,37 @@ MIGRATIONS = {
 }
 
 
+def assets_root(root):
+    configured = os.environ.get("LLM_TRAINING_ASSETS")
+    return Path(configured).expanduser().absolute() if configured else Path(root).parent / "llm-training-assets"
+
+
 def history_path(root, relative=""):
     root = Path(root)
-    base = root / "archive" / "lab"
-    if not base.is_dir():
-        base = root / "lab"  # Compatibility for an un-migrated standalone archive.
-    return base / relative
+    for base in (assets_root(root) / "archive/lab", root / "archive/lab", root / "lab"):
+        if base.is_dir():
+            return base / relative
+    return root / "lab" / relative
 
 
 def archived_reference(path):
-    path = Path(path)
+    path = Path(os.path.abspath(Path(path).expanduser()))
     if path.exists():
         return path
-    # Find the workspace from the reference itself, not the current working directory.
     for root in path.parents:
-        if not (root / "archive" / "migration").is_dir():
-            continue
-        relative = path.relative_to(root)
-        for old, new in MIGRATIONS.items():
-            try:
-                tail = relative.relative_to(old)
-            except ValueError:
+        external = assets_root(root)
+        for base in (external, root):
+            if not (base / "archive/migration").is_dir():
                 continue
-            candidate = root / new / tail
-            if candidate.exists():
-                return candidate
+            relative = path.relative_to(root)
+            for old, new in MIGRATIONS.items():
+                try:
+                    tail = relative.relative_to(old)
+                except ValueError:
+                    continue
+                candidate = (root / "persona-loom/workspace/runtime" if new == "runtime" else base / new) / tail
+                if candidate.exists():
+                    return candidate
     return path
 
 

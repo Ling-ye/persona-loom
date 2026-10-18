@@ -60,3 +60,31 @@ def test_packaged_configs_write_to_repository_workspace():
                  "isekaijoucho-general", "person-demo"):
         config = load_config(tool / "configs" / (name + ".yaml"))
         assert Path(config.workspace).is_relative_to(tool.parent / "workspace")
+
+
+def test_historical_references_follow_external_asset_root(tmp_path, monkeypatch):
+    workspace = tmp_path / "llm-training"
+    workspace.mkdir()
+    external = tmp_path / "llm-training-assets"
+    (external / "archive/migration").mkdir(parents=True)
+    target = external / "archive/lab/source.json"
+    target.parent.mkdir()
+    target.write_text('{"frozen": true}')
+    monkeypatch.delenv("LLM_TRAINING_ASSETS", raising=False)
+    assert archived_reference(workspace / "lab/source.json") == target
+    assert archived_reference(workspace / "archive/lab/source.json") == target
+    assert history_path(workspace, "source.json") == target
+    assert not (workspace / "archive").exists()
+
+
+def test_custom_asset_root_is_respected(tmp_path, monkeypatch):
+    workspace = tmp_path / "llm-training"
+    workspace.mkdir()
+    external = tmp_path / "external"
+    (external / "archive/migration").mkdir(parents=True)
+    source = external / "archive/lab/source.json"
+    source.parent.mkdir()
+    source.write_text("{}")
+    monkeypatch.setenv("LLM_TRAINING_ASSETS", str(external))
+    assert history_path(workspace, "source.json") == source
+    assert archived_reference(workspace / "lab/source.json") == source
