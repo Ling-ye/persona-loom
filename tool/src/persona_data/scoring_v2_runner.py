@@ -12,6 +12,7 @@ from .models import Generation
 from .models import digest as backend_digest
 from .scoring_v2 import GradeBatch, aggregate_pair, calibration_gate, validate_batch
 from .scoring_v2_workspace import frozen, read, sha
+from .workspace_paths import codex_command
 
 
 class AuditedCodexCLI(CodexCLI):
@@ -134,7 +135,7 @@ def grade_request(workspace, request, backend_factory=None):
         persist_ratings(workspace, request, grade, request_hash)
         state(workspace, request, "completed_from_cache")
         return grade
-    command = str(workspace.root / "persona-data/workspace/runtime/0.160.0/codex.exe")
+    command = codex_command(workspace.root)
     config = Generation(model="gpt-6.1-sol", reasoning_effort="xhigh", command=command,
                         timeout_seconds=900, capacity_retries=0)
     teacher = (backend_factory or AuditedCodexCLI)(config, folder / "cache")

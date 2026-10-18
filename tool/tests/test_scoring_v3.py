@@ -417,7 +417,10 @@ def test_pending_dashboard_does_not_claim_new_grade(workspace):
 
 
 def test_real_prepared_materials_read_only_canaries():
-    root = Path(__file__).resolve().parents[3]
+    import os
+    root = os.environ.get("PERSONA_HISTORICAL_SCORING_ROOT")
+    if not root:
+        pytest.skip("Opt-in requires a frozen v8 workspace via PERSONA_HISTORICAL_SCORING_ROOT")
     w = Workspace(root)
     if not (w.path / "materials.json").exists():
         pytest.skip("Real optional integration materials not prepared")

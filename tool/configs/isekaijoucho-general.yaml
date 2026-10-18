@@ -6,7 +6,7 @@ character:
   - Isekaijoucho
   - 异世界情绪
   output_language: zh-CN
-workspace: ../workspace/isekaijoucho-general
+workspace: ../../workspace/isekaijoucho-general
 request_delay: 1.0
 max_text_documents: 300
 max_videos: 50

@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 from .free_singing_metrics import LyricCatalog
 from .scoring_v2 import VERSION, WEIGHTS, independent_metrics, scene_bootstrap, valid_self_span
 from .scoring_v2_workspace import frozen, read, sha
+from .workspace_paths import history_path
 
 
 def prepare_evidence(workspace):
@@ -225,7 +226,7 @@ def render_report(workspace):
         from .scoring_v2_runner import aggregate_phase, check_authorization
         check_authorization(workspace, "final")
         audited = aggregate_phase(workspace, "final")
-        library = LyricCatalog(read(workspace.root / "lab/persona-v8-500/catalog.json"))
+        library = LyricCatalog(read(history_path(workspace.root, "persona-v8-500/catalog.json")))
         if library.song_count != 38:
             raise ValueError("Frozen lyric library must contain thirty-eight songs")
         report["comparison"] = compare_final(read(workspace.path / "materials.json"), audited, evidence, library)

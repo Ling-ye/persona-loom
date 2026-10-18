@@ -11,6 +11,7 @@ from .scoring_v2 import valid_self_span
 from .scoring_v2_workspace import Workspace as PreviousWorkspace
 from .scoring_v2_workspace import answer_payload, frozen, read, sha
 from .scoring_v3 import RUBRIC, VERSION, Batch, evidence_view
+from .workspace_paths import history_path
 
 SEED = 2026101303
 EXAMPLE_NUMBERS = (9, 11, 13, 15, 16, 20)
@@ -19,9 +20,9 @@ EXAMPLE_NUMBERS = (9, 11, 13, 15, 16, 20)
 class Workspace:
     def __init__(self, root):
         self.root = Path(root).resolve()
-        self.old = self.root / "lab/persona-experience-v4-c611a8a"
+        self.old = history_path(self.root, "persona-experience-v4-c611a8a")
         self.previous = PreviousWorkspace(self.root)
-        self.path = self.root / "lab/persona-scoring-v3"
+        self.path = history_path(self.root, "persona-scoring-v3")
         self.db = self.path / "Isekaijoucho-scoring-v3.sqlite"
 
     def connect(self):
@@ -179,7 +180,7 @@ class Workspace:
         for path, expected in read(self.path / "sources.json")["hashes"].items():
             if sha(path) != expected:
                 raise ValueError(f"Frozen historical source changed: {path}")
-        if read(self.root / "lab/current_model.json")["version"] != "v8":
+        if read(history_path(self.root, "current_model.json"))["version"] != "v8":
             raise ValueError("This work does not replace v8")
 
     def freeze(self):

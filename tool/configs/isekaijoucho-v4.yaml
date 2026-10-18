@@ -6,7 +6,7 @@ character:
   - Isekaijoucho
   - 异世界情绪
   output_language: zh-CN
-workspace: ../workspace/isekaijoucho-v4
+workspace: ../../workspace/isekaijoucho-v4
 request_delay: 1.0
 max_text_documents: 300
 max_videos: 50
@@ -151,13 +151,13 @@ sources:
 generation:
   provider: codex_cli
   model: gpt-5.6-sol
-  command: ../workspace/runtime/0.160.0/codex.exe
+  command: ../../workspace/runtime/0.160.0/codex.exe
   reasoning_effort: xhigh
   target_samples: 100
   batch_size: 10
   parallel_batches: 3
   seed: 42
   max_tokens: 2048
-  tokenizer_path: ../../models/Qwen3.5-4B
-  validation_python: ../../.venv/bin/python
+  tokenizer_path: ../../../models/Qwen3.5-4B
+  validation_python: ../../../llama-factory/.venv/bin/python
   discovery_search: true

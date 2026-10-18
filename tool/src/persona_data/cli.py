@@ -286,9 +286,10 @@ def preferences_revalidate(directory: Path, input: Path = typer.Option(...),
 
 @app.command('prepare-factory')
 def prepare_factory(records: Path = typer.Option(...), model: Path = typer.Option(...),
-                    output: Path = typer.Option(...), cutoff_len: int = 2048):
+                    output: Path = typer.Option(...), cutoff_len: int = 2048,
+                    factory_python: Path | None = typer.Option(None)):
     from .factory_supervision import prepare
-    result = guarded(prepare, records, model, output, cutoff_len)
+    result = guarded(prepare, records, model, output, cutoff_len, factory_python=factory_python)
     show({k: v for k, v in result.items() if k != 'rows'})
 
 
@@ -345,6 +346,12 @@ def benchmark_lyrics_recognizable(responses: Path = typer.Option(...), library: 
     """识别任意位置的改编歌词及原文关联；未识别改写待复核，保留旧评分。"""
     from .recognizable_lyrics_metrics import score_files
     show(benchmark_guard(score_files, responses, library, cases, output))
+
+@app.command("export-records")
+def export_records_command(records: Path = typer.Option(...), output: Path = typer.Option(...)):
+    """离线导出版本化记录；保留来源和逐样本监督，不调用生成或训练。"""
+    from .record_export import export_records
+    show(guarded(export_records, records, output))
 
 
 if __name__ == "__main__":

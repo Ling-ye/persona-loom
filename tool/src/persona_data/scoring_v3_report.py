@@ -10,6 +10,7 @@ from .scoring_v2 import independent_metrics
 from .scoring_v2_report import fact_provenance, summarize_model
 from .scoring_v2_workspace import read, sha
 from .scoring_v3 import VERSION, scene_bootstrap
+from .workspace_paths import history_path
 
 
 def compare_final(materials, aggregates, evidence, catalog, selection):
@@ -115,7 +116,7 @@ def render_report(w):
     if (w.path / "final-aggregated.json").exists():
         from .scoring_v3_runner import aggregate_phase
 
-        catalog = LyricCatalog(read(w.root / "lab/persona-v8-500/catalog.json"))
+        catalog = LyricCatalog(read(history_path(w.root, "persona-v8-500/catalog.json")))
         if catalog.song_count != 38:
             raise ValueError("Full frozen thirty-eight-song library required")
         report["comparison"] = compare_final(read(w.path / "materials.json"), aggregate_phase(w, "final"),

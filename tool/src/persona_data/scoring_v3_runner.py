@@ -9,6 +9,7 @@ from .models import digest as backend_digest
 from .scoring_v2_runner import AuditedCodexCLI
 from .scoring_v2_workspace import frozen, read, sha
 from .scoring_v3 import Batch, aggregate, gate, validate_batch
+from .workspace_paths import codex_command
 
 
 def strict_schema():
@@ -116,7 +117,7 @@ def grade_request(w, request, backend_factory=None):
     if len(retries) >= 3:
         raise ValueError("Original-input application retry budget already exhausted")
     config = Generation(model="gpt-6.1-sol", reasoning_effort="xhigh",
-                        command=str(w.root / "persona-data/workspace/runtime/0.160.0/codex.exe"),
+                        command=codex_command(w.root),
                         timeout_seconds=900, capacity_retries=0)
     teacher = (backend_factory or AuditedCodexCLI)(config, folder / "cache")
     teacher_file = folder / "cache/teacher" / (expected["request_sha256"] + ".json")

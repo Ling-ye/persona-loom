@@ -10,14 +10,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .scoring_v2 import RUBRIC, VERSION, WEIGHTS, GradeBatch, body_of
+from .workspace_paths import archived_reference, history_path
 
 
 def read(path):
-    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    return json.loads(archived_reference(path).read_text(encoding="utf-8-sig"))
 
 
 def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return hashlib.sha256(archived_reference(path).read_bytes()).hexdigest()
 
 
 def digest(value):
@@ -43,8 +44,8 @@ def answer_payload(row):
 class Workspace:
     def __init__(self, root):
         self.root = Path(root).resolve()
-        self.old = self.root / "lab/persona-experience-v4-c611a8a"
-        self.path = self.root / "lab/persona-scoring-v2"
+        self.old = history_path(self.root, "persona-experience-v4-c611a8a")
+        self.path = history_path(self.root, "persona-scoring-v2")
         self.db = self.path / "Isekaijoucho-scoring-v2.sqlite"
 
     def connect(self):
@@ -65,7 +66,7 @@ class Workspace:
         for path, expected in manifest["hashes"].items():
             if sha(path) != expected:
                 raise ValueError(f"Frozen source changed: {path}")
-        latest = read(self.root / "lab/current_model.json")
+        latest = read(history_path(self.root, "current_model.json"))
         if latest["version"] != "v8":
             raise ValueError("This evaluation does not promote or replace v8")
 
@@ -78,8 +79,8 @@ class Workspace:
         required = [self.old / "full-evaluation.json", self.old / "comparison.html",
                     self.old / "full-data/Isekaijoucho-experience-v4.sqlite", old_eval / "protocol.json",
                     old_eval / "human-review-10/human-choices.json", old_eval / "human-review-10/preview.json",
-                    self.root / "lab/current_model.json", self.old / "source/Isekaijoucho.sqlite",
-                    self.root / "lab/persona-v8-500/catalog.json"]
+                    history_path(self.root, "current_model.json"), self.old / "source/Isekaijoucho.sqlite",
+                    history_path(self.root, "persona-v8-500/catalog.json")]
         required += sorted((old_eval / "runs").glob("*/responses.jsonl"))
         required += sorted((old_eval / "fact-scores-v2").glob("*/ratings.json"))
         required += sorted((old_eval / "paired-scores").glob("*/*.json"))

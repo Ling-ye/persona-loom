@@ -331,7 +331,10 @@ def test_invalid_batch_start_rejected_before_any_human_record(workspace):
 
 
 def test_actual_prepared_selection_canaries_read_only():
-    root = Path(__file__).resolve().parents[3]
+    import os
+    root = os.environ.get("PERSONA_HISTORICAL_SCORING_ROOT")
+    if not root:
+        pytest.skip("Opt-in requires a frozen v8 workspace via PERSONA_HISTORICAL_SCORING_ROOT")
     w = Workspace(root)
     if not (w.path / "materials.json").exists():
         pytest.skip("Optional integration check needs real prepared materials")

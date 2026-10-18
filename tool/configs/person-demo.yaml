@@ -4,7 +4,7 @@ character:
   name: Rowan
   aliases: []
   output_language: en
-workspace: ../workspace/rowan-demo
+workspace: ../../workspace/rowan-demo
 request_delay: 0
 sources:
 - id: public_speech
