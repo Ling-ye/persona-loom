@@ -37,14 +37,15 @@ def import_legacy(workspace: Path, source: Path):
 
 
 @app.command("plan")
-def plan(workspace: Path, recipe: Path, teacher_config: Path, batch_size: int = 6, limit: int | None = None):
+def plan(workspace: Path, recipe: Path, teacher_config: Path, batch_size: int = 6, limit: int | None = None,
+         persona_id: str = "isekaijoucho-evidence-v1"):
     from .planning import plan as run
     from .training import approved_calibration
     config = recipe_at(recipe)
     with writer_lock(workspace), Store(workspace) as store:
         if sum(config.targets.values()) > 120 and not approved_calibration(store, behavior_id=config.behavior_id):
             raise typer.BadParameter("先完成 120 段试样与人工校准，再扩量")
-        show(run(store, teacher_at(store, teacher_config), config, batch_size, limit))
+        show(run(store, teacher_at(store, teacher_config), config, batch_size, limit, persona_id=persona_id))
 
 
 @app.command("ingest")
@@ -76,10 +77,20 @@ def register(workspace: Path, kind: str, document: Path):
 @app.command("generate")
 def generate(workspace: Path, recipe: Path, teacher_config: Path,
              persona_id: str = "isekaijoucho-evidence-v1", limit: int | None = None,
-             plan_id: str | None = None):
+             plan_id: str | None = None, max_new: int | None = None,
+             factory_python: Path | None = None, model: Path | None = None):
     from .generation import generate as run
+    from .tokenization import FactoryCounter
+    config = recipe_at(recipe)
     with writer_lock(workspace), Store(workspace) as store:
-        show(run(store, teacher_at(store, teacher_config), recipe_at(recipe), persona_id, limit, plan_id))
+        if config.pilot:
+            if not factory_python or not model:
+                raise typer.BadParameter("试样生成需要 --factory-python 和 --model，用实际编码检查长度")
+            with FactoryCounter(factory_python, model) as counter:
+                show(run(store, teacher_at(store, teacher_config), config, persona_id, limit, plan_id,
+                         max_new=max_new, count_messages=counter))
+        else:
+            show(run(store, teacher_at(store, teacher_config), config, persona_id, limit, plan_id, max_new=max_new))
 
 
 @app.command("publish")
@@ -133,10 +144,10 @@ def freeze_eval(workspace: Path, output: Path, behavior_id: str = "custom_strict
 
 
 @app.command("calibration")
-def calibration(workspace: Path, recipe: Path, teacher_config: Path, output: Path):
+def calibration(workspace: Path, recipe: Path, teacher_config: Path, output: Path, release: Path | None = None):
     from .calibration import prepare_calibration
     with writer_lock(workspace), Store(workspace) as store:
-        show(prepare_calibration(store, teacher_at(store, teacher_config), recipe_at(recipe), output))
+        show(prepare_calibration(store, teacher_at(store, teacher_config), recipe_at(recipe), output, release=release))
 
 
 @app.command("import-calibration")
@@ -207,9 +218,55 @@ def repair(workspace: Path, record: Path, actual_responses: Path, response_id: s
         show(import_repair(store, teacher_at(store, teacher_config), record, actual_responses, response_id))
 
 
+@app.command("collect-sources")
+def collect_sources(workspace: Path, manifest: Path):
+    from .sources import collect_sources as run
+    with writer_lock(workspace), Store(workspace) as store:
+        show(run(store, manifest))
+
+
+@app.command("select-source-clips")
+def select_source_clips(workspace: Path, teacher_config: Path, per_source: int = 0):
+    from .sources import select_candidates
+    with writer_lock(workspace), Store(workspace) as store:
+        show(select_candidates(store, teacher_at(store, teacher_config), per_source))
+
+
+@app.command("source-review")
+def source_review(workspace: Path, output: Path):
+    from .sources import source_review as run
+    with writer_lock(workspace), Store(workspace) as store:
+        show(run(store, output))
+
+
+@app.command("import-source-review")
+def import_source_review(workspace: Path, bundle: Path, labels: Path):
+    from .sources import import_source_review as run
+    with writer_lock(workspace), Store(workspace) as store:
+        show(run(store, bundle, labels))
+
+
+@app.command("source-persona")
+def source_persona(workspace: Path, base_id: str = "isekaijoucho-evidence-v1"):
+    from .sources import build_source_persona
+    with writer_lock(workspace), Store(workspace) as store:
+        show(build_source_persona(store, base_id))
+
+
+@app.command("pilot-preflight")
+def pilot_preflight(workspace: Path, recipe: Path):
+    from .pilot import preflight
+    with writer_lock(workspace), Store(workspace) as store:
+        show(preflight(store, recipe_at(recipe)))
+
+
 @app.command("status")
-def status(workspace: Path):
+def status(workspace: Path, recipe: Path | None = None):
+    from .pilot import progress
     with Store(workspace) as store:
+        if recipe:
+            show(progress(store, recipe_at(recipe)))
+            return
         show({"objects": {row[0]: row[1] for row in store.connection.execute(
             "SELECT kind,count(*) FROM objects GROUP BY kind")},
               "stages": [dict(row) for row in store.connection.execute(

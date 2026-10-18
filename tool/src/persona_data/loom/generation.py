@@ -46,6 +46,17 @@ class Verdict(StrictModel):
     unsupported_claims: list[str]
 
 
+class TurnVerdict(Verdict):
+    assistant_index: int = Field(ge=0)
+    memory_consistency: bool
+    history_used: list[int]
+    continuity_explanation: str = Field(min_length=1)
+
+
+class TurnVerdicts(StrictModel):
+    turns: list[TurnVerdict]
+
+
 def deterministic_checks(record: DialogueRecord, pack: BehaviorPack, store):
     errors = []
     if record.plan.behavior_sha256 != pack.fingerprint:
@@ -105,7 +116,8 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
                 {"goal": plan.user_goal, "background": plan.user_background, "emotional_cues": plan.emotional_cues,
                  "possible_changes": plan.development, "ending": plan.ending,
                  "history": [m.model_dump() for m in messages if m.role != "system"],
-                 "turn": turn, "total_turns": plan.turns, "attempt": attempt}, UserReply)
+                 "turn": turn, "total_turns": plan.turns, "attempt": attempt,
+                 "run_fingerprint": plan.run_fingerprint}, UserReply)
             user_text = user.content
             call_ids.append(call_id)
         messages.append(Message(role="user", content=user_text))
@@ -117,11 +129,15 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
             "public_claims.text 必须是回复正文中的精确子串，证据 ID 只从输入选择。"
             "lyric_text 必须是回复中的精确子串，可为歌曲原文、片段或可辨认的中文改写；注明歌曲 ID。"
             "不要在正文输出证据编号和审核说明。对话较长时避免机械重复同一经历与句式。"
-            "单次正文尽量 80–180 中文字，复杂任务可适度更长。"),
+            "有 length_guidance 时遵守其中的正文长度目标；否则正文尽量 80–180 中文字。"),
             {"messages": [m.model_dump() for m in messages], "evidence": evidence,
              "persona_entries": entries, "boundaries": persona.unknown_boundaries,
              "behavior": pack.model_dump(), "songs": songs,
              "aligned_translations": [store.get("translation", i) for i in translation_ids],
+             "length_guidance": ({"body_characters": max(60, (100 if plan.turns >= 7 else 140) - 25 * attempt),
+                                  "reason": "保留完整会话上下文，精炼表达，所有定制要求仍须满足"}
+                                 if plan.run_fingerprint else None),
+             "run_fingerprint": plan.run_fingerprint,
              "attempt": attempt}, CharacterReply)
         call_ids.append(call_id)
         messages.append(Message(role="assistant", content=reply.content))
@@ -131,7 +147,8 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
         operations = []
     operations.append(Transform(operation="rewrite" if translation_ids else "simulation",
                                 parent_ids=translation_ids or plan.evidence_ids, actor="teacher"))
-    record = DialogueRecord(id=plan.id + f":attempt:{attempt}", plan=plan, messages=messages,
+    identity = plan.id + (":run:" + plan.run_fingerprint[:16] if plan.run_fingerprint else "")
+    record = DialogueRecord(id=identity + f":attempt:{attempt}", plan=plan, messages=messages,
                             supervised_assistant_indices=list(range(plan.turns)), annotations=annotations,
                             lineage=operations, generation_call_ids=call_ids,
                             persona_sha256=digest(persona.model_dump(mode="json")))
@@ -146,6 +163,7 @@ def review_dialogue(store, teacher, record: DialogueRecord):
     for message, note in zip([m for m in record.messages if m.role == "assistant"], record.annotations, strict=True):
         body = message.content.replace(note.lyric_text, "") if note.lyric_text else message.content
         bodies.append(body.replace(pack.self_reference, "") if pack.self_reference else body)
+    per_turn = bool(record.plan.run_fingerprint)
     verdict, call_id, prompt_hash = teacher.call("independent_review", (
         "独立审核角色对话。不要依据昵称和歌词判断人物相似度；body_without_markers 用于正文风格审核。"
         "逐轮检查是否真正回应用户、反应是否适合情境、是否自然、前后连续、中文是否流畅。"
@@ -154,13 +172,41 @@ def review_dialogue(store, teacher, record: DialogueRecord):
         "歌词可以翻译或改写，但必须语义上可识别到提供的歌曲，字面未命中不自动失败。"
         "每回合至少两个真实体现的特征且一个有辨识度；机械贴标签无效。"
         "按原文检查 alignment 的翻译/改写是否保持原情境反应。不确定时拒绝并解释。"
-        "只返回可观察判定及理由，不推测生成器意图。"),
+        "只返回可观察判定及理由，不推测生成器意图。"
+        + ("为每个 assistant 回合单独返回 turns，assistant_index 从 0 开始。"
+           "memory_consistency 检查最新明确记忆是否正确。history_used 填完整 messages 中实际用于承接的历史消息编号，"
+           "只允许引用该轮之前的消息，不能引用 system。第二轮起至少引用一条此前回合的实际消息；"
+           "continuity_explanation 说明该历史如何改变当前回应，不能仅声称连续。"
+           "如新信息更正了旧结论，使用新信息；不能因旧历史本身有错误而拒绝正确的修复目标。"
+           if per_turn else "")),
         {"messages": [m.model_dump() for m in record.messages], "body_without_markers": bodies,
          "context": record.plan.context.model_dump(mode="json"), "behavior": pack.model_dump(),
          "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids],
          "interactions": [store.get("interaction", i) for i in record.plan.interaction_ids],
          "songs": [store.get("song", s) for s in record.plan.song_ids],
-         "supervised_assistant_indices": record.supervised_assistant_indices}, Verdict)
+         "supervised_assistant_indices": record.supervised_assistant_indices,
+         "history_skill": record.plan.history_skill}, TurnVerdicts if per_turn else Verdict)
+    if per_turn:
+        if [v.assistant_index for v in verdict.turns] != list(range(record.plan.turns)):
+            raise ValueError("Turn reviewer omitted or duplicated assistant turns")
+        offset = int(record.messages[0].role == "system")
+        for v in verdict.turns:
+            current_user = offset + 2 * v.assistant_index
+            if any(i < offset or i > current_user for i in v.history_used):
+                raise ValueError("Turn review cited future or system context")
+            if v.assistant_index and not any(i < current_user for i in v.history_used):
+                v.continuity = False
+                v.reasons.append("没有指出实际承接的此前回合")
+            v.continuity = v.continuity and v.memory_consistency
+        store.put("turn_review", record.id, {"record_sha256": digest(record.model_dump(mode="json")),
+                  "turns": [v.model_dump() for v in verdict.turns], "call_id": call_id,
+                  "same_source_judge": True})
+        selected = [verdict.turns[i] for i in record.supervised_assistant_indices]
+        verdict = Verdict(**{k: all(getattr(v, k) for v in selected) for k in (
+            "factual_support", "reaction_fit", "body_style", "continuity", "customization",
+            "chinese_naturalness", "responsive")},
+            reasons=[f"turn:{v.assistant_index}:{reason}" for v in selected for reason in v.reasons],
+            unsupported_claims=[claim for v in selected for claim in v.unsupported_claims])
     review = Review(reviewer="teacher-independent-call", model=teacher.identity["model"],
                     prompt_sha256=prompt_hash, same_source_judge=True, **verdict.model_dump())
     if errors:
@@ -172,7 +218,10 @@ def review_dialogue(store, teacher, record: DialogueRecord):
     return reviewed
 
 
-def generate(store, teacher, recipe, persona_id, limit=None, plan_id=None):
+def generate(store, teacher, recipe, persona_id, limit=None, plan_id=None, max_new=None, count_messages=None):
+    if recipe.pilot:
+        return generate_pilot(store, teacher, recipe, persona_id, max_new if max_new is not None else limit,
+                              plan_id, count_messages)
     persona = PersonaSpec.model_validate(store.get("persona", persona_id))
     plans = [ScenarioPlan.model_validate(p) for p in store.objects("plan") if p["id"].startswith(recipe.id + ":")]
     if plan_id is not None:
@@ -203,3 +252,119 @@ def generate(store, teacher, recipe, persona_id, limit=None, plan_id=None):
         print(f"loom: {len(accepted)} accepted, {len(rejected)} rejected attempts", flush=True)
     return {"accepted": len(accepted), "planned": len(plans), "rejected_attempts": len(rejected),
             "complete": len(accepted) == sum(recipe.targets.values())}
+
+
+def generate_pilot(store, teacher, recipe, persona_id, max_new, plan_id, count_messages):
+    import subprocess
+
+    from pydantic import ValidationError
+
+    from ..models import AdapterError
+    from .contracts import Memory
+    from .pilot import preflight, progress, quota_slots, run_binding
+    from .segmentation import segment
+    from .store import write_json
+    if max_new is not None and max_new < 1:
+        raise ValueError("max-new must be positive")
+    if count_messages is None:
+        raise ValueError("Pilot generation requires the actual Factory encoder")
+    if not preflight(store, recipe)["ready"]:
+        raise ValueError("Confirmed natural interaction quota has not been met")
+    persona = PersonaSpec.model_validate(store.get("persona", persona_id))
+    binding = run_binding(store, recipe, persona, teacher)
+    order = {s["id"]: i for i, s in enumerate(quota_slots(recipe))}
+    plans = [ScenarioPlan.model_validate(p) for p in store.objects("plan") if p["id"] in order]
+    plans.sort(key=lambda p: order[p.id])
+    if any(p.run_fingerprint != binding["id"] for p in plans):
+        raise ValueError("Plans belong to another run; create a new recipe version")
+    if plan_id:
+        plans = [p for p in plans if p.id == plan_id]
+        if not plans:
+            raise ValueError("Unknown plan ID")
+    accepted_ids = {r["plan"]["id"] for r in store.objects("accepted")}
+    done = {r["id"]: r for r in store.objects("attempt_outcome")}
+    pending = [p for p in plans if p.id not in accepted_ids and not all(
+        digest([binding["id"], p.id, a]) in done for a in range(recipe.max_attempts_per_slot))]
+    if max_new is not None:
+        pending = pending[:max_new]
+    failures_in_a_row, processed, stopped = 0, 0, False
+    for plan in pending:
+        processed += 1
+        for attempt in range(recipe.max_attempts_per_slot):
+            attempt_id = digest([binding["id"], plan.id, attempt])
+            if attempt_id in done:
+                continue
+            result = None
+            for retry in range(recipe.pilot.technical_retries + 1):
+                try:
+                    raw = store.stage("dialogue", {"run": binding["id"], "plan": plan.model_dump(mode="json"),
+                                                  "attempt": attempt},
+                                      lambda: generate_dialogue(store, teacher, plan, persona, attempt))
+                    record = DialogueRecord.model_validate(raw)
+                    length = count_messages([m.model_dump() for m in record.messages])
+                    if length > recipe.cutoff_len and attempt + 1 < recipe.max_attempts_per_slot:
+                        result = {"status": "rejected", "reasons": ["overlength_retry_more_concise"], "tokens": length}
+                    else:
+                        reviewed = DialogueRecord.model_validate(store.stage(
+                            "review", {"run": binding["id"], "record": raw},
+                            lambda: review_dialogue(store, teacher, record)))
+                        if not reviewed.reviews[-1].accepted:
+                            result = {"status": "rejected", "reasons": reviewed.reviews[-1].reasons, "tokens": length}
+                        else:
+                            parts = []
+                            if length > recipe.cutoff_len:
+                                def memories(prefix):
+                                    return [Memory(id="prior-" + str(i), text=p["role"] + "：" + p["content"]).model_dump()
+                                            for i, p in list(enumerate(prefix))[-4:]]
+                                for part in segment(reviewed, count_messages, recipe.cutoff_len, memories):
+                                    item = DialogueRecord.model_validate(store.stage(
+                                        "segment_review", {"run": binding["id"], "record": part.model_dump(mode="json")},
+                                        lambda part=part: review_dialogue(store, teacher, part)))
+                                    parts.append(item)
+                            if parts and not all(p.reviews[-1].accepted for p in parts):
+                                result = {"status": "rejected", "reasons": ["causal_segment_review_failed"], "tokens": length}
+                            else:
+                                if parts:
+                                    store.put("accepted_segments", plan.id,
+                                              {"plan_id": plan.id, "record_ids": [p.id for p in parts]})
+                                store.put("accepted", plan.id, reviewed)
+                                result = {"status": "accepted", "record_id": reviewed.id,
+                                          "segment_ids": [p.id for p in parts], "tokens": length}
+                    failures_in_a_row = 0
+                    break
+                except (AdapterError, OSError, subprocess.SubprocessError, ValidationError) as exc:
+                    failures_in_a_row += 1
+                    failure = {"recipe_id": recipe.id, "run_fingerprint": binding["id"],
+                               "plan_id": plan.id, "attempt": attempt, "retry": retry,
+                               "sequence": len(store.objects("technical_failure")),
+                               "error_type": type(exc).__name__, "reason": str(exc)[:2000]}
+                    store.put("technical_failure", digest(failure), failure)
+                    write_json(store.root / (recipe.id + "-last-technical-failure.json"), failure)
+                    if failures_in_a_row >= recipe.pilot.consecutive_failure_limit:
+                        stopped = True
+                        break
+                except ValueError as exc:
+                    if "Immutable object changed" in str(exc):
+                        raise
+                    result = {"status": "rejected", "reasons": ["invalid_candidate_or_review:" + str(exc)]}
+                    failures_in_a_row = 0
+                    break
+            if result is None:
+                # Transport errors never consume a semantic attempt.
+                break
+            outcome = {"id": attempt_id, "recipe_id": recipe.id, "plan_id": plan.id,
+                       "run_fingerprint": binding["id"], "attempt": attempt, **result}
+            store.put("attempt_outcome", attempt_id, outcome)
+            done[attempt_id] = outcome
+            if result["status"] == "accepted":
+                break
+        snapshot = progress(store, recipe)
+        all_accepted = [r for r in store.objects("accepted") if r["plan"]["id"].startswith(recipe.id + ":")]
+        write_rows(store.root / (recipe.id + "-accepted.jsonl"), all_accepted)
+        write_rows(store.root / (recipe.id + "-rejections.jsonl"), [
+            r for r in store.objects("attempt_outcome") if r["recipe_id"] == recipe.id and r["status"] == "rejected"])
+        print(f"loom pilot: {snapshot['accepted']}/{sum(recipe.targets.values())} accepted", flush=True)
+        if stopped:
+            break
+    return {**progress(store, recipe), "processed_this_call": processed,
+            "technical_circuit_open": stopped, "run_fingerprint": binding["id"]}

@@ -160,6 +160,16 @@ class ScenarioPlan(StrictModel):
     behavior_sha256: str
     song_ids: list[str]
     seed: int = 42
+    history_skill: str | None = None
+    run_fingerprint: str | None = None
+
+    @model_serializer(mode="wrap")
+    def canonical_optional_fields(self, handler):
+        data = handler(self)
+        for key in ("history_skill", "run_fingerprint"):
+            if getattr(self, key) is None:
+                data.pop(key, None)
+        return data
 
 
 class Claim(StrictModel):
@@ -252,9 +262,23 @@ class DatasetRelease(StrictModel):
     counts: dict[str, int]
     targets: dict[str, int]
     complete: bool
-    audit_status: Literal["candidate", "calibrated", "training_ready"]
+    audit_status: Literal["candidate", "awaiting_human_calibration", "calibrated", "training_ready"]
     statistics: dict
     created_at: str
+
+
+class PilotPolicy(StrictModel):
+    """Explicit opt-in: old releases retain their byte-stable contracts."""
+    natural_interactions: dict[Split, int] = Field(default_factory=lambda: {"train": 20, "validation": 4})
+    natural_sources: dict[Split, int] = Field(default_factory=lambda: {"train": 4, "validation": 2})
+    natural_dialogues: dict[Split, int] = Field(default_factory=lambda: {"train": 40, "validation": 8})
+    natural_alignment: dict[Split, int] = Field(default_factory=lambda: {"train": 10, "validation": 2})
+    max_interaction_uses: int = Field(default=3, ge=1)
+    technical_retries: int = Field(default=3, ge=0, le=3)
+    consecutive_failure_limit: int = Field(default=5, ge=1)
+    reserved_suite: str
+    require_turn_review: bool = True
+    require_factory_encoding: bool = True
 
 
 class Recipe(StrictModel):
@@ -270,12 +294,15 @@ class Recipe(StrictModel):
     max_attempts_per_slot: int = 3
     calibration_pairs: int = 40
     calibration_dialogues: int = 8
+    pilot: PilotPolicy | None = None
 
     @model_serializer(mode="wrap")
     def canonical_optional_fields(self, handler):
         data = handler(self)
         if self.planned_count_weights is None:
             data.pop("planned_count_weights", None)
+        if self.pilot is None:
+            data.pop("pilot", None)
         return data
 
     @model_validator(mode="after")
@@ -288,6 +315,13 @@ class Recipe(StrictModel):
             raise ValueError("Count calibration must cover every token category")
         if not set(self.turn_mixture) <= {"1", "2-6", "7-12"}:
             raise ValueError("Turn mixture uses only the supported buckets: 1, 2-6, 7-12")
+        if self.pilot:
+            if self.max_attempts_per_slot > 3:
+                raise ValueError("Pilot allows at most three semantic attempts")
+            for quota in (self.pilot.natural_interactions, self.pilot.natural_sources,
+                          self.pilot.natural_dialogues, self.pilot.natural_alignment):
+                if not set(quota) <= set(self.targets) or any(n < 0 for n in quota.values()):
+                    raise ValueError("Pilot quotas must be nonnegative and use the configured splits")
         for values in (self.token_mixture, self.turn_mixture, self.planned_count_weights or self.token_mixture):
             if any(v < 0 for v in values.values()) or abs(sum(values.values()) - 1) > 1e-8:
                 raise ValueError("Mixture proportions must sum to one")

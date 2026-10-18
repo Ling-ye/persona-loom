@@ -1,0 +1,77 @@
+{
+  "recorded_at": "2026-10-18T16:18:33.076383+00:00",
+  "status": "awaiting_human_source_review",
+  "complete": false,
+  "recipe_id": "custom_strict_v1-pilot-v2",
+  "workspace": "workspace/loom-pilot-v2",
+  "sources": 6,
+  "source_candidates": 24,
+  "candidate_splits": {
+    "train": 20,
+    "validation": 4
+  },
+  "question_bearing_candidates": 9,
+  "human_confirmed_clips": 0,
+  "generation": {
+    "recipe_id": "custom_strict_v1-pilot-v2",
+    "planned": 0,
+    "accepted": 0,
+    "counts": {},
+    "targets": {
+      "train": 100,
+      "validation": 20
+    },
+    "gaps": {
+      "train": 100,
+      "validation": 20
+    },
+    "semantic_rejections": 0,
+    "technical_failures": 0,
+    "complete": false,
+    "status": "pilot_incomplete"
+  },
+  "unavailable_sources": [
+    {
+      "video_id": "RW9mmRi-040",
+      "seed": {
+        "url": "https://www.youtube.com/live/RW9mmRi-040",
+        "discovery_url": "https://radio.kamitsubaki.jp/program/program-10893/",
+        "title": "ヰ世界情緒 五周年記念配信（アクセス再確認）",
+        "split": "train",
+        "event_group": "isekaijoucho-5th-anniversary",
+        "public": true
+      },
+      "error_type": "HTTPStatusError",
+      "reason": "Client error '403 Forbidden' for url 'https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Flive%2FRW9mmRi-040&format=json'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"
+    }
+  ],
+  "invalid_span_selections": 12,
+  "source_teacher_calls": 16,
+  "source_calls_with_timing": 6,
+  "measured_source_call_seconds": 586.8092972620034,
+  "source_review_bundle": "source-review-v2",
+  "source_clips_sha256": "11443c4f814d6fd5653c057bcfba33d3bef2562f48361f2810f82f0daa8c7624",
+  "legacy_db_sha256": "ff6e4e4e3f00f6722650e8fc9890421478323a5d6cf9804df956e2942325b14e",
+  "frozen_suite_manifest_sha256": "74e52ce40adb79fab420f3cb03bc48a00afdf813a0cbe908f4a3c178685f9c73",
+  "actual_dialogue_tokens": null,
+  "human_calibration_pairs": 0,
+  "human_calibration_dialogues": 0,
+  "gpu_training_run": false,
+  "engineering_checks": {
+    "pytest_passed": 631,
+    "pytest_skipped": 12,
+    "factory_real_encoding_passed": true,
+    "browser_test_scope": "independent synthetic UI fixture; real source page remains 0/24",
+    "browser_verified": [
+      "blank export rejected",
+      "local progress restored after reload",
+      "source labels downloaded and reimported",
+      "modified candidates rejected",
+      "duplicate labels rejected",
+      "blank labels rejected",
+      "pair and multi-turn choices saved"
+    ],
+    "ruff": "passed",
+    "git_diff_check": "passed"
+  }
+}

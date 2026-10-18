@@ -1,5 +1,6 @@
 """Audited structured calls using the existing tool-disabled teacher backend."""
 import json
+import time
 
 from ..models import digest
 from .store import payload
@@ -21,8 +22,15 @@ class Teacher:
         call_id = digest(binding)
 
         def invoke():
+            # Recover a call committed just before a process interruption.
+            try:
+                return self.store.get("teacher_call", call_id)["result"]
+            except ValueError:
+                pass
+            started = time.monotonic()
             result = self.backend.generate(prompt, schema)
             self.store.put("teacher_call", call_id, {**binding, "prompt_sha256": digest(prompt),
+                                                      "elapsed_seconds": time.monotonic() - started,
                                                       "result": payload(result)})
             return payload(result)
 

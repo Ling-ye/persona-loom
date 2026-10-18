@@ -5,6 +5,8 @@
 
 安装、分阶段命令、数据契约和交付边界见 [新流水线操作说明](tool/docs/loom-v1.md)。首版配方为 `custom_strict_v1`；自然版单独生成和训练。当前模型指针仍为 v9。
 
+120 段新试样使用独立的 `custom_strict_v1-pilot-v2` 配方，操作见 [pilot v2](tool/docs/loom-pilot-v2.md)。当前已取得 6 个官方视频的字幕并筛选 24 段候选，[源片段审核页](data/Isekaijoucho/pilot-v2/source-review-v2/review.html) 等待人工确认。尚未生成新试样，不代表已达到 120 段交付门槛。
+
 
 源码工作区包含本仓库、LLaMA-Factory 和 `llm-training-assets/`；共享模型、产物和归档位于资产目录中。双工程目录、离线快照导出和训练桥接见 [工作区说明](tool/docs/workspace-layout.md)。
 

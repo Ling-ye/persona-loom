@@ -1,15 +1,18 @@
 """Blind comparisons generated from identical histories, with separate human labels."""
 from __future__ import annotations
 
-import html
 import json
 import random
+import shutil
+import tempfile
 from pathlib import Path
 from typing import Literal
 
 from ..models import StrictModel, digest
-from .contracts import BehaviorPack, DialogueRecord
-from .generation import CharacterReply
+from .contracts import BehaviorPack, DialogueRecord, Message, TurnAnnotation
+from .generation import CharacterReply, review_dialogue
+from .release import verify_release
+from .review_ui import write_review_page
 from .store import file_hash, read_rows, write_json, write_rows
 
 
@@ -18,31 +21,98 @@ class PairJudgment(StrictModel):
     reason: str
 
 
-def prepare_calibration(store, teacher, recipe, output):
-    output = Path(output)
-    if output.exists():
-        raise ValueError("Calibration bundle is immutable")
-    records = [DialogueRecord.model_validate(r) for r in store.objects("accepted")
-               if r["plan"]["id"].startswith(recipe.id + ":")]
+def select_calibration(records, recipe):
+    rng = random.Random(recipe.seed)
+    records = list(records)
+    rng.shuffle(records)
+    if recipe.pilot:
+        if recipe.calibration_pairs != 40 or recipe.calibration_dialogues != 8:
+            raise ValueError("Pilot calibration requires exactly 40 pairs and 8 dialogues")
+        chosen = []
+        for category, n in {"alignment": 8, "knowledge": 8, "reaction": 12, "memory": 8, "general": 4}.items():
+            pool = [r for r in records if r.plan.category == category]
+            if len(pool) < n:
+                raise ValueError("Insufficient calibration category: " + category)
+            chosen.extend(pool[:n])
+        multi = []
+        for low, high in ((2, 6), (7, 12)):
+            pool = [r for r in records if low <= r.plan.turns <= high]
+            # Make the review set explicitly exercise correction, topic changes and memory use.
+            selected = []
+            for skill in ("纠正误解", "话题切换", "记忆更新"):
+                match = next((r for r in pool if r.plan.history_skill == skill and r not in selected), None)
+                if match is None:
+                    raise ValueError("Calibration lacks " + skill + f" in {low}–{high} turns")
+                selected.append(match)
+            selected.extend(r for r in pool if r not in selected)
+            if len(selected) < 4:
+                raise ValueError("Insufficient multi-turn review candidates")
+            multi.extend(selected[:4])
+        return chosen, multi
     multi = [r for r in records if r.plan.turns >= 2]
     if len(records) < recipe.calibration_pairs or len(multi) < recipe.calibration_dialogues:
-        raise ValueError("Need 40 accepted dialogues and 8 multi-turn dialogues before calibration")
-    rng = random.Random(recipe.seed)
-    rng.shuffle(records)
-    pairs, mapping = [], []
-    for record in records[:recipe.calibration_pairs]:
-        history = [m.model_dump() for m in record.messages[:-1]]
-        pack = BehaviorPack.model_validate(store.get("behavior", record.plan.behavior_id))
+        raise ValueError("Insufficient accepted dialogues for calibration")
+    return records[:recipe.calibration_pairs], multi[:recipe.calibration_dialogues]
+
+
+def reviewed_alternative(store, teacher, record, binding):
+    pack = BehaviorPack.model_validate(store.get("behavior", record.plan.behavior_id))
+    history = [m.model_dump() for m in record.messages[:-1]]
+    personas = [p for p in store.objects("persona") if digest(p) == record.persona_sha256]
+    entries = [e for p in personas for e in p["entries"] if set(e["evidence_ids"]) <= set(record.plan.evidence_ids)]
+    for attempt in range(3):
         alternative, call_id, _ = teacher.call("calibration_alternative", (
             "针对同一实际对话前缀生成另一种高质量角色回复，遵守行为规则，不能故意写差。"
             "公开经历只能来自证据。不要读取或猜测另一个候选。标注精确正文事实子串和歌词子串。"),
-            {"history": history, "behavior": pack.model_dump(),
+            {"history": history, "behavior": pack.model_dump(), "attempt": attempt,
+             "release_binding": binding, "record_id": record.id,
+             "persona_entries": entries,
+             "interactions": [store.get("interaction", i) for i in record.plan.interaction_ids],
              "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids],
              "songs": [store.get("song", s) for s in record.plan.song_ids]}, CharacterReply)
+        if record.messages[-1].content == alternative.content:
+            continue
+        last = record.plan.turns - 1
+        candidate = record.model_copy(update={"id": record.id + ":alternative:" + call_id,
+            "messages": [*record.messages[:-1], Message(role="assistant", content=alternative.content)],
+            "annotations": [*record.annotations[:-1], TurnAnnotation(
+                assistant_index=last, **alternative.model_dump(exclude={"content"}))],
+            "supervised_assistant_indices": [last], "reviews": [],
+            "generation_call_ids": [call_id]})
+        reviewed = DialogueRecord.model_validate(store.stage("calibration_review",
+            {"candidate": candidate.model_dump(mode="json"), "teacher": teacher.identity, "binding": binding},
+            lambda: review_dialogue(store, teacher, candidate)))
+        if reviewed.reviews[-1].accepted:
+            return reviewed, call_id
+    raise ValueError("No independently accepted alternative for " + record.id)
+
+
+def prepare_calibration(store, teacher, recipe, output, release=None):
+    output = Path(output)
+    if output.exists():
+        raise ValueError("Calibration bundle is immutable")
+    release_sha = None
+    if recipe.pilot and not release:
+        raise ValueError("Pilot calibration must bind to the final immutable release")
+    if release:
+        release = Path(release)
+        manifest = verify_release(release)
+        if not manifest.complete or manifest.recipe_sha256 != digest(recipe.model_dump()):
+            raise ValueError("Calibration needs a complete release of this exact recipe")
+        release_sha = file_hash(release / "manifest.json")
+        path = release / ("conversations.jsonl" if recipe.pilot else "dialogues.jsonl")
+        records = [DialogueRecord.model_validate(r) for r in read_rows(path)]
+    else:
+        records = [DialogueRecord.model_validate(r) for r in store.objects("accepted")
+                   if r["plan"]["id"].startswith(recipe.id + ":")]
+    records, multi = select_calibration(records, recipe)
+    rng = random.Random(recipe.seed)
+    pairs, mapping = [], []
+    for record in records:
+        history = [m.model_dump() for m in record.messages[:-1]]
+        alternative, call_id = reviewed_alternative(store, teacher, record, release_sha)
         original = record.messages[-1].content
-        if original == alternative.content:
-            raise ValueError("Calibration alternatives must differ")
-        candidates = [("original", original), ("alternative", alternative.content)]
+        candidates = [("original", original), ("alternative", alternative.messages[-1].content)]
         rng.shuffle(candidates)
         pair_id = digest([record.id, call_id])
         pair = {"id": pair_id, "history": history, "A": candidates[0][1], "B": candidates[1][1],
@@ -54,31 +124,32 @@ def prepare_calibration(store, teacher, recipe, output):
              "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids]}, PairJudgment)
         pairs.append(pair)
         mapping.append({"id": pair_id, "record_id": record.id, "A": candidates[0][0], "B": candidates[1][0],
+                        "alternative_record_id": alternative.id,
+                        "category": record.plan.category, "same_source_judge": True,
                         "teacher_winner": judge.winner, "teacher_reason": judge.reason, "judge_call": judge_call})
-    output.mkdir(parents=True)
-    write_rows(output / "blind-pairs.jsonl", pairs)
-    write_rows(output / "private-mapping.jsonl", mapping)
-    write_rows(output / "multi-turn.jsonl", [{"id": r.id, "messages": [m.model_dump() for m in r.messages],
-               "accepted": None, "reason": ""} for r in multi[:recipe.calibration_dialogues]])
-    cards = []
-    for i, pair in enumerate(pairs, 1):
-        cards.append(f"<section><h2>{i}. {pair['id'][:12]}</h2><pre>"
-                     + html.escape(json.dumps(pair["history"], ensure_ascii=False, indent=2)) + "</pre>"
-                     + "<div class='pair'>" + "".join("<article><h3>" + k + "</h3><p>" +
-                     html.escape(pair[k]) + "</p></article>" for k in ("A", "B")) + "</div></section>")
-    (output / "review.html").write_text(
-        "<!doctype html><meta charset='utf-8'><title>PersonaLoom 匿名校准</title>"
-        "<style>body{max-width:1100px;margin:32px auto;font:18px/1.7 sans-serif}.pair{display:flex;gap:24px}"
-        "article{flex:1;background:#f5f5f5;padding:20px}pre{white-space:pre-wrap}section{margin-bottom:50px}</style>"
-        "<h1>40 组匿名比较</h1><p>请在 blind-pairs.jsonl 填 A、B、tie 或 neither；另审核 multi-turn.jsonl。</p>"
-        + "".join(cards), encoding="utf-8")
-    write_json(output / "binding.json", {"recipe_sha256": digest(recipe.model_dump()),
+    output.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=".calibration-", dir=output.parent))
+    multi_rows = [{"id": r.id, "messages": [m.model_dump() for m in r.messages],
+                   "accepted": None, "reason": ""} for r in multi]
+    try:
+        write_rows(stage / "blind-pairs.jsonl", pairs)
+        write_rows(stage / "private-mapping.jsonl", mapping)
+        write_rows(stage / "multi-turn.jsonl", multi_rows)
+        binding = {"recipe_sha256": digest(recipe.model_dump()), "release_manifest_sha256": release_sha,
                "behavior_id": recipe.behavior_id,
                "behavior_sha256": BehaviorPack.model_validate(store.get("behavior", recipe.behavior_id)).fingerprint,
                "pairs": len(pairs), "dialogues": recipe.calibration_dialogues,
-               "blind_sha256": file_hash(output / "blind-pairs.jsonl"),
-               "mapping_sha256": file_hash(output / "private-mapping.jsonl"),
-               "multi_sha256": file_hash(output / "multi-turn.jsonl")})
+               "blind_sha256": file_hash(stage / "blind-pairs.jsonl"),
+               "mapping_sha256": file_hash(stage / "private-mapping.jsonl"),
+               "multi_sha256": file_hash(stage / "multi-turn.jsonl")}
+        write_json(stage / "binding.json", binding)
+        write_review_page(stage / "review.html", "ヰ世界情緒 · 匿名校准", [
+            {"key": "blind-pairs", "title": "40 组匿名比较", "mode": "pair", "rows": pairs},
+            {"key": "multi-turn", "title": "8 段多轮抽查", "mode": "dialogue", "rows": multi_rows}], binding)
+        stage.rename(output)
+    except Exception:
+        shutil.rmtree(stage)
+        raise
     return {"output": str(output), "pairs": len(pairs), "dialogues": recipe.calibration_dialogues,
             "status": "awaiting_human_labels"}
 
@@ -96,7 +167,7 @@ def import_calibration(store, bundle, pairs_path, multi_path, approve_expansion=
     if len(labels) != binding["pairs"] or {r["id"] for r in labels} != set(originals):
         raise ValueError("Incomplete/duplicate human comparison labels")
     for row in labels:
-        if row["winner"] not in {"A", "B", "tie", "neither"} or not row.get("reason"):
+        if row.get("winner") not in {"A", "B", "tie", "neither"} or not str(row.get("reason", "")).strip():
             raise ValueError("Every human comparison requires winner and reason")
         if any(row[k] != originals[row["id"]][k] for k in ("history", "A", "B")):
             raise ValueError("Human labels refer to changed candidates")
@@ -105,7 +176,8 @@ def import_calibration(store, bundle, pairs_path, multi_path, approve_expansion=
     if len(multi) != binding["dialogues"] or {r["id"] for r in multi} != set(original_multi):
         raise ValueError("Incomplete multi-turn human review")
     for row in multi:
-        if type(row["accepted"]) is not bool or not row.get("reason") or row["messages"] != original_multi[row["id"]]["messages"]:
+        if (type(row.get("accepted")) is not bool or not str(row.get("reason", "")).strip()
+                or row.get("messages") != original_multi[row["id"]]["messages"]):
             raise ValueError("Invalid multi-turn review")
     agreements = sum(r["winner"] == mapping[r["id"]]["teacher_winner"] for r in labels)
     result = {"id": digest([binding, labels, multi]), "binding": binding, "pairs": len(labels),

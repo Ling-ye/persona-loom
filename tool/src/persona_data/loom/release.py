@@ -133,6 +133,14 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
     human_reviews = store.objects("human_review")
     records = [DialogueRecord.model_validate(r) for r in store.objects("accepted")
                if r["plan"]["id"].startswith(recipe.id + ":")]
+    logical = list(records)
+    if recipe.pilot:
+        if records_path:
+            raise ValueError("Pilot segments must come from the accepted logical conversations")
+        segments = {s["plan_id"]: s["record_ids"] for s in store.objects("accepted_segments")}
+        records = [item for r in logical for item in (
+            [DialogueRecord.model_validate(store.get("reviewed", key)) for key in segments[r.plan.id]]
+            if r.plan.id in segments else [r])]
     if records_path:
         records = [DialogueRecord.model_validate(r) for r in read_rows(records_path)]
         for record in records:
@@ -141,7 +149,7 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
                 raise ValueError("Imported segment differs from its independently reviewed record")
     if not records:
         raise ValueError("No accepted dialogues to publish")
-    for r in records:
+    for r in {r.id: r for r in ([*logical, *records] if recipe.pilot else records)}.values():
         if any(h["record_id"] == r.id and not h["accepted"] for h in human_reviews):
             raise ValueError("Human review rejected this record; repair it under a new ID: " + r.id)
         if r.persona_sha256 != digest(persona):
@@ -152,6 +160,8 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
         if errors:
             raise ValueError(f"Record {r.id}: {errors}")
     isolation = assert_isolation(records, store)
+    if recipe.pilot:
+        assert_isolation(logical, store)
     conversations = {}
     for r in records:
         key = r.conversation_id or r.plan.id
@@ -160,6 +170,8 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
             raise ValueError("Conversation segments cross splits")
     counts = dict(Counter(conversations.values()))
     complete = all(counts.get(k, 0) == n for k, n in recipe.targets.items())
+    if recipe.pilot and not complete:
+        raise ValueError("Pilot logical conversation counts must match every split target")
     lengths = None
     if factory_python and model:
         from .tokenization import record_counts
@@ -177,10 +189,40 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
                                  for k, v in recipe.token_mixture.items()} if count_text else None)
     stats["gaps"] = {k: max(0, n - counts.get(k, 0)) for k, n in recipe.targets.items()}
     stats["training_ready"] = False
+    pilot_report, factory_audit = None, None
+    if recipe.pilot:
+        from .pilot_release import validate_pilot_release
+        from .tokenization import counts as encode_counts
+        if not factory_python or not model:
+            raise ValueError("Pilot release requires the real Factory encoder and model")
+        pilot_report = validate_pilot_release(store, recipe, logical, records, lengths)
+        actual_rows = [{"id": row["sample_id"], "messages": row["messages"], "supervision": row["supervision"]}
+                       for r in records for row in factory_rows(r)]
+        factory_audit = encode_counts(factory_python, model, records=actual_rows)
+        if (not factory_audit["labels_verified"] or len(factory_audit["records"]) != len(actual_rows)
+                or {r["id"] for r in factory_audit["records"]} != {r["id"] for r in actual_rows} or any(
+            r["tokens"] > recipe.cutoff_len for r in factory_audit["records"])
+        ):
+            raise ValueError("Actual Factory label/length audit failed")
+        factory_audit.update(no_truncation=True, template="qwen3_5", enable_thinking=False)
+        stats["logical_dialogues"] = supervision_statistics(logical)
+        stats["pilot"] = pilot_report
     output.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix="." + output.name + "-", dir=output.parent))
     try:
         write_rows(stage / "dialogues.jsonl", records)
+        if recipe.pilot:
+            write_rows(stage / "conversations.jsonl", logical)
+            write_json(stage / "factory-labels.json", factory_audit)
+            write_json(stage / "run-binding.json", store.get("run_binding", recipe.id))
+            write_rows(stage / "turn-reviews.jsonl", [dict(record_id=r.id, **store.get("turn_review", r.id))
+                                                     for r in {r.id: r for r in [*logical, *records]}.values()])
+            for kind in ("attempt_outcome", "technical_failure", "plan_rejection"):
+                write_rows(stage / (kind + ".jsonl"), [r for r in store.objects(kind) if r["recipe_id"] == recipe.id])
+            for kind in ("source_capture", "source_candidate", "source_review", "source_transcript", "natural_evidence"):
+                write_rows(stage / (kind + ".jsonl"), store.objects(kind))
+            interaction_ids = {i for r in logical for i in r.plan.interaction_ids}
+            write_rows(stage / "interactions.jsonl", [store.get("interaction", i) for i in sorted(interaction_ids)])
         rows = [row for r in records for row in factory_rows(r)]
         for row in rows:
             original_id = row["sample_id"].split(":target:")[0]
@@ -200,6 +242,11 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
         evidence_ids = sorted({ref for r in records for ref in r.plan.evidence_ids})
         write_rows(stage / "evidence.jsonl", [store.get("evidence", ref) for ref in evidence_ids])
         call_ids = {c for r in records for c in r.generation_call_ids}
+        if recipe.pilot:
+            plan_audits = [a for a in store.objects("plan_fit") if a["slot_id"].startswith(recipe.id + ":")]
+            write_rows(stage / "plan-fit.jsonl", plan_audits)
+            call_ids.update(a["call_id"] for a in plan_audits)
+            call_ids.update(c["teacher_call_id"] for c in store.objects("source_candidate"))
         for r in records:
             for kind, key in (("review_provenance", r.id), ("plan_provenance", r.plan.id)):
                 try:
@@ -212,7 +259,8 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
             id=output.name, behavior_id=pack.id, behavior_sha256=pack.fingerprint,
             persona_sha256=digest(persona), recipe_sha256=digest(recipe.model_dump()),
             files={p.name: file_hash(p) for p in stage.iterdir() if p.is_file()},
-            counts=counts, targets=recipe.targets, complete=complete, audit_status="candidate",
+            counts=counts, targets=recipe.targets, complete=complete,
+            audit_status="awaiting_human_calibration" if recipe.pilot else "candidate",
             statistics=stats, created_at=now())
         write_json(stage / "manifest.json", manifest)
         stage.rename(output)

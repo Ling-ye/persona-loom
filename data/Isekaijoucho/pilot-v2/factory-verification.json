@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "scope": "encoding_only_not_model_ability",
+  "rows": [
+    {
+      "turns": 4,
+      "supervision": "all_assistant",
+      "tokens": 127,
+      "supervised_message_indices": [
+        2,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "turns": 12,
+      "supervision": "all_assistant",
+      "tokens": 351,
+      "supervised_message_indices": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    {
+      "turns": 4,
+      "supervision": "last_assistant",
+      "tokens": 115,
+      "supervised_message_indices": [
+        8
+      ]
+    }
+  ],
+  "history_retained": true,
+  "repair_history_masked": true,
+  "earlier_prefix_preserved": true,
+  "no_truncation": true
+}

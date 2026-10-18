@@ -1,0 +1,20 @@
+{
+  "required": 24,
+  "candidate_count": 24,
+  "confirmed_count": 0,
+  "unavailable_sources": [
+    {
+      "video_id": "RW9mmRi-040",
+      "seed": {
+        "url": "https://www.youtube.com/live/RW9mmRi-040",
+        "discovery_url": "https://radio.kamitsubaki.jp/program/program-10893/",
+        "title": "ヰ世界情緒 五周年記念配信（アクセス再確認）",
+        "split": "train",
+        "event_group": "isekaijoucho-5th-anniversary",
+        "public": true
+      },
+      "error_type": "HTTPStatusError",
+      "reason": "Client error '403 Forbidden' for url 'https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Flive%2FRW9mmRi-040&format=json'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"
+    }
+  ]
+}

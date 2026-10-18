@@ -1,0 +1,74 @@
+[
+  {
+    "video_id": "6s69sguE7E4",
+    "url": "https://www.youtube.com/watch?v=6s69sguE7E4",
+    "split": "train",
+    "title": "【雑談】運転雑談 - ヰ世界情緒",
+    "author_url": "https://www.youtube.com/@isekaijoucho_sub",
+    "capture_id": "capture-02423d4f3526d20480a65178a2ac9ce6c120ebc6f4e0c0b7c95df1cb3904ee48",
+    "source_sha256": "c1d358f1d418c4dfa76130befcbe1e0c0a70b4bc765853fcdb74746183bf161f",
+    "auto_captions": true,
+    "raw_snapshot": "workspace/loom-pilot-v2/sources/capture-02423d4f3526d20480a65178a2ac9ce6c120ebc6f4e0c0b7c95df1cb3904ee48.json",
+    "selected_clips": 5
+  },
+  {
+    "video_id": "F_94SHaLaC4",
+    "url": "https://www.youtube.com/watch?v=F_94SHaLaC4",
+    "split": "validation",
+    "title": "【 雑談 】ヤンつけ新作実食 ! 🐼 - ヰ世界情緒",
+    "author_url": "https://www.youtube.com/@isekaijoucho_sub",
+    "capture_id": "capture-1e5b15cdb15769fd89ab5ecf878279a9f710278292b411c55e095ed53bd74c31",
+    "source_sha256": "139390cbe597dd22a2d5ef97c286549ae7c7e320342379360c2d7b62db8ec208",
+    "auto_captions": true,
+    "raw_snapshot": "workspace/loom-pilot-v2/sources/capture-1e5b15cdb15769fd89ab5ecf878279a9f710278292b411c55e095ed53bd74c31.json",
+    "selected_clips": 2
+  },
+  {
+    "video_id": "cSgkUl4Xxh0",
+    "url": "https://www.youtube.com/watch?v=cSgkUl4Xxh0",
+    "split": "train",
+    "title": "【 企画 】「お菓子のお城を創ってみる」準備編！- ヰ世界情緒",
+    "author_url": "https://www.youtube.com/@isekaijoucho_sub",
+    "capture_id": "capture-2e4c9dd26c8d3af4415d47dc983d23c2bd38b88e0052f6e5de211db7517ae23e",
+    "source_sha256": "718ba3dd48e8fb3e1cfd01be9e3ae6263d33f6aaa85c1990ef4e53063b1bbec1",
+    "auto_captions": true,
+    "raw_snapshot": "workspace/loom-pilot-v2/sources/capture-2e4c9dd26c8d3af4415d47dc983d23c2bd38b88e0052f6e5de211db7517ae23e.json",
+    "selected_clips": 5
+  },
+  {
+    "video_id": "9M1jCYGgncM",
+    "url": "https://www.youtube.com/watch?v=9M1jCYGgncM",
+    "split": "validation",
+    "title": "【ゲーム実況「REANIMAL #2」春ヰで島からの脱出を目指す！】春猿火 ヰ世界情緒",
+    "author_url": "https://www.youtube.com/@harusaruhi_club",
+    "capture_id": "capture-5db16192fddec0f422c183315a988f9c0986bc1a36d27444b57807b0030c9d84",
+    "source_sha256": "64cacae54eb96a4bbddd3a56f792f09de0b7824f45d3b0953fd8c13be8f0578a",
+    "auto_captions": true,
+    "raw_snapshot": "workspace/loom-pilot-v2/sources/capture-5db16192fddec0f422c183315a988f9c0986bc1a36d27444b57807b0030c9d84.json",
+    "selected_clips": 2
+  },
+  {
+    "video_id": "m7YsHoOLOWE",
+    "url": "https://www.youtube.com/watch?v=m7YsHoOLOWE",
+    "split": "train",
+    "title": "【募集】みんなのグッズ棚紹介！【 #ヰ世界電子通信部 vol.47】",
+    "author_url": "https://www.youtube.com/@isekaijoucho_sub",
+    "capture_id": "capture-6fe45e5583de0f613e4e226241004616a930372ada2c48827f4195fc2f2d7574",
+    "source_sha256": "b5707e4ae77cb431ea3d28fd4aecb65101957f13d167cd502654a54907d6c668",
+    "auto_captions": true,
+    "raw_snapshot": "workspace/loom-pilot-v2/sources/capture-6fe45e5583de0f613e4e226241004616a930372ada2c48827f4195fc2f2d7574.json",
+    "selected_clips": 5
+  },
+  {
+    "video_id": "NvlBxnoE81U",
+    "url": "https://www.youtube.com/watch?v=NvlBxnoE81U",
+    "split": "train",
+    "title": "【雑談】新年デスゲーム会場2026 - ヰ世界情緒",
+    "author_url": "https://www.youtube.com/@isekaijoucho_sub",
+    "capture_id": "capture-ec8dc135dea7f8bd7e92c79b5396c44b454de2e6c2585d18b539e93a16bf41b4",
+    "source_sha256": "abce0523b1f3c803245bb91785be47522614e30a181248aab03820647490009f",
+    "auto_captions": true,
+    "raw_snapshot": "workspace/loom-pilot-v2/sources/capture-ec8dc135dea7f8bd7e92c79b5396c44b454de2e6c2585d18b539e93a16bf41b4.json",
+    "selected_clips": 5
+  }
+]

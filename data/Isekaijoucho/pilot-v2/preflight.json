@@ -1,0 +1,346 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2",
+  "ready": false,
+  "confirmed_interactions": {
+    "train": 0,
+    "validation": 0
+  },
+  "independent_sources": {
+    "train": 0,
+    "validation": 0
+  },
+  "gaps": [
+    {
+      "split": "train",
+      "kind": "confirmed_interactions",
+      "actual": 0,
+      "required": 20
+    },
+    {
+      "split": "train",
+      "kind": "independent_sources",
+      "actual": 0,
+      "required": 4
+    },
+    {
+      "split": "validation",
+      "kind": "confirmed_interactions",
+      "actual": 0,
+      "required": 4
+    },
+    {
+      "split": "validation",
+      "kind": "independent_sources",
+      "actual": 0,
+      "required": 2
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0001",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0002",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0005",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0027",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0032",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0035",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0037",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0041",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0051",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0053",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:validation:0014",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:validation:0015",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0000",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0003",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0004",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0006",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0007",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0008",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0009",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0010",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0011",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0012",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0013",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0014",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0015",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0016",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0017",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0018",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0019",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0020",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0021",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0022",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0023",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0024",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0025",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0026",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0028",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0029",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0030",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0031",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0033",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:train:0034",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:validation:0000",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:validation:0001",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:validation:0002",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:validation:0003",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:validation:0004",
+      "reason": "no_unused_matching_interaction"
+    },
+    {
+      "slot_id": "custom_strict_v1-pilot-v2:validation:0005",
+      "reason": "no_unused_matching_interaction"
+    }
+  ],
+  "reserved_suite_sha256": "74e52ce40adb79fab420f3cb03bc48a00afdf813a0cbe908f4a3c178685f9c73",
+  "category_quotas": {
+    "train": {
+      "memory": 20,
+      "alignment": 20,
+      "knowledge": 20,
+      "reaction": 30,
+      "general": 10
+    },
+    "validation": {
+      "reaction": 6,
+      "knowledge": 4,
+      "memory": 4,
+      "general": 2,
+      "alignment": 4
+    }
+  },
+  "turn_quotas": {
+    "train": {
+      "7-12": 20,
+      "2-6": 60,
+      "1": 20
+    },
+    "validation": {
+      "7-12": 4,
+      "1": 4,
+      "2-6": 12
+    }
+  },
+  "warmup": [
+    {
+      "id": "custom_strict_v1-pilot-v2:train:0024",
+      "split": "train",
+      "category": "memory",
+      "turns": 12,
+      "history_skill": "只想分享"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2:train:0001",
+      "split": "train",
+      "category": "alignment",
+      "turns": 3,
+      "history_skill": "纠正误解"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2:train:0004",
+      "split": "train",
+      "category": "knowledge",
+      "turns": 3,
+      "history_skill": "话题切换"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2:train:0000",
+      "split": "train",
+      "category": "reaction",
+      "turns": 4,
+      "history_skill": "补充信息"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2:train:0008",
+      "split": "train",
+      "category": "memory",
+      "turns": 5,
+      "history_skill": "纠正误解"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2:train:0010",
+      "split": "train",
+      "category": "general",
+      "turns": 8,
+      "history_skill": "只想分享"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2:train:0002",
+      "split": "train",
+      "category": "alignment",
+      "turns": 1,
+      "history_skill": "表达分歧"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2:train:0005",
+      "split": "train",
+      "category": "alignment",
+      "turns": 2,
+      "history_skill": "记忆更新"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2:validation:0000",
+      "split": "validation",
+      "category": "reaction",
+      "turns": 11,
+      "history_skill": "补充信息"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2:train:0003",
+      "split": "train",
+      "category": "reaction",
+      "turns": 1,
+      "history_skill": "只想分享"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2:train:0006",
+      "split": "train",
+      "category": "reaction",
+      "turns": 4,
+      "history_skill": "信息不足"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2:train:0007",
+      "split": "train",
+      "category": "reaction",
+      "turns": 6,
+      "history_skill": "补充信息"
+    }
+  ],
+  "status": "waiting_for_source_material"
+}
