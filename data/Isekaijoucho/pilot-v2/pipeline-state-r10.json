@@ -2,7 +2,11 @@
   "recipe_id": "custom_strict_v1-pilot-v2-r10",
   "phase": "generate",
   "target": 60,
-  "status": "running",
+  "status": "paused",
+  "user_paused": true,
+  "recorded_at": "2026-10-19T17:23:38.562886+00:00",
+  "reason": "Explicit user request to preserve progress before shutting down the computer.",
   "complete": false,
-  "dataset_release": false
+  "dataset_release": false,
+  "automatic_resume": false
 }
