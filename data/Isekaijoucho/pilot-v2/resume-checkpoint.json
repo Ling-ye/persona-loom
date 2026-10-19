@@ -1,6 +1,6 @@
 {
-  "recorded_at": "2026-10-19T06:26:44.068794+00:00",
-  "state": "pilot_planning_in_progress",
+  "recorded_at": "2026-10-19T06:40:17.257093+00:00",
+  "state": "pilot_generation_in_progress",
   "user_paused": false,
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r8",
@@ -16,7 +16,7 @@
   "teacher_switch_authorized_by_user": true,
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r8",
-    "planned": 0,
+    "planned": 12,
     "accepted": 0,
     "counts": {},
     "targets": {

@@ -1,6 +1,6 @@
 {
-  "recorded_at": "2026-10-19T06:26:43.921327+00:00",
-  "status": "pilot_planning_in_progress",
+  "recorded_at": "2026-10-19T06:40:17.102534+00:00",
+  "status": "pilot_generation_in_progress",
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r8",
   "workspace": "workspace/loom-pilot-v2",
@@ -14,7 +14,7 @@
   "human_confirmed_clips": 24,
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r8",
-    "planned": 0,
+    "planned": 12,
     "accepted": 0,
     "counts": {},
     "targets": {
@@ -76,8 +76,8 @@
   },
   "human_confirmation": "source-confirmation-v1/confirmation-provenance.json",
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
-  "pilot_teacher_calls": 246,
-  "pilot_teacher_seconds": 10071.461957178999,
+  "pilot_teacher_calls": 264,
+  "pilot_teacher_seconds": 10922.067983821998,
   "pipeline_incidents": [
     {
       "id": "pilot-v2-datetime-serialization",
@@ -124,10 +124,26 @@
   "resumed_at": "2026-10-19T03:26:05.620397+00:00",
   "resume_source": "Explicit user request after reboot",
   "current_teacher_usage": {
-    "unique_calls": 0,
-    "prompt_bound_to_run_calls": 0,
-    "recorded_seconds": 0,
-    "by_purpose": {},
+    "unique_calls": 18,
+    "prompt_bound_to_run_calls": 18,
+    "recorded_seconds": 850.6060266429995,
+    "by_purpose": {
+      "pilot_plan_fit": {
+        "calls": 13,
+        "recorded_seconds": 270.119902774004,
+        "max_seconds": 29.464909191001425
+      },
+      "pilot_plan": {
+        "calls": 4,
+        "recorded_seconds": 532.4959992729964,
+        "max_seconds": 142.84106969999993
+      },
+      "pilot_plan_repair": {
+        "calls": 1,
+        "recorded_seconds": 47.99012459599908,
+        "max_seconds": 47.99012459599908
+      }
+    },
     "measure": "recorded_unique_call_durations_including_referenced_cached_calls; not batch_wall_time",
     "failed_transport_duration_included": false
   },
