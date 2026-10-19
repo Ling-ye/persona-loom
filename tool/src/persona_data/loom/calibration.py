@@ -177,8 +177,14 @@ def prepare_calibration(store, teacher, recipe, output, release=None):
                "multi_sha256": file_hash(stage / "multi-turn.jsonl")}
         write_json(stage / "binding.json", binding)
         write_review_page(stage / "review.html", "ヰ世界情緒 · 匿名校准", [
-            {"key": "blind-pairs", "title": "40 组匿名比较", "mode": "pair", "rows": pairs},
-            {"key": "multi-turn", "title": "8 段多轮抽查", "mode": "dialogue", "rows": multi_rows}], binding)
+            {"key": "blind-pairs", "title": "40 组匿名比较", "mode": "pair", "rows": pairs,
+             "instructions": "结合此前对话，比较哪一条更像她的说话方式与当下反应。"
+                             "不要按昵称或歌词出现的次数判断。两条都不合适可选“都不合格”；"
+                             "请写出具体措辞、反应或承接上的理由。"},
+            {"key": "multi-turn", "title": "8 段多轮抽查", "mode": "dialogue", "rows": multi_rows,
+             "instructions": "从头阅读对话，检查是否回应用户、承接新信息并正确使用记忆，"
+                             "留意反复套话及无依据的经历。选择“通过”或“需要修改”，"
+                             "并在理由中指出具体回合。"}], binding)
         stage.rename(output)
     except Exception:
         shutil.rmtree(stage)

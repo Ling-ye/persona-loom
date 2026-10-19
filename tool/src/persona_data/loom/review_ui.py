@@ -89,7 +89,8 @@ function exportSection(s){if(s.rows.some(r=>!valid(s,labels[key(s,r)]))){notice(
  const rows=s.rows.map(r=>({...r,...labels[key(s,r)]}));download(s.key+"-labels.jsonl",rows.map(r=>JSON.stringify(r)).join("\\n")+"\\n");}
 function render(){const s=data.sections[current],root=document.getElementById("content");root.replaceChildren();
  const tabs=document.getElementById("tabs");tabs.replaceChildren();data.sections.forEach((v,i)=>{const b=el("button",v.title);b.onclick=()=>{current=i;render();};tabs.append(b);});
- root.append(el("h2",s.title));const out=el("button","导出此部分审核结果");out.onclick=()=>exportSection(s);root.append(out);
+ root.append(el("h2",s.title));if(s.instructions)root.append(el("p",s.instructions));
+ const out=el("button","导出此部分审核结果");out.onclick=()=>exportSection(s);root.append(out);
  if(!s.rows.length)root.append(el("p","暂无可核查的原文片段。请查看素材缺口报告；没有把空白或推测内容作为候选。"));
  s.rows.forEach((r,i)=>{const card=el("article");card.append(el("h3",(i+1)+". "+r.id));
  if(s.mode==="pair"){const history=el("details");history.append(el("summary","查看此前对话"));messages(history,r.history);card.append(history);

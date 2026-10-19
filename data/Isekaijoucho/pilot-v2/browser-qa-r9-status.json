@@ -1,0 +1,15 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r9",
+  "status": "blocked_by_browser_url_policy",
+  "browser_real_execution_passed": false,
+  "attempted_url_scheme": "file:",
+  "allowed_url_schemes_reported_by_tool": ["http:", "https:"],
+  "tool": "mcp__cua_repl.js / cua.createBrowserTab",
+  "rejection": "The browser URL policy blocks this action. The requested URL protocol is not allowed.",
+  "workaround_attempted": false,
+  "fixture_workspace": "workspace/loom-pilot-v2/ui-qa-r9-v1",
+  "fixture_is_not_a_calibration_bundle": true,
+  "test_answers_imported_to_main_store": false,
+  "final_package_human_labels_filled": false,
+  "note": "Automated code tests do not substitute for the required browser save, restore, export and import acceptance check. Data generation and Factory audits continue independently."
+}

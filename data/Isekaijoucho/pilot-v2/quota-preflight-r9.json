@@ -1,0 +1,97 @@
+{
+  "single": {
+    "slots": 24,
+    "skills": {
+      "表达分歧": 2,
+      "只想分享": 5,
+      "纠正误解": 5,
+      "记忆更新": 3,
+      "补充信息": 7,
+      "信息不足": 1,
+      "话题切换": 1
+    }
+  },
+  "medium": {
+    "slots": 72,
+    "skills": {
+      "纠正误解": 12,
+      "话题切换": 11,
+      "补充信息": 8,
+      "记忆更新": 11,
+      "信息不足": 9,
+      "表达分歧": 14,
+      "只想分享": 7
+    }
+  },
+  "long": {
+    "slots": 24,
+    "skills": {
+      "只想分享": 5,
+      "补充信息": 3,
+      "话题切换": 5,
+      "信息不足": 6,
+      "记忆更新": 3,
+      "纠正误解": 1,
+      "表达分歧": 1
+    }
+  },
+  "categories": {
+    "memory": 24,
+    "alignment": 24,
+    "knowledge": 24,
+    "reaction": 36,
+    "general": 12
+  },
+  "by_split": {
+    "train": {
+      "memory": 20,
+      "alignment": 20,
+      "knowledge": 20,
+      "reaction": 30,
+      "general": 10
+    },
+    "validation": {
+      "reaction": 6,
+      "knowledge": 4,
+      "memory": 4,
+      "general": 2,
+      "alignment": 4
+    }
+  },
+  "recipe_sha256": "6da59e72a38b10d57365cf9420da210cff771c14670697ea21f71098b410a2c8",
+  "scope": "Deterministic planning coverage only; not generated or accepted dialogue counts",
+  "milestones": {
+    "12": {
+      "logical_slots": 12,
+      "expected_assistant_turns": 60,
+      "splits": {
+        "train": 11,
+        "validation": 1
+      }
+    },
+    "24": {
+      "logical_slots": 24,
+      "expected_assistant_turns": 102,
+      "splits": {
+        "train": 23,
+        "validation": 1
+      }
+    },
+    "60": {
+      "logical_slots": 60,
+      "expected_assistant_turns": 276,
+      "splits": {
+        "train": 59,
+        "validation": 1
+      }
+    },
+    "120": {
+      "logical_slots": 120,
+      "expected_assistant_turns": 541,
+      "splits": {
+        "train": 100,
+        "validation": 20
+      }
+    }
+  }
+}
