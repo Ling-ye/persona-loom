@@ -1,0 +1,162 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r10",
+  "record_bindings_rechecked": 24,
+  "exact_review_prompt_cache_hits": 24,
+  "new_teacher_review_call_records": 0,
+  "new_judgments_claimed": false,
+  "factory_encodings_identical": 24,
+  "assistant_turns_supervised": 102,
+  "supervised_continuations": 78,
+  "new_dialogue_generations_claimed": 0,
+  "old_factory_audit_sha256": "2c2afd3f9987e75ecd2bdd352de59447390dc37ba160501a661bb3c173ad6c0c",
+  "new_factory_audit_sha256": "54c8b4489aaf762b1290a120baa650124daef740c0661eb075c21748bed9e783",
+  "legacy_field_meaning": "fresh_review/fresh_reviews in carry receipts refer to a new record binding; identical quality prompts used existing independent-review cache, not new model opinions.",
+  "same_source_judge": true,
+  "human_calibrated": false,
+  "checks": [
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0021:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:02a369fa2e5a9b910521",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0017:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:099a92872954af87b507",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0020:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:0caa9781ee4ba60916fd",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0008:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:0f766ad9878ad296cec3",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0018:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:10bd7858d95466392d5e",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0010:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:13f52693603cb5bf265e",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0024:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:17bfa2d7a82012284fa0",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0015:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:29ae713f7894b6648e2e",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0004:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:35af3ad4c3007f7a61a0",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0000:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:3eddb5378e8e9b25d392",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0013:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:47b365c7671c7b924dcc",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0005:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:573b7564c4f5c1f04d61",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0019:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:732a51e6a669eeff3a5f",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0011:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:99ba4651991ce1c8a7b8",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0016:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:9fc32e3716bc3178645b",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0003:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:a9691f3cff8a82ececbe",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0014:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:b1f7cb1faf126a796f12",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0007:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:bbd6dd694ea3d86ab08f",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0006:run:cc667b1cd5fb3084:attempt:1",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:ca0cfef607aa6fd6aca5",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:validation:0000:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:e2979f77132af07fb99d",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0009:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:edbe47f25645126ad796",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0002:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:f571e496fadcc0462b88",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0012:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:f72104a865b859c75cc8",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r9:train:0001:run:cc667b1cd5fb3084:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r10:carry:faee772689125e330f56",
+      "exact_review_prompt_cache_hit": true,
+      "factory_encoding_and_labels_identical": true
+    }
+  ]
+}

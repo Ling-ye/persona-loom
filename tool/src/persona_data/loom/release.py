@@ -269,6 +269,12 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
             if reused:
                 write_rows(stage / "plan-reuse.jsonl", reused)
                 call_ids.update(a["source_review"]["call_id"] for a in reused)
+            for kind in ("data_reuse_binding", "dialogue_reuse"):
+                carried = [r for r in store.objects(kind) if r["recipe_id"] == recipe.id]
+                if carried:
+                    write_rows(stage / (kind.replace("_", "-") + ".jsonl"), carried)
+                    if kind == "dialogue_reuse":
+                        call_ids.update(r["source_turn_review"]["call_id"] for r in carried)
             call_ids.update(c["teacher_call_id"] for c in store.objects("source_candidate"))
         for r in records:
             for kind, key in (("review_provenance", r.id), ("plan_provenance", r.plan.id)):

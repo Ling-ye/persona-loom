@@ -1,0 +1,12 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r9",
+  "reason": "planning_attempts_exhausted",
+  "failed_slot_id": "custom_strict_v1-pilot-v2-r9:train:0035",
+  "planning_attempts": 3,
+  "last_passed_dialogue_milestone": 24,
+  "next_generation_blocked": true,
+  "orchestrator_stopped_before_next_phase": true,
+  "in_flight_planning_allowed_to_finish": true,
+  "user_paused": false,
+  "successor_recipe": "custom_strict_v1-pilot-v2-r10"
+}

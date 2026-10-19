@@ -1,0 +1,36 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r9",
+  "status": "pilot_stopped_at_planning_gap",
+  "accepted_dialogues": 24,
+  "planning": {
+    "accepted_plans": 59,
+    "quality_rejections": 13,
+    "technical_failures": 0,
+    "scope": "Planning only; dialogue candidate rejections are in generation.semantic_rejections"
+  },
+  "last_verified_milestone": 24,
+  "target_60_passed": false,
+  "dataset_release": false,
+  "source_run_fingerprint": "cc667b1cd5fb308440bfad81b3d96fcacd5f6756e6efb43bf5ac6770eb81fa18",
+  "successor_recipe": "custom_strict_v1-pilot-v2-r10",
+  "local_full_cache_backup": "workspace/loom-pilot-v2/checkpoints/r9-24-20261019T153258Z.sqlite",
+  "files": {
+    "generated.jsonl": "4c9b7d2765a1ab5ae6d0e3d560027f354434e24f8d8cef58948680bf90caf00e",
+    "technical-failure.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "milestone-state-r9.json": "460ef7b13021075a094726bbf6d9a045ae78b7d7f2e8988e0e51043dbfef719b",
+    "quality-report.md": "d2eba32390d7b581784b1636aacbc594a04822ccbf2fc0725b7f938474e66e6f",
+    "plan.jsonl": "8d6c0bc99440f77d8a45a8c391028960bc6cea9d1dee7d0c25fa747fbdfe23f0",
+    "pipeline-stop-r9.json": "8a54763dc4a48899bf54ddf9f02726858e5709e2db0782c0e36794381b5dc8b6",
+    "status.json": "d3c761bb2f5caefa3c2f90a31b49f902482d2c40413fb0fcf1a844701dce6063",
+    "plan-provenance.jsonl": "a1aa9323bbbb77a89352c3a8dc79d5cf602ad0d82b7bf86300894a57522810e5",
+    "run-binding.json": "99950adf9c76dad684bdb889da751f84902d2af33a6b81c03a935cdc93e50a46",
+    "resume-checkpoint.json": "6e5b644b292ff474edb0f476aae17a4df03cbad30a6d0a3d337399bf8bf3f63a",
+    "plan-fit.jsonl": "23c911c2544af513803dfdb6cb6c2f6d75946dd5df3d11ff32e6e21d771db73f",
+    "attempt-outcome.jsonl": "0369d7e19eb567514aae1f8dfd861a8845f2cb92e74784bb4ca72d5dc11504aa",
+    "planning-technical-failure.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "accepted.jsonl": "2121f1310cc563e1ba73ef4417381b2661b65d1c5d59275ab085a02d3cb5521e",
+    "actor-style.jsonl": "f9ee69cce14338b5ae9b8d004772ed51df518f1fed3635e71936d6633fa96aaa",
+    "plan-reuse.jsonl": "8ab3f10819b68e03eff4192b2478fe1852ca0337a40d0903c370ff735b39ac13",
+    "plan-rejection.jsonl": "1de7d63032b6abe0cf9e984016457bed25501f8138aa6d9d3f2d22f863878085"
+  }
+}

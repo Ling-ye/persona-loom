@@ -1,0 +1,16 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r10",
+  "carried_plans": 55,
+  "source_dialogues": 24,
+  "fresh_reviews_this_call": 0,
+  "fresh_reviewed": 0,
+  "carried_dialogues_accepted": 0,
+  "carried_dialogues_rejected": 0,
+  "complete": false,
+  "run_fingerprint": "7bec5add1107e4d3063fd61a7e3e88c545f66a3ab7aae310c3ba3518a63e4890",
+  "new_dialogue_generations_claimed": 0,
+  "human_calibrated": false,
+  "scope": "Isolated-copy validation only; no teacher calls or main-workspace migration",
+  "main_workspace_unchanged": true,
+  "replica": "/home/lingye/projects/llm-training/persona-loom/workspace/loom-pilot-v2/carry-r10-preflight-v1"
+}

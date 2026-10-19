@@ -56,6 +56,25 @@ PILOT_USER_CONTRACT = (
 )
 
 
+PILOT_PLAN_CONTRACT = (
+    "alignment 的首次交流必须保留原问题目的及原回复反应结构，不能用换话题来回避重复。"
+    "多轮可以在此基础上发展，但后续用户目的、实际新增信息或关系变化须与 previous 中的完整对话路径有实质区别；"
+    "同一句玩笑换个说法、换称呼或仅增加介绍给朋友的用途，不构成独立情境。"
+    "修订时同时解决所有失败项，不能修好差异性却丢掉对齐目的。"
+    "其他类别可把有依据的反应方式迁移到新情境，仍须遵守原文的适用限制。"
+    "knowledge 要实际询问、核验或运用选中的公开知识；不能只在普通分享中附带引用经历。"
+    "多轮的关键补充、纠正或记忆更新应在 development 中作为后来可能出现的信息，"
+    "不能全部提前放进 opening，也不能以空白、重述开场或角色应答步骤代替。"
+    "只规划用户可能怎样发展，不预写角色回复。协调同批次的情境，并对照 previous 避免重复。"
+)
+
+
+def previous_interaction_plans(store, recipe, slot):
+    """The planner and repairer need the same relevant history as the reviewer."""
+    return [p for p in store.objects("plan") if p["id"].startswith(recipe.id + ":")
+            and slot["interaction"]["id"] in p["interaction_ids"]]
+
+
 def pilot_plan_input(slot):
     """Short selection IDs prevent copy errors; canonical evidence stays in the store."""
     return {**slot, "fact_pool": [{**e, "id": f"F{i:02d}"}
@@ -231,8 +250,9 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
             "context 仅含开始前已知的模拟关系与记忆；available_after_turn=0。"
             "模拟日期与场景中的星期、周末、工作日必须一致；不确定就不添加星期描述。"
             "多轮记忆更新放在 development，由用户实际说出新信息。用户设定不包含昵称、歌词或特征任务。"
-            "关系覆盖陌生、熟悉与亲近。避免只换名字重写其他 slot。" + PILOT_USER_CONTRACT,
+            "关系覆盖陌生、熟悉与亲近。避免只换名字重写其他 slot。" + PILOT_PLAN_CONTRACT + PILOT_USER_CONTRACT,
             {"slots": [pilot_plan_input(s) for s in batch], "behavior": pack.model_dump(),
+             "previous": {s["id"]: previous_interaction_plans(store, recipe, s) for s in batch},
              "run_fingerprint": binding["id"]}, PlanBatch)
         by_id = {p.slot_id: p for p in output.plans}
         if len(by_id) != len(batch) or set(by_id) != {s["id"] for s in batch}:
@@ -255,16 +275,14 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                 if any(m.available_after_turn for m in p.context.memories):
                     reasons.append("future_memory")
                 reasons.extend(calendar_errors(p.context))
-                if slot["turns"] > 1 and not p.development:
+                if slot["turns"] > 1 and not any(change.strip() for change in p.development):
                     reasons.append("missing_multi_turn_development")
                 user_setup = "\n".join([p.opening, p.user_goal, p.user_background, p.emotional_cues,
                                          *p.development, p.ending])
                 if any(token in user_setup for token in ("BehaviorPack", "fact_ids", "song_ids", "public_claims")):
                     reasons.append("character_generation_metadata_in_user_setup")
                 if not reasons:
-                    previous = [r for r in store.objects("plan")
-                                if r["id"].startswith(recipe.id + ":")
-                                and slot["interaction"]["id"] in r["interaction_ids"]]
+                    previous = previous_interaction_plans(store, recipe, slot)
                     fit, fit_call, _ = teacher.call("pilot_plan_fit",
                         "独立检查候选情境是否适合所给原互动与公开经历。不能靠生硬提及经历来声称匹配。"
                         "对齐类必须保留原问题目的及原回复反应。与 previous 比较用户目的、信息变化、关系情境，"
@@ -301,8 +319,9 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                     "修复这一个计划的指定错误；只能使用提供的原文，不得伪装未来记忆。保持 slot_id。"
                     "所有原约束仍然有效：公开事实数量必须达到 slot.fact_selection.minimum；"
                     "fact_ids 必须用本槽位 fact_pool 的 F01、F02 等短编号，不能复制哈希或引用其他槽位。"
-                    + PILOT_USER_CONTRACT,
+                    + PILOT_PLAN_CONTRACT + PILOT_USER_CONTRACT,
                     {"slot": pilot_plan_input(slot), "rejected": p.model_dump(mode="json"), "reasons": reasons,
+                     "previous": previous_interaction_plans(store, recipe, slot),
                      "attempt": attempt + 1, "run_fingerprint": binding["id"]}, Planned)
                 if p.slot_id != slot["id"]:
                     raise ValueError("Repair changed slot identity")

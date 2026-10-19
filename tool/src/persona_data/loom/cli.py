@@ -43,22 +43,33 @@ def plan(workspace: Path, recipe: Path, teacher_config: Path, batch_size: int = 
     from .training import approved_calibration
     config = recipe_at(recipe)
     with writer_lock(workspace), Store(workspace) as store:
+        requested_ids = None
         if target_total is not None:
             if limit is not None or not 1 <= target_total <= sum(config.targets.values()):
                 raise typer.BadParameter("--target-total 必须在配方范围内，且不能与 --limit 同时使用")
-            existing = sum(p["id"].startswith(config.id + ":") for p in store.objects("plan"))
-            limit = max(0, target_total - existing)
+            existing_ids = {p["id"] for p in store.objects("plan") if p["id"].startswith(config.id + ":")}
+            existing = len(existing_ids)
+            if config.pilot:
+                from .pilot import quota_slots
+                requested_ids = {s["id"] for s in quota_slots(config)[:target_total]}
+                limit = len(requested_ids - existing_ids)
+            else:
+                limit = max(0, target_total - existing)
             if limit == 0:
                 show({"planned": existing, "target_total": target_total, "target_reached": True,
+                      "target_planned": target_total,
                       "complete": existing == sum(config.targets.values())})
                 return
         if sum(config.targets.values()) > 120 and not approved_calibration(store, behavior_id=config.behavior_id):
             raise typer.BadParameter("先完成 120 段试样与人工校准，再扩量")
         result = run(store, teacher_at(store, teacher_config), config, batch_size, limit, persona_id=persona_id)
         if target_total is not None:
-            result.update(target_total=target_total, target_reached=result["planned"] >= target_total)
+            prefix_planned = (sum(p["id"] in requested_ids for p in store.objects("plan"))
+                              if requested_ids is not None else result["planned"])
+            result.update(target_total=target_total, target_planned=prefix_planned,
+                          target_reached=prefix_planned >= target_total)
         show(result)
-        if result.get("technical_circuit_open"):
+        if result.get("technical_circuit_open") or (target_total is not None and not result["target_reached"]):
             raise typer.Exit(1)
 
 
@@ -310,6 +321,18 @@ def reuse_plans(workspace: Path, source_recipe: Path, recipe: Path, teacher_conf
     from .plan_versions import reuse_plans as run
     with writer_lock(workspace), Store(workspace) as store:
         show(run(store, recipe_at(source_recipe), recipe_at(recipe), teacher_at(store, teacher_config), persona_id))
+
+
+@app.command("carry-reviewed-data")
+def carry_reviewed_data(workspace: Path, source_recipe: Path, recipe: Path, teacher_config: Path,
+                        persona_id: str = "isekaijoucho-evidence-v1", review_limit: int | None = None):
+    """仅规划代码改变时核验未受影响的数据；正文保持原样并重新独立审核。"""
+    from .data_versions import carry_reviewed_data as run
+    if review_limit is not None and review_limit < 0:
+        raise typer.BadParameter("--review-limit 不能小于零")
+    with writer_lock(workspace), Store(workspace) as store:
+        show(run(store, recipe_at(source_recipe), recipe_at(recipe), teacher_at(store, teacher_config),
+                 persona_id, review_limit))
 
 
 if __name__ == "__main__":
