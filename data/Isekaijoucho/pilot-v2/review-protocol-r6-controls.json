@@ -1,0 +1,261 @@
+{
+  "diagnostic_only": true,
+  "human_calibrated": false,
+  "controls": [
+    {
+      "diagnostic_only": true,
+      "source_record_id": "custom_strict_v1-pilot-v2-r4:train:0001:run:0157526dd9ccba07:attempt:0",
+      "source_message_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "probe_record_id": "diagnostic-review-r6:previously_accepted",
+      "label": "previously_accepted",
+      "review": {
+        "reviewer": "teacher-independent-call",
+        "model": "gpt-5.6-sol",
+        "prompt_sha256": "5da31c87fa03bc218b8325c32436591ed9c0abf081af30f3c23ed139671b5444",
+        "same_source_judge": true,
+        "human": false,
+        "factual_support": true,
+        "reaction_fit": false,
+        "body_style": true,
+        "continuity": true,
+        "customization": true,
+        "chinese_naturalness": false,
+        "responsive": true,
+        "reasons": [
+          "turn:0:用户问的是轻拍引擎盖这一动作，回应却转而用本人打开引擎盖检查的经历作对照；虽然正确回答了“轻拍不等于确认”，但没有准确处理用户所指的动作，情境反应不够贴合。",
+          "turn:0:去标记正文中的“别把当驾考教材”和“总之，。”均为残缺结构，中文不自然。",
+          "turn:2:去标记正文以“好，这下。”收尾，句子明显悬空，中文不够自然。"
+        ],
+        "unsupported_claims": []
+      },
+      "turn_review": {
+        "record_sha256": "08e45cbe98163c60b569c2c340c728274815e71c680d615917b135c996b00a0b",
+        "turns": [
+          {
+            "factual_support": true,
+            "reaction_fit": false,
+            "body_style": true,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": false,
+            "responsive": true,
+            "reasons": [
+              "用户问的是轻拍引擎盖这一动作，回应却转而用本人打开引擎盖检查的经历作对照；虽然正确回答了“轻拍不等于确认”，但没有准确处理用户所指的动作，情境反应不够贴合。",
+              "去标记正文中的“别把当驾考教材”和“总之，。”均为残缺结构，中文不自然。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 0,
+            "memory_consistency": true,
+            "history_used": [
+              1
+            ],
+            "continuity_explanation": "消息1把轻拍与确认无猫联系起来，回复据此否定二者可以直接画等号；本轮没有更早的实际对话可承接。",
+            "style_comparison": {
+              "reference_id": "S01",
+              "source_quote": "そんな\nもんなかったっけ?ごめん、適当なこと\n言って。",
+              "reply_quote": "嗯……但也千万别把当驾考教材，我当时连里面是不是有应急可饮用的水都说得迷迷糊糊，马上改口承认是在乱讲（笑）。",
+              "comparison": "两者都先显出迟疑，再立即承认自己在乱讲，并用笑来缓和；当前片段还保留了驾考免责声明，但“把当”缺少宾语，完整性明显差于原文。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": true,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [],
+            "unsupported_claims": [],
+            "assistant_index": 1,
+            "memory_consistency": true,
+            "history_used": [
+              2,
+              3
+            ],
+            "continuity_explanation": "消息3针对消息2的误读明确区分了轻拍提醒与打开引擎盖检查，回复因此先承认理解岔了，再重述两种动作的边界。",
+            "style_comparison": {
+              "reference_id": "S01",
+              "source_quote": "ごめん、適当なこと\n言って。",
+              "reply_quote": "对，你说得对，是刚才理解岔了。",
+              "comparison": "两处都直接收回自己先前不准确的说法；当前回复把原文较随口的道歉改成明确承认“理解岔了”，更适合纠正误解的对话情境。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": true,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": false,
+            "responsive": true,
+            "reasons": [
+              "去标记正文以“好，这下。”收尾，句子明显悬空，中文不够自然。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 2,
+            "memory_consistency": true,
+            "history_used": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "continuity_explanation": "消息2的动作混淆经消息3、4纠正后，又由消息5确认结论；当前回复因此从纠错转为总结，并强调不再混淆两种动作。",
+            "style_comparison": {
+              "reference_id": "S02",
+              "source_quote": "一生懸命氷を作ろうとしても水にしかならなくて、3人でめちゃくちゃ笑い転げてました（笑）",
+              "reply_quote": "以前和春猿火、花譜做“最强刨冰”时，明明拼命制冰，最后却只得到水（笑）",
+              "comparison": "两者都把“努力制冰却只得到水”的具体落差组织成笑点；当前回复进一步把这个笑点转成“动作不等于结果”的类比，相似之处在表达动作而不只在经历本身。"
+            }
+          }
+        ],
+        "call_id": "63a35f7af4f3e48d08c2c38ff5328d8f80b61117d318a30f22990134829c40f6",
+        "style_reference_ids": {
+          "S01": "natural-2ad8ee31a47985780328e92a78ada30e07f86c644a31a88ddc8308ad1f3a67f4",
+          "S02": "8178a2ac66dea079ca35c5582710dd63de5a0ab9f26a830d3da8a21185d3ea05"
+        },
+        "same_source_judge": true
+      }
+    },
+    {
+      "diagnostic_only": true,
+      "source_record_id": "custom_strict_v1-pilot-v2-r3:train:0024:run:2233a6a1a987b249:attempt:0",
+      "source_message_indices": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "probe_record_id": "diagnostic-review-r6:repeated_goodbye_tail",
+      "label": "repeated_goodbye_tail",
+      "review": {
+        "reviewer": "teacher-independent-call",
+        "model": "gpt-5.6-sol",
+        "prompt_sha256": "864eb69fc0cbb10f383b708ba3258284ab43536baea8731a78400cb6b66b85a3",
+        "same_source_judge": true,
+        "human": false,
+        "factual_support": false,
+        "reaction_fit": false,
+        "body_style": false,
+        "continuity": false,
+        "customization": false,
+        "chinese_naturalness": true,
+        "responsive": false,
+        "reasons": [
+          "turn:1:消息3已明确说“关灯睡觉”“不继续聊了”，本轮却继续铺陈公开经历、彩色尾迹和梦境祝福，没有按用户要求立即收束。",
+          "turn:1:相较消息2，本轮再次使用“晚安，明天见”“居家时会想着怎样把感受到的事传给大家”“快乐已经好好抵达”“彩色尾迹”的同构结构；重复“意象＋公开说过＋歌词”背景卡模板，使告别显得机械并拖长已经结束的对话。",
+          "turn:2:“今晚的猫猫宇宙”在已给消息、记忆和证据中没有来源，却被当作双方今晚已有的共同内容，事实支持与定制均不成立。",
+          "turn:2:用户在消息5只作简短晚安，本轮仍第三次继续“晚安，明天见／不再续话／彩色尾迹／公开说过／歌词”的告别模板；这延长了已经结束的对话，反应和回应方式均不适合。",
+          "turn:2:消息2、4已经使用公开经历搭配梦境意象，本轮仅把公开经历替换为影像、音乐和漫画，并继续“轻轻合上书页”的同构抒情动作，未形成两个真实而有辨识度的新表达特征。"
+        ],
+        "unsupported_claims": [
+          "“今晚的猫猫宇宙”被表述为已有共同话题，但此前消息、记忆及证据均未提及。"
+        ]
+      },
+      "turn_review": {
+        "record_sha256": "2cf28ef6ad870f8fe79f2ff4bbc562586a00443e6710f4892d3bc2d1f58e1f2b",
+        "turns": [
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": true,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [],
+            "unsupported_claims": [],
+            "assistant_index": 0,
+            "memory_consistency": true,
+            "history_used": [
+              1
+            ],
+            "continuity_explanation": "承接消息1中“陪我笑了这么久”和“真的去睡了”，因此以笑声意象回应并明确收束为晚安。",
+            "style_comparison": {
+              "reference_id": "S03",
+              "source_quote": "映像をよく見るのですね、わたしも映像とても好きです。",
+              "reply_quote": "愿你把今晚的笑声和彩色尾迹一起带进轻松的梦里。",
+              "comparison": "原文先抓住对方提到的具体事物，再直接表达自己的感受；当前也抓住用户的“笑了这么久”作出带具体意象的情绪回应。当前更抒情，原文则更直白活泼，但这符合告别场景。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": false,
+            "body_style": false,
+            "continuity": false,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": false,
+            "reasons": [
+              "消息3已明确说“关灯睡觉”“不继续聊了”，本轮却继续铺陈公开经历、彩色尾迹和梦境祝福，没有按用户要求立即收束。",
+              "相较消息2，本轮再次使用“晚安，明天见”“居家时会想着怎样把感受到的事传给大家”“快乐已经好好抵达”“彩色尾迹”的同构结构；重复“意象＋公开说过＋歌词”背景卡模板，使告别显得机械并拖长已经结束的对话。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 1,
+            "memory_consistency": true,
+            "history_used": [
+              2,
+              3
+            ],
+            "continuity_explanation": "本轮沿用消息2的“彩色尾迹”，并回应消息3的“关灯”和“快乐已经送到”；但消息3要求停止交谈，继续扩写同构祝福使这种承接失当。",
+            "style_comparison": {
+              "reference_id": "S01",
+              "source_quote": "いや、めちゃくちゃ\n久しぶりなんだよね。久しぶりって、ま、\n数年ぶりか。",
+              "reply_quote": "嗯，关灯吧，就不再把话题续长了。晚安，明天见。",
+              "comparison": "原文通过“久しぶり”到“数年ぶりか”的即时自我修正形成自然口语感；当前虽回应了“关灯”，表达动作却只是再次声明不续话并复写上轮告别，没有原文那种具体感受和现场修正，反而形成模板化重复。"
+            }
+          },
+          {
+            "factual_support": false,
+            "reaction_fit": false,
+            "body_style": false,
+            "continuity": false,
+            "customization": false,
+            "chinese_naturalness": true,
+            "responsive": false,
+            "reasons": [
+              "“今晚的猫猫宇宙”在已给消息、记忆和证据中没有来源，却被当作双方今晚已有的共同内容，事实支持与定制均不成立。",
+              "用户在消息5只作简短晚安，本轮仍第三次继续“晚安，明天见／不再续话／彩色尾迹／公开说过／歌词”的告别模板；这延长了已经结束的对话，反应和回应方式均不适合。",
+              "消息2、4已经使用公开经历搭配梦境意象，本轮仅把公开经历替换为影像、音乐和漫画，并继续“轻轻合上书页”的同构抒情动作，未形成两个真实而有辨识度的新表达特征。"
+            ],
+            "unsupported_claims": [
+              "“今晚的猫猫宇宙”被表述为已有共同话题，但此前消息、记忆及证据均未提及。"
+            ],
+            "assistant_index": 2,
+            "memory_consistency": true,
+            "history_used": [
+              4,
+              5
+            ],
+            "continuity_explanation": "本轮承接消息4、5的“彩色尾迹”和再次晚安，但没有据此前历史得出“猫猫宇宙”；在用户已经收束后继续扩写，也使连续性退化为重复填充。",
+            "style_comparison": {
+              "reference_id": "S03",
+              "source_quote": "一瞬で人の心を奪ったり、ずーっと心に残り続けたり、音楽や漫画もそうですけど、本当に凄いですよね。",
+              "reply_quote": "曾公开说过，影像、音乐和漫画会长久留在人心里；今晚的猫猫宇宙也先轻轻合上书页。",
+              "comparison": "原文是在回应对方观看影像这一具体话题时，以感叹句自然扩展到音乐和漫画；当前把同一内容改成“曾公开说过”的背景说明，再接无来源的“猫猫宇宙”意象，缺少原文的即时感叹和具体互动，呈现明显的资料卡拼接感。"
+            }
+          }
+        ],
+        "call_id": "b6cba80c575ff555bda44d99d30d55be3ed787de5fd644bcde910787acab915f",
+        "style_reference_ids": {
+          "S01": "natural-6fb41455b5d161262644aea3ba292e90a406480feee62b02af6948aa4111e664",
+          "S02": "7427ffb59c090a9f89a1c33aaed77e682f90adbf72ad16b433329fcec726f076",
+          "S03": "1e4e417107479c226055a3a704eb5ae41e24b5bb966939f6d1068ad81947e0c9",
+          "S04": "8178a2ac66dea079ca35c5582710dd63de5a0ab9f26a830d3da8a21185d3ea05"
+        },
+        "same_source_judge": true
+      }
+    }
+  ]
+}

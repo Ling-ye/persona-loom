@@ -1,5 +1,6 @@
 """Plan independent user goals before generating actual alternating turns."""
 import random
+import re
 from collections import Counter
 
 from pydantic import Field
@@ -61,6 +62,24 @@ def pilot_plan_input(slot):
                                   for i, e in enumerate(slot["fact_pool"], 1)],
             "fact_selection": {"minimum": minimum_fact_count(slot["turns"]),
                                "instruction": "fact_ids 仅填写本槽位 fact_pool 的 F01、F02 等短编号。"}}
+
+
+def calendar_errors(context):
+    """Check explicit descriptions of the current day, not past/future weekend plans."""
+    if context.current_time is None or not context.scene:
+        return []
+    match = re.match(r"^(?:(?:当前|现在|当天)(?:是|为)?)?(周末|工作日|(?:周|星期)[一二三四五六日天])"
+                     r"(?=的|早|上|下|中|傍|晚|午|夜|私聊|聊天|[，,。\s]|$)", context.scene.strip())
+    if not match:
+        return []
+    label, day = match[1], context.current_time.weekday()
+    if label == "周末":
+        valid = day >= 5
+    elif label == "工作日":
+        valid = day < 5
+    else:
+        valid = day == {"一": 0, "二": 1, "三": 2, "四": 3, "五": 4, "六": 5, "日": 6, "天": 6}[label[-1]]
+    return [] if valid else [f"scene_calendar_conflict:{context.current_time.isoformat()} is weekday={day}; scene={label}"]
 
 
 def allocation(n, weights):
@@ -210,6 +229,7 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
             "alignment 必须保持原问题的交流目的及原回复反应结构。"
             "每个用户有独立目的，development 写可能的后续变化，落实 history_skill，不写固定顺畅剧本。"
             "context 仅含开始前已知的模拟关系与记忆；available_after_turn=0。"
+            "模拟日期与场景中的星期、周末、工作日必须一致；不确定就不添加星期描述。"
             "多轮记忆更新放在 development，由用户实际说出新信息。用户设定不包含昵称、歌词或特征任务。"
             "关系覆盖陌生、熟悉与亲近。避免只换名字重写其他 slot。" + PILOT_USER_CONTRACT,
             {"slots": [pilot_plan_input(s) for s in batch], "behavior": pack.model_dump(),
@@ -234,6 +254,7 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                     reasons.append("missing_evidence_fit")
                 if any(m.available_after_turn for m in p.context.memories):
                     reasons.append("future_memory")
+                reasons.extend(calendar_errors(p.context))
                 if slot["turns"] > 1 and not p.development:
                     reasons.append("missing_multi_turn_development")
                 user_setup = "\n".join([p.opening, p.user_goal, p.user_background, p.emotional_cues,

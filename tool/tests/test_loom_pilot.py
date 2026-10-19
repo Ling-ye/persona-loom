@@ -354,6 +354,12 @@ def test_partial_pilot_cannot_publish(store, recipe, monkeypatch):
         validate_pilot_release(store, recipe, [record()], [record()], {"r1": 100})
 
 
+def test_known_quality_issue_blocks_pilot_publication(store, recipe):
+    store.put("quality_issue", "TEST-issue", {"recipe_id": recipe.id, "status": "open", "release_blocking": True})
+    with pytest.raises(ValueError, match="unresolved release-blocking"):
+        validate_pilot_release(store, recipe, [], [], {})
+
+
 def test_calibration_alternative_is_independently_reviewed(store, monkeypatch):
     setup(store)
     r = record(2)
@@ -434,6 +440,8 @@ def full_pilot_fixture(store, recipe, monkeypatch):
 
 def test_complete_pilot_publication_binds_actual_audit_and_logical_records(store, recipe, monkeypatch, tmp_path):
     full_pilot_fixture(store, recipe, monkeypatch)
+    store.put("teacher_call", "partial-call", {"purpose": "character_turn", "prompt": "TEST test-run",
+                                               "elapsed_seconds": 1, "result": {"content": "TEST incomplete attempt"}})
     def counts(python, model, records):
         texts = {part for r in records for m, a in zip(
             [m for m in r.messages if m.role == "assistant"], r.annotations, strict=True)
@@ -448,6 +456,8 @@ def test_complete_pilot_publication_binds_actual_audit_and_logical_records(store
     assert len(read_rows(output / "conversations.jsonl")) == 120
     assert not result["statistics"]["training_ready"]
     assert verify_release(output).counts == {"train": 100, "validation": 20}
+    assert "partial-call" in {r["id"] for r in read_rows(output / "calls.jsonl")}
+    assert (output / "attempt-reviews.jsonl").exists()
 
 
 @pytest.mark.parametrize("damage", ["overlength", "lost_long", "mixed_run", "quota"])

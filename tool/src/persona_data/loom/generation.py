@@ -266,6 +266,10 @@ def review_dialogue(store, teacher, record: DialogueRecord):
     protocol_failures = [f for f in store.objects("review_protocol_failure") if f["record_id"] == record.id]
     verdict, call_id, prompt_hash = teacher.call("independent_review", (
         "独立审核角色对话。不要依据昵称和歌词判断人物相似度；body_without_markers 用于正文风格审核。"
+        "body_without_markers 只是移除标记后的风格观察材料，不是模型实际输出；删去主语或歌词后留下的空缺、"
+        "残句和标点不能据此判自然度失败。chinese_naturalness、responsive、reaction_fit 以及其他质量项"
+        "必须检查 messages 中完整原回复；original_assistant_replies 也保留完整正文供核对。"
+        "有原文依据、仍回应用户目的的轻微联想、自嘲和岔题允许存在；不能仅因与用户使用了不同动作作类比而拒绝。"
         "逐轮检查是否真正回应用户、反应是否适合情境、是否自然、前后连续、中文是否流畅。"
         "长对话不能用反复告别填充轮数，用户已结束后持续晚安和同构祝福属于失败；"
         "也不能反复采用‘意象＋公开说过＋歌词’的背景卡模板。模拟用户自己补充的虚构背景允许存在，"
@@ -295,6 +299,7 @@ def review_dialogue(store, teacher, record: DialogueRecord):
         + "reasons 仅记录失败原因，全部通过时可为空；continuity_explanation 用简短一两句指出实际历史依赖，"
           "不复述整段回复或逐项堆叠正向评价。"),
         {"messages": [m.model_dump() for m in record.messages], "body_without_markers": bodies,
+         "original_assistant_replies": [m.content for m in record.messages if m.role == "assistant"],
          "context": record.plan.context.model_dump(mode="json"), "behavior": pack.model_dump(),
          "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids],
          "interactions": [store.get("interaction", i) for i in record.plan.interaction_ids],

@@ -1,6 +1,7 @@
 """Leakage checks, exact target export and atomic immutable dataset publication."""
 from __future__ import annotations
 
+import json
 import shutil
 import tempfile
 from collections import Counter
@@ -217,7 +218,7 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
             write_json(stage / "run-binding.json", store.get("run_binding", recipe.id))
             write_rows(stage / "turn-reviews.jsonl", [dict(record_id=r.id, **store.get("turn_review", r.id))
                                                      for r in {r.id: r for r in [*logical, *records]}.values()])
-            for kind in ("attempt_outcome", "technical_failure", "plan_rejection"):
+            for kind in ("attempt_outcome", "technical_failure", "planning_technical_failure", "plan_rejection"):
                 write_rows(stage / (kind + ".jsonl"), [r for r in store.objects(kind) if r["recipe_id"] == recipe.id])
             for kind in ("source_capture", "source_candidate", "source_review", "source_transcript", "natural_evidence"):
                 write_rows(stage / (kind + ".jsonl"), store.objects(kind))
@@ -252,6 +253,18 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
                                  if a["record_id"].startswith(recipe.id + ":")]
             write_rows(stage / "review-protocol-failures.jsonl", protocol_failures)
             call_ids.update(a["call_id"] for a in [*actor_styles, *protocol_failures])
+            candidates = [r for r in store.objects("generated") if r["plan"]["id"].startswith(recipe.id + ":")]
+            write_rows(stage / "attempt-candidates.jsonl", candidates)
+            call_ids.update(c for r in candidates for c in r["generation_call_ids"])
+            attempt_reviews = [dict(record_id=row["id"], **json.loads(row["payload"]))
+                               for row in store.connection.execute(
+                                   "SELECT id,payload FROM objects WHERE kind='turn_review' ORDER BY id")
+                               if row["id"].startswith(recipe.id + ":")]
+            write_rows(stage / "attempt-reviews.jsonl", attempt_reviews)
+            call_ids.update(a["call_id"] for a in attempt_reviews if a.get("call_id"))
+            fingerprint = store.get("run_binding", recipe.id)["id"]
+            call_ids.update(row["id"] for row in store.connection.execute(
+                "SELECT id,payload FROM objects WHERE kind='teacher_call'") if fingerprint in row["payload"])
             reused = [a for a in store.objects("plan_reuse") if a["recipe_id"] == recipe.id]
             if reused:
                 write_rows(stage / "plan-reuse.jsonl", reused)

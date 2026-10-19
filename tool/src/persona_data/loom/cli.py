@@ -39,13 +39,16 @@ def import_legacy(workspace: Path, source: Path):
 @app.command("plan")
 def plan(workspace: Path, recipe: Path, teacher_config: Path, batch_size: int = 6, limit: int | None = None,
          persona_id: str = "isekaijoucho-evidence-v1"):
-    from .planning import plan as run
+    from .planning_runner import run_planning as run
     from .training import approved_calibration
     config = recipe_at(recipe)
     with writer_lock(workspace), Store(workspace) as store:
         if sum(config.targets.values()) > 120 and not approved_calibration(store, behavior_id=config.behavior_id):
             raise typer.BadParameter("先完成 120 段试样与人工校准，再扩量")
-        show(run(store, teacher_at(store, teacher_config), config, batch_size, limit, persona_id=persona_id))
+        result = run(store, teacher_at(store, teacher_config), config, batch_size, limit, persona_id=persona_id)
+        show(result)
+        if result.get("technical_circuit_open"):
+            raise typer.Exit(1)
 
 
 @app.command("ingest")
@@ -265,7 +268,13 @@ def status(workspace: Path, recipe: Path | None = None):
     from .pilot import progress
     with Store(workspace) as store:
         if recipe:
-            show(progress(store, recipe_at(recipe)))
+            from .audit import teacher_statistics
+            config = recipe_at(recipe)
+            show({**progress(store, config), "teacher_usage": teacher_statistics(store, config.id),
+                  "planning_technical_failures": sum(r["recipe_id"] == config.id
+                                                     for r in store.objects("planning_technical_failure")),
+                  "open_quality_issues": [r for r in store.objects("quality_issue") if r["recipe_id"] == config.id
+                                          and r.get("release_blocking") and r.get("status") == "open"]})
             return
         show({"objects": {row[0]: row[1] for row in store.connection.execute(
             "SELECT kind,count(*) FROM objects GROUP BY kind")},

@@ -7,6 +7,9 @@ from .release import supervision_statistics
 
 
 def validate_pilot_release(store, recipe, logical, records, lengths):
+    if any(r["recipe_id"] == recipe.id and r.get("release_blocking") and r.get("status") == "open"
+           for r in store.objects("quality_issue")):
+        raise ValueError("Pilot has unresolved release-blocking quality issues")
     report = preflight(store, recipe)
     if not report["ready"]:
         raise ValueError("Pilot source prerequisites are incomplete")

@@ -4,11 +4,26 @@ from pathlib import Path
 import pytest
 from test_loom_pipeline import record, setup
 
-from persona_data.loom.audit import audit_pilot
+from persona_data.loom.audit import audit_pilot, teacher_statistics
 from persona_data.loom.cli import recipe_at
 from persona_data.loom.pilot import quota_slots
 from persona_data.loom.store import Store
 from persona_data.models import digest
+
+
+def test_teacher_usage_deduplicates_partial_and_referenced_calls(tmp_path):
+    with Store(tmp_path) as store:
+        store.put("run_binding", "TEST", {"id": "TEST-fingerprint"})
+        store.put("generated", "TEST:record", {"plan": {"id": "TEST:plan"}, "generation_call_ids": ["a", "a"]})
+        store.put("actor_style", "style", {"plan_id": "TEST:plan", "call_id": "a"})
+        store.put("teacher_call", "a", {"purpose": "character_turn", "elapsed_seconds": 3, "prompt": "TEST cached"})
+        store.put("teacher_call", "b", {"purpose": "user_turn", "elapsed_seconds": 7, "prompt": "TEST-fingerprint"})
+        store.put("teacher_call", "other", {"purpose": "user_turn", "elapsed_seconds": 50, "prompt": "other-run"})
+        report = teacher_statistics(store, "TEST")
+        assert report["unique_calls"] == 2 and report["recorded_seconds"] == 10
+        assert report["prompt_bound_to_run_calls"] == 1
+        assert report["by_purpose"]["character_turn"]["calls"] == 1
+        assert "not batch_wall_time" in report["measure"]
 
 
 def save_review(store, r):
@@ -94,6 +109,10 @@ def test_expansion_requires_the_full_twelve_dialogue_milestone(checkpoint):
     result = audit_pilot(store, recipe, 12, "TEST-python", "TEST-model")
     assert result["milestone"] and result["ready_to_expand"]
     assert not result["dataset_release"] and not result["ready_for_release_checks"]
+    store.put("quality_issue", "TEST-issue", {"recipe_id": recipe.id, "status": "open", "release_blocking": True})
+    blocked = audit_pilot(store, recipe, 12, "TEST-python", "TEST-model")
+    assert not blocked["checkpoint_complete"] and not blocked["ready_to_expand"]
+    assert len(blocked["open_quality_issues"]) == 1 and not blocked["missing_slots"]
 
 
 @pytest.mark.parametrize("damage", ["wrong_id", "unlabelled", "overlength", "not_verified"])
