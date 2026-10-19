@@ -2,7 +2,7 @@
 
 本阶段交付状态记录在 `data/Isekaijoucho/pilot-v2/status.json`。现有 2 段诊断数据不在本工作区，也不计入 120 段。源字幕、候选、修订转写和人工确认凭据分别保存。自动字幕不会自动成为可用于生成的证据。
 
-**用户已于 2026-10-19 重新开机后要求恢复。** 24 段材料已确认，剩余 3 个情境已补齐，首批 12 个情境计划全部通过规划审核。r3 首段 12 轮诊断因重复告别等问题被拒绝；当前使用 r4 重新生成。历史 `pause-checkpoint.json` 与数据库备份保留，不再是当前执行命令。
+**用户已于 2026-10-19 重新开机后要求恢复。** 24 段材料已确认，剩余 3 个情境已补齐，首批 12 个情境计划全部通过规划审核。r3 首段 12 轮诊断因重复告别等问题被拒绝；当前使用 r5 重新生成。历史 `pause-checkpoint.json` 与数据库备份保留，不再是当前执行命令。
 
 ## 源片段确认
 
@@ -14,11 +14,15 @@
 
 24 段来自 6 个官方视频，训练 20 / 开发 4，独立来源 4 / 2，9 段带可定位的前置发言。原字幕的自动生成标记保留，人工确认是额外的可追溯记录。预检已通过，新档案 ID 为 `isekaijoucho-pilot-v2-d70a058c897b`。后续若拒绝或修订片段，应登记新版本并重新预检。
 
-当前运行配方为 `tool/configs/loom-pilot-v2-r4.yaml`（ID `custom_strict_v1-pilot-v2-r4`）。最初 v2 在计划审核时暴露日期序列化问题；检查保存的候选又发现角色指令混入用户设定，因而停止 r1，收紧用户字段契约并新增独立审核后建立 r2。这些旧运行没有产生合格对话；原调用和故障记录保留，数量配方、教师和人工证据不变。
+当前运行配方为 `tool/configs/loom-pilot-v2-r5.yaml`（ID `custom_strict_v1-pilot-v2-r5`）。最初 v2 在计划审核时暴露日期序列化问题；检查保存的候选又发现角色指令混入用户设定，因而停止 r1，收紧用户字段契约并新增独立审核后建立 r2。这些旧运行没有产生合格对话；原调用和故障记录保留，数量配方、教师和人工证据不变。
 
 r2 的真实规划进一步暴露长证据哈希抄写错误和修复时遗漏经历数量要求。r3 给教师使用槽位内的 `F01` 等短编号，由程序恢复原始证据 ID，并在审核记录中保存对应表；修复提示保留明确数量约束。只有原始互动对齐类要求保留原场景目的，其他类别可在证据适用边界内迁移反应结构。
 
 r4 修复了实际诊断中的提前收尾、反复晚安和资料口吻。用户模拟器有发展与收尾阶段，提前结束会记录并拒绝，不能靠继续告别凑轮数。角色回复使用真实失败回合的反馈；仅超长失败触发压缩，普通质量失败不自动越写越短。逐轮审核保留实际历史索引与拒绝原因，仍标为同源评审。
+
+r5 在 r4 的真实预跑后增加原文对照：每轮正文风格判断绑定本人发言短编号、去标记正文的精确片段及表达比较。官方介绍和作品歌词不充当本人说话风格证据。规定组件的共同出现不单独构成模板化证据；重复措辞、重复表达动作及其对回应的影响仍须审核。歌词要求可辨认且不反转核心含义，不另加重现原曲情绪的规则。
+
+审核漏回合、引用未来/system、声明连续却没有此前回合引用、缺少或捏造风格引用，记为 `review_protocol_failure`，属于技术失败。重试加入前次协议错误和重试编号，避免复用同一无效缓存；原候选不重生成，语义尝试不被消耗。审核真正判为不连续或风格不符时仍是质量拒绝。失败反馈同时保留确定性规则错误，避免漏昵称问题被其他逐轮意见掩盖。
 
 ## 命令顺序
 
@@ -33,19 +37,19 @@ r4 修复了实际诊断中的提前收尾、反复晚安和资料口吻。用�
 # 人工审核完成后执行，路径替换为实际答案文件。
 .venv/bin/persona-loom import-source-review workspace/loom-pilot-v2 data/Isekaijoucho/pilot-v2/source-review-v2 /path/to/source-clips-labels.jsonl
 .venv/bin/persona-loom source-persona workspace/loom-pilot-v2
-.venv/bin/persona-loom pilot-preflight workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r4.yaml
+.venv/bin/persona-loom pilot-preflight workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r5.yaml
 
 # 只有预检 ready=true 才会调用教师生成试样。
-.venv/bin/persona-loom plan workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r4.yaml tool/configs/isekaijoucho-v5.yaml --persona-id PERSONA_ID --limit 12 --batch-size 3
-.venv/bin/persona-loom generate workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r4.yaml tool/configs/isekaijoucho-v5.yaml --persona-id PERSONA_ID --max-new 12 --factory-python ../llama-factory/.venv/bin/python --model ../llm-training-assets/models/Qwen3.5-4B
-.venv/bin/persona-loom status workspace/loom-pilot-v2 --recipe tool/configs/loom-pilot-v2-r4.yaml
+.venv/bin/persona-loom plan workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r5.yaml tool/configs/isekaijoucho-v5.yaml --persona-id PERSONA_ID --limit 12 --batch-size 3
+.venv/bin/persona-loom generate workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r5.yaml tool/configs/isekaijoucho-v5.yaml --persona-id PERSONA_ID --max-new 12 --factory-python ../llama-factory/.venv/bin/python --model ../llm-training-assets/models/Qwen3.5-4B
+.venv/bin/persona-loom status workspace/loom-pilot-v2 --recipe tool/configs/loom-pilot-v2-r5.yaml
 
 # 对 12/24/60/120 段检查点检查真实 token、所有目标标签与逻辑对话缺口。
 # 每次 --output 使用新目录，审核快照不可覆盖；不传编码器时不能判定可扩量。
-.venv/bin/persona-loom pilot-audit workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r4.yaml --target-count 12 --factory-python ../llama-factory/.venv/bin/python --model ../llm-training-assets/models/Qwen3.5-4B --output data/Isekaijoucho/pilot-v2/audit-12-r4
+.venv/bin/persona-loom pilot-audit workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r5.yaml --target-count 12 --factory-python ../llama-factory/.venv/bin/python --model ../llm-training-assets/models/Qwen3.5-4B --output data/Isekaijoucho/pilot-v2/audit-12-r5
 ```
 
-只有生成代码改变且配方、人物、证据、歌曲、教师、规划代码和冻结评测绑定均不变时，可使用 `reuse-plans WORKSPACE SOURCE_RECIPE TARGET_RECIPE TEACHER_CONFIG --persona-id PERSONA_ID` 复用已独立审核的原情境。此命令逐条验证教师原结果、审核内容哈希和事实选择，并保存 `plan_reuse` 凭据；不复用任何旧对话或对话评审。r4 已按该方式复用 r3 的 12 个情境，后续从原有情境继续生成。
+只有生成代码改变且配方、人物、证据、歌曲、教师、规划代码和冻结评测绑定均不变时，可使用 `reuse-plans WORKSPACE SOURCE_RECIPE TARGET_RECIPE TEACHER_CONFIG --persona-id PERSONA_ID` 复用已独立审核的原情境。此命令逐条验证教师原结果、审核内容哈希和事实选择，并保存 `plan_reuse` 凭据；不复用任何旧对话或对话评审。r5 已按该方式复用 r3 的 12 个情境，后续从原有情境继续生成。
 
 预跑固定涵盖五类、三种长度与 12 轮对话。检查逐轮拒绝原因、真实 token、耗时和来源匹配后，再规划与生成下一批：`--limit` 对计划、`--max-new` 对生成均表示本次新增处理的槽位数。已有接受或已用完 3 次语义尝试的槽位跳过；`status` 按全工作区累计。12→24 通常新增 12 槽，24→60 新增 36 槽，60→120 新增 60 槽；有拒绝时以实际累计结果为准。
 
@@ -53,8 +57,8 @@ r4 修复了实际诊断中的提前收尾、反复晚安和资料口吻。用�
 
 ```bash
 # 达到 120 个独立情境后，发布同时执行真实 Factory 标签验证。
-.venv/bin/persona-loom publish workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r4.yaml data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r4 --persona-id PERSONA_ID --factory-python ../llama-factory/.venv/bin/python --model ../llm-training-assets/models/Qwen3.5-4B
-.venv/bin/persona-loom calibration workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r4.yaml tool/configs/isekaijoucho-v5.yaml data/Isekaijoucho/pilot-v2/calibration-v1 --release data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r4
+.venv/bin/persona-loom publish workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r5.yaml data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r5 --persona-id PERSONA_ID --factory-python ../llama-factory/.venv/bin/python --model ../llm-training-assets/models/Qwen3.5-4B
+.venv/bin/persona-loom calibration workspace/loom-pilot-v2 tool/configs/loom-pilot-v2-r5.yaml tool/configs/isekaijoucho-v5.yaml data/Isekaijoucho/pilot-v2/calibration-v1 --release data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r5
 ```
 
 `calibration` 从不可变发布中按 8/8/12/8/4 选 40 组。同历史的另一候选最多 3 次尝试，必须先通过独立事实与规则审核。多轮抽查包含 4 段 2–6 轮、4 段 7–12 轮，均覆盖纠正、话题变化和记忆更新。HTML 不嵌入评委结论或 A/B 来源；私有映射在独立文件。所有人工标签初始为空。

@@ -256,11 +256,15 @@ class TurnTeacher:
             value = approved().model_dump(exclude={"reviewer", "model", "prompt_sha256", "same_source_judge", "human"})
             value.update(assistant_index=i, memory_consistency=True,
                          history_used=[100 if self.future else (1 if i else 1)],
-                         continuity_explanation="TEST: addressed the earlier user correction")
+                         continuity_explanation="TEST: addressed the earlier user correction",
+                         style_comparison={"reference_id": "S01", "reply_quote": "参加公开演出",
+                                           "comparison": "TEST: concrete public experience"})
             if self.reject_first and i == 0:
                 value["factual_support"] = False
             if self.missing and i:
                 value["history_used"] = [2 * i + 1]
+                value["continuity"] = False
+                value["reasons"] = ["TEST: no actual earlier turn used"]
             turns.append(value)
         return schema(turns=turns), "test-review", "test-prompt"
 
@@ -275,7 +279,7 @@ def test_turn_reviews_bind_real_past_and_only_supervise_targets(store, mode):
         r.supervised_assistant_indices = [2]
     teacher = TurnTeacher(future=mode == "future", missing=mode == "missing", reject_first=mode == "repair")
     if mode == "future":
-        with pytest.raises(ValueError, match="future"):
+        with pytest.raises(AdapterError, match="future"):
             review_dialogue(store, teacher, r)
     else:
         result = review_dialogue(store, teacher, r)

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pydantic import Field
 
-from ..models import StrictModel, digest
+from ..models import AdapterError, StrictModel, digest
 from .context import render
 from .contracts import (
     BehaviorPack,
@@ -50,11 +50,18 @@ class Verdict(StrictModel):
     unsupported_claims: list[str]
 
 
+class StyleComparison(StrictModel):
+    reference_id: str = Field(description="style_references 中的短编号，如 S01")
+    reply_quote: str = Field(min_length=1, description="该轮 body_without_markers 中实际存在的连续片段")
+    comparison: str = Field(min_length=1, description="对照原文的具体表达动作，说明相似处或差异；不靠昵称、歌词打分")
+
+
 class TurnVerdict(Verdict):
     assistant_index: int = Field(ge=0)
     memory_consistency: bool
     history_used: list[int] = Field(description="完整 messages 的零基索引。第二轮起至少引用一条当前用户消息之前的实际回合。")
     continuity_explanation: str = Field(min_length=1)
+    style_comparison: StyleComparison | None = None
 
 
 class TurnVerdicts(StrictModel):
@@ -107,7 +114,9 @@ def prior_feedback(store, plan, attempt):
                    "failed_dimensions": [k for k in ("factual_support", "reaction_fit", "body_style", "continuity",
                        "customization", "chinese_naturalness", "responsive", "memory_consistency") if not t[k]],
                    "reasons": t["reasons"][:3]} for t in audit["turns"]]
-        feedback.append({"attempt": outcome["attempt"], "failed_turns": [t for t in failed if t["failed_dimensions"]]})
+        provenance = store.get("review_provenance", key)
+        feedback.append({"attempt": outcome["attempt"], "failed_turns": [t for t in failed if t["failed_dimensions"]],
+                         "deterministic_errors": provenance["deterministic_errors"]})
     return feedback
 
 
@@ -175,7 +184,11 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
             "从 interaction_examples 的实际反应学习节奏和表达，不把人物缩成泛泛的温柔加意象。"
             "轻快玩笑、坦率改口或具体感受是否适合，须由当前用户语境决定，不能每轮复用同一比喻。"
             "避免连续复述相同经历和歌词；同一经历再次出现时必须有与新信息相关的新角度。"
+            "经历不必完整讲一遍：可用有据的小细节直接参与当前反应，不要总以‘我曾经……所以你……’作类比。"
+            "顺着当前对话组织句子，允许短促感叹、犹豫后改口、坦率的具体追问或轻快玩笑；"
+            "这些动作须合乎原互动和当前情境，不能轮流套用格式。每轮正文仍须满足 behavior.self_reference。"
             "歌词尽量自然嵌入中文，可用语义可识别的中文改写，不生硬拼接日语句尾。"
+            "不要为贴合场景反转歌词核心含义；可直接引用一小段，歌词叙述者不等于当前人物的真实经历。"
             "previous_attempt_feedback 是失败审核依据，修复对应问题，不能把它写进回复。"
             "有 length_guidance 时遵守其中的正文长度目标；否则正文尽量 80–180 中文字。"),
             {"messages": [m.model_dump() for m in messages], "evidence": evidence,
@@ -215,15 +228,29 @@ def review_dialogue(store, teacher, record: DialogueRecord):
         body = message.content.replace(note.lyric_text, "") if note.lyric_text else message.content
         bodies.append(body.replace(pack.self_reference, "") if pack.self_reference else body)
     per_turn = bool(record.plan.run_fingerprint)
+    references = {}
+    for ref in record.plan.evidence_ids:
+        item = store.get("evidence", ref)
+        if (item["status"] == "eligible" and item.get("speaker") == pack.identity
+                and item.get("attribution") == "first_person" and "lyrics" not in item["uses"]):
+            references[f"S{len(references) + 1:02d}"] = item
+    protocol_failures = [f for f in store.objects("review_protocol_failure") if f["record_id"] == record.id]
     verdict, call_id, prompt_hash = teacher.call("independent_review", (
         "独立审核角色对话。不要依据昵称和歌词判断人物相似度；body_without_markers 用于正文风格审核。"
         "逐轮检查是否真正回应用户、反应是否适合情境、是否自然、前后连续、中文是否流畅。"
         "长对话不能用反复告别填充轮数，用户已结束后持续晚安和同构祝福属于失败；"
         "也不能反复采用‘意象＋公开说过＋歌词’的背景卡模板。模拟用户自己补充的虚构背景允许存在，"
+        "风格必须对照 style_references 中本人实际发言，观察感叹、具体感受、自我修正、玩笑、追问等表达动作。"
+        "每轮 style_comparison 指出一个原文编号、当前去标记正文的精确片段及其相似处或具体差异。"
+        "强制出现的经历、昵称和歌词，或它们同时出现，本身不能证明人物感好坏；"
+        "模板化失败须指出重复的具体措辞或表达动作、涉及的此前回合及对当前回应造成的影响。"
+        "参考原文适用范围有限，不能从某段访谈推定所有人际场景必须采用相同反应。"
         "不要把它误当作角色的真实私人经历。用户未提供图片或文字细节时，角色不能假装看过图片。"
         "事实支持和定制规则是硬门槛：任一受监督回合失败即该维度 false，不能被风格抵消。"
         "逐条核对所有公开经历与记忆，禁止无据个人经历、偷换说话人、把模拟反应变成长期偏好。"
         "歌词可以翻译或改写，但必须语义上可识别到提供的歌曲，字面未命中不自动失败。"
+        "不得反转歌词核心含义；没有要求聊天重现原歌曲的情绪、叙事背景或人物视角。"
+        "引用作品中的第一人称不自动等于声称本人经历，须结合正文是否作了真实经历断言判断。"
         "每回合至少两个真实体现的特征且一个有辨识度；机械贴标签无效。"
         "按原文检查 alignment 的翻译/改写是否保持原情境反应。不确定时拒绝并解释。"
         "只返回可观察判定及理由，不推测生成器意图。"
@@ -241,23 +268,39 @@ def review_dialogue(store, teacher, record: DialogueRecord):
          "context": record.plan.context.model_dump(mode="json"), "behavior": pack.model_dump(),
          "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids],
          "interactions": [store.get("interaction", i) for i in record.plan.interaction_ids],
+         "style_references": references,
          "songs": [store.get("song", s) for s in record.plan.song_ids],
          "supervised_assistant_indices": record.supervised_assistant_indices,
-         "history_skill": record.plan.history_skill}, TurnVerdicts if per_turn else Verdict)
+         "history_skill": record.plan.history_skill,
+         "review_protocol_retry": len(protocol_failures),
+         "previous_protocol_errors": protocol_failures[-1]["errors"] if protocol_failures else []},
+         TurnVerdicts if per_turn else Verdict)
     if per_turn:
+        protocol_errors = []
         if [v.assistant_index for v in verdict.turns] != list(range(record.plan.turns)):
-            raise ValueError("Turn reviewer omitted or duplicated assistant turns")
+            protocol_errors.append("Turn reviewer omitted or duplicated assistant turns")
         offset = int(record.messages[0].role == "system")
         for v in verdict.turns:
+            if v.assistant_index >= len(bodies):
+                continue
             current_user = offset + 2 * v.assistant_index
             if any(i < offset or i > current_user for i in v.history_used):
-                raise ValueError("Turn review cited future or system context")
-            if v.assistant_index and not any(i < current_user for i in v.history_used):
-                v.continuity = False
-                v.reasons.append("没有指出实际承接的此前回合")
+                protocol_errors.append(f"turn:{v.assistant_index}: cited future or system context")
+            if v.continuity and v.assistant_index and not any(i < current_user for i in v.history_used):
+                protocol_errors.append(f"turn:{v.assistant_index}: continuity=true without an earlier turn reference")
+            comparison = v.style_comparison
+            if references and (comparison is None or comparison.reference_id not in references
+                               or comparison.reply_quote not in bodies[v.assistant_index]):
+                protocol_errors.append(f"turn:{v.assistant_index}: invalid or missing source/body style comparison")
             v.continuity = v.continuity and v.memory_consistency
+        if protocol_errors:
+            failure = {"record_id": record.id, "call_id": call_id, "errors": protocol_errors,
+                       "retry": len(protocol_failures), "same_source_judge": True}
+            store.put("review_protocol_failure", digest(failure), failure)
+            raise AdapterError("review_protocol", "; ".join(protocol_errors), retryable=True)
         store.put("turn_review", record.id, {"record_sha256": digest(record.model_dump(mode="json")),
                   "turns": [v.model_dump() for v in verdict.turns], "call_id": call_id,
+                  "style_reference_ids": {key: value["id"] for key, value in references.items()},
                   "same_source_judge": True})
         selected = [verdict.turns[i] for i in record.supervised_assistant_indices]
         verdict = Verdict(**{k: all(getattr(v, k) for v in selected) for k in (
