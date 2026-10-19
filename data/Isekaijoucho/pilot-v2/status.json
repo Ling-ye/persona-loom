@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-19T06:40:17.102534+00:00",
+  "recorded_at": "2026-10-19T06:45:40.315385+00:00",
   "status": "pilot_generation_in_progress",
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r8",
@@ -15,14 +15,16 @@
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r8",
     "planned": 12,
-    "accepted": 0,
-    "counts": {},
+    "accepted": 1,
+    "counts": {
+      "train": 1
+    },
     "targets": {
       "train": 100,
       "validation": 20
     },
     "gaps": {
-      "train": 100,
+      "train": 99,
       "validation": 20
     },
     "semantic_rejections": 0,
@@ -53,7 +55,12 @@
   "source_clips_sha256": "11443c4f814d6fd5653c057bcfba33d3bef2562f48361f2810f82f0daa8c7624",
   "legacy_db_sha256": "ff6e4e4e3f00f6722650e8fc9890421478323a5d6cf9804df956e2942325b14e",
   "frozen_suite_manifest_sha256": "74e52ce40adb79fab420f3cb03bc48a00afdf813a0cbe908f4a3c178685f9c73",
-  "actual_dialogue_tokens": [],
+  "actual_dialogue_tokens": [
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r8:train:0001:run:32f7b95f7f9b24e3:attempt:0",
+      "tokens": 573
+    }
+  ],
   "human_calibration_pairs": 0,
   "human_calibration_dialogues": 0,
   "gpu_training_run": false,
@@ -76,8 +83,8 @@
   },
   "human_confirmation": "source-confirmation-v1/confirmation-provenance.json",
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
-  "pilot_teacher_calls": 264,
-  "pilot_teacher_seconds": 10922.067983821998,
+  "pilot_teacher_calls": 271,
+  "pilot_teacher_seconds": 11164.209536949998,
   "pipeline_incidents": [
     {
       "id": "pilot-v2-datetime-serialization",
@@ -124,9 +131,9 @@
   "resumed_at": "2026-10-19T03:26:05.620397+00:00",
   "resume_source": "Explicit user request after reboot",
   "current_teacher_usage": {
-    "unique_calls": 18,
-    "prompt_bound_to_run_calls": 18,
-    "recorded_seconds": 850.6060266429995,
+    "unique_calls": 25,
+    "prompt_bound_to_run_calls": 23,
+    "recorded_seconds": 1092.7475797710013,
     "by_purpose": {
       "pilot_plan_fit": {
         "calls": 13,
@@ -142,6 +149,26 @@
         "calls": 1,
         "recorded_seconds": 47.99012459599908,
         "max_seconds": 47.99012459599908
+      },
+      "character_turn": {
+        "calls": 3,
+        "recorded_seconds": 134.87678644600055,
+        "max_seconds": 47.61421374299971
+      },
+      "user_turn": {
+        "calls": 2,
+        "recorded_seconds": 39.553119474001505,
+        "max_seconds": 21.32823161200031
+      },
+      "independent_review": {
+        "calls": 1,
+        "recorded_seconds": 46.13329805600006,
+        "max_seconds": 46.13329805600006
+      },
+      "translate": {
+        "calls": 1,
+        "recorded_seconds": 21.578349151999646,
+        "max_seconds": 21.578349151999646
       }
     },
     "measure": "recorded_unique_call_durations_including_referenced_cached_calls; not batch_wall_time",

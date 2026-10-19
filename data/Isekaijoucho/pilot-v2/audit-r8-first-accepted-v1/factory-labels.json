@@ -1,0 +1,18 @@
+{
+  "texts": [],
+  "conversations": [],
+  "encoder": "llamafactory.SupervisedDatasetProcessor",
+  "labels_verified": true,
+  "records": [
+    {
+      "id": "custom_strict_v1-pilot-v2-r8:train:0001:run:32f7b95f7f9b24e3:attempt:0",
+      "supervision": "all_assistant",
+      "tokens": 573,
+      "supervised_tokens": 259,
+      "encoded_sha256": "a51a513e75c30f4eecbffb6958434615b70c46ae5cf4fb91005293d7c501b810"
+    }
+  ],
+  "no_truncation": true,
+  "template": "qwen3_5",
+  "enable_thinking": false
+}

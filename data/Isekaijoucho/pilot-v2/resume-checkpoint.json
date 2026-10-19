@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-19T06:40:17.257093+00:00",
+  "recorded_at": "2026-10-19T06:45:40.507576+00:00",
   "state": "pilot_generation_in_progress",
   "user_paused": false,
   "complete": false,
@@ -17,14 +17,16 @@
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r8",
     "planned": 12,
-    "accepted": 0,
-    "counts": {},
+    "accepted": 1,
+    "counts": {
+      "train": 1
+    },
     "targets": {
       "train": 100,
       "validation": 20
     },
     "gaps": {
-      "train": 100,
+      "train": 99,
       "validation": 20
     },
     "semantic_rejections": 0,

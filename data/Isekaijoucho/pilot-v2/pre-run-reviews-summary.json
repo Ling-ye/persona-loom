@@ -1,7 +1,32 @@
 {
   "recipe_id": "custom_strict_v1-pilot-v2-r8",
-  "reviewed_candidates": 0,
+  "reviewed_candidates": 1,
   "human_calibrated": false,
   "layout_metrics_are_diagnostic_only": true,
-  "candidates": []
+  "candidates": [
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r8:train:0001:run:32f7b95f7f9b24e3:attempt:0",
+      "turns": 3,
+      "passing_turns_by_dimension": {
+        "factual_support": 3,
+        "reaction_fit": 3,
+        "body_style": 3,
+        "continuity": 3,
+        "customization": 3,
+        "chinese_naturalness": 3,
+        "responsive": 3,
+        "memory_consistency": 3
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 0,
+      "public_claim_reference_counts": {
+        "natural-2ad8ee31a47985780328e92a78ada30e07f86c644a31a88ddc8308ad1f3a67f4": 3,
+        "aa5db716e15eb4ddba43746151999b78b09f1fd698edc1bb485e184aed95fd77": 1
+      },
+      "source_report_phrase_turns": 0
+    }
+  ]
 }
