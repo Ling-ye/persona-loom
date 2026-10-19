@@ -1,14 +1,11 @@
 {
-  "recorded_at": "2026-10-19T17:15:50.478155+00:00",
-  "state": "pilot_generation_in_progress",
-  "user_paused": false,
+  "recorded_at": "2026-10-19T17:23:38.562886+00:00",
+  "state": "pilot_paused_by_user",
+  "user_paused": true,
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r10",
-  "worker_running": true,
-  "worker_pids": [
-    "3322934",
-    "3332051"
-  ],
+  "worker_running": false,
+  "worker_pids": [],
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
   "run_fingerprint": "7bec5add1107e4d3063fd61a7e3e88c545f66a3ab7aae310c3ba3518a63e4890",
   "teacher": {
@@ -63,60 +60,18 @@
     "--persona-id",
     "isekaijoucho-pilot-v2-d70a058c897b"
   ],
-  "resume_carry_argv": [
-    ".venv/bin/persona-loom",
-    "carry-reviewed-data",
-    "workspace/loom-pilot-v2",
-    "tool/configs/loom-pilot-v2-r9.yaml",
-    "tool/configs/loom-pilot-v2-r10.yaml",
-    "tool/configs/isekaijoucho-pilot-teacher-r8.yaml",
-    "--persona-id",
-    "isekaijoucho-pilot-v2-d70a058c897b"
-  ],
   "last_verified_milestone": 24,
   "next_milestone_target": 60,
   "latest_checkpoint_audit": "data/Isekaijoucho/pilot-v2/audit-24-r10-20261019T153431Z",
   "resume_command_cwd": "/home/lingye/projects/llm-training/persona-loom",
-  "resume_plan_argv": [
-    ".venv/bin/persona-loom",
-    "plan",
-    "workspace/loom-pilot-v2",
-    "tool/configs/loom-pilot-v2-r10.yaml",
-    "tool/configs/isekaijoucho-pilot-teacher-r8.yaml",
-    "--persona-id",
-    "isekaijoucho-pilot-v2-d70a058c897b",
-    "--target-total",
-    "60",
-    "--batch-size",
-    "3"
+  "automatic_resume": false,
+  "pause_checkpoint": "pause-checkpoint-r10-20261019T172338Z.json",
+  "resume_recipe_id": "custom_strict_v1-pilot-v2-r11",
+  "resume_driver_argv": [
+    ".venv/bin/python",
+    "-u",
+    "workspace/loom-pilot-v2/run_milestones_r11.py"
   ],
-  "resume_generate_argv": [
-    ".venv/bin/persona-loom",
-    "generate",
-    "workspace/loom-pilot-v2",
-    "tool/configs/loom-pilot-v2-r10.yaml",
-    "tool/configs/isekaijoucho-pilot-teacher-r8.yaml",
-    "--persona-id",
-    "isekaijoucho-pilot-v2-d70a058c897b",
-    "--max-new",
-    "20",
-    "--factory-python",
-    "../llama-factory/.venv/bin/python",
-    "--model",
-    "../llm-training-assets/models/Qwen3.5-4B"
-  ],
-  "resume_audit_argv": [
-    ".venv/bin/persona-loom",
-    "pilot-audit",
-    "workspace/loom-pilot-v2",
-    "tool/configs/loom-pilot-v2-r10.yaml",
-    "--target-count",
-    "60",
-    "--factory-python",
-    "../llama-factory/.venv/bin/python",
-    "--model",
-    "../llm-training-assets/models/Qwen3.5-4B",
-    "--output",
-    "data/Isekaijoucho/pilot-v2/audit-resume-r10-20261019T171550Z"
-  ]
+  "resume_requires_explicit_user_request": true,
+  "resume_note": "Carry verified unchanged R10 records into R11; re-audit 12/24 before 60/120. Do not restart R10 with the changed planner or reset semantic retry budgets."
 }

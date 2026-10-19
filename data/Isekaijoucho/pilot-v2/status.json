@@ -1,6 +1,6 @@
 {
-  "recorded_at": "2026-10-19T17:15:50.196163+00:00",
-  "status": "pilot_generation_in_progress",
+  "recorded_at": "2026-10-19T17:23:38.562886+00:00",
+  "status": "pilot_paused_by_user",
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r10",
   "workspace": "workspace/loom-pilot-v2",
@@ -126,7 +126,7 @@
   "human_calibration_dialogues": 0,
   "gpu_training_run": false,
   "engineering_checks": {
-    "pytest_passed": 711,
+    "pytest_passed": 714,
     "pytest_skipped": 12,
     "factory_real_encoding_passed": true,
     "browser_test_scope": "Final release browser QA not performed; CUA rejected local file URLs during R9. Historical fixtures are separate.",
@@ -146,8 +146,8 @@
   },
   "human_confirmation": "source-confirmation-v1/confirmation-provenance.json",
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
-  "pilot_teacher_calls": 942,
-  "pilot_teacher_seconds": 34395.25859130793,
+  "pilot_teacher_calls": 954,
+  "pilot_teacher_seconds": 34731.788794769935,
   "pipeline_incidents": [
     {
       "id": "pilot-v2-datetime-serialization",
@@ -190,23 +190,23 @@
     }
   ],
   "automatic_resume": false,
-  "pause_checkpoint": "pause-checkpoint.json",
+  "pause_checkpoint": "pause-checkpoint-r10-20261019T172338Z.json",
   "resumed_at": "2026-10-19T03:26:05.620397+00:00",
   "resume_source": "Explicit user request after reboot",
   "current_teacher_usage": {
-    "unique_calls": 485,
-    "prompt_bound_to_run_calls": 166,
-    "recorded_seconds": 16853.420980609935,
+    "unique_calls": 497,
+    "prompt_bound_to_run_calls": 178,
+    "recorded_seconds": 17189.95118407194,
     "by_purpose": {
-      "user_turn": {
-        "calls": 151,
-        "recorded_seconds": 2529.03953217894,
-        "max_seconds": 26.75692465299653
-      },
       "character_turn": {
-        "calls": 193,
-        "recorded_seconds": 7943.580700196988,
+        "calls": 199,
+        "recorded_seconds": 8181.015849172989,
         "max_seconds": 67.49678332000622
+      },
+      "user_turn": {
+        "calls": 157,
+        "recorded_seconds": 2628.1345866649426,
+        "max_seconds": 26.75692465299653
       },
       "pilot_plan": {
         "calls": 21,
@@ -248,12 +248,9 @@
   "cli_version": "0.163.0",
   "teacher_probe": "teacher-r8-probe.json",
   "review_controls": "review-protocol-r8-controls.json",
-  "worker_running": true,
+  "worker_running": false,
   "last_status_check_at": "2026-10-19T11:53:32.174713+00:00",
-  "worker_pids": [
-    "3322934",
-    "3332051"
-  ],
+  "worker_pids": [],
   "planning": {
     "accepted_plans": 60,
     "quality_rejections": 0,
@@ -270,5 +267,9 @@
   },
   "new_generated_dialogues_accepted": 16,
   "planned_successor_recipe": "custom_strict_v1-pilot-v2-r11",
-  "planner_transition": "planner-transition-r11.json"
+  "planner_transition": "planner-transition-r11.json",
+  "user_paused": true,
+  "last_verified_milestone": 24,
+  "next_milestone_target": 60,
+  "resume_requires_explicit_user_request": true
 }
