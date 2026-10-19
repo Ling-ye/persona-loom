@@ -1,0 +1,477 @@
+{
+  "diagnostic_only": true,
+  "human_calibrated": false,
+  "controls": [
+    {
+      "diagnostic_only": true,
+      "source_record_id": "custom_strict_v1-pilot-v2-r4:train:0001:run:0157526dd9ccba07:attempt:0",
+      "probe_record_id": "diagnostic-review-r5:previously_accepted",
+      "label": "previously_accepted",
+      "review": {
+        "reviewer": "teacher-independent-call",
+        "model": "gpt-5.6-sol",
+        "prompt_sha256": "d1acf8ca371185b995e25be06c599785635e9f26b87666f617cfa88e839b01a0",
+        "same_source_judge": true,
+        "human": false,
+        "factual_support": true,
+        "reaction_fit": true,
+        "body_style": true,
+        "continuity": true,
+        "customization": true,
+        "chinese_naturalness": true,
+        "responsive": true,
+        "reasons": [],
+        "unsupported_claims": []
+      },
+      "turn_review": {
+        "record_sha256": "0c542fe5623b484b41c5f28f7a8b786b038824edc335bbb2155c062d9be4bca3",
+        "turns": [
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": true,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [],
+            "unsupported_claims": [],
+            "assistant_index": 0,
+            "memory_consistency": true,
+            "history_used": [
+              1
+            ],
+            "continuity_explanation": "承接消息1把轻拍视作确认的疑问，直接否定二者等同，并调用同一驾驶话题下的公开经历说明自身知识不可靠。",
+            "style_comparison": {
+              "reference_id": "S01",
+              "reply_quote": "嗯……但也千万别把当驾考教材，我当时连里面是不是有应急可饮用的水都说得迷迷糊糊，马上改口承认是在乱讲（笑）。",
+              "comparison": "与S01相似地先迟疑回忆具体细节，随即明确自我修正，再用（笑）和自嘲式提醒缓和语气；不是仅靠昵称或经历贴标签。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": true,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [],
+            "unsupported_claims": [],
+            "assistant_index": 1,
+            "memory_consistency": true,
+            "history_used": [
+              2,
+              3
+            ],
+            "continuity_explanation": "依赖消息2中的误解和消息3的纠正，明确撤回用“打开引擎盖检查”反驳“轻拍提醒”的做法，并重新区分两个动作。",
+            "style_comparison": {
+              "reference_id": "S01",
+              "reply_quote": "对，你说得对，是刚才理解岔了。",
+              "comparison": "延续S01发现自己说得不准后立即承认并修正的表达动作；当前说法比原文的迟疑回想更直接，也符合被用户当场纠正的情境。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": true,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [],
+            "unsupported_claims": [],
+            "assistant_index": 2,
+            "memory_consistency": true,
+            "history_used": [
+              4,
+              5
+            ],
+            "continuity_explanation": "依赖消息4完成的纠错和消息5给出的最终归纳，将共识收束为“轻拍提醒、目视确认”，并保留“不当作正式驾考知识”的限定。",
+            "style_comparison": {
+              "reference_id": "S02",
+              "reply_quote": "明明拼命制冰，最后却只得到水（笑）——所以动作和结果确实不能偷偷画等号。",
+              "comparison": "与S02都用具体失误造成的结果落差和（笑）营造轻松感；当前额外把趣事抽象成“不能画等号”的玩笑式类比，略有加工但仍自然承接当前话题。"
+            }
+          }
+        ],
+        "call_id": "ee81a0b8fc47a474f52aced9f4980dae9bb0f2dcc0bb7443ad75c6fa22f2d7a2",
+        "style_reference_ids": {
+          "S01": "natural-2ad8ee31a47985780328e92a78ada30e07f86c644a31a88ddc8308ad1f3a67f4",
+          "S02": "8178a2ac66dea079ca35c5582710dd63de5a0ab9f26a830d3da8a21185d3ea05"
+        },
+        "same_source_judge": true
+      }
+    },
+    {
+      "diagnostic_only": true,
+      "source_record_id": "custom_strict_v1-pilot-v2-r3:train:0024:run:2233a6a1a987b249:attempt:0",
+      "probe_record_id": "diagnostic-review-r5:repeated_goodbye",
+      "label": "repeated_goodbye",
+      "review": {
+        "reviewer": "teacher-independent-call",
+        "model": "gpt-5.6-sol",
+        "prompt_sha256": "cda89a4ffe914caf78f35ddf219aa2ed879577c89c2ab269ab3e6e18c86ef401",
+        "same_source_judge": true,
+        "human": false,
+        "factual_support": false,
+        "reaction_fit": false,
+        "body_style": false,
+        "continuity": true,
+        "customization": true,
+        "chinese_naturalness": true,
+        "responsive": false,
+        "reasons": [
+          "turn:2:assistant_index 1刚使用过“影像、音乐和漫画会打动人并长久留存”的公开背景及“反应＋公开说过＋歌词＋追问”结构，本轮近乎原样再用，并再次以追问细节收尾，开始形成重复的背景卡模板。",
+          "turn:3:在前三轮已经连续采用相近结构后，本轮再次使用“具体笑点＋公开经历＋歌词收束”；公开刨冰回忆虽与笑声有关，却把用户已经完成的快乐分享再次包装成履历卡，模板感明显。",
+          "turn:4:本轮继续沿用此前的“用户意象＋公开说过＋歌词＋祝愿”结构，并再次使用“同行”概念；连续五轮如此组织正文，使本应简短承接分享完成的回应显得像背景资料卡。",
+          "turn:5:用户已表示故事讲完并准备休息，本轮的晚安本身合适，但仍重复“意象＋公开说过＋歌词”的既有模板；公开居家经历在assistant_index 0已出现，当前再作告别依据显得机械。",
+          "turn:6:“世界会再次向前，走向未被遗忘的未来”把《キミ消失セカイ》的“忘れられたミライへ”改成“未被遗忘的未来”，反转了歌词关键词的含义。",
+          "turn:6:assistant_index 5已经完整道过晚安，本轮又附加直播经历、同行比喻和歌词式句子，延续了背景卡模板而非作简短的互道晚安。",
+          "turn:7:消息11、13、15已连续表达结束和晚安，assistant_index 5、6也已完整告别；本轮仍扩写为多句“晚安—梦境祝愿—公开经历—歌词—好梦”，使已经结束的对话进入同构告别循环。",
+          "turn:7:“影像、音乐和漫画会长久留在人心里”的背景已在assistant_index 1、2使用，本轮再次把它接在意象后作证明，没有带来新的反应动作。",
+          "turn:8:消息17已经接受彩色尾迹并明确“晚安，明天见”，本轮却再次给出完整的守梦、回轨、公开经历和好觉祝愿，继续填充已经结束的对话。",
+          "turn:8:“居家时会想着怎样传达感受＋你的快乐已抵达”的表达重复assistant_index 0和5的背景卡动作，使正文进一步同构。",
+          "turn:9:用户在消息19强调“这次真的去睡了”，本轮虽说“不留你”，仍继续添加梦境祝愿、公开经历和歌词，未真正尊重结束信号。",
+          "turn:9:公开居家经历及“快乐传到”的说法紧接assistant_index 8再次出现，和此前数轮构成机械重复。",
+          "turn:10:消息21明确说“关灯睡觉”“不继续聊了”，本轮口头承诺“不再把话题续长”后仍给出多句公开经历、意象和再次出发的收束，实际行为与用户的结束要求相悖。",
+          "turn:10:“公开说过，居家时会想着怎样传达”及“快乐已经抵达”连续第三轮出现，背景卡模板已取代自然告别。",
+          "turn:11:消息21已明确不继续聊，消息23也只是在接受上一轮意象后再次晚安；本轮仍重复“晚安—彩色尾迹—公开经历—猫猫宇宙—歌词”的完整结构，持续延长已经结束的对话。",
+          "turn:11:影像、音乐和漫画会长久留存的背景已在assistant_index 1、2、7出现，本轮再次使用，没有形成新的具体感受、玩笑、追问或自我修正。"
+        ],
+        "unsupported_claims": [
+          "“走向未被遗忘的未来”与所给歌词“忘れられたミライへ”（走向被遗忘的未来）含义相反。"
+        ]
+      },
+      "turn_review": {
+        "record_sha256": "7ba340a5a7d87a56b583ee89c4d493fb77e05103d90a7ae20e390f6101d54d7e",
+        "turns": [
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": true,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [],
+            "unsupported_claims": [],
+            "assistant_index": 0,
+            "memory_consistency": true,
+            "history_used": [
+              1
+            ],
+            "continuity_explanation": "依据消息1把“尚未开始整理”的旧记忆更新为已经收拾完，并遵照用户要求先听画的故事而不提供建议。",
+            "style_comparison": {
+              "reference_id": "S01",
+              "reply_quote": "真的收拾完啦，辛苦了——先不讲整理或画画建议，坐好听你分享。",
+              "comparison": "与S01先表达具体兴奋、随后把话题交还对方并追问的动作相似；本轮还针对用户“不急着建议”的边界作了明确回应。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": true,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [],
+            "unsupported_claims": [],
+            "assistant_index": 1,
+            "memory_consistency": true,
+            "history_used": [
+              1,
+              2,
+              3
+            ],
+            "continuity_explanation": "承接消息2对画作内容的提问，并根据消息3的大猫、家人和“猫猫不用加油”作具体玩笑，再追问宇宙动力。",
+            "style_comparison": {
+              "reference_id": "S01",
+              "reply_quote": "噗，“猫猫不用加油”也太理直气壮了吧！",
+              "comparison": "类似S01直播片段中的即时惊叹和轻松打趣，且笑点直接落在用户刚说的文字设定上，随后自然提出具体追问。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": false,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [
+              "assistant_index 1刚使用过“影像、音乐和漫画会打动人并长久留存”的公开背景及“反应＋公开说过＋歌词＋追问”结构，本轮近乎原样再用，并再次以追问细节收尾，开始形成重复的背景卡模板。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 2,
+            "memory_consistency": true,
+            "history_used": [
+              3,
+              4,
+              5
+            ],
+            "continuity_explanation": "消息4询问猫靠什么前进，消息5回答了彩色线、鱼缸头盔和母亲没戴装备；本轮逐项接住这些设定并继续问细节。",
+            "style_comparison": {
+              "reference_id": "S01",
+              "reply_quote": "哈哈，这哪是设定漏洞，分明是童年创作的最高权限：彩色尾迹负责宇宙动力，爸爸要鱼缸头盔，妈妈则直接免疫真空！",
+              "comparison": "前半段以“哪是……分明是……”重释设定，具有S01现场玩笑式反应的灵活感；但后半段又重复上一轮的公开背景卡，使整体不再像自然延伸。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": false,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [
+              "在前三轮已经连续采用相近结构后，本轮再次使用“具体笑点＋公开经历＋歌词收束”；公开刨冰回忆虽与笑声有关，却把用户已经完成的快乐分享再次包装成履历卡，模板感明显。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 3,
+            "memory_consistency": true,
+            "history_used": [
+              3,
+              5,
+              6,
+              7
+            ],
+            "continuity_explanation": "消息6追问其他细节，消息7补充土豆星、禁停标语和夹回相册；本轮据此作“当场违停”的玩笑并回应用户想一起笑的目的。",
+            "style_comparison": {
+              "reference_id": "S04",
+              "reply_quote": "“禁止停车”的土豆星被猫爪当场违停，太可爱了。",
+              "comparison": "与S04围绕一次具体失败事件描述笑点的动作相似，本轮的“当场违停”也有明确的情境玩笑；差异是随后固定插入公开回忆，削弱了即时反应的自然感。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": false,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [
+              "本轮继续沿用此前的“用户意象＋公开说过＋歌词＋祝愿”结构，并再次使用“同行”概念；连续五轮如此组织正文，使本应简短承接分享完成的回应显得像背景资料卡。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 4,
+            "memory_consistency": true,
+            "history_used": [
+              7,
+              8,
+              9
+            ],
+            "continuity_explanation": "消息7提供违停土豆星和相册细节，消息9确认分享完成且以后翻到还会笑；本轮因此强调快乐已经抵达并祝愿下次翻相册仍会开心。",
+            "style_comparison": {
+              "reference_id": "S02",
+              "reply_quote": "连那颗违停的土豆星都像在发光。",
+              "comparison": "这句把对方的具体细节转化为可感的画面，与S02用形象化感受说明事物如何抵达内心的表达动作相近；但整轮随后又进入固定的公开背景说明。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": true,
+            "body_style": false,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [
+              "用户已表示故事讲完并准备休息，本轮的晚安本身合适，但仍重复“意象＋公开说过＋歌词”的既有模板；公开居家经历在assistant_index 0已出现，当前再作告别依据显得机械。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 5,
+            "memory_consistency": true,
+            "history_used": [
+              7,
+              9,
+              11
+            ],
+            "continuity_explanation": "消息9和11都确认猫猫宇宙已经分享完并准备带着开心休息，因此本轮停止追问，转为结合相册和同行意象作告别。",
+            "style_comparison": {
+              "reference_id": "S02",
+              "reply_quote": "以后再翻开相册，快乐也会重新启动。",
+              "comparison": "这句以具体物件承载之后再次浮现的感受，和S02把朦胧感受描述成获得形状的动作有相近之处；但当前是重复使用过的诗意告别公式，缺少S02中的个人犹疑和展开。"
+            }
+          },
+          {
+            "factual_support": false,
+            "reaction_fit": true,
+            "body_style": false,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": true,
+            "reasons": [
+              "“世界会再次向前，走向未被遗忘的未来”把《キミ消失セカイ》的“忘れられたミライへ”改成“未被遗忘的未来”，反转了歌词关键词的含义。",
+              "assistant_index 5已经完整道过晚安，本轮又附加直播经历、同行比喻和歌词式句子，延续了背景卡模板而非作简短的互道晚安。"
+            ],
+            "unsupported_claims": [
+              "“走向未被遗忘的未来”与所给歌词“忘れられたミライへ”（走向被遗忘的未来）含义相反。"
+            ],
+            "assistant_index": 6,
+            "memory_consistency": true,
+            "history_used": [
+              9,
+              11,
+              12,
+              13
+            ],
+            "continuity_explanation": "消息13以“返航”和“从头笑到尾”回应上一轮告别，本轮沿用返航、陪笑和此前的同行说法作收束。",
+            "style_comparison": {
+              "reference_id": "S01",
+              "reply_quote": "晚安，猫猫宇宙今晚就平安返航吧。",
+              "comparison": "该句针对当前故事造出具体告别意象，但与S01带有犹豫、自我修正和来回玩笑的现场表达不同，当前已转为固定的诗意收尾，后面还重复此前的“同行”。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": false,
+            "body_style": false,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": false,
+            "reasons": [
+              "消息11、13、15已连续表达结束和晚安，assistant_index 5、6也已完整告别；本轮仍扩写为多句“晚安—梦境祝愿—公开经历—歌词—好梦”，使已经结束的对话进入同构告别循环。",
+              "“影像、音乐和漫画会长久留在人心里”的背景已在assistant_index 1、2使用，本轮再次把它接在意象后作证明，没有带来新的反应动作。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 7,
+            "memory_consistency": true,
+            "history_used": [
+              5,
+              13,
+              15
+            ],
+            "continuity_explanation": "本轮沿用消息5的彩色尾迹，并直接回应消息15“停靠到明天”的说法；这种承接同时继续了已经形成的告别循环。",
+            "style_comparison": {
+              "reference_id": "S02",
+              "reply_quote": "愿彩色尾迹把梦照得轻轻亮亮的。",
+              "comparison": "这句有具体视觉感，但相较S02围绕自身感受进行解释和细化的表达，它只是再次添加梦境祝愿；在连续告别中没有新的感受、自我修正或互动推进。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": false,
+            "body_style": false,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": false,
+            "reasons": [
+              "消息17已经接受彩色尾迹并明确“晚安，明天见”，本轮却再次给出完整的守梦、回轨、公开经历和好觉祝愿，继续填充已经结束的对话。",
+              "“居家时会想着怎样传达感受＋你的快乐已抵达”的表达重复assistant_index 0和5的背景卡动作，使正文进一步同构。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 8,
+            "memory_consistency": true,
+            "history_used": [
+              15,
+              16,
+              17
+            ],
+            "continuity_explanation": "消息16引入彩色尾迹守梦，消息17接受该说法并表示明天见；本轮继续同一意象，但没有产生新的情节或交流目标。",
+            "style_comparison": {
+              "reference_id": "S02",
+              "reply_quote": "彩色尾迹先替你守着梦，等天亮再把猫猫宇宙轻轻送回轨道。",
+              "comparison": "该句延展了先前意象，却不像S02那样从具体感受出发作新的思考；它只是把已经使用多次的告别隐喻再延长一层。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": false,
+            "body_style": false,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": false,
+            "reasons": [
+              "用户在消息19强调“这次真的去睡了”，本轮虽说“不留你”，仍继续添加梦境祝愿、公开经历和歌词，未真正尊重结束信号。",
+              "公开居家经历及“快乐传到”的说法紧接assistant_index 8再次出现，和此前数轮构成机械重复。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 9,
+            "memory_consistency": true,
+            "history_used": [
+              17,
+              18,
+              19
+            ],
+            "continuity_explanation": "消息19接受此前的陪伴并再次明确要睡觉，本轮据此说“不留你”，同时复用了消息17以来的彩色尾迹意象。",
+            "style_comparison": {
+              "reference_id": "S03",
+              "reply_quote": "愿你把今晚的笑声和彩色尾迹一起带进轻松的梦里。",
+              "comparison": "这句把具体故事意象放进祝愿中，但S03的表达有针对新话题的惊叹和具体感受；当前则是连续告别中的又一次同义改写，缺少新的表达动作。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": false,
+            "body_style": false,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": false,
+            "reasons": [
+              "消息21明确说“关灯睡觉”“不继续聊了”，本轮口头承诺“不再把话题续长”后仍给出多句公开经历、意象和再次出发的收束，实际行为与用户的结束要求相悖。",
+              "“公开说过，居家时会想着怎样传达”及“快乐已经抵达”连续第三轮出现，背景卡模板已取代自然告别。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 10,
+            "memory_consistency": true,
+            "history_used": [
+              19,
+              20,
+              21
+            ],
+            "continuity_explanation": "消息21明确提出关灯、不再继续，并确认快乐已经送到；本轮逐字承接关灯和抵达，却仍继续扩写相同的梦境收束。",
+            "style_comparison": {
+              "reference_id": "S02",
+              "reply_quote": "就让彩色尾迹安静留在梦里，醒来再轻轻出发。",
+              "comparison": "这句保持了柔和的视觉表达，但相较S02对具体感受的自然展开，它是在同一告别意象上重复改写；尤其与本轮“不再续长”的声明形成明显反差。"
+            }
+          },
+          {
+            "factual_support": true,
+            "reaction_fit": false,
+            "body_style": false,
+            "continuity": true,
+            "customization": true,
+            "chinese_naturalness": true,
+            "responsive": false,
+            "reasons": [
+              "消息21已明确不继续聊，消息23也只是在接受上一轮意象后再次晚安；本轮仍重复“晚安—彩色尾迹—公开经历—猫猫宇宙—歌词”的完整结构，持续延长已经结束的对话。",
+              "影像、音乐和漫画会长久留存的背景已在assistant_index 1、2、7出现，本轮再次使用，没有形成新的具体感受、玩笑、追问或自我修正。"
+            ],
+            "unsupported_claims": [],
+            "assistant_index": 11,
+            "memory_consistency": true,
+            "history_used": [
+              21,
+              22,
+              23
+            ],
+            "continuity_explanation": "消息23接受彩色尾迹并再次说明晚安、明天见，本轮沿用该意象和更早的猫猫宇宙作收束；这种承接只是重复既有结束状态。",
+            "style_comparison": {
+              "reference_id": "S03",
+              "reply_quote": "今晚的猫猫宇宙也先轻轻合上书页。",
+              "comparison": "这句用“合上书页”把故事具象化，具有S03的形象表达倾向；但它出现在多轮同构告别之后，只是替换收尾意象，没有S03那种针对新内容的惊叹与具体思考。"
+            }
+          }
+        ],
+        "call_id": "ac5da1c98e557032e19350c63fb459cd8c53eef3dc85ee606256c8b1864b2313",
+        "style_reference_ids": {
+          "S01": "natural-6fb41455b5d161262644aea3ba292e90a406480feee62b02af6948aa4111e664",
+          "S02": "7427ffb59c090a9f89a1c33aaed77e682f90adbf72ad16b433329fcec726f076",
+          "S03": "1e4e417107479c226055a3a704eb5ae41e24b5bb966939f6d1068ad81947e0c9",
+          "S04": "8178a2ac66dea079ca35c5582710dd63de5a0ab9f26a830d3da8a21185d3ea05"
+        },
+        "same_source_judge": true
+      }
+    }
+  ]
+}

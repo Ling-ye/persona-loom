@@ -1,0 +1,148 @@
+{
+  "recorded_at": "2026-10-19T04:33:08.973368+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r4",
+  "target_logical_dialogues": 12,
+  "logical_dialogues": 2,
+  "training_segments": 2,
+  "missing_slots": [
+    "custom_strict_v1-pilot-v2-r4:train:0024",
+    "custom_strict_v1-pilot-v2-r4:train:0000",
+    "custom_strict_v1-pilot-v2-r4:train:0008",
+    "custom_strict_v1-pilot-v2-r4:train:0010",
+    "custom_strict_v1-pilot-v2-r4:train:0002",
+    "custom_strict_v1-pilot-v2-r4:train:0005",
+    "custom_strict_v1-pilot-v2-r4:validation:0000",
+    "custom_strict_v1-pilot-v2-r4:train:0003",
+    "custom_strict_v1-pilot-v2-r4:train:0006",
+    "custom_strict_v1-pilot-v2-r4:train:0007"
+  ],
+  "checkpoint_complete": false,
+  "factory_labels_verified": true,
+  "milestone": true,
+  "ready_to_expand": false,
+  "ready_for_release_checks": false,
+  "dataset_release": false,
+  "training_ready": false,
+  "actual_tokens": {
+    "custom_strict_v1-pilot-v2-r4:train:0001:run:0157526dd9ccba07:attempt:0": 484,
+    "custom_strict_v1-pilot-v2-r4:train:0004:run:0157526dd9ccba07:attempt:0": 500
+  },
+  "isolation": {
+    "groups": 20,
+    "records": 2,
+    "cross_split_conflicts": 0
+  },
+  "logical_supervision": {
+    "dialogue_records": 2,
+    "turn_buckets": {
+      "1": 0,
+      "2-6": 2,
+      "7-12": 0
+    },
+    "multi_turn_records": 2,
+    "multi_turn_fraction": 1.0,
+    "assistant_turns": 6,
+    "supervised_assistant_turns": 6,
+    "supervised_continuations": 4,
+    "history_only_assistant_turns": 0,
+    "exported_sequences": 2,
+    "exported_turn_buckets": {
+      "1": 0,
+      "2-6": 2,
+      "7-12": 0
+    },
+    "by_split": {
+      "train": {
+        "dialogue_records": 2,
+        "turn_buckets": {
+          "1": 0,
+          "2-6": 2,
+          "7-12": 0
+        },
+        "multi_turn_records": 2,
+        "multi_turn_fraction": 1.0,
+        "assistant_turns": 6,
+        "supervised_assistant_turns": 6,
+        "supervised_continuations": 4,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 2,
+        "exported_turn_buckets": {
+          "1": 0,
+          "2-6": 2,
+          "7-12": 0
+        }
+      }
+    }
+  },
+  "statistics": {
+    "supervision_measure": "token",
+    "token_measure_method": "encode each supervised body/lyric without special tokens; Factory audits full labels separately",
+    "supervised_body": {
+      "alignment": 235,
+      "knowledge": 228
+    },
+    "lyrics": {
+      "alignment": 26,
+      "knowledge": 20
+    },
+    "body_distribution": {
+      "alignment": 0.5075593952483801,
+      "knowledge": 0.4924406047516199
+    },
+    "dialogue_turns": {
+      "3": 2
+    },
+    "multi_turn_supervision": {
+      "dialogue_records": 2,
+      "turn_buckets": {
+        "1": 0,
+        "2-6": 2,
+        "7-12": 0
+      },
+      "multi_turn_records": 2,
+      "multi_turn_fraction": 1.0,
+      "assistant_turns": 6,
+      "supervised_assistant_turns": 6,
+      "supervised_continuations": 4,
+      "history_only_assistant_turns": 0,
+      "exported_sequences": 2,
+      "exported_turn_buckets": {
+        "1": 0,
+        "2-6": 2,
+        "7-12": 0
+      },
+      "by_split": {
+        "train": {
+          "dialogue_records": 2,
+          "turn_buckets": {
+            "1": 0,
+            "2-6": 2,
+            "7-12": 0
+          },
+          "multi_turn_records": 2,
+          "multi_turn_fraction": 1.0,
+          "assistant_turns": 6,
+          "supervised_assistant_turns": 6,
+          "supervised_continuations": 4,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 2,
+          "exported_turn_buckets": {
+            "1": 0,
+            "2-6": 2,
+            "7-12": 0
+          }
+        }
+      }
+    },
+    "categories": {
+      "alignment": 1,
+      "knowledge": 1
+    },
+    "human_reviewed": 0,
+    "same_source_judges": 2
+  },
+  "semantic_rejections": 3,
+  "technical_failures": 0,
+  "same_source_judge": true,
+  "human_calibrated": false
+}
