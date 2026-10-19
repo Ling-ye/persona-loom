@@ -1,0 +1,13 @@
+{
+  "source_recipe_id": "custom_strict_v1-pilot-v2-r10",
+  "successor_recipe_id": "custom_strict_v1-pilot-v2-r11",
+  "reason": "Independent planning review must receive the actual turn budget; single-turn examples cannot be required to contain future turns.",
+  "running_batch_target": 60,
+  "generation_and_dialogue_review_unchanged": true,
+  "source_worker_can_finish_loaded_batch": true,
+  "next_r10_planning_is_blocked_by_immutable_run_binding": true,
+  "preferred_handoff": "After the actual 60-dialogue audit, verify and carry unchanged qualified data into R11, then plan and generate to 120.",
+  "new_process_resume": "Use the R11 carry-reviewed-data workflow rather than mixing the changed planner into the frozen R10 run.",
+  "user_paused": false,
+  "complete": false
+}

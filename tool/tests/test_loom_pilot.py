@@ -218,6 +218,8 @@ def test_plan_review_serializes_dates_and_repairs_invalid_user_setup(store, reci
                 assert data["slot"]["fact_selection"]["minimum"] == 6
                 return proposed
             assert schema is PlanFit
+            assert data["turns"] == slot["turns"]
+            assert "单轮只检查当前发言" in prompt and "多轮则必须" in prompt
             assert data["previous"] == previous
             context = data["candidate"]["context"]
             assert context["current_time"] == "2026-10-19T08:00:00+08:00"
@@ -278,6 +280,35 @@ class TurnTeacher:
                 value["reasons"] = ["TEST: no actual earlier turn used"]
             turns.append(value)
         return schema(turns=turns), "test-review", "test-prompt"
+
+
+def test_single_turn_plan_review_receives_budget_without_requiring_future_development(store, recipe, monkeypatch):
+    from persona_data.loom.planning import PlanBatch, PlanFit, Planned, plan_pilot
+    setup(store)
+    store.put("song", "s2", {"work_id": "s2", "full_text": "TEST", "title": "TEST"})
+    evidence = store.get("evidence", "e1")
+    slot = {"id": recipe.id + ":train:single-budget", "split": "train", "category": "alignment",
+            "family": "TEST single-turn clarification", "turns": 1, "history_skill": "补充信息", "natural": True,
+            "primary": evidence, "fact_pool": [evidence], "interaction": {"id": "i1", "question": "質問：歌？"}}
+    monkeypatch.setattr(pilot, "preflight", lambda *a: {"ready": True})
+    monkeypatch.setattr(pilot, "run_binding", lambda *a: {"id": "test-single-turn-run"})
+    monkeypatch.setattr(pilot, "evidence_slots", lambda *a: ([slot], [], []))
+    proposal = Planned(slot_id=slot["id"], user_goal="TEST 核实公开演出并补充记录用途",
+        opening="TEST 你参加过那场演出吗？我补充一下，是想整理观演记录。", user_background="TEST", emotional_cues="TEST",
+        development=[], ending="TEST 核实后结束", context={}, fact_ids=["F01"], evidence_fit="TEST")
+    class BudgetReviewer:
+        identity = {"model": "TEST"}
+        def call(self, purpose, instruction, data, schema):
+            if schema is PlanBatch:
+                return schema(plans=[proposal]), "proposal", "prompt"
+            assert schema is PlanFit, "A valid single turn must not require a repair"
+            assert data["turns"] == 1 and data["candidate"]["development"] == []
+            assert "单轮只检查当前发言" in instruction
+            return schema(**dict.fromkeys(("evidence_fit", "distinct_situation", "user_role_integrity",
+                "category_fit", "history_skill_fit"), True), reason="TEST current-turn integration"), "review", "prompt"
+    result = plan_pilot(store, BudgetReviewer(), recipe, 1, 1, "p1")
+    assert result["planned"] == 1 and not store.objects("plan_rejection")
+    assert store.get("plan", slot["id"])["turns"] == 1
 
 
 @pytest.mark.parametrize("mode", ["valid", "future", "missing", "repair"])

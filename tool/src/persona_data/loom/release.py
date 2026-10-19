@@ -41,6 +41,25 @@ def assert_isolation(records, store=None):
     return {"groups": len(groups), "records": len(ids), "cross_split_conflicts": 0}
 
 
+def carried_history(store, recipe_id):
+    """Keep earlier metadata rewrites auditable when data crosses another version."""
+    nodes = {r["target_record_id"]: r for r in store.objects("dialogue_reuse")}
+    history = {}
+    for root in [r for r in nodes.values() if r["recipe_id"] == recipe_id]:
+        seen = {root["target_record_id"]}
+        parent_id = root["source_record_id"]
+        while parent_id in nodes:
+            if parent_id in seen:
+                raise ValueError("Cyclic dialogue reuse history")
+            seen.add(parent_id)
+            parent = nodes[parent_id]
+            history[parent_id] = parent
+            parent_id = parent["source_record_id"]
+    recipes = {r["recipe_id"] for r in history.values()}
+    bindings = [r for r in store.objects("data_reuse_binding") if r["recipe_id"] in recipes]
+    return [history[key] for key in sorted(history)], bindings
+
+
 def factory_rows(record: DialogueRecord):
     """Factory supports all/last; arbitrary target sets become masked prefixes."""
     n = record.plan.turns
@@ -275,6 +294,12 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
                     write_rows(stage / (kind.replace("_", "-") + ".jsonl"), carried)
                     if kind == "dialogue_reuse":
                         call_ids.update(r["source_turn_review"]["call_id"] for r in carried)
+                        history, history_bindings = carried_history(store, recipe.id)
+                        if history:
+                            write_rows(stage / "dialogue-reuse-history.jsonl", history)
+                            write_rows(stage / "data-reuse-history-bindings.jsonl", history_bindings)
+                            call_ids.update(r["source_turn_review"]["call_id"] for r in history)
+                            call_ids.update(c for r in history for c in r["source_record"]["generation_call_ids"])
             call_ids.update(c["teacher_call_id"] for c in store.objects("source_candidate"))
         for r in records:
             for kind, key in (("review_provenance", r.id), ("plan_provenance", r.plan.id)):

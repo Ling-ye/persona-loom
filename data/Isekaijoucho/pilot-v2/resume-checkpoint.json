@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-19T15:39:12.990177+00:00",
+  "recorded_at": "2026-10-19T17:15:50.478155+00:00",
   "state": "pilot_generation_in_progress",
   "user_paused": false,
   "complete": false,
@@ -22,9 +22,9 @@
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r10",
     "planned": 60,
-    "accepted": 25,
+    "accepted": 40,
     "counts": {
-      "train": 24,
+      "train": 39,
       "validation": 1
     },
     "targets": {
@@ -32,10 +32,10 @@
       "validation": 20
     },
     "gaps": {
-      "train": 76,
+      "train": 61,
       "validation": 19
     },
-    "semantic_rejections": 0,
+    "semantic_rejections": 2,
     "technical_failures": 0,
     "complete": false,
     "status": "pilot_incomplete"
@@ -51,6 +51,18 @@
   "historical_r7_plans": "diagnostic-r7-plans.jsonl",
   "final_dataset_release": null,
   "human_calibration_bundle": null,
+  "planned_successor_recipe": "custom_strict_v1-pilot-v2-r11",
+  "planner_transition": "planner-transition-r11.json",
+  "successor_carry_argv": [
+    ".venv/bin/persona-loom",
+    "carry-reviewed-data",
+    "workspace/loom-pilot-v2",
+    "tool/configs/loom-pilot-v2-r10.yaml",
+    "tool/configs/loom-pilot-v2-r11.yaml",
+    "tool/configs/isekaijoucho-pilot-teacher-r8.yaml",
+    "--persona-id",
+    "isekaijoucho-pilot-v2-d70a058c897b"
+  ],
   "resume_carry_argv": [
     ".venv/bin/persona-loom",
     "carry-reviewed-data",
@@ -87,7 +99,7 @@
     "--persona-id",
     "isekaijoucho-pilot-v2-d70a058c897b",
     "--max-new",
-    "35",
+    "20",
     "--factory-python",
     "../llama-factory/.venv/bin/python",
     "--model",
@@ -105,6 +117,6 @@
     "--model",
     "../llm-training-assets/models/Qwen3.5-4B",
     "--output",
-    "data/Isekaijoucho/pilot-v2/audit-resume-r10-20261019T153912Z"
+    "data/Isekaijoucho/pilot-v2/audit-resume-r10-20261019T171550Z"
   ]
 }

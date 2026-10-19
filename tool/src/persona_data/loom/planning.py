@@ -295,9 +295,11 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                         "如‘先感谢、再回应’、‘每回合自称/唱词/引用经历’出现在用户设定中则失败；"
                         "用户可以自然请求任务，但不能扮演角色导演。category_fit 检查计划是否实际训练指定类别，"
                         "memory 要使用既有关系/记忆，general 要有可验证通用任务。history_skill_fit 检查用户后续变化"
-                        "能否检验指定能力，不接受仅贴标签。" + PILOT_USER_CONTRACT,
+                        "能否检验指定能力，不接受仅贴标签。按给定 turns 判断实际可用轮次："
+                        "单轮只检查当前发言对已知场景或记忆的整合，不要求不存在的后续发言或 development；"
+                        "多轮则必须有实际可用的后续变化，不能把所有补充都放在 opening。" + PILOT_USER_CONTRACT,
                         {"candidate": p.model_dump(mode="json", exclude={"evidence_fit"}), "category": slot["category"],
-                         "history_skill": slot["history_skill"],
+                         "history_skill": slot["history_skill"], "turns": slot["turns"],
                          "interaction": slot["interaction"], "facts": [{**available[k], "id": k} for k in p.fact_ids],
                          "previous": previous, "run_fingerprint": binding["id"]}, PlanFit)
                     audit = {"slot_id": slot["id"], "attempt": attempt, "call_id": fit_call,

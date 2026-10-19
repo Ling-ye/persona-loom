@@ -4,6 +4,8 @@ from test_loom_pipeline import approved, record
 
 from persona_data.loom import data_versions, pilot
 from persona_data.loom.plan_versions import reuse_plans
+from persona_data.loom.release import carried_history
+from persona_data.loom.store import Store
 from persona_data.models import digest
 
 pytest_plugins = ["test_loom_plan_versions"]
@@ -122,3 +124,25 @@ def test_carry_resolves_prior_scenario_reuse_chain(versioned, monkeypatch):
     receipt = store.get("plan_reuse", target.id + plan.id[len(source.id):])
     assert receipt["source_reuse_chain"][0]["source_plan_id"] == plan.id
     assert receipt["base_plan"]["id"] == plan.id
+
+
+def test_publication_keeps_shared_ancestor_receipts_once(tmp_path):
+    with Store(tmp_path) as store:
+        for recipe, target, parent in (("r1", "one", "base"), ("r2", "two", "one"),
+                                       ("r3", "three-a", "two"), ("r3", "three-b", "two")):
+            store.put("dialogue_reuse", target, {"recipe_id": recipe, "target_record_id": target,
+                                               "source_record_id": parent})
+        for recipe in ("r1", "r2", "r3"):
+            store.put("data_reuse_binding", recipe, {"recipe_id": recipe})
+        ancestors, bindings = carried_history(store, "r3")
+        assert {r["target_record_id"] for r in ancestors} == {"one", "two"}
+        assert {r["recipe_id"] for r in bindings} == {"r1", "r2"}
+
+
+def test_cyclic_ancestor_receipts_block_publication(tmp_path):
+    with Store(tmp_path) as store:
+        for recipe, target, parent in (("r2", "two", "one"), ("r1", "one", "two")):
+            store.put("dialogue_reuse", target, {"recipe_id": recipe, "target_record_id": target,
+                                               "source_record_id": parent})
+        with pytest.raises(ValueError, match="Cyclic"):
+            carried_history(store, "r2")

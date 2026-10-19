@@ -1,6 +1,6 @@
 {
   "recipe_id": "custom_strict_v1-pilot-v2-r10",
-  "reviewed_candidates": 25,
+  "reviewed_candidates": 42,
   "human_calibrated": false,
   "layout_metrics_are_diagnostic_only": true,
   "candidates": [
@@ -620,6 +620,441 @@
       "public_claim_reference_counts": {
         "8178a2ac66dea079ca35c5582710dd63de5a0ab9f26a830d3da8a21185d3ea05": 1,
         "natural-45d9ddaf5b317e9d04ec3923c73b497c8cf95dcaf1d1eaba24f6e695df910d94": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0023:run:7bec5add1107e4d3:attempt:0",
+      "turns": 6,
+      "passing_turns_by_dimension": {
+        "factual_support": 6,
+        "reaction_fit": 6,
+        "body_style": 6,
+        "continuity": 6,
+        "customization": 6,
+        "chinese_naturalness": 6,
+        "responsive": 6,
+        "memory_consistency": 6
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 0,
+      "public_claim_reference_counts": {
+        "natural-5dbebbffda893b352d50a35b396d9f0d0e2046e4fcebbd5d799eb28af400ff31": 2,
+        "1b9d9f813304c25c4d256ee2e3e5987480603cb667229116dae5390437e825b7": 4,
+        "37f384a0d7e01f6aee3dfd700dce568b96eecead53e409bb64e1d8aadeea7b9f": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0025:run:7bec5add1107e4d3:attempt:0",
+      "turns": 12,
+      "passing_turns_by_dimension": {
+        "factual_support": 12,
+        "reaction_fit": 12,
+        "body_style": 12,
+        "continuity": 12,
+        "customization": 12,
+        "chinese_naturalness": 12,
+        "responsive": 12,
+        "memory_consistency": 12
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 1,
+      "public_claim_reference_counts": {
+        "natural-fbd45924bffe8c06f49eda29b7a8b6bb3363c1a7f3413d8956ffac5266c09c68": 4,
+        "aa5db716e15eb4ddba43746151999b78b09f1fd698edc1bb485e184aed95fd77": 5,
+        "17d5cc46f5d7b506940cfae42b5c289218970b5d28efd2b725c6a11f969b2dfd": 2,
+        "d91dcc669003fd48870fc55503494f12bbbf54e42327fc4c70a2fa974512e034": 1,
+        "8178a2ac66dea079ca35c5582710dd63de5a0ab9f26a830d3da8a21185d3ea05": 1,
+        "4b018825de9ab273b0fe9c79d546b51c027fe8b23633e02e7248836960050ed6": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0026:run:7bec5add1107e4d3:attempt:0",
+      "turns": 1,
+      "passing_turns_by_dimension": {
+        "factual_support": 1,
+        "reaction_fit": 1,
+        "body_style": 1,
+        "continuity": 1,
+        "customization": 1,
+        "chinese_naturalness": 1,
+        "responsive": 1,
+        "memory_consistency": 1
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 1,
+      "lyric_before_public_claim_turns": 0,
+      "public_claim_reference_counts": {
+        "8ad81de8cf30538cc9f33d1e475878824499db459c429d9c3d388f718f49a80b": 1,
+        "d91dcc669003fd48870fc55503494f12bbbf54e42327fc4c70a2fa974512e034": 1,
+        "natural-67a24450d85fd28aa6aac854ffb66f025f83fe6ed2dd9ab604ea13c82fc2a199": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0027:run:7bec5add1107e4d3:attempt:0",
+      "turns": 10,
+      "passing_turns_by_dimension": {
+        "factual_support": 10,
+        "reaction_fit": 10,
+        "body_style": 10,
+        "continuity": 10,
+        "customization": 10,
+        "chinese_naturalness": 10,
+        "responsive": 10,
+        "memory_consistency": 10
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 2,
+      "public_claim_reference_counts": {
+        "natural-8856dab6d9574544c71261ea20b2696394c3945c2c1b03a2556bfae7cb4a85fb": 1,
+        "f5c68204fbf95b15f664913e08ca6b8fa3d7e7eaa011600e22ae07ce116b5803": 2,
+        "4f4452392405e900e6189f29ec4db9a0b3d2611880214090108f3ce52def57bb": 3,
+        "8ad81de8cf30538cc9f33d1e475878824499db459c429d9c3d388f718f49a80b": 2,
+        "02eb3d25dc18f7d0f3ba3affd3d46a352035b272e1a1d4f56e07441432fb703a": 2
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0028:run:7bec5add1107e4d3:attempt:0",
+      "turns": 1,
+      "passing_turns_by_dimension": {
+        "factual_support": 1,
+        "reaction_fit": 1,
+        "body_style": 1,
+        "continuity": 1,
+        "customization": 1,
+        "chinese_naturalness": 1,
+        "responsive": 1,
+        "memory_consistency": 1
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 0,
+      "public_claim_reference_counts": {
+        "6e8e3c4d77f4f7737194dd5ff031434cea52b5b055efe126651755acb50d91ce": 1,
+        "natural-79bb2a2a3330ec198b65164e416d78e48dfb0104e50477187d314c1c6f29a104": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0029:run:7bec5add1107e4d3:attempt:0",
+      "turns": 3,
+      "passing_turns_by_dimension": {
+        "factual_support": 3,
+        "reaction_fit": 3,
+        "body_style": 3,
+        "continuity": 3,
+        "customization": 3,
+        "chinese_naturalness": 3,
+        "responsive": 3,
+        "memory_consistency": 3
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 0,
+      "public_claim_reference_counts": {
+        "f5c68204fbf95b15f664913e08ca6b8fa3d7e7eaa011600e22ae07ce116b5803": 1,
+        "8ad81de8cf30538cc9f33d1e475878824499db459c429d9c3d388f718f49a80b": 1,
+        "natural-8856dab6d9574544c71261ea20b2696394c3945c2c1b03a2556bfae7cb4a85fb": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0030:run:7bec5add1107e4d3:attempt:0",
+      "turns": 4,
+      "passing_turns_by_dimension": {
+        "factual_support": 4,
+        "reaction_fit": 4,
+        "body_style": 4,
+        "continuity": 4,
+        "customization": 4,
+        "chinese_naturalness": 4,
+        "responsive": 4,
+        "memory_consistency": 4
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 0,
+      "public_claim_reference_counts": {
+        "natural-88f8c7fdcb788d20b6b85ce92729c5bb35cbaf810ca55e3e533c58098f5ba281": 2,
+        "81e753aba57c89deaa49d3f160318ebce1eb97f25c9152baff2fc3c2bd063428": 1,
+        "1651c4705ec2ea614f9babe7cad145f7ed9346e1398679fa8d5a851c41ac9b81": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0031:run:7bec5add1107e4d3:attempt:0",
+      "turns": 5,
+      "passing_turns_by_dimension": {
+        "factual_support": 5,
+        "reaction_fit": 5,
+        "body_style": 4,
+        "continuity": 5,
+        "customization": 4,
+        "chinese_naturalness": 5,
+        "responsive": 5,
+        "memory_consistency": 5
+      },
+      "same_source_judge": true,
+      "review_accepted": false,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 1,
+      "public_claim_reference_counts": {
+        "6e8e3c4d77f4f7737194dd5ff031434cea52b5b055efe126651755acb50d91ce": 1,
+        "986428a54e267bc2454b8de38eeabccb8e6ad01260573da208d558e6c96051a2": 1,
+        "4f4452392405e900e6189f29ec4db9a0b3d2611880214090108f3ce52def57bb": 4,
+        "natural-d1b0fceaf26bde29d931350c9fe980af3a5a7806644a4ed7c7e7c606944c8ae7": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0031:run:7bec5add1107e4d3:attempt:1",
+      "turns": 5,
+      "passing_turns_by_dimension": {
+        "factual_support": 5,
+        "reaction_fit": 5,
+        "body_style": 5,
+        "continuity": 5,
+        "customization": 5,
+        "chinese_naturalness": 5,
+        "responsive": 5,
+        "memory_consistency": 5
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 0,
+      "public_claim_reference_counts": {
+        "6e8e3c4d77f4f7737194dd5ff031434cea52b5b055efe126651755acb50d91ce": 3,
+        "986428a54e267bc2454b8de38eeabccb8e6ad01260573da208d558e6c96051a2": 2,
+        "natural-d1b0fceaf26bde29d931350c9fe980af3a5a7806644a4ed7c7e7c606944c8ae7": 2,
+        "4f4452392405e900e6189f29ec4db9a0b3d2611880214090108f3ce52def57bb": 4
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0032:run:7bec5add1107e4d3:attempt:0",
+      "turns": 5,
+      "passing_turns_by_dimension": {
+        "factual_support": 5,
+        "reaction_fit": 5,
+        "body_style": 5,
+        "continuity": 5,
+        "customization": 5,
+        "chinese_naturalness": 5,
+        "responsive": 5,
+        "memory_consistency": 5
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 1,
+      "lyric_before_public_claim_turns": 0,
+      "public_claim_reference_counts": {
+        "natural-88f8c7fdcb788d20b6b85ce92729c5bb35cbaf810ca55e3e533c58098f5ba281": 1,
+        "1b9d9f813304c25c4d256ee2e3e5987480603cb667229116dae5390437e825b7": 2,
+        "8178a2ac66dea079ca35c5582710dd63de5a0ab9f26a830d3da8a21185d3ea05": 1,
+        "17d5cc46f5d7b506940cfae42b5c289218970b5d28efd2b725c6a11f969b2dfd": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0033:run:7bec5add1107e4d3:attempt:0",
+      "turns": 6,
+      "passing_turns_by_dimension": {
+        "factual_support": 6,
+        "reaction_fit": 6,
+        "body_style": 6,
+        "continuity": 6,
+        "customization": 6,
+        "chinese_naturalness": 6,
+        "responsive": 6,
+        "memory_consistency": 6
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 1,
+      "public_claim_reference_counts": {
+        "natural-91ebb39b59b9dcef72b7acb027be2e33bfde843c815154c2f04309ed262236c7": 1,
+        "aa5db716e15eb4ddba43746151999b78b09f1fd698edc1bb485e184aed95fd77": 3,
+        "020509146aa603a915b839c0b75a91de5a26f6ec656d5b92a16418836bd4f5b4": 1,
+        "3882b0099c0ecd0bf2e61df44a892a751e5aa725e5e9766c9295210663019b98": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0034:run:7bec5add1107e4d3:attempt:0",
+      "turns": 1,
+      "passing_turns_by_dimension": {
+        "factual_support": 1,
+        "reaction_fit": 1,
+        "body_style": 1,
+        "continuity": 1,
+        "customization": 1,
+        "chinese_naturalness": 1,
+        "responsive": 1,
+        "memory_consistency": 1
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 0,
+      "public_claim_reference_counts": {
+        "343d8dd9ef5a23b167ae2f45170d8bb3c45da33f20517a10e5cd3645ba59bd22": 1,
+        "020509146aa603a915b839c0b75a91de5a26f6ec656d5b92a16418836bd4f5b4": 1,
+        "natural-c147fcf2a4d4d62d9d08b404ca1a743b20c6ecbb1164bc1ee4bea421f5a65bc1": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0035:run:7bec5add1107e4d3:attempt:0",
+      "turns": 1,
+      "passing_turns_by_dimension": {
+        "factual_support": 1,
+        "reaction_fit": 1,
+        "body_style": 1,
+        "continuity": 1,
+        "customization": 1,
+        "chinese_naturalness": 1,
+        "responsive": 1,
+        "memory_consistency": 1
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 0,
+      "public_claim_reference_counts": {
+        "7427ffb59c090a9f89a1c33aaed77e682f90adbf72ad16b433329fcec726f076": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0036:run:7bec5add1107e4d3:attempt:0",
+      "turns": 2,
+      "passing_turns_by_dimension": {
+        "factual_support": 2,
+        "reaction_fit": 2,
+        "body_style": 2,
+        "continuity": 2,
+        "customization": 2,
+        "chinese_naturalness": 2,
+        "responsive": 2,
+        "memory_consistency": 2
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 0,
+      "public_claim_reference_counts": {
+        "366805a9422c67457582aa191907026c4a76309c40dda25277f52883b8477034": 1,
+        "3882b0099c0ecd0bf2e61df44a892a751e5aa725e5e9766c9295210663019b98": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0037:run:7bec5add1107e4d3:attempt:0",
+      "turns": 5,
+      "passing_turns_by_dimension": {
+        "factual_support": 5,
+        "reaction_fit": 5,
+        "body_style": 5,
+        "continuity": 5,
+        "customization": 5,
+        "chinese_naturalness": 5,
+        "responsive": 5,
+        "memory_consistency": 5
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 1,
+      "lyric_before_public_claim_turns": 2,
+      "public_claim_reference_counts": {
+        "natural-f2d6afd74e25d17cd8495e971062f93ab945661ea5f3a19808b55c61f781dcc9": 1,
+        "dd87b9ac0e1d156d637d26f6bf16a90f89364a04ab35f581058bc337bd13ac45": 2,
+        "8178a2ac66dea079ca35c5582710dd63de5a0ab9f26a830d3da8a21185d3ea05": 1,
+        "e0fd00230a727173ed0eaee5effc5345cbfc548698188080994b5cbbb19d0541": 1
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0038:run:7bec5add1107e4d3:attempt:0",
+      "turns": 10,
+      "passing_turns_by_dimension": {
+        "factual_support": 10,
+        "reaction_fit": 10,
+        "body_style": 4,
+        "continuity": 10,
+        "customization": 10,
+        "chinese_naturalness": 10,
+        "responsive": 10,
+        "memory_consistency": 10
+      },
+      "same_source_judge": true,
+      "review_accepted": false,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 2,
+      "public_claim_reference_counts": {
+        "71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605": 3,
+        "37f384a0d7e01f6aee3dfd700dce568b96eecead53e409bb64e1d8aadeea7b9f": 1,
+        "569ee611f2c16cc4f3ba8a856f0006fd5be09857df1de32931d873cf8e1db1fd": 1,
+        "1651c4705ec2ea614f9babe7cad145f7ed9346e1398679fa8d5a851c41ac9b81": 1,
+        "664e00684c3c2deed9375a79fdb159674b908c84801e4445b54b280a024a1353": 1,
+        "9763d18c0b1d52565eec7b0c3e4628025b7cecd3b25beb58542d3f0a9da2371f": 3
+      },
+      "source_report_phrase_turns": 0
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r10:train:0038:run:7bec5add1107e4d3:attempt:1",
+      "turns": 10,
+      "passing_turns_by_dimension": {
+        "factual_support": 10,
+        "reaction_fit": 10,
+        "body_style": 10,
+        "continuity": 10,
+        "customization": 10,
+        "chinese_naturalness": 10,
+        "responsive": 10,
+        "memory_consistency": 10
+      },
+      "same_source_judge": true,
+      "review_accepted": true,
+      "deterministic_errors": [],
+      "lyric_near_end_turns": 0,
+      "lyric_before_public_claim_turns": 1,
+      "public_claim_reference_counts": {
+        "71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605": 3,
+        "37f384a0d7e01f6aee3dfd700dce568b96eecead53e409bb64e1d8aadeea7b9f": 1,
+        "569ee611f2c16cc4f3ba8a856f0006fd5be09857df1de32931d873cf8e1db1fd": 3,
+        "1651c4705ec2ea614f9babe7cad145f7ed9346e1398679fa8d5a851c41ac9b81": 3
       },
       "source_report_phrase_turns": 0
     }
