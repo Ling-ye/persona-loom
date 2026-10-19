@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-19T13:57:39.441876+00:00",
+  "recorded_at": "2026-10-19T14:48:17.805861+00:00",
   "status": "pilot_generation_in_progress",
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r9",
@@ -14,10 +14,10 @@
   "human_confirmed_clips": 24,
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r9",
-    "planned": 21,
-    "accepted": 12,
+    "planned": 24,
+    "accepted": 24,
     "counts": {
-      "train": 11,
+      "train": 23,
       "validation": 1
     },
     "targets": {
@@ -25,7 +25,7 @@
       "validation": 20
     },
     "gaps": {
-      "train": 89,
+      "train": 77,
       "validation": 19
     },
     "semantic_rejections": 1,
@@ -58,8 +58,16 @@
   "frozen_suite_manifest_sha256": "74e52ce40adb79fab420f3cb03bc48a00afdf813a0cbe908f4a3c178685f9c73",
   "actual_dialogue_tokens": [
     {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0018:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 855
+    },
+    {
       "record_id": "custom_strict_v1-pilot-v2-r9:train:0004:run:cc667b1cd5fb3084:attempt:0",
       "tokens": 612
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0021:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 1667
     },
     {
       "record_id": "custom_strict_v1-pilot-v2-r9:train:0002:run:cc667b1cd5fb3084:attempt:0",
@@ -74,8 +82,24 @@
       "tokens": 915
     },
     {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0011:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 862
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0019:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 302
+    },
+    {
       "record_id": "custom_strict_v1-pilot-v2-r9:train:0024:run:cc667b1cd5fb3084:attempt:0",
       "tokens": 2243
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0015:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 323
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0020:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 691
     },
     {
       "record_id": "custom_strict_v1-pilot-v2-r9:train:0007:run:cc667b1cd5fb3084:attempt:0",
@@ -94,8 +118,24 @@
       "tokens": 1054
     },
     {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0016:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 413
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0017:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 815
+    },
+    {
       "record_id": "custom_strict_v1-pilot-v2-r9:train:0001:run:cc667b1cd5fb3084:attempt:0",
       "tokens": 570
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0009:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 787
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0013:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 465
     },
     {
       "record_id": "custom_strict_v1-pilot-v2-r9:train:0003:run:cc667b1cd5fb3084:attempt:0",
@@ -104,6 +144,14 @@
     {
       "record_id": "custom_strict_v1-pilot-v2-r9:train:0005:run:cc667b1cd5fb3084:attempt:0",
       "tokens": 491
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0012:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 423
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0014:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 785
     }
   ],
   "human_calibration_pairs": 0,
@@ -128,8 +176,8 @@
   },
   "human_confirmation": "source-confirmation-v1/confirmation-provenance.json",
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
-  "pilot_teacher_calls": 594,
-  "pilot_teacher_seconds": 22774.774191601948,
+  "pilot_teacher_calls": 684,
+  "pilot_teacher_seconds": 25798.328283115912,
   "pipeline_incidents": [
     {
       "id": "pilot-v2-datetime-serialization",
@@ -176,39 +224,39 @@
   "resumed_at": "2026-10-19T03:26:05.620397+00:00",
   "resume_source": "Explicit user request after reboot",
   "current_teacher_usage": {
-    "unique_calls": 160,
-    "prompt_bound_to_run_calls": 127,
-    "recorded_seconds": 5807.589736509963,
+    "unique_calls": 250,
+    "prompt_bound_to_run_calls": 205,
+    "recorded_seconds": 8831.143828023927,
     "by_purpose": {
+      "user_turn": {
+        "calls": 81,
+        "recorded_seconds": 1365.3706309559639,
+        "max_seconds": 26.75692465299653
+      },
       "character_turn": {
-        "calls": 64,
-        "recorded_seconds": 2694.637420019979,
+        "calls": 106,
+        "recorded_seconds": 4395.663348944981,
         "max_seconds": 62.9426324590022
       },
       "pilot_plan": {
-        "calls": 7,
-        "recorded_seconds": 884.3196246779953,
+        "calls": 8,
+        "recorded_seconds": 996.7803828239958,
         "max_seconds": 142.84106969999993
       },
-      "user_turn": {
-        "calls": 51,
-        "recorded_seconds": 860.0445412469999,
-        "max_seconds": 26.75692465299653
+      "independent_review": {
+        "calls": 25,
+        "recorded_seconds": 1439.886613388975,
+        "max_seconds": 158.36925617599627
       },
       "pilot_plan_repair": {
-        "calls": 1,
-        "recorded_seconds": 47.99012459599908,
+        "calls": 2,
+        "recorded_seconds": 90.83779332300037,
         "max_seconds": 47.99012459599908
       },
       "pilot_plan_fit": {
-        "calls": 21,
-        "recorded_seconds": 418.59448180300933,
+        "calls": 25,
+        "recorded_seconds": 489.4191429170078,
         "max_seconds": 29.464909191001425
-      },
-      "independent_review": {
-        "calls": 13,
-        "recorded_seconds": 848.8176284959773,
-        "max_seconds": 158.36925617599627
       },
       "translate": {
         "calls": 3,
@@ -234,6 +282,6 @@
   "last_status_check_at": "2026-10-19T11:53:32.174713+00:00",
   "worker_pids": [
     "2079196",
-    "2540907"
+    "2994743"
   ]
 }

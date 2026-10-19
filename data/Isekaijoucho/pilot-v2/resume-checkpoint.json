@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-19T13:57:39.622772+00:00",
+  "recorded_at": "2026-10-19T14:48:18.050198+00:00",
   "state": "pilot_generation_in_progress",
   "user_paused": false,
   "complete": false,
@@ -7,7 +7,7 @@
   "worker_running": true,
   "worker_pids": [
     "2079196",
-    "2540907"
+    "2994743"
   ],
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
   "run_fingerprint": "cc667b1cd5fb308440bfad81b3d96fcacd5f6756e6efb43bf5ac6770eb81fa18",
@@ -21,10 +21,10 @@
   "teacher_switch_authorized_by_user": true,
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r9",
-    "planned": 21,
-    "accepted": 12,
+    "planned": 24,
+    "accepted": 24,
     "counts": {
-      "train": 11,
+      "train": 23,
       "validation": 1
     },
     "targets": {
@@ -32,7 +32,7 @@
       "validation": 20
     },
     "gaps": {
-      "train": 89,
+      "train": 77,
       "validation": 19
     },
     "semantic_rejections": 1,
@@ -45,6 +45,9 @@
   "historical_r7_plans": "diagnostic-r7-plans.jsonl",
   "final_dataset_release": null,
   "human_calibration_bundle": null,
+  "last_verified_milestone": 24,
+  "next_milestone_target": 60,
+  "latest_checkpoint_audit": "data/Isekaijoucho/pilot-v2/audit-24-r9-20261019T144651Z",
   "resume_command_cwd": "/home/lingye/projects/llm-training/persona-loom",
   "resume_plan_argv": [
     ".venv/bin/persona-loom",
@@ -55,8 +58,37 @@
     "--persona-id",
     "isekaijoucho-pilot-v2-d70a058c897b",
     "--target-total",
-    "12",
+    "60",
     "--batch-size",
     "3"
+  ],
+  "resume_generate_argv": [
+    ".venv/bin/persona-loom",
+    "generate",
+    "workspace/loom-pilot-v2",
+    "tool/configs/loom-pilot-v2-r9.yaml",
+    "tool/configs/isekaijoucho-pilot-teacher-r8.yaml",
+    "--persona-id",
+    "isekaijoucho-pilot-v2-d70a058c897b",
+    "--max-new",
+    "36",
+    "--factory-python",
+    "../llama-factory/.venv/bin/python",
+    "--model",
+    "../llm-training-assets/models/Qwen3.5-4B"
+  ],
+  "resume_audit_argv": [
+    ".venv/bin/persona-loom",
+    "pilot-audit",
+    "workspace/loom-pilot-v2",
+    "tool/configs/loom-pilot-v2-r9.yaml",
+    "--target-count",
+    "60",
+    "--factory-python",
+    "../llama-factory/.venv/bin/python",
+    "--model",
+    "../llm-training-assets/models/Qwen3.5-4B",
+    "--output",
+    "data/Isekaijoucho/pilot-v2/audit-resume-r9-20261019T144818Z"
   ]
 }

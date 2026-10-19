@@ -1,11 +1,11 @@
 {
   "recipe_id": "custom_strict_v1-pilot-v2-r9",
-  "target": 12,
-  "audit": "data/Isekaijoucho/pilot-v2/audit-12-r9-20261019T134722Z",
+  "target": 24,
+  "audit": "data/Isekaijoucho/pilot-v2/audit-24-r9-20261019T144651Z",
   "passed": true,
   "complete": false,
   "dataset_release": false,
   "status": "milestone_passed",
-  "logical_dialogues": 12,
+  "logical_dialogues": 24,
   "missing_slots": []
 }
