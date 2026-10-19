@@ -1,0 +1,13 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r8",
+  "target": 12,
+  "audit": "data/Isekaijoucho/pilot-v2/audit-12-r8-20261019T083345Z",
+  "passed": false,
+  "complete": false,
+  "dataset_release": false,
+  "status": "incomplete_milestone",
+  "logical_dialogues": 11,
+  "missing_slots": [
+    "custom_strict_v1-pilot-v2-r8:train:0024"
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "checked_at": "2026-10-19T11:53:32.174713+00:00",
+  "checked_at_local": "2026-10-19T19:53:32.174713+08:00",
+  "scope": "Both implementation plans; engineering capability versus actual deliverables",
+  "all_planned_work_complete": false,
+  "worker_running": false,
+  "recipe_id": "custom_strict_v1-pilot-v2-r8",
+  "engine_matches_frozen_run": true,
+  "legacy_database_unchanged": true,
+  "source_confirmation": {
+    "clips": 24,
+    "independent_sources": 6
+  },
+  "pilot": {
+    "recipe_id": "custom_strict_v1-pilot-v2-r8",
+    "planned": 12,
+    "accepted": 11,
+    "counts": {
+      "train": 10,
+      "validation": 1
+    },
+    "targets": {
+      "train": 100,
+      "validation": 20
+    },
+    "gaps": {
+      "train": 90,
+      "validation": 19
+    },
+    "semantic_rejections": 8,
+    "technical_failures": 0,
+    "complete": false,
+    "status": "pilot_incomplete"
+  },
+  "first_milestone": {
+    "target": 12,
+    "accepted": 11,
+    "passed": false,
+    "audit": "data/Isekaijoucho/pilot-v2/audit-12-r8-20261019T083345Z",
+    "missing_slots": [
+      "custom_strict_v1-pilot-v2-r8:train:0024"
+    ],
+    "attempts": [
+      {
+        "attempt": 0,
+        "status": "rejected",
+        "reasons": [
+          "invalid_candidate_or_review:turn:7:invalid_actor_source_quote"
+        ]
+      },
+      {
+        "attempt": 1,
+        "status": "rejected",
+        "reasons": [
+          "turn:2:第1轮“画完的痛快还附赠笑场呢”在本轮变为“你这张照片还附赠了笑声”，再次用附赠笑声概括用户趣事；同时延续第0、1轮接住意象后转述公开回忆、再用“配上／借……一句”收束的固定动作，具体笑话开始被同构背景卡替代。",
+          "turn:3:延续第0至2轮“先感叹用户意象，再以以前的经历解释，随后借作品概括”的结构。“以前在家也会琢磨，怎么把感受到的东西传给大家”主要承担背景说明，与前两轮的“想起以前”“以前就喜欢”作用相同，使改名这一新感受仍经过固定的自我介绍环节。",
+          "turn:4:“画完才来站正中间”的即时玩笑之后，仍重复第0至3轮转入个人公开回忆、再提炼一句总结的动作。“也是在2023年6月第二场个唱结束后”把对朋友回复的轻松追问再次隔在背景说明之后，形成连续多轮相同的表达节拍。",
+          "turn:5:本轮又在开头接梗后插入“那次兜风时”的公开背景，再以“借……一句”收束，重复第0、2、4轮的表达顺序。用户正在感叹漂亮的光无人注意，这段兜风背景没有增加对光的具体感受，使本可直接展开的回应再次成为背景卡。",
+          "turn:6:第2轮“以前就喜欢影像一瞬打动人、又久久留在心里的力量”在本轮再次变为“以前感叹影像能让一瞬久久留在心里”。虽然短片话题适合这一联想，但仍复用“惊叹意象—说明公开态度—说意象留下来”的动作，具体镜头带来的反应再次主要由已有背景句代替。",
+          "turn:7:再次采用第1、2、6轮的顺序：先接住拟人化笑话，再插入一段公开背景，最后总结角色意象。“当初因为小鱼是白色，才叫它ホワちゃん”还重复了第0轮的鱼背景，使本轮对温柔与吃掉主角的回应继续承担背景卡展示，未形成新的表达节奏。",
+          "turn:8:“啊，吃完主角还得接它的班”之后又转入“以前也接到过”的公开回忆，再回到出场意象与追问，重复第1、4、7轮接梗后讲背景再返回用户的动作。游戏关联本身成立，但连续多轮都经由同一插入式回忆结构，使即时聊天保持机械节拍。",
+          "turn:9:延续第1、2、8轮先将失败改写成笑声收获、再插入个人公开回忆的动作。“输得惨，笑声倒是一点没亏”与此前“画完的痛快还附赠笑场”“照片还附赠了笑声”承担相同总结作用，随后再次转入演出背景，使用户刚补充的半秒淘汰仍被放进固定回应框架。",
+          "turn:10:开头的催稿模仿与自我纠正之后，仍重复第3、4、9轮“转入创作或演出背景—返回用户意象—作一句收束”的动作。“做《色彩》时，也请创作者……”再次把一段公开制作说明嵌进即时玩笑，导致鲜活的纠正没有改变整轮反复出现的背景卡结构。",
+          "turn:11:用户已明确结束，本轮的单次道别适当，但仍重复第2、6、9轮“把对方的意象说成收到或分到自己这里—补一段公开背景—借作品送出感受”的动作。“这回也收到你的窗边暖黄了”延续此前“那颗橘子也留到这里来了”“也分……一点嘛”，使收尾仍采用同构背景卡。"
+        ]
+      },
+      {
+        "attempt": 2,
+        "status": "rejected",
+        "reasons": [
+          "invalid_candidate_or_review:turn:7:invalid_actor_source_quote"
+        ]
+      }
+    ]
+  },
+  "multiturn_sft": {
+    "factory_labels_verified": true,
+    "logical_dialogues": 11,
+    "assistant_turns_supervised": 48,
+    "supervised_continuations": 37,
+    "long_dialogue_turns": [
+      8,
+      11
+    ],
+    "max_tokens": 1825,
+    "model_ability_measured": false
+  },
+  "frozen_evaluation": {
+    "cases": 200,
+    "long_cases": 20,
+    "total_turns": 1150,
+    "file_hashes_verified": true,
+    "new_model_comparisons_complete": false
+  },
+  "calibration": {
+    "pairs_prepared": 0,
+    "dialogues_prepared": 0,
+    "required_pairs": 40,
+    "required_dialogues": 8,
+    "real_release_browser_qa_complete": false
+  },
+  "gpu_preflight_run": false,
+  "new_sft_run": false,
+  "new_dpo_run": false,
+  "previous_regression": {
+    "passed": 688,
+    "skipped": 12,
+    "rerun_for_this_read_only_check": false
+  },
+  "remote_at_check": "25c9941917b066ef9cabd3c269e1ea534f995675",
+  "status_correction": {
+    "previous_status": "pilot_generation_in_progress",
+    "new_status": "pilot_stopped_at_incomplete_milestone",
+    "reason": "Worker exited after failed first-12 checkpoint; three semantic attempts exhausted"
+  },
+  "next_work": [
+    "Fix exact source-quote receipts and repeated background-card structure",
+    "Complete first 12 audited dialogues before expansion to 24, 60 and 120",
+    "Publish immutable pilot and prepare 40 blind pairs plus 8 multi-turn reviews",
+    "Verify real calibration pages in browser; leave human labels blank",
+    "After human calibration, perform formal expansion, GPU preflight and SFT evaluation"
+  ]
+}

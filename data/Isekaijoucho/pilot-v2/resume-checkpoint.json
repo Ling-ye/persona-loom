@@ -1,6 +1,6 @@
 {
-  "recorded_at": "2026-10-19T06:45:40.507576+00:00",
-  "state": "pilot_generation_in_progress",
+  "recorded_at": "2026-10-19T08:33:57.168940+00:00",
+  "state": "pilot_stopped_at_incomplete_milestone",
   "user_paused": false,
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r8",
@@ -17,19 +17,20 @@
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r8",
     "planned": 12,
-    "accepted": 1,
+    "accepted": 11,
     "counts": {
-      "train": 1
+      "train": 10,
+      "validation": 1
     },
     "targets": {
       "train": 100,
       "validation": 20
     },
     "gaps": {
-      "train": 99,
-      "validation": 20
+      "train": 90,
+      "validation": 19
     },
-    "semantic_rejections": 0,
+    "semantic_rejections": 8,
     "technical_failures": 0,
     "complete": false,
     "status": "pilot_incomplete"
@@ -52,5 +53,13 @@
     "12",
     "--batch-size",
     "3"
-  ]
+  ],
+  "worker_running": false,
+  "last_status_check_at": "2026-10-19T11:53:32.174713+00:00",
+  "stop_reason": "first_12_dialogues_incomplete",
+  "failed_plan_ids": [
+    "custom_strict_v1-pilot-v2-r8:train:0024"
+  ],
+  "latest_checkpoint_audit": "data/Isekaijoucho/pilot-v2/audit-12-r8-20261019T083345Z",
+  "implementation_audit": "data/Isekaijoucho/pilot-v2/implementation-audit-20261019T115332Z.json"
 }

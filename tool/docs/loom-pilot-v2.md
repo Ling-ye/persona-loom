@@ -1,5 +1,7 @@
 # 120 段试样：pilot v2
 
+2026-10-19 检查：首批规划 12/12，合格对话 11/120。流程在首批检查点退出，当前没有生成进程；原文引用及长对话重复结构问题待修复。逐项状态见 `data/Isekaijoucho/pilot-v2/implementation-status-20261019.md`。
+
 用户已授权更换教师并指定 `gpt-6.1-sol / high`。R8 独立运行；旧教师的 9 个 R7 规划与故障记录保留。CLI 更新凭据见 `data/Isekaijoucho/pilot-v2/cli-update-r8.json`。`--target-total` 表示累计规划目标，推荐续跑时重复同一目标，避免追加多余槽位。
 
 本阶段交付状态记录在 `data/Isekaijoucho/pilot-v2/status.json`。现有 2 段诊断数据不在本工作区，也不计入 120 段。源字幕、候选、修订转写和人工确认凭据分别保存。自动字幕不会自动成为可用于生成的证据。

@@ -1,6 +1,6 @@
 {
-  "recorded_at": "2026-10-19T06:45:40.315385+00:00",
-  "status": "pilot_generation_in_progress",
+  "recorded_at": "2026-10-19T08:33:57.001374+00:00",
+  "status": "pilot_stopped_at_incomplete_milestone",
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r8",
   "workspace": "workspace/loom-pilot-v2",
@@ -15,19 +15,20 @@
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r8",
     "planned": 12,
-    "accepted": 1,
+    "accepted": 11,
     "counts": {
-      "train": 1
+      "train": 10,
+      "validation": 1
     },
     "targets": {
       "train": 100,
       "validation": 20
     },
     "gaps": {
-      "train": 99,
-      "validation": 20
+      "train": 90,
+      "validation": 19
     },
-    "semantic_rejections": 0,
+    "semantic_rejections": 8,
     "technical_failures": 0,
     "complete": false,
     "status": "pilot_incomplete"
@@ -57,8 +58,48 @@
   "frozen_suite_manifest_sha256": "74e52ce40adb79fab420f3cb03bc48a00afdf813a0cbe908f4a3c178685f9c73",
   "actual_dialogue_tokens": [
     {
+      "record_id": "custom_strict_v1-pilot-v2-r8:train:0004:run:32f7b95f7f9b24e3:attempt:0",
+      "tokens": 630
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r8:train:0000:run:32f7b95f7f9b24e3:attempt:2",
+      "tokens": 754
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r8:train:0007:run:32f7b95f7f9b24e3:attempt:1",
+      "tokens": 1183
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r8:train:0005:run:32f7b95f7f9b24e3:attempt:0",
+      "tokens": 484
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r8:train:0006:run:32f7b95f7f9b24e3:attempt:0",
+      "tokens": 887
+    },
+    {
       "record_id": "custom_strict_v1-pilot-v2-r8:train:0001:run:32f7b95f7f9b24e3:attempt:0",
       "tokens": 573
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r8:train:0008:run:32f7b95f7f9b24e3:attempt:1",
+      "tokens": 1109
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r8:train:0003:run:32f7b95f7f9b24e3:attempt:0",
+      "tokens": 303
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r8:validation:0000:run:32f7b95f7f9b24e3:attempt:0",
+      "tokens": 1825
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r8:train:0002:run:32f7b95f7f9b24e3:attempt:0",
+      "tokens": 234
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r8:train:0010:run:32f7b95f7f9b24e3:attempt:1",
+      "tokens": 1348
     }
   ],
   "human_calibration_pairs": 0,
@@ -83,8 +124,8 @@
   },
   "human_confirmation": "source-confirmation-v1/confirmation-provenance.json",
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
-  "pilot_teacher_calls": 271,
-  "pilot_teacher_seconds": 11164.209536949998,
+  "pilot_teacher_calls": 454,
+  "pilot_teacher_seconds": 17847.974966681988,
   "pipeline_incidents": [
     {
       "id": "pilot-v2-datetime-serialization",
@@ -131,10 +172,20 @@
   "resumed_at": "2026-10-19T03:26:05.620397+00:00",
   "resume_source": "Explicit user request after reboot",
   "current_teacher_usage": {
-    "unique_calls": 25,
-    "prompt_bound_to_run_calls": 23,
-    "recorded_seconds": 1092.7475797710013,
+    "unique_calls": 208,
+    "prompt_bound_to_run_calls": 191,
+    "recorded_seconds": 7776.513009502991,
     "by_purpose": {
+      "user_turn": {
+        "calls": 77,
+        "recorded_seconds": 1576.9287610479914,
+        "max_seconds": 113.2129790839972
+      },
+      "independent_review": {
+        "calls": 14,
+        "recorded_seconds": 1043.3694233940005,
+        "max_seconds": 178.85784540199893
+      },
       "pilot_plan_fit": {
         "calls": 13,
         "recorded_seconds": 270.119902774004,
@@ -145,29 +196,19 @@
         "recorded_seconds": 532.4959992729964,
         "max_seconds": 142.84106969999993
       },
+      "character_turn": {
+        "calls": 96,
+        "recorded_seconds": 4252.4228827479965,
+        "max_seconds": 72.11824666499888
+      },
       "pilot_plan_repair": {
         "calls": 1,
         "recorded_seconds": 47.99012459599908,
         "max_seconds": 47.99012459599908
       },
-      "character_turn": {
-        "calls": 3,
-        "recorded_seconds": 134.87678644600055,
-        "max_seconds": 47.61421374299971
-      },
-      "user_turn": {
-        "calls": 2,
-        "recorded_seconds": 39.553119474001505,
-        "max_seconds": 21.32823161200031
-      },
-      "independent_review": {
-        "calls": 1,
-        "recorded_seconds": 46.13329805600006,
-        "max_seconds": 46.13329805600006
-      },
       "translate": {
-        "calls": 1,
-        "recorded_seconds": 21.578349151999646,
+        "calls": 3,
+        "recorded_seconds": 53.18591567000294,
         "max_seconds": 21.578349151999646
       }
     },
@@ -184,5 +225,13 @@
   },
   "cli_version": "0.163.0",
   "teacher_probe": "teacher-r8-probe.json",
-  "review_controls": "review-protocol-r8-controls.json"
+  "review_controls": "review-protocol-r8-controls.json",
+  "worker_running": false,
+  "last_status_check_at": "2026-10-19T11:53:32.174713+00:00",
+  "stop_reason": "first_12_dialogues_incomplete",
+  "failed_plan_ids": [
+    "custom_strict_v1-pilot-v2-r8:train:0024"
+  ],
+  "latest_checkpoint_audit": "data/Isekaijoucho/pilot-v2/audit-12-r8-20261019T083345Z",
+  "implementation_audit": "data/Isekaijoucho/pilot-v2/implementation-audit-20261019T115332Z.json"
 }
