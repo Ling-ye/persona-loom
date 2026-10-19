@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-19T12:37:19.156902+00:00",
+  "recorded_at": "2026-10-19T13:57:39.441876+00:00",
   "status": "pilot_generation_in_progress",
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r9",
@@ -14,18 +14,21 @@
   "human_confirmed_clips": 24,
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r9",
-    "planned": 12,
-    "accepted": 0,
-    "counts": {},
+    "planned": 21,
+    "accepted": 12,
+    "counts": {
+      "train": 11,
+      "validation": 1
+    },
     "targets": {
       "train": 100,
       "validation": 20
     },
     "gaps": {
-      "train": 100,
-      "validation": 20
+      "train": 89,
+      "validation": 19
     },
-    "semantic_rejections": 0,
+    "semantic_rejections": 1,
     "technical_failures": 0,
     "complete": false,
     "status": "pilot_incomplete"
@@ -53,12 +56,61 @@
   "source_clips_sha256": "11443c4f814d6fd5653c057bcfba33d3bef2562f48361f2810f82f0daa8c7624",
   "legacy_db_sha256": "ff6e4e4e3f00f6722650e8fc9890421478323a5d6cf9804df956e2942325b14e",
   "frozen_suite_manifest_sha256": "74e52ce40adb79fab420f3cb03bc48a00afdf813a0cbe908f4a3c178685f9c73",
-  "actual_dialogue_tokens": [],
+  "actual_dialogue_tokens": [
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0004:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 612
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0002:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 231
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0000:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 765
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0006:run:cc667b1cd5fb3084:attempt:1",
+      "tokens": 915
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0024:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 2243
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0007:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 1148
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:validation:0000:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 1997
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0010:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 1532
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0008:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 1054
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0001:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 570
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0003:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 305
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r9:train:0005:run:cc667b1cd5fb3084:attempt:0",
+      "tokens": 491
+    }
+  ],
   "human_calibration_pairs": 0,
   "human_calibration_dialogues": 0,
   "gpu_training_run": false,
   "engineering_checks": {
-    "pytest_passed": 689,
+    "pytest_passed": 699,
     "pytest_skipped": 12,
     "factory_real_encoding_passed": true,
     "browser_test_scope": "Independent synthetic UI fixtures; real user decisions imported from saved draft with explicit chat confirmation.",
@@ -76,8 +128,8 @@
   },
   "human_confirmation": "source-confirmation-v1/confirmation-provenance.json",
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
-  "pilot_teacher_calls": 461,
-  "pilot_teacher_seconds": 18073.549327572986,
+  "pilot_teacher_calls": 594,
+  "pilot_teacher_seconds": 22774.774191601948,
   "pipeline_incidents": [
     {
       "id": "pilot-v2-datetime-serialization",
@@ -124,14 +176,24 @@
   "resumed_at": "2026-10-19T03:26:05.620397+00:00",
   "resume_source": "Explicit user request after reboot",
   "current_teacher_usage": {
-    "unique_calls": 24,
-    "prompt_bound_to_run_calls": 7,
-    "recorded_seconds": 1053.178956810998,
+    "unique_calls": 160,
+    "prompt_bound_to_run_calls": 127,
+    "recorded_seconds": 5807.589736509963,
     "by_purpose": {
+      "character_turn": {
+        "calls": 64,
+        "recorded_seconds": 2694.637420019979,
+        "max_seconds": 62.9426324590022
+      },
       "pilot_plan": {
-        "calls": 4,
-        "recorded_seconds": 532.4959992729964,
+        "calls": 7,
+        "recorded_seconds": 884.3196246779953,
         "max_seconds": 142.84106969999993
+      },
+      "user_turn": {
+        "calls": 51,
+        "recorded_seconds": 860.0445412469999,
+        "max_seconds": 26.75692465299653
       },
       "pilot_plan_repair": {
         "calls": 1,
@@ -139,19 +201,19 @@
         "max_seconds": 47.99012459599908
       },
       "pilot_plan_fit": {
-        "calls": 12,
-        "recorded_seconds": 247.11847205100457,
+        "calls": 21,
+        "recorded_seconds": 418.59448180300933,
         "max_seconds": 29.464909191001425
       },
-      "character_turn": {
-        "calls": 4,
-        "recorded_seconds": 168.76547525600472,
-        "max_seconds": 46.58558043600351
+      "independent_review": {
+        "calls": 13,
+        "recorded_seconds": 848.8176284959773,
+        "max_seconds": 158.36925617599627
       },
-      "user_turn": {
+      "translate": {
         "calls": 3,
-        "recorded_seconds": 56.8088856349932,
-        "max_seconds": 21.416036738999537
+        "recorded_seconds": 53.18591567000294,
+        "max_seconds": 21.578349151999646
       }
     },
     "measure": "recorded_unique_call_durations_including_referenced_cached_calls; not batch_wall_time",
@@ -171,6 +233,7 @@
   "worker_running": true,
   "last_status_check_at": "2026-10-19T11:53:32.174713+00:00",
   "worker_pids": [
-    "1972709"
+    "2079196",
+    "2540907"
   ]
 }

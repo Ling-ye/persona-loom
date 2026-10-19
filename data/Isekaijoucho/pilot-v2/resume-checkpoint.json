@@ -1,12 +1,13 @@
 {
-  "recorded_at": "2026-10-19T12:37:19.343403+00:00",
+  "recorded_at": "2026-10-19T13:57:39.622772+00:00",
   "state": "pilot_generation_in_progress",
   "user_paused": false,
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r9",
   "worker_running": true,
   "worker_pids": [
-    "1972709"
+    "2079196",
+    "2540907"
   ],
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
   "run_fingerprint": "cc667b1cd5fb308440bfad81b3d96fcacd5f6756e6efb43bf5ac6770eb81fa18",
@@ -20,18 +21,21 @@
   "teacher_switch_authorized_by_user": true,
   "generation": {
     "recipe_id": "custom_strict_v1-pilot-v2-r9",
-    "planned": 12,
-    "accepted": 0,
-    "counts": {},
+    "planned": 21,
+    "accepted": 12,
+    "counts": {
+      "train": 11,
+      "validation": 1
+    },
     "targets": {
       "train": 100,
       "validation": 20
     },
     "gaps": {
-      "train": 100,
-      "validation": 20
+      "train": 89,
+      "validation": 19
     },
-    "semantic_rejections": 0,
+    "semantic_rejections": 1,
     "technical_failures": 0,
     "complete": false,
     "status": "pilot_incomplete"
