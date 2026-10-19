@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, create_model
 
 from ..models import AdapterError, StrictModel, digest
 from .context import render
@@ -40,8 +41,28 @@ class CharacterReply(StrictModel):
 
 class GroundedCharacterReply(CharacterReply):
     style_reference_id: str = Field(description="style_references 的短编号")
-    source_quote: str = Field(min_length=1, description="该原文中体现表达动作的精确连续片段")
     expression_action: str = Field(min_length=1, description="本轮实际采用的简短表达动作，例如具体感叹后坦率改口；不是质量自评")
+
+
+def character_schema(references):
+    if not references:
+        return CharacterReply
+    return create_model("GroundedCharacterReply", __base__=GroundedCharacterReply,
+                        style_reference_id=(Literal[tuple(references)], Field(description="选择实际支持表达动作的原文编号")))
+
+
+def recent_reply_shapes(messages, annotations):
+    """Describe only already spoken replies; never prescribe a future dialogue script."""
+    replies = [m.content for m in messages if m.role == "assistant"]
+    result = []
+    for text, note in list(zip(replies, annotations, strict=True))[-4:]:
+        parts = [(text.find(c.text), "experience") for c in note.public_claims if c.text in text]
+        if note.lyric_text and note.lyric_text in text:
+            parts.append((text.index(note.lyric_text), "lyric"))
+        result.append({"assistant_index": note.assistant_index, "opening": text[:40], "ending": text[-30:],
+                       "components_in_order": [kind for _, kind in sorted(parts)],
+                       "experience_texts": [c.text for c in note.public_claims]})
+    return result
 
 
 class Verdict(StrictModel):
@@ -146,7 +167,9 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
     interactions = [store.get("interaction", i) for i in plan.interaction_ids]
     songs = [store.get("song", s) for s in plan.song_ids]
     references = style_references(store, plan, pack)
+    reply_schema = character_schema(references) if plan.run_fingerprint else CharacterReply
     messages, annotations, call_ids = [render(plan.context)], [], []
+    expression_actions = []
     feedback = prior_feedback(store, plan, attempt)
     compact_level = sum("overlength_retry_more_concise" in r.get("reasons", []) for r in feedback)
     translation_ids = []
@@ -200,14 +223,21 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
             "公开经历应以自然的回忆或联想表达，保留资料的过去时间与适用边界。除非用户询问出处，"
             "不要写‘公开说过、公开回忆过、资料记载’等资料口吻，不要为了满足规则每轮背一次背景卡。"
             "从 interaction_examples 的实际反应学习节奏和表达，不把人物缩成泛泛的温柔加意象。"
-            "style_reference_id、source_quote 指出本轮借鉴的本人原话，expression_action 只写采用的具体表达动作，"
-            "并在正文真正体现；不要直接移植整段原文。不得捏造原话，没有犹豫就不能说原文在犹豫。"
+            "style_reference_id 仅选择实际支持本轮表达动作的已有编号，程序会从对应证据填入精确原文；"
+            "不用重写或补写日文引文。expression_action 只写本轮实际采用的具体表达动作，并在正文体现；"
+            "不要直接移植整段原文，没有犹豫就不能说原文在犹豫。"
             "轻快玩笑、坦率改口或具体感受是否适合，须由当前用户语境决定，不能每轮复用同一比喻。"
             "避免连续复述相同经历和歌词；同一经历再次出现时必须有与新信息相关的新角度。"
             "经历不必完整讲一遍：可用有据的小细节直接参与当前反应，不要总以‘我曾经……所以你……’作类比。"
+            "把本轮用户刚补充的具体信息作为回应中心。公开经历可以是一句直接参与接话的有据细节，"
+            "或对过往某个动作的具体感受；这样的反应已经联系经历时，无须再补一段背景说明。"
+            "回忆、直接答话、接梗、提问和改口由当前话题决定，不要连续写成接梗后讲往事再总结用户。"
+            "recent_reply_shapes 和 previous_expression_actions 只描述实际已经说过的话，"
+            "用于发现重复开场、插入回忆和收束动作；不要按固定次序轮流排列组件来制造差异。"
             "顺着当前对话组织句子，允许短促感叹、犹豫后改口、坦率的具体追问或轻快玩笑；"
             "这些动作须合乎原互动和当前情境，不能轮流套用格式。每轮正文仍须满足 behavior.self_reference。"
             "歌词尽量自然嵌入中文，可用语义可识别的中文改写，不生硬拼接日语句尾。"
+            "歌词片段可直接成为当前句子的一部分，不必每次先报歌名或写‘借某首歌的一句’；歌曲编号保留在标注里。"
             "不要为贴合场景反转歌词核心含义；可直接引用一小段，歌词叙述者不等于当前人物的真实经历。"
             "区分已经做过、准备做、想做、愿望和不确定。资料里想沿海开车，不能写成已经沿海走过。"
             "all_previous_claims 用于避免反复复述同一经历；优先选未使用且适合当前用户信息的新细节。"
@@ -221,22 +251,26 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
              "style_references": references,
              "all_previous_claims": [c.model_dump() for a in annotations for c in a.public_claims],
              "recent_references": [a.model_dump() for a in annotations[-2:]],
+             "recent_reply_shapes": recent_reply_shapes(messages, annotations),
+             "previous_expression_actions": expression_actions[-4:],
              "previous_attempt_feedback": feedback,
-             "length_guidance": ({"body_characters": max(60, (100 if plan.turns >= 7 else 140) - 25 * compact_level),
+             "length_guidance": ({"body_characters": max(60, 140 - 25 * compact_level),
                                   "reason": "保留完整会话上下文，精炼表达，所有定制要求仍须满足"}
                                  if plan.run_fingerprint else None),
              "run_fingerprint": plan.run_fingerprint,
-             "attempt": attempt}, GroundedCharacterReply if plan.run_fingerprint and references else CharacterReply)
+             "attempt": attempt}, reply_schema)
         call_ids.append(call_id)
         if isinstance(reply, GroundedCharacterReply):
             source = references.get(reply.style_reference_id)
-            if source is None or reply.source_quote not in source["quote"]:
-                raise ValueError(f"turn:{turn}:invalid_actor_source_quote")
+            if source is None:
+                raise ValueError(f"turn:{turn}:invalid_actor_source_reference")
             receipt = {"plan_id": plan.id, "run_fingerprint": plan.run_fingerprint, "attempt": attempt,
                        "assistant_index": turn, "call_id": call_id, "evidence_id": source["id"],
-                       "source_quote": reply.source_quote, "expression_action": reply.expression_action,
+                       "source_quote": source["quote"], "source_quote_origin": "canonical_evidence",
+                       "source_sha256": source["source_sha256"], "expression_action": reply.expression_action,
                        "generator_annotation_only": True}
             store.put("actor_style", digest(receipt), receipt)
+            expression_actions.append(reply.expression_action)
         messages.append(Message(role="assistant", content=reply.content))
         annotations.append(TurnAnnotation(assistant_index=turn, **reply.model_dump(
             exclude={"content", "style_reference_id", "source_quote", "expression_action"})))

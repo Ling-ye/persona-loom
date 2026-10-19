@@ -1,11 +1,15 @@
 {
-  "recorded_at": "2026-10-19T08:33:57.168940+00:00",
-  "state": "pilot_stopped_at_incomplete_milestone",
+  "recorded_at": "2026-10-19T12:37:19.343403+00:00",
+  "state": "pilot_generation_in_progress",
   "user_paused": false,
   "complete": false,
-  "recipe_id": "custom_strict_v1-pilot-v2-r8",
+  "recipe_id": "custom_strict_v1-pilot-v2-r9",
+  "worker_running": true,
+  "worker_pids": [
+    "1972709"
+  ],
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
-  "run_fingerprint": "32f7b95f7f9b24e33208712416585779b7857ff5a284bd28a747b4ff68e1e981",
+  "run_fingerprint": "cc667b1cd5fb308440bfad81b3d96fcacd5f6756e6efb43bf5ac6770eb81fa18",
   "teacher": {
     "model": "gpt-6.1-sol",
     "effort": "high",
@@ -15,22 +19,19 @@
   "cli_version": "0.163.0",
   "teacher_switch_authorized_by_user": true,
   "generation": {
-    "recipe_id": "custom_strict_v1-pilot-v2-r8",
+    "recipe_id": "custom_strict_v1-pilot-v2-r9",
     "planned": 12,
-    "accepted": 11,
-    "counts": {
-      "train": 10,
-      "validation": 1
-    },
+    "accepted": 0,
+    "counts": {},
     "targets": {
       "train": 100,
       "validation": 20
     },
     "gaps": {
-      "train": 90,
-      "validation": 19
+      "train": 100,
+      "validation": 20
     },
-    "semantic_rejections": 8,
+    "semantic_rejections": 0,
     "technical_failures": 0,
     "complete": false,
     "status": "pilot_incomplete"
@@ -45,7 +46,7 @@
     ".venv/bin/persona-loom",
     "plan",
     "workspace/loom-pilot-v2",
-    "tool/configs/loom-pilot-v2-r8.yaml",
+    "tool/configs/loom-pilot-v2-r9.yaml",
     "tool/configs/isekaijoucho-pilot-teacher-r8.yaml",
     "--persona-id",
     "isekaijoucho-pilot-v2-d70a058c897b",
@@ -53,13 +54,5 @@
     "12",
     "--batch-size",
     "3"
-  ],
-  "worker_running": false,
-  "last_status_check_at": "2026-10-19T11:53:32.174713+00:00",
-  "stop_reason": "first_12_dialogues_incomplete",
-  "failed_plan_ids": [
-    "custom_strict_v1-pilot-v2-r8:train:0024"
-  ],
-  "latest_checkpoint_audit": "data/Isekaijoucho/pilot-v2/audit-12-r8-20261019T083345Z",
-  "implementation_audit": "data/Isekaijoucho/pilot-v2/implementation-audit-20261019T115332Z.json"
+  ]
 }
