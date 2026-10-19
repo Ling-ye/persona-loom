@@ -1,0 +1,10 @@
+{
+  "plan_id": "custom_strict_v1-pilot-v2-r9:train:0024",
+  "attempt": 0,
+  "turns": 12,
+  "receipts": 12,
+  "canonical_source_matches": 12,
+  "source_hashes_match": true,
+  "scope": "actor metadata provenance only; not a style or factual-support verdict",
+  "human_verified_persona_quality": false
+}

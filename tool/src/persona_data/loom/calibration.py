@@ -21,6 +21,17 @@ class PairJudgment(StrictModel):
     reason: str
 
 
+def alternative_eligible(record):
+    review = record.reviews[-1]
+    if not record.plan.run_fingerprint:
+        return review.accepted
+    # Human style calibration needs observable differences, while facts, rules,
+    # memory (folded into continuity), and response quality remain hard gates.
+    return all(getattr(review, key) for key in (
+        "factual_support", "customization", "continuity", "reaction_fit",
+        "chinese_naturalness", "responsive")) and not review.unsupported_claims
+
+
 def select_calibration(records, recipe):
     rng = random.Random(recipe.seed)
     records = list(records)
@@ -60,12 +71,14 @@ def reviewed_alternative(store, teacher, record, binding):
     history = [m.model_dump() for m in record.messages[:-1]]
     personas = [p for p in store.objects("persona") if digest(p) == record.persona_sha256]
     entries = [e for p in personas for e in p["entries"] if set(e["evidence_ids"]) <= set(record.plan.evidence_ids)]
+    feedback = []
     for attempt in range(3):
         alternative, call_id, _ = teacher.call("calibration_alternative", (
             "针对同一实际对话前缀生成另一种高质量角色回复，遵守行为规则，不能故意写差。"
             "公开经历只能来自证据。不要读取或猜测另一个候选。标注精确正文事实子串和歌词子串。"),
             {"history": history, "behavior": pack.model_dump(), "attempt": attempt,
              "release_binding": binding, "record_id": record.id,
+             "previous_candidate_reviews": feedback,
              "persona_entries": entries,
              "interactions": [store.get("interaction", i) for i in record.plan.interaction_ids],
              "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids],
@@ -82,9 +95,17 @@ def reviewed_alternative(store, teacher, record, binding):
         reviewed = DialogueRecord.model_validate(store.stage("calibration_review",
             {"candidate": candidate.model_dump(mode="json"), "teacher": teacher.identity, "binding": binding},
             lambda: review_dialogue(store, teacher, candidate)))
-        if reviewed.reviews[-1].accepted:
+        eligible = alternative_eligible(reviewed)
+        receipt = {"release_binding": binding, "source_record_id": record.id,
+                   "candidate_record_id": reviewed.id, "attempt": attempt, "call_id": call_id,
+                   "eligible": eligible, "training_accepted": False,
+                   "eligibility_policy": "facts_rules_context_v1" if record.plan.run_fingerprint else "all_dimensions_v1",
+                   "review": reviewed.reviews[-1].model_dump(mode="json")}
+        store.put("calibration_candidate", digest(receipt), receipt)
+        feedback.append({"attempt": attempt, "eligible": eligible, "review": receipt["review"]})
+        if eligible:
             return reviewed, call_id
-    raise ValueError("No independently accepted alternative for " + record.id)
+    raise ValueError("No independently eligible alternative for " + record.id)
 
 
 def prepare_calibration(store, teacher, recipe, output, release=None):
@@ -107,7 +128,7 @@ def prepare_calibration(store, teacher, recipe, output, release=None):
                    if r["plan"]["id"].startswith(recipe.id + ":")]
     records, multi = select_calibration(records, recipe)
     rng = random.Random(recipe.seed)
-    pairs, mapping = [], []
+    pairs, mapping, alternatives = [], [], []
     for record in records:
         history = [m.model_dump() for m in record.messages[:-1]]
         alternative, call_id = reviewed_alternative(store, teacher, record, release_sha)
@@ -123,8 +144,13 @@ def prepare_calibration(store, teacher, recipe, output, release=None):
             {"history": history, "A": pair["A"], "B": pair["B"],
              "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids]}, PairJudgment)
         pairs.append(pair)
+        alternatives.append({"pair_id": pair_id, "source_record_id": record.id,
+                             "candidate": alternative.model_dump(mode="json")})
         mapping.append({"id": pair_id, "record_id": record.id, "A": candidates[0][0], "B": candidates[1][0],
                         "alternative_record_id": alternative.id,
+                        "alternative_review": alternative.reviews[-1].model_dump(mode="json"),
+                        "alternative_eligibility_policy": "facts_rules_context_v1" if recipe.pilot else "all_dimensions_v1",
+                        "teacher": teacher.identity,
                         "category": record.plan.category, "same_source_judge": True,
                         "teacher_winner": judge.winner, "teacher_reason": judge.reason, "judge_call": judge_call})
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -134,6 +160,10 @@ def prepare_calibration(store, teacher, recipe, output, release=None):
     try:
         write_rows(stage / "blind-pairs.jsonl", pairs)
         write_rows(stage / "private-mapping.jsonl", mapping)
+        write_rows(stage / "private-alternatives.jsonl", alternatives)
+        chosen_ids = {r.id for r in records}
+        write_rows(stage / "private-candidate-reviews.jsonl", [r for r in store.objects("calibration_candidate")
+            if r["release_binding"] == release_sha and r["source_record_id"] in chosen_ids])
         write_rows(stage / "multi-turn.jsonl", multi_rows)
         binding = {"recipe_sha256": digest(recipe.model_dump()), "release_manifest_sha256": release_sha,
                "behavior_id": recipe.behavior_id,
@@ -141,6 +171,9 @@ def prepare_calibration(store, teacher, recipe, output, release=None):
                "pairs": len(pairs), "dialogues": recipe.calibration_dialogues,
                "blind_sha256": file_hash(stage / "blind-pairs.jsonl"),
                "mapping_sha256": file_hash(stage / "private-mapping.jsonl"),
+               "alternatives_sha256": file_hash(stage / "private-alternatives.jsonl"),
+               "candidate_reviews_sha256": file_hash(stage / "private-candidate-reviews.jsonl"),
+               "calibration_engine_sha256": file_hash(Path(__file__)), "teacher_sha256": digest(teacher.identity),
                "multi_sha256": file_hash(stage / "multi-turn.jsonl")}
         write_json(stage / "binding.json", binding)
         write_review_page(stage / "review.html", "ヰ世界情緒 · 匿名校准", [
@@ -158,7 +191,10 @@ def import_calibration(store, bundle, pairs_path, multi_path, approve_expansion=
     bundle = Path(bundle)
     binding = json.loads((bundle / "binding.json").read_text(encoding="utf-8"))
     for name, key in (("blind-pairs.jsonl", "blind_sha256"), ("private-mapping.jsonl", "mapping_sha256"),
-                      ("multi-turn.jsonl", "multi_sha256")):
+                      ("multi-turn.jsonl", "multi_sha256"), ("private-alternatives.jsonl", "alternatives_sha256"),
+                      ("private-candidate-reviews.jsonl", "candidate_reviews_sha256")):
+        if key not in binding and key in {"alternatives_sha256", "candidate_reviews_sha256"}:
+            continue  # Historical bundles retain their existing import contract.
         if file_hash(bundle / name) != binding[key]:
             raise ValueError("Original calibration bundle changed; edit copies for human labels")
     originals = {r["id"]: r for r in read_rows(bundle / "blind-pairs.jsonl")}
