@@ -1,0 +1,24 @@
+{
+  "diagnostic_only": true,
+  "teacher": {
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "backend": "codex_cli",
+    "external_tools": false
+  },
+  "config_sha256": "36289b155d1e5e9cc5babaa4205aab54291f640392ad8ab33565151b7c7c9bf7",
+  "call_id": "d0da89c97d79908b57493a3e9666e1c45e8846d100d48e5511bfe79ac4c75fbe",
+  "prompt_sha256": "01dae269b9acf087ace37ed7ae74ce10e7f87c79955ac1d6177ef993f8e3d408",
+  "result": {
+    "content": "结构化输出测试通过。"
+  },
+  "backend_check": {
+    "status": "configured",
+    "version": "codex-cli 0.163.0",
+    "login": "Logged in using ChatGPT",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "model_verified": false,
+    "windows_bridge": true
+  }
+}

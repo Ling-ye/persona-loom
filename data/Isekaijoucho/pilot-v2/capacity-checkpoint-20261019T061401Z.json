@@ -1,0 +1,62 @@
+{
+  "recorded_at": "2026-10-19T06:14:01.233779+00:00",
+  "state": "planning_interrupted_teacher_capacity",
+  "user_paused": false,
+  "complete": false,
+  "recipe_id": "custom_strict_v1-pilot-v2-r7",
+  "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
+  "run_fingerprint": "3b7ee09f11a9b28ba3d9749ea39888023e07b10924a886b3132ef2687383c371",
+  "teacher": {
+    "model": "gpt-5.6-sol",
+    "effort": "xhigh",
+    "backend": "codex_cli",
+    "external_tools": false
+  },
+  "auto_model_switch": false,
+  "git_head": "2500747cbecc222e8369bf3cd44c8df2ac646615",
+  "human_confirmed_clips": 24,
+  "generation": {
+    "recipe_id": "custom_strict_v1-pilot-v2-r7",
+    "planned": 8,
+    "accepted": 0,
+    "counts": {},
+    "targets": {
+      "train": 100,
+      "validation": 20
+    },
+    "gaps": {
+      "train": 100,
+      "validation": 20
+    },
+    "semantic_rejections": 0,
+    "technical_failures": 0,
+    "complete": false,
+    "status": "pilot_incomplete"
+  },
+  "pending_planning_slots": [
+    "custom_strict_v1-pilot-v2-r7:validation:0000",
+    "custom_strict_v1-pilot-v2-r7:train:0003",
+    "custom_strict_v1-pilot-v2-r7:train:0006",
+    "custom_strict_v1-pilot-v2-r7:train:0007"
+  ],
+  "next_plan_limit": 4,
+  "database_backup": "/home/lingye/projects/llm-training/persona-loom/workspace/loom-pilot-v2/checkpoints/capacity-20261019T061401Z-r7.sqlite",
+  "database_backup_sha256": "1ece0249064df7c10aa5cb63818a55fa046eb60c8fcb285b97badaea42d75add",
+  "final_dataset_release": null,
+  "human_calibration_bundle": null,
+  "reason": "Selected model is at capacity. Please try a different model.",
+  "resume_command_cwd": "/home/lingye/projects/llm-training/persona-loom",
+  "resume_plan_argv": [
+    ".venv/bin/persona-loom",
+    "plan",
+    "/home/lingye/projects/llm-training/persona-loom/workspace/loom-pilot-v2",
+    "tool/configs/loom-pilot-v2-r7.yaml",
+    "tool/configs/isekaijoucho-v5.yaml",
+    "--persona-id",
+    "isekaijoucho-pilot-v2-d70a058c897b",
+    "--limit",
+    "4",
+    "--batch-size",
+    "3"
+  ]
+}

@@ -2,7 +2,9 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-from persona_data.loom import planning_runner
+from typer.testing import CliRunner
+
+from persona_data.loom import cli, planning_runner
 from persona_data.loom.cli import recipe_at
 from persona_data.loom.store import Store
 from persona_data.models import AdapterError
@@ -39,3 +41,34 @@ def test_persistent_capacity_failure_stops_without_semantic_attempts(tmp_path, m
         assert result['technical_circuit_open'] and not result['complete']
         assert len(store.objects('planning_technical_failure')) == 4 and delays == [15, 30, 60]
         assert not store.objects('attempt_outcome') and not store.objects('plan')
+
+
+def test_cumulative_cli_target_is_safe_to_repeat_after_progress(tmp_path, monkeypatch):
+    path = Path(__file__).parents[1] / 'configs/loom-pilot-v2-r7.yaml'
+    recipe = recipe_at(path)
+    root = tmp_path / 'store'
+    with Store(root) as store:
+        for i in range(8):
+            store.put('plan', f'{recipe.id}:train:{i}', {'id': f'{recipe.id}:train:{i}'})
+    calls = []
+    monkeypatch.setattr(cli, 'teacher_at', lambda *a: SimpleNamespace(identity={'model': 'TEST'}))
+    def run(store, teacher, config, batch, limit, persona_id):
+        calls.append(limit)
+        for i in range(8, 8 + limit):
+            store.put('plan', f'{recipe.id}:train:{i}', {'id': f'{recipe.id}:train:{i}'})
+        return {'planned': 12, 'complete': False}
+    monkeypatch.setattr(planning_runner, 'run_planning', run)
+    args = ['plan', str(root), str(path), str(tmp_path / 'unused.yaml'), '--target-total', '12']
+    runner = CliRunner()
+    first = runner.invoke(cli.app, args)
+    second = runner.invoke(cli.app, args)
+    assert first.exit_code == second.exit_code == 0
+    assert calls == [4] and '"target_reached": true' in second.stdout
+    assert '"complete": false' in second.stdout
+
+
+def test_cumulative_target_cannot_be_mixed_with_new_slot_limit(tmp_path):
+    path = Path(__file__).parents[1] / 'configs/loom-pilot-v2-r7.yaml'
+    result = CliRunner().invoke(cli.app, ['plan', str(tmp_path), str(path), 'unused.yaml',
+                                          '--target-total', '12', '--limit', '4'])
+    assert result.exit_code == 2

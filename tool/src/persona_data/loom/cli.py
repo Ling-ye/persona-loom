@@ -38,14 +38,25 @@ def import_legacy(workspace: Path, source: Path):
 
 @app.command("plan")
 def plan(workspace: Path, recipe: Path, teacher_config: Path, batch_size: int = 6, limit: int | None = None,
-         persona_id: str = "isekaijoucho-evidence-v1"):
+         persona_id: str = "isekaijoucho-evidence-v1", target_total: int | None = None):
     from .planning_runner import run_planning as run
     from .training import approved_calibration
     config = recipe_at(recipe)
     with writer_lock(workspace), Store(workspace) as store:
+        if target_total is not None:
+            if limit is not None or not 1 <= target_total <= sum(config.targets.values()):
+                raise typer.BadParameter("--target-total 必须在配方范围内，且不能与 --limit 同时使用")
+            existing = sum(p["id"].startswith(config.id + ":") for p in store.objects("plan"))
+            limit = max(0, target_total - existing)
+            if limit == 0:
+                show({"planned": existing, "target_total": target_total, "target_reached": True,
+                      "complete": existing == sum(config.targets.values())})
+                return
         if sum(config.targets.values()) > 120 and not approved_calibration(store, behavior_id=config.behavior_id):
             raise typer.BadParameter("先完成 120 段试样与人工校准，再扩量")
         result = run(store, teacher_at(store, teacher_config), config, batch_size, limit, persona_id=persona_id)
+        if target_total is not None:
+            result.update(target_total=target_total, target_reached=result["planned"] >= target_total)
         show(result)
         if result.get("technical_circuit_open"):
             raise typer.Exit(1)

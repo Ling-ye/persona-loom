@@ -1,0 +1,18 @@
+{
+  "recorded_at": "2026-10-19T06:24:16.4347958Z",
+  "previous_default_cli": "0.142.5",
+  "previous_project_cli": "0.160.0",
+  "installed_cli": "0.163.0",
+  "package": "@openai/codex@0.163.0-win32-x64",
+  "archive_integrity": "sha512-QQGQ/q9dCJ5C5jqhgFrwycpWG3szIyFNThMiKl6hYtu6N/eM3Qd7StesgnCFAfzVED8IkE3N3oH71szzcludqw==",
+  "integrity_verified": true,
+  "binary_sha256": "2692c8c7bb2cf8b0aefe638741fc90236f4b824c59578ce84994f9de58200993",
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "high",
+  "teacher_config": "tool/configs/isekaijoucho-pilot-teacher-r8.yaml",
+  "recipe": "tool/configs/loom-pilot-v2-r8.yaml",
+  "source": "https://registry.npmjs.org/@openai/codex/0.163.0-win32-x64",
+  "official_model_docs": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+  "old_assets_preserved": true,
+  "desktop_app_binary_modified": false
+}
