@@ -6,6 +6,7 @@ from pydantic import Field
 
 from ..models import StrictModel, digest
 from .contracts import AgentContext, BehaviorPack, EvidenceItem, Recipe, ScenarioPlan
+from .pilot import minimum_fact_count
 from .store import write_json, write_rows
 
 FAMILIES = {
@@ -58,7 +59,7 @@ def pilot_plan_input(slot):
     """Short selection IDs prevent copy errors; canonical evidence stays in the store."""
     return {**slot, "fact_pool": [{**e, "id": f"F{i:02d}"}
                                   for i, e in enumerate(slot["fact_pool"], 1)],
-            "fact_selection": {"minimum": 3 if slot["turns"] >= 7 else 1,
+            "fact_selection": {"minimum": minimum_fact_count(slot["turns"]),
                                "instruction": "fact_ids 仅填写本槽位 fact_pool 的 F01、F02 等短编号。"}}
 
 
@@ -190,7 +191,7 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
     existing = {p["id"]: p for p in store.objects("plan")}
     for index, slot in enumerate(slots):
         slot["song_ids"] = [songs[(index + j) % len(songs)]["work_id"]
-                            for j in range(min(len(songs), 3 if slot["turns"] >= 7 else 2))]
+                            for j in range(min(len(songs), max(2, minimum_fact_count(slot["turns"]))))]
     store.put("recipe", recipe.id, recipe)
     pending = [s for s in slots if s["id"] not in existing]
     if limit is not None:
@@ -202,7 +203,8 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
         output, call_id, _ = teacher.call("pilot_plan",
             "为固定 slot 制定中文对话计划，不预写角色回答。严格保留 slot_id。"
             "以 primary 原互动的情境、反应为依据，再从 fact_pool 选择可自然联系的公开经历 fact_ids；"
-            "7–12 轮选择至少三个独立事实，其他至少一个；fact_ids 只填写 F01、F02 等本槽位的短编号。"
+            "公开事实数量须达到每个 slot.fact_selection.minimum，选择不同经历或不同有据细节，"
+            "使至少每两轮有一个新的公开经历角度；fact_ids 只填写 F01、F02 等本槽位的短编号。"
             "不能把未发生的愿望写成已经发生的经历。"
             "evidence_fit 说明这些原文与用户目标为什么匹配；不匹配不能强凑。"
             "alignment 必须保持原问题的交流目的及原回复反应结构。"
@@ -221,7 +223,7 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
             for attempt in range(recipe.max_attempts_per_slot):
                 available = {f"F{i:02d}": e for i, e in enumerate(slot["fact_pool"], 1)}
                 reasons = []
-                minimum = 3 if slot["turns"] >= 7 else 1
+                minimum = minimum_fact_count(slot["turns"])
                 if len(set(p.fact_ids)) < minimum:
                     reasons.append(f"public_experiences_count: need>={minimum}; got={len(set(p.fact_ids))}")
                 invalid = sorted(set(p.fact_ids) - available.keys())
@@ -276,7 +278,7 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                     break
                 p, slot_call_id, _ = teacher.call("pilot_plan_repair",
                     "修复这一个计划的指定错误；只能使用提供的原文，不得伪装未来记忆。保持 slot_id。"
-                    "所有原约束仍然有效：7–12 轮至少三个不同公开事实，其他至少一个；"
+                    "所有原约束仍然有效：公开事实数量必须达到 slot.fact_selection.minimum；"
                     "fact_ids 必须用本槽位 fact_pool 的 F01、F02 等短编号，不能复制哈希或引用其他槽位。"
                     + PILOT_USER_CONTRACT,
                     {"slot": pilot_plan_input(slot), "rejected": p.model_dump(mode="json"), "reasons": reasons,

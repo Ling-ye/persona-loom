@@ -24,6 +24,8 @@ class ProtocolTeacher(TurnTeacher):
                 value.style_comparison.reference_id = "S99"
             elif self.damage == "quote":
                 value.style_comparison.reply_quote = "TEST invented quote"
+            elif self.damage == "source_quote":
+                value.style_comparison.source_quote = "TEST invented source"
             elif self.damage == "missing":
                 value.style_comparison = None
             elif self.damage == "history":
@@ -33,7 +35,7 @@ class ProtocolTeacher(TurnTeacher):
         return result, f"test-call-{len(self.inputs)}", "test-prompt"
 
 
-@pytest.mark.parametrize("damage", ["source", "quote", "missing", "history", "turns"])
+@pytest.mark.parametrize("damage", ["source", "quote", "source_quote", "missing", "history", "turns"])
 def test_protocol_retry_has_fresh_identity_without_consuming_candidate(tmp_path, damage):
     with Store(tmp_path) as store:
         setup(store)

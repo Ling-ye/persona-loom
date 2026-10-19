@@ -38,6 +38,12 @@ class CharacterReply(StrictModel):
     distinctive_trait: str | None
 
 
+class GroundedCharacterReply(CharacterReply):
+    style_reference_id: str = Field(description="style_references 的短编号")
+    source_quote: str = Field(min_length=1, description="该原文中体现表达动作的精确连续片段")
+    expression_action: str = Field(min_length=1, description="本轮实际采用的简短表达动作，例如具体感叹后坦率改口；不是质量自评")
+
+
 class Verdict(StrictModel):
     factual_support: bool
     reaction_fit: bool
@@ -52,6 +58,7 @@ class Verdict(StrictModel):
 
 class StyleComparison(StrictModel):
     reference_id: str = Field(description="style_references 中的短编号，如 S01")
+    source_quote: str = Field(min_length=1, description="该 reference.quote 中实际存在的精确连续片段")
     reply_quote: str = Field(min_length=1, description="该轮 body_without_markers 中实际存在的连续片段")
     comparison: str = Field(min_length=1, description="对照原文的具体表达动作，说明相似处或差异；不靠昵称、歌词打分")
 
@@ -66,6 +73,16 @@ class TurnVerdict(Verdict):
 
 class TurnVerdicts(StrictModel):
     turns: list[TurnVerdict]
+
+
+def style_references(store, plan, pack):
+    result = {}
+    for ref in plan.evidence_ids:
+        item = store.get("evidence", ref)
+        if (item["status"] == "eligible" and item.get("speaker") == pack.identity
+                and item.get("attribution") == "first_person" and "lyrics" not in item["uses"]):
+            result[f"S{len(result) + 1:02d}"] = item
+    return result
 
 
 def deterministic_checks(record: DialogueRecord, pack: BehaviorPack, store):
@@ -128,6 +145,7 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
     entries = [e.model_dump() for e in persona.entries if set(e.evidence_ids) <= set(plan.evidence_ids)]
     interactions = [store.get("interaction", i) for i in plan.interaction_ids]
     songs = [store.get("song", s) for s in plan.song_ids]
+    references = style_references(store, plan, pack)
     messages, annotations, call_ids = [render(plan.context)], [], []
     feedback = prior_feedback(store, plan, attempt)
     compact_level = sum("overlength_retry_more_concise" in r.get("reasons", []) for r in feedback)
@@ -182,6 +200,8 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
             "公开经历应以自然的回忆或联想表达，保留资料的过去时间与适用边界。除非用户询问出处，"
             "不要写‘公开说过、公开回忆过、资料记载’等资料口吻，不要为了满足规则每轮背一次背景卡。"
             "从 interaction_examples 的实际反应学习节奏和表达，不把人物缩成泛泛的温柔加意象。"
+            "style_reference_id、source_quote 指出本轮借鉴的本人原话，expression_action 只写采用的具体表达动作，"
+            "并在正文真正体现；不要直接移植整段原文。不得捏造原话，没有犹豫就不能说原文在犹豫。"
             "轻快玩笑、坦率改口或具体感受是否适合，须由当前用户语境决定，不能每轮复用同一比喻。"
             "避免连续复述相同经历和歌词；同一经历再次出现时必须有与新信息相关的新角度。"
             "经历不必完整讲一遍：可用有据的小细节直接参与当前反应，不要总以‘我曾经……所以你……’作类比。"
@@ -189,6 +209,8 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
             "这些动作须合乎原互动和当前情境，不能轮流套用格式。每轮正文仍须满足 behavior.self_reference。"
             "歌词尽量自然嵌入中文，可用语义可识别的中文改写，不生硬拼接日语句尾。"
             "不要为贴合场景反转歌词核心含义；可直接引用一小段，歌词叙述者不等于当前人物的真实经历。"
+            "区分已经做过、准备做、想做、愿望和不确定。资料里想沿海开车，不能写成已经沿海走过。"
+            "all_previous_claims 用于避免反复复述同一经历；优先选未使用且适合当前用户信息的新细节。"
             "previous_attempt_feedback 是失败审核依据，修复对应问题，不能把它写进回复。"
             "有 length_guidance 时遵守其中的正文长度目标；否则正文尽量 80–180 中文字。"),
             {"messages": [m.model_dump() for m in messages], "evidence": evidence,
@@ -196,16 +218,28 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
              "behavior": pack.model_dump(), "songs": songs,
              "aligned_translations": [store.get("translation", i) for i in translation_ids],
              "interaction_examples": interactions,
+             "style_references": references,
+             "all_previous_claims": [c.model_dump() for a in annotations for c in a.public_claims],
              "recent_references": [a.model_dump() for a in annotations[-2:]],
              "previous_attempt_feedback": feedback,
              "length_guidance": ({"body_characters": max(60, (100 if plan.turns >= 7 else 140) - 25 * compact_level),
                                   "reason": "保留完整会话上下文，精炼表达，所有定制要求仍须满足"}
                                  if plan.run_fingerprint else None),
              "run_fingerprint": plan.run_fingerprint,
-             "attempt": attempt}, CharacterReply)
+             "attempt": attempt}, GroundedCharacterReply if plan.run_fingerprint and references else CharacterReply)
         call_ids.append(call_id)
+        if isinstance(reply, GroundedCharacterReply):
+            source = references.get(reply.style_reference_id)
+            if source is None or reply.source_quote not in source["quote"]:
+                raise ValueError(f"turn:{turn}:invalid_actor_source_quote")
+            receipt = {"plan_id": plan.id, "run_fingerprint": plan.run_fingerprint, "attempt": attempt,
+                       "assistant_index": turn, "call_id": call_id, "evidence_id": source["id"],
+                       "source_quote": reply.source_quote, "expression_action": reply.expression_action,
+                       "generator_annotation_only": True}
+            store.put("actor_style", digest(receipt), receipt)
         messages.append(Message(role="assistant", content=reply.content))
-        annotations.append(TurnAnnotation(assistant_index=turn, **reply.model_dump(exclude={"content"})))
+        annotations.append(TurnAnnotation(assistant_index=turn, **reply.model_dump(
+            exclude={"content", "style_reference_id", "source_quote", "expression_action"})))
     operations = [Transform(operation="translation", parent_ids=plan.interaction_ids, actor="teacher")]
     if plan.category != "alignment":
         operations = []
@@ -228,12 +262,7 @@ def review_dialogue(store, teacher, record: DialogueRecord):
         body = message.content.replace(note.lyric_text, "") if note.lyric_text else message.content
         bodies.append(body.replace(pack.self_reference, "") if pack.self_reference else body)
     per_turn = bool(record.plan.run_fingerprint)
-    references = {}
-    for ref in record.plan.evidence_ids:
-        item = store.get("evidence", ref)
-        if (item["status"] == "eligible" and item.get("speaker") == pack.identity
-                and item.get("attribution") == "first_person" and "lyrics" not in item["uses"]):
-            references[f"S{len(references) + 1:02d}"] = item
+    references = style_references(store, record.plan, pack)
     protocol_failures = [f for f in store.objects("review_protocol_failure") if f["record_id"] == record.id]
     verdict, call_id, prompt_hash = teacher.call("independent_review", (
         "独立审核角色对话。不要依据昵称和歌词判断人物相似度；body_without_markers 用于正文风格审核。"
@@ -241,7 +270,8 @@ def review_dialogue(store, teacher, record: DialogueRecord):
         "长对话不能用反复告别填充轮数，用户已结束后持续晚安和同构祝福属于失败；"
         "也不能反复采用‘意象＋公开说过＋歌词’的背景卡模板。模拟用户自己补充的虚构背景允许存在，"
         "风格必须对照 style_references 中本人实际发言，观察感叹、具体感受、自我修正、玩笑、追问等表达动作。"
-        "每轮 style_comparison 指出一个原文编号、当前去标记正文的精确片段及其相似处或具体差异。"
+        "每轮 style_comparison 指出一个原文编号、该原文的精确 source_quote、当前去标记正文的精确片段，"
+        "以及其相似处或具体差异。source_quote 必须逐字取自 reference.quote，不能用记忆补写日文。"
         "强制出现的经历、昵称和歌词，或它们同时出现，本身不能证明人物感好坏；"
         "模板化失败须指出重复的具体措辞或表达动作、涉及的此前回合及对当前回应造成的影响。"
         "参考原文适用范围有限，不能从某段访谈推定所有人际场景必须采用相同反应。"
@@ -290,7 +320,8 @@ def review_dialogue(store, teacher, record: DialogueRecord):
                 protocol_errors.append(f"turn:{v.assistant_index}: continuity=true without an earlier turn reference")
             comparison = v.style_comparison
             if references and (comparison is None or comparison.reference_id not in references
-                               or comparison.reply_quote not in bodies[v.assistant_index]):
+                               or comparison.reply_quote not in bodies[v.assistant_index]
+                               or comparison.source_quote not in references[comparison.reference_id]["quote"]):
                 protocol_errors.append(f"turn:{v.assistant_index}: invalid or missing source/body style comparison")
             v.continuity = v.continuity and v.memory_consistency
         if protocol_errors:

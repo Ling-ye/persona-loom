@@ -13,6 +13,11 @@ from .store import file_hash, read_rows, write_json
 SKILLS = ("补充信息", "纠正误解", "表达分歧", "只想分享", "话题切换", "记忆更新", "信息不足")
 
 
+def minimum_fact_count(turns):
+    """At least one fresh factual angle for each two planned replies."""
+    return (turns + 1) // 2
+
+
 def natural_evidence(store):
     result = {}
     intervals = {}
@@ -148,7 +153,7 @@ def evidence_slots(store, recipe):
         facts = [e for e in evidence if e.split == slot["split"] and "fact" in e.uses]
         query += primary.meaning
         facts.sort(key=lambda e: (-similarity(query, e.meaning + e.quote), e.id))
-        if len(facts) < (3 if slot["turns"] >= 7 else 1):
+        if len(facts) < minimum_fact_count(slot["turns"]):
             gaps.append({"slot_id": slot["id"], "reason": "insufficient_public_experiences"})
             continue
         slot["primary"] = primary.model_dump(mode="json")

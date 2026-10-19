@@ -246,6 +246,12 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
             plan_audits = [a for a in store.objects("plan_fit") if a["slot_id"].startswith(recipe.id + ":")]
             write_rows(stage / "plan-fit.jsonl", plan_audits)
             call_ids.update(a["call_id"] for a in plan_audits)
+            actor_styles = [a for a in store.objects("actor_style") if a["plan_id"].startswith(recipe.id + ":")]
+            write_rows(stage / "actor-style.jsonl", actor_styles)
+            protocol_failures = [a for a in store.objects("review_protocol_failure")
+                                 if a["record_id"].startswith(recipe.id + ":")]
+            write_rows(stage / "review-protocol-failures.jsonl", protocol_failures)
+            call_ids.update(a["call_id"] for a in [*actor_styles, *protocol_failures])
             reused = [a for a in store.objects("plan_reuse") if a["recipe_id"] == recipe.id]
             if reused:
                 write_rows(stage / "plan-reuse.jsonl", reused)
