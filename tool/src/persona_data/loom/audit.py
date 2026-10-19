@@ -24,6 +24,11 @@ def audit_pilot(store, recipe, target_count=12, factory_python=None, model=None,
     target_ids = [s["id"] for s in slots[:target_count]]
     accepted = {r["plan"]["id"]: r for r in store.objects("accepted")}
     logical = [DialogueRecord.model_validate(accepted[i]) for i in target_ids if i in accepted]
+    expected = {s["id"]: s for s in slots[:target_count]}
+    for r in logical:
+        if any(getattr(r.plan, k) != expected[r.plan.id][k]
+               for k in ("split", "category", "turns", "family", "history_skill")):
+            raise ValueError("Logical dialogue differs from its planned checkpoint slot")
     segments = {r["plan_id"]: r["record_ids"] for r in store.objects("accepted_segments")}
     records = [p for r in logical for p in (
         [DialogueRecord.model_validate(store.get("reviewed", i)) for i in segments[r.plan.id]]
@@ -75,7 +80,10 @@ def audit_pilot(store, recipe, target_count=12, factory_python=None, model=None,
     report = {"recorded_at": now(), "recipe_id": recipe.id, "target_logical_dialogues": target_count,
               "logical_dialogues": len(logical), "training_segments": len(records), "missing_slots": missing,
               "checkpoint_complete": not missing, "factory_labels_verified": encoded is not None,
-              "ready_to_expand": not missing and encoded is not None, "dataset_release": False,
+              "milestone": target_count in {12, 24, 60, 120},
+              "ready_to_expand": not missing and encoded is not None and target_count in {12, 24, 60},
+              "ready_for_release_checks": not missing and encoded is not None and target_count == 120,
+              "dataset_release": False,
               "training_ready": False, "actual_tokens": lengths, "isolation": isolation,
               "logical_supervision": supervision_statistics(logical), "statistics": statistics(records, count_text),
               "semantic_rejections": sum(r["status"] == "rejected" for r in outcomes),

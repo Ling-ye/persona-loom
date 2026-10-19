@@ -63,11 +63,37 @@ def test_completed_checkpoint_still_needs_factory_and_remains_immutable(checkpoi
     assert not audit_pilot(store, recipe, 1)["ready_to_expand"]
     output = tmp_path / "audit"
     result = audit_pilot(store, recipe, 1, "TEST-python", "TEST-model", output)
-    assert result["ready_to_expand"] and result["logical_supervision"]["supervised_assistant_turns"] == 12
+    assert result["checkpoint_complete"] and result["factory_labels_verified"]
+    assert not result["ready_to_expand"] and not result["milestone"]
+    assert result["logical_supervision"]["supervised_assistant_turns"] == 12
     original = (output / "report.json").read_bytes()
     with pytest.raises(ValueError, match="immutable"):
         audit_pilot(store, recipe, 1, "TEST-python", "TEST-model", output)
     assert (output / "report.json").read_bytes() == original
+
+
+def test_expansion_requires_the_full_twelve_dialogue_milestone(checkpoint):
+    store, recipe, _ = checkpoint
+    e = store.get("evidence", "e1")
+    store.put("evidence", "e2", {**e, "id": "e2", "split": "validation", "document_id": "d2",
+                                "group_ids": ["source:2"]})
+    for slot in quota_slots(recipe)[1:12]:
+        r = record(slot["turns"])
+        r.id = slot["id"] + ":TEST"
+        r.plan = r.plan.model_copy(update={k: v for k, v in slot.items() if k != "natural"})
+        r.plan.run_fingerprint = "TEST-run"
+        ref = "e2" if slot["split"] == "validation" else "e1"
+        r.plan.evidence_ids = [ref]
+        r.plan.group_ids = ["source:2" if ref == "e2" else "source:1", "family:" + r.plan.family]
+        for note in r.annotations:
+            note.public_claims[0].evidence_ids = [ref]
+        r.lineage[0].parent_ids = [ref]
+        r.messages[1].content += slot["id"]
+        store.put("accepted", r.plan.id, r)
+        save_review(store, r)
+    result = audit_pilot(store, recipe, 12, "TEST-python", "TEST-model")
+    assert result["milestone"] and result["ready_to_expand"]
+    assert not result["dataset_release"] and not result["ready_for_release_checks"]
 
 
 @pytest.mark.parametrize("damage", ["wrong_id", "unlabelled", "overlength", "not_verified"])

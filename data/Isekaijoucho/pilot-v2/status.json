@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-19T03:54:35.200664+00:00",
+  "recorded_at": "2026-10-19T04:07:48.850123+00:00",
   "status": "pilot_pre_run_in_progress",
   "complete": false,
   "recipe_id": "custom_strict_v1-pilot-v2-r4",
@@ -25,7 +25,7 @@
       "train": 100,
       "validation": 20
     },
-    "semantic_rejections": 0,
+    "semantic_rejections": 1,
     "technical_failures": 0,
     "complete": false,
     "status": "pilot_incomplete"
@@ -58,7 +58,7 @@
   "human_calibration_dialogues": 0,
   "gpu_training_run": false,
   "engineering_checks": {
-    "pytest_passed": 660,
+    "pytest_passed": 661,
     "pytest_skipped": 12,
     "factory_real_encoding_passed": true,
     "browser_test_scope": "Independent synthetic UI fixtures; real user decisions imported from saved draft with explicit chat confirmation.",
@@ -76,8 +76,8 @@
   },
   "human_confirmation": "source-confirmation-v1/confirmation-provenance.json",
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
-  "pilot_teacher_calls": 69,
-  "pilot_teacher_seconds": 2725.9322861310065,
+  "pilot_teacher_calls": 95,
+  "pilot_teacher_seconds": 3501.987835153007,
   "pipeline_incidents": [
     {
       "id": "pilot-v2-datetime-serialization",
