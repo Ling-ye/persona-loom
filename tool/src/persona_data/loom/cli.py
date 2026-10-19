@@ -274,5 +274,23 @@ def status(workspace: Path, recipe: Path | None = None):
               "retired_evaluations": sorted(store.used_evaluations())})
 
 
+@app.command("pilot-audit")
+def pilot_audit(workspace: Path, recipe: Path, target_count: int = 12,
+                factory_python: Path | None = None, model: Path | None = None, output: Path | None = None):
+    """审核 12/24/60/120 段检查点；保持逻辑对话、训练片段和实际监督标签分离。"""
+    from .audit import audit_pilot
+    with Store(workspace) as store:
+        show(audit_pilot(store, recipe_at(recipe), target_count, factory_python, model, output))
+
+
+@app.command("reuse-plans")
+def reuse_plans(workspace: Path, source_recipe: Path, recipe: Path, teacher_config: Path,
+                persona_id: str = "isekaijoucho-evidence-v1"):
+    """仅生成代码改变时，追溯复用输入和规划审核均未改变的情境；不复用对话。"""
+    from .plan_versions import reuse_plans as run
+    with writer_lock(workspace), Store(workspace) as store:
+        show(run(store, recipe_at(source_recipe), recipe_at(recipe), teacher_at(store, teacher_config), persona_id))
+
+
 if __name__ == "__main__":
     app()

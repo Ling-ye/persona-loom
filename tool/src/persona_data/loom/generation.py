@@ -25,6 +25,10 @@ class UserReply(StrictModel):
     content: str = Field(min_length=1)
 
 
+class SimulatedUserReply(UserReply):
+    conversation_finished: bool = Field(description="这条用户消息是否明确结束本次交流；必须与正文一致。")
+
+
 class CharacterReply(StrictModel):
     content: str = Field(min_length=1)
     public_claims: list[Claim]
@@ -49,7 +53,7 @@ class Verdict(StrictModel):
 class TurnVerdict(Verdict):
     assistant_index: int = Field(ge=0)
     memory_consistency: bool
-    history_used: list[int]
+    history_used: list[int] = Field(description="完整 messages 的零基索引。第二轮起至少引用一条当前用户消息之前的实际回合。")
     continuity_explanation: str = Field(min_length=1)
 
 
@@ -85,6 +89,28 @@ def deterministic_checks(record: DialogueRecord, pack: BehaviorPack, store):
     return errors
 
 
+def prior_feedback(store, plan, attempt):
+    if not plan.run_fingerprint or not attempt:
+        return []
+    outcomes = [r for r in store.objects("attempt_outcome") if r["plan_id"] == plan.id
+                and r["run_fingerprint"] == plan.run_fingerprint and r["attempt"] < attempt
+                and r["status"] == "rejected"]
+    feedback = []
+    for outcome in sorted(outcomes, key=lambda r: r["attempt"]):
+        key = plan.id + ":run:" + plan.run_fingerprint[:16] + f":attempt:{outcome['attempt']}"
+        try:
+            audit = store.get("turn_review", key)
+        except ValueError:
+            feedback.append({"attempt": outcome["attempt"], "reasons": outcome["reasons"]})
+            continue
+        failed = [{"assistant_index": t["assistant_index"],
+                   "failed_dimensions": [k for k in ("factual_support", "reaction_fit", "body_style", "continuity",
+                       "customization", "chinese_naturalness", "responsive", "memory_consistency") if not t[k]],
+                   "reasons": t["reasons"][:3]} for t in audit["turns"]]
+        feedback.append({"attempt": outcome["attempt"], "failed_turns": [t for t in failed if t["failed_dimensions"]]})
+    return feedback
+
+
 def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, attempt=0):
     pack = BehaviorPack.model_validate(store.get("behavior", plan.behavior_id))
     if pack.fingerprint != plan.behavior_sha256:
@@ -94,6 +120,8 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
     interactions = [store.get("interaction", i) for i in plan.interaction_ids]
     songs = [store.get("song", s) for s in plan.song_ids]
     messages, annotations, call_ids = [render(plan.context)], [], []
+    feedback = prior_feedback(store, plan, attempt)
+    compact_level = sum("overlength_retry_more_concise" in r.get("reasons", []) for r in feedback)
     translation_ids = []
     if plan.category == "alignment":
         for fragment in interactions:
@@ -112,14 +140,27 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
             user, call_id, _ = teacher.call("user_turn", (
                 "扮演普通聊天用户。根据自己的目标和实际已发生的对话，只生成下一条用户消息。"
                 "回应上一条实际回复，可以补充信息、纠正、不同意或改变话题。不要配合展示角色特征，"
-                "不要自行要求昵称或歌词。到结束回合时自然收尾。"),
+                "不要自行要求昵称或歌词。到结束回合时自然收尾。"
+                "dialogue_phase=developing 时继续自己的信息、想法、分歧或相关话题，不能提前晚安、告别，"
+                "也不能反复确认上一轮已完成的收尾。可以自然延展用户自己的虚构背景，但不能编造角色经历。"
+                "根据实际上一条回复回答或追问，适度使用前文指代，不必每次重述全部背景。"
+                "dialogue_phase=closing 时完成 ending，不引入需要更多回合的新任务。"
+                "conversation_finished 与正文实际意思一致，不能一边说不聊了、一边标记尚未结束。"),
                 {"goal": plan.user_goal, "background": plan.user_background, "emotional_cues": plan.emotional_cues,
                  "possible_changes": plan.development, "ending": plan.ending,
                  "history": [m.model_dump() for m in messages if m.role != "system"],
                  "turn": turn, "total_turns": plan.turns, "attempt": attempt,
-                 "run_fingerprint": plan.run_fingerprint}, UserReply)
+                 "dialogue_phase": "closing" if turn == plan.turns - 1 else "developing",
+                 "remaining_user_turns_after_this": plan.turns - turn - 1,
+                 "run_fingerprint": plan.run_fingerprint}, SimulatedUserReply if plan.run_fingerprint else UserReply)
             user_text = user.content
             call_ids.append(call_id)
+            if plan.run_fingerprint and user.conversation_finished and turn < plan.turns - 1:
+                ended = {"plan_id": plan.id, "run_fingerprint": plan.run_fingerprint, "attempt": attempt,
+                         "user_turn": turn, "expected_turns": plan.turns, "call_id": call_id,
+                         "content": user_text, "status": "incomplete_rejected"}
+                store.put("early_termination", digest(ended), ended)
+                raise ValueError(f"premature_user_end: turn {turn + 1}/{plan.turns}; do not pad after goodbye")
         messages.append(Message(role="user", content=user_text))
         reply, call_id, _ = teacher.call("character_turn", (
             "生成ヰ世界情緒的下一条中文回复，先准确回应用户的实际目的。遵守给定 BehaviorPack。"
@@ -129,12 +170,22 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
             "public_claims.text 必须是回复正文中的精确子串，证据 ID 只从输入选择。"
             "lyric_text 必须是回复中的精确子串，可为歌曲原文、片段或可辨认的中文改写；注明歌曲 ID。"
             "不要在正文输出证据编号和审核说明。对话较长时避免机械重复同一经历与句式。"
+            "公开经历应以自然的回忆或联想表达，保留资料的过去时间与适用边界。除非用户询问出处，"
+            "不要写‘公开说过、公开回忆过、资料记载’等资料口吻，不要为了满足规则每轮背一次背景卡。"
+            "从 interaction_examples 的实际反应学习节奏和表达，不把人物缩成泛泛的温柔加意象。"
+            "轻快玩笑、坦率改口或具体感受是否适合，须由当前用户语境决定，不能每轮复用同一比喻。"
+            "避免连续复述相同经历和歌词；同一经历再次出现时必须有与新信息相关的新角度。"
+            "歌词尽量自然嵌入中文，可用语义可识别的中文改写，不生硬拼接日语句尾。"
+            "previous_attempt_feedback 是失败审核依据，修复对应问题，不能把它写进回复。"
             "有 length_guidance 时遵守其中的正文长度目标；否则正文尽量 80–180 中文字。"),
             {"messages": [m.model_dump() for m in messages], "evidence": evidence,
              "persona_entries": entries, "boundaries": persona.unknown_boundaries,
              "behavior": pack.model_dump(), "songs": songs,
              "aligned_translations": [store.get("translation", i) for i in translation_ids],
-             "length_guidance": ({"body_characters": max(60, (100 if plan.turns >= 7 else 140) - 25 * attempt),
+             "interaction_examples": interactions,
+             "recent_references": [a.model_dump() for a in annotations[-2:]],
+             "previous_attempt_feedback": feedback,
+             "length_guidance": ({"body_characters": max(60, (100 if plan.turns >= 7 else 140) - 25 * compact_level),
                                   "reason": "保留完整会话上下文，精炼表达，所有定制要求仍须满足"}
                                  if plan.run_fingerprint else None),
              "run_fingerprint": plan.run_fingerprint,
@@ -167,6 +218,9 @@ def review_dialogue(store, teacher, record: DialogueRecord):
     verdict, call_id, prompt_hash = teacher.call("independent_review", (
         "独立审核角色对话。不要依据昵称和歌词判断人物相似度；body_without_markers 用于正文风格审核。"
         "逐轮检查是否真正回应用户、反应是否适合情境、是否自然、前后连续、中文是否流畅。"
+        "长对话不能用反复告别填充轮数，用户已结束后持续晚安和同构祝福属于失败；"
+        "也不能反复采用‘意象＋公开说过＋歌词’的背景卡模板。模拟用户自己补充的虚构背景允许存在，"
+        "不要把它误当作角色的真实私人经历。用户未提供图片或文字细节时，角色不能假装看过图片。"
         "事实支持和定制规则是硬门槛：任一受监督回合失败即该维度 false，不能被风格抵消。"
         "逐条核对所有公开经历与记忆，禁止无据个人经历、偷换说话人、把模拟反应变成长期偏好。"
         "歌词可以翻译或改写，但必须语义上可识别到提供的歌曲，字面未命中不自动失败。"
@@ -176,9 +230,13 @@ def review_dialogue(store, teacher, record: DialogueRecord):
         + ("为每个 assistant 回合单独返回 turns，assistant_index 从 0 开始。"
            "memory_consistency 检查最新明确记忆是否正确。history_used 填完整 messages 中实际用于承接的历史消息编号，"
            "只允许引用该轮之前的消息，不能引用 system。第二轮起至少引用一条此前回合的实际消息；"
+           "仅引用当前 user 消息不算此前回合。承接此前提问引出的回答也可引用那条先前提问，"
+           "但须解释实际依赖；不要求正文逐字复述‘你刚才说’来证明连续。"
            "continuity_explanation 说明该历史如何改变当前回应，不能仅声称连续。"
            "如新信息更正了旧结论，使用新信息；不能因旧历史本身有错误而拒绝正确的修复目标。"
-           if per_turn else "")),
+           if per_turn else "")
+        + "reasons 仅记录失败原因，全部通过时可为空；continuity_explanation 用简短一两句指出实际历史依赖，"
+          "不复述整段回复或逐项堆叠正向评价。"),
         {"messages": [m.model_dump() for m in record.messages], "body_without_markers": bodies,
          "context": record.plan.context.model_dump(mode="json"), "behavior": pack.model_dump(),
          "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids],

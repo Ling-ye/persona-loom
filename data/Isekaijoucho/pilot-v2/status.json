@@ -1,8 +1,8 @@
 {
-  "recorded_at": "2026-10-18T16:59:28.364705+00:00",
-  "status": "paused_by_user",
+  "recorded_at": "2026-10-19T03:54:35.200664+00:00",
+  "status": "pilot_pre_run_in_progress",
   "complete": false,
-  "recipe_id": "custom_strict_v1-pilot-v2-r3",
+  "recipe_id": "custom_strict_v1-pilot-v2-r4",
   "workspace": "workspace/loom-pilot-v2",
   "sources": 6,
   "source_candidates": 24,
@@ -13,8 +13,8 @@
   "question_bearing_candidates": 9,
   "human_confirmed_clips": 24,
   "generation": {
-    "recipe_id": "custom_strict_v1-pilot-v2-r3",
-    "planned": 9,
+    "recipe_id": "custom_strict_v1-pilot-v2-r4",
+    "planned": 12,
     "accepted": 0,
     "counts": {},
     "targets": {
@@ -58,7 +58,7 @@
   "human_calibration_dialogues": 0,
   "gpu_training_run": false,
   "engineering_checks": {
-    "pytest_passed": 640,
+    "pytest_passed": 660,
     "pytest_skipped": 12,
     "factory_real_encoding_passed": true,
     "browser_test_scope": "Independent synthetic UI fixtures; real user decisions imported from saved draft with explicit chat confirmation.",
@@ -76,8 +76,8 @@
   },
   "human_confirmation": "source-confirmation-v1/confirmation-provenance.json",
   "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
-  "pilot_teacher_calls": 24,
-  "pilot_teacher_seconds": 1320.7384260060062,
+  "pilot_teacher_calls": 69,
+  "pilot_teacher_seconds": 2725.9322861310065,
   "pipeline_incidents": [
     {
       "id": "pilot-v2-datetime-serialization",
@@ -97,6 +97,20 @@
       "resolution": "Use slot-local F01 references resolved to immutable canonical evidence; give exact minimum/allowed selections to repair; explicitly scope original-purpose preservation to alignment. Continue under custom_strict_v1-pilot-v2-r3."
     },
     {
+      "id": "pilot-v2-r3-premature-closing",
+      "recipe_id": "custom_strict_v1-pilot-v2-r3",
+      "stage": "dialogue_warmup",
+      "record_id": "custom_strict_v1-pilot-v2-r3:train:0024:run:2233a6a1a987b249:attempt:0",
+      "actual_tokens": 1619,
+      "result": "rejected by independent per-turn review",
+      "problems": [
+        "User ended mid-dialogue; later turns repeatedly said goodnight",
+        "Repeated source-report language and background-card structure",
+        "Unnatural Chinese/Japanese joins and missing prior-history citations"
+      ],
+      "resolution": "R4 uses independent user development/closing phases, rejects early end without padding, improves natural experience/lyric integration, passes failed-turn feedback to character only, and clarifies causal history references. Only unchanged audited scenario plans are reused; no dialogue reuse."
+    },
+    {
       "id": "pilot-v2-user-role-boundary",
       "recipe_id": "custom_strict_v1-pilot-v2",
       "stopped_followup_recipe": "custom_strict_v1-pilot-v2-r1",
@@ -106,5 +120,7 @@
     }
   ],
   "automatic_resume": false,
-  "pause_checkpoint": "pause-checkpoint.json"
+  "pause_checkpoint": "pause-checkpoint.json",
+  "resumed_at": "2026-10-19T03:26:05.620397+00:00",
+  "resume_source": "Explicit user request after reboot"
 }

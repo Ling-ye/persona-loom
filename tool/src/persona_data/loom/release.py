@@ -246,6 +246,10 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
             plan_audits = [a for a in store.objects("plan_fit") if a["slot_id"].startswith(recipe.id + ":")]
             write_rows(stage / "plan-fit.jsonl", plan_audits)
             call_ids.update(a["call_id"] for a in plan_audits)
+            reused = [a for a in store.objects("plan_reuse") if a["recipe_id"] == recipe.id]
+            if reused:
+                write_rows(stage / "plan-reuse.jsonl", reused)
+                call_ids.update(a["source_review"]["call_id"] for a in reused)
             call_ids.update(c["teacher_call_id"] for c in store.objects("source_candidate"))
         for r in records:
             for kind, key in (("review_provenance", r.id), ("plan_provenance", r.plan.id)):
