@@ -1,0 +1,111 @@
+{
+  "recorded_at": "2026-10-20T13:26:24.013600+00:00",
+  "state": "pilot_paused_for_optimization_design",
+  "user_paused": true,
+  "automatic_resume": false,
+  "resume_requires_explicit_user_request": true,
+  "complete": false,
+  "recipe_id": "custom_strict_v1-pilot-v2-r11",
+  "worker_running": false,
+  "worker_pids": [],
+  "persona_id": "isekaijoucho-pilot-v2-d70a058c897b",
+  "run_fingerprint": "9ba458775fd39d4e5954a24bcd114b74156742516ba11699f456963e9483c761",
+  "teacher": {
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "backend": "codex_cli",
+    "external_tools": false
+  },
+  "cli_version": "0.163.0",
+  "teacher_switch_authorized_by_user": true,
+  "generation": {
+    "recipe_id": "custom_strict_v1-pilot-v2-r11",
+    "planned": 120,
+    "accepted": 69,
+    "counts": {
+      "train": 68,
+      "validation": 1
+    },
+    "targets": {
+      "train": 100,
+      "validation": 20
+    },
+    "gaps": {
+      "train": 32,
+      "validation": 19
+    },
+    "semantic_rejections": 2,
+    "technical_failures": 0,
+    "complete": false,
+    "status": "pilot_incomplete"
+  },
+  "planning": {
+    "accepted_plans": 120,
+    "quality_rejections": 2,
+    "technical_failures": 0,
+    "scope": "Planning only; dialogue candidate rejections are in generation.semantic_rejections"
+  },
+  "human_confirmed_clips": 24,
+  "teacher_config": "tool/configs/isekaijoucho-pilot-teacher-r8.yaml",
+  "historical_r7_plans": "diagnostic-r7-plans.jsonl",
+  "final_dataset_release": null,
+  "human_calibration_bundle": null,
+  "resume_carry_argv": [
+    ".venv/bin/persona-loom",
+    "carry-reviewed-data",
+    "workspace/loom-pilot-v2",
+    "tool/configs/loom-pilot-v2-r10.yaml",
+    "tool/configs/loom-pilot-v2-r11.yaml",
+    "tool/configs/isekaijoucho-pilot-teacher-r8.yaml",
+    "--persona-id",
+    "isekaijoucho-pilot-v2-d70a058c897b"
+  ],
+  "last_verified_milestone": 60,
+  "next_milestone_target": 120,
+  "latest_checkpoint_audit": "data/Isekaijoucho/pilot-v2/audit-60-r11-20261020T105033Z",
+  "resume_command_cwd": "/home/lingye/projects/llm-training/persona-loom",
+  "resume_plan_argv": [
+    ".venv/bin/persona-loom",
+    "plan",
+    "workspace/loom-pilot-v2",
+    "tool/configs/loom-pilot-v2-r11.yaml",
+    "tool/configs/isekaijoucho-pilot-teacher-r8.yaml",
+    "--persona-id",
+    "isekaijoucho-pilot-v2-d70a058c897b",
+    "--target-total",
+    "120",
+    "--batch-size",
+    "3"
+  ],
+  "resume_generate_argv": [
+    ".venv/bin/persona-loom",
+    "generate",
+    "workspace/loom-pilot-v2",
+    "tool/configs/loom-pilot-v2-r11.yaml",
+    "tool/configs/isekaijoucho-pilot-teacher-r8.yaml",
+    "--persona-id",
+    "isekaijoucho-pilot-v2-d70a058c897b",
+    "--max-new",
+    "51",
+    "--factory-python",
+    "../llama-factory/.venv/bin/python",
+    "--model",
+    "../llm-training-assets/models/Qwen3.5-4B"
+  ],
+  "resume_audit_argv": [
+    ".venv/bin/persona-loom",
+    "pilot-audit",
+    "workspace/loom-pilot-v2",
+    "tool/configs/loom-pilot-v2-r11.yaml",
+    "--target-count",
+    "120",
+    "--factory-python",
+    "../llama-factory/.venv/bin/python",
+    "--model",
+    "../llm-training-assets/models/Qwen3.5-4B",
+    "--output",
+    "data/Isekaijoucho/pilot-v2/audit-resume-r11-20261020T132525Z"
+  ],
+  "pause_checkpoint": "pause-checkpoint-r11-optimization-20261020T132624Z.json",
+  "resume_note": "Do not automatically resume. R11 outputs and unfinished caches are frozen. Design optimization first; prompt or engine changes need a separate binding and verified provenance policy. Preserve historical retry budgets."
+}

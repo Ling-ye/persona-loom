@@ -1,0 +1,11 @@
+{
+  "recorded_at": "2026-10-20T17:13:16.385913+00:00",
+  "logical_dialogues": 69,
+  "dataset_release": false,
+  "files": {
+    "run-binding.json": "6cd16eba23a738f61413bae6beecfb169b4e163a0396ace0c29df534b610834d",
+    "conversations.jsonl": "136f85fbc301c897fb47ba6ca257ca3ca0414ef7a54550d147ccc5cab071c28c",
+    "turn-reviews.jsonl": "c7ec598dacc2f109504ce65e21a2c9e6b2ce44cafa5e6926b830ea799a7952d5",
+    "dialogue-reuse.jsonl": "375775beed0c078124f58423f39c441dbf789065a77b6902247807e67b4539e1"
+  }
+}

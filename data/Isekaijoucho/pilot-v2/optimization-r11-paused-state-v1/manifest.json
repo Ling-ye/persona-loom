@@ -1,0 +1,7 @@
+{
+  "purpose": "previous R11 paused front-door state, preserved before R14 continuation",
+  "files": {
+    "status.json": "9dd7ff74b1bbdd0a067835dc8cdfef23dd718499fad221196ad50c69cac78eff",
+    "resume-checkpoint.json": "32023d9a16a67ef8fa37cb0449112ebdedcfe68d2e0ff2a1ac50acb1bcb10c66"
+  }
+}
