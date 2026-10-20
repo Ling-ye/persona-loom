@@ -1,0 +1,234 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r11",
+  "phase": "generate",
+  "target": 120,
+  "status": "paused",
+  "user_paused": true,
+  "recorded_at": "2026-10-20T13:26:24.013600+00:00",
+  "reason": "User requested pausing generation and preserving outputs before throughput optimization design.",
+  "complete": false,
+  "dataset_release": false,
+  "automatic_resume": false,
+  "worker_running": false,
+  "worker_pids": [],
+  "resume_requires_explicit_user_request": true,
+  "run_fingerprint": "9ba458775fd39d4e5954a24bcd114b74156742516ba11699f456963e9483c761",
+  "accepted_dialogues": 69,
+  "planned_slots": 120,
+  "generation": {
+    "recipe_id": "custom_strict_v1-pilot-v2-r11",
+    "planned": 120,
+    "accepted": 69,
+    "counts": {
+      "train": 68,
+      "validation": 1
+    },
+    "targets": {
+      "train": 100,
+      "validation": 20
+    },
+    "gaps": {
+      "train": 32,
+      "validation": 19
+    },
+    "semantic_rejections": 2,
+    "technical_failures": 0,
+    "complete": false,
+    "status": "pilot_incomplete"
+  },
+  "last_verified_milestone": 60,
+  "last_verified_audit": "data/Isekaijoucho/pilot-v2/audit-60-r11-20261020T105033Z",
+  "next_milestone_target": 120,
+  "partial_actor_receipts": [],
+  "partial_dialogue_is_not_accepted": true,
+  "sqlite_backup": "workspace/loom-pilot-v2/checkpoints/r11-paused-optimization-20261020T132624Z.sqlite",
+  "backup_sha256": "67f37cf4e74e767a5cda80da22ba04b481e34b9dfdb707d8a3b1605dadbfeffb",
+  "backup_bytes": 117678080,
+  "sqlite_integrity_check": "ok",
+  "object_counts": {
+    "accepted": 146,
+    "actor_style": 714,
+    "attempt_outcome": 103,
+    "behavior": 6,
+    "data_reuse_binding": 2,
+    "dialogue_reuse": 64,
+    "evidence": 527,
+    "generated": 98,
+    "human_source_confirmation": 1,
+    "interaction": 110,
+    "legacy_asset": 150,
+    "natural_evidence": 24,
+    "pause_checkpoint": 1,
+    "persona": 2,
+    "pipeline_incident": 4,
+    "plan": 308,
+    "plan_fit": 181,
+    "plan_provenance": 308,
+    "plan_rejection": 31,
+    "plan_reuse": 155,
+    "planning_technical_failure": 8,
+    "quality_issue": 1,
+    "quality_resolution": 1,
+    "recipe": 10,
+    "review_protocol_control": 6,
+    "review_provenance": 168,
+    "reviewed": 168,
+    "run_binding": 12,
+    "song": 38,
+    "source_candidate": 48,
+    "source_capture": 6,
+    "source_decision": 24,
+    "source_failure": 1,
+    "source_label_import": 24,
+    "source_review": 24,
+    "source_selection": 1,
+    "source_selection_rejection": 12,
+    "source_transcript": 24,
+    "source_version": 247,
+    "teacher_call": 1346,
+    "translation": 14,
+    "turn_review": 168
+  },
+  "stage_status_counts": {
+    "complete": 1612,
+    "failed": 8,
+    "running": 12
+  },
+  "incomplete_stages_retained": true,
+  "incomplete_stages": [
+    {
+      "id": "f2f4fa07cefc0b23bb20f1866c529595be6d70e80becd2cddd4639aede47966f",
+      "stage": "capture",
+      "status": "failed",
+      "updated_at": "2026-10-18T14:48:11.843875+00:00"
+    },
+    {
+      "id": "2c8ff88a2139ec494c61ca4d3d668b2166b6172d271d8fddb6597f6228256d55",
+      "stage": "teacher:pilot_plan",
+      "status": "running",
+      "updated_at": "2026-10-18T16:33:24.450390+00:00"
+    },
+    {
+      "id": "5e18ee70145208aacbb6c03fb2ecfcc8ebfd8c631595c3ce73ca2c65ae68dcbe",
+      "stage": "teacher:pilot_plan_fit",
+      "status": "running",
+      "updated_at": "2026-10-18T16:45:06.404526+00:00"
+    },
+    {
+      "id": "808370a170a54d3e7b02f0b76006d9416e9432d42f275278a8e2a58c4d870144",
+      "stage": "dialogue",
+      "status": "running",
+      "updated_at": "2026-10-19T03:43:59.571147+00:00"
+    },
+    {
+      "id": "d0aa0141fc2807f618b5845d03ed331fff3be60accbb3d78a5f7230b3def7525",
+      "stage": "teacher:user_turn",
+      "status": "running",
+      "updated_at": "2026-10-19T03:44:26.697474+00:00"
+    },
+    {
+      "id": "2ed6d9936ff2b94cedc3436a153c4f47ed53ee0c14ce85244cc5d072d2d296d1",
+      "stage": "dialogue",
+      "status": "running",
+      "updated_at": "2026-10-19T04:45:24.957040+00:00"
+    },
+    {
+      "id": "86482b165051e23e95ebfebb987fe6e04ec9eb85e7a6a998e9964e0f86396c4c",
+      "stage": "teacher:character_turn",
+      "status": "running",
+      "updated_at": "2026-10-19T04:46:00.585821+00:00"
+    },
+    {
+      "id": "9c2f0d6799132e65297364fb452420389c493dbda4c685436f13321890a7ba2b",
+      "stage": "dialogue",
+      "status": "running",
+      "updated_at": "2026-10-19T05:11:18.508047+00:00"
+    },
+    {
+      "id": "fb8c092f133425191ac54c388e491567f45435fa26ad4e7d27b98a4f744201af",
+      "stage": "teacher:user_turn",
+      "status": "running",
+      "updated_at": "2026-10-19T05:14:11.727295+00:00"
+    },
+    {
+      "id": "11a72f616ed9bcb0e812c404d527aee9988b3810eaa725bcdf8200e93f020f34",
+      "stage": "teacher:pilot_plan_repair",
+      "status": "failed",
+      "updated_at": "2026-10-19T05:57:25.519192+00:00"
+    },
+    {
+      "id": "ab93ca34e330708b4d80c9731f44e0e7ab17a99015c71d66d0ce59f34f39bd43",
+      "stage": "teacher:pilot_plan_fit",
+      "status": "failed",
+      "updated_at": "2026-10-19T06:19:50.831621+00:00"
+    },
+    {
+      "id": "2b6ea6979201afa17c39c01840ac5298b142c78a18427808383f4b763755bf95",
+      "stage": "dialogue",
+      "status": "failed",
+      "updated_at": "2026-10-19T06:53:32.315380+00:00"
+    },
+    {
+      "id": "106fec3f6f4a90e935d9583ce58cfaef761bdb0abf680ec639db6de253b31c9d",
+      "stage": "dialogue",
+      "status": "failed",
+      "updated_at": "2026-10-19T07:18:13.673871+00:00"
+    },
+    {
+      "id": "f494974f33bfb71e90110affdbde73cfb95e25c36da437a9eb90fc65421d8718",
+      "stage": "dialogue",
+      "status": "failed",
+      "updated_at": "2026-10-19T07:24:12.891281+00:00"
+    },
+    {
+      "id": "c3326283c1df6627c576a752f8866d20ad9b6c0698fd0e3f8064a0dcebc7ab73",
+      "stage": "dialogue",
+      "status": "failed",
+      "updated_at": "2026-10-19T07:35:34.868711+00:00"
+    },
+    {
+      "id": "87f0ef6f724d474a48b019adad852c9cd91b95f09972fbe6cbeee8791950805f",
+      "stage": "dialogue",
+      "status": "failed",
+      "updated_at": "2026-10-19T08:25:11.710793+00:00"
+    },
+    {
+      "id": "23403308531f493f9ded272bf60ff2546d8b1697645c0b68de59269d53fde711",
+      "stage": "dialogue",
+      "status": "running",
+      "updated_at": "2026-10-19T17:12:56.410871+00:00"
+    },
+    {
+      "id": "ec734548c24453ba446e74f5a406d334a6d057e811c9d0dfa5f606e59cacd125",
+      "stage": "teacher:character_turn",
+      "status": "running",
+      "updated_at": "2026-10-19T17:21:19.562265+00:00"
+    },
+    {
+      "id": "39e47ee488570e41b2f837ebbd15efbce6b4b27e2cf9ce3412a24ade890be263",
+      "stage": "dialogue",
+      "status": "running",
+      "updated_at": "2026-10-20T13:23:42.017797+00:00"
+    },
+    {
+      "id": "6fada532a1256b9664718675b8c0807fa28d80005ec815208065f7c443124ac1",
+      "stage": "teacher:character_turn",
+      "status": "running",
+      "updated_at": "2026-10-20T13:24:16.089355+00:00"
+    }
+  ],
+  "runtime_cache_retained": true,
+  "semantic_retry_budgets_retained": true,
+  "teacher": {
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "backend": "codex_cli",
+    "external_tools": false
+  },
+  "cli_version": "0.163.0",
+  "local_head": "a9333493c6ec2e572ccddd09446ac948976f4820",
+  "last_confirmed_remote_head": "a933349",
+  "final_dataset_release": null,
+  "human_calibration_bundle": null,
+  "browser_qa_passed": false
+}

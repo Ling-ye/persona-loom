@@ -1,0 +1,1219 @@
+{
+  "recorded_at": "2026-10-20T13:30:19.802270+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r11",
+  "run_fingerprint": "9ba458775fd39d4e5954a24bcd114b74156742516ba11699f456963e9483c761",
+  "run_binding_created_at": "2026-10-20T07:21:43.964144+00:00",
+  "paused": true,
+  "teacher_calls_started_by_this_analysis": 0,
+  "scope": "Teacher objects persisted after R11 binding; cached historical calls excluded by creation time. Usage joined to matching strict-schema backend request hashes and fresh log timestamps.",
+  "accepted_dialogues": 69,
+  "accepted_freshly_generated_dialogues": 29,
+  "fresh_persisted_call_count": 376,
+  "purposes": {
+    "character_turn": {
+      "seconds": {
+        "count": 143,
+        "sum": 9315.776,
+        "mean": 65.145,
+        "p50": 66.077,
+        "p95": 81.666,
+        "min": 43.114,
+        "max": 92.763
+      },
+      "visible_prompt_characters": {
+        "count": 143,
+        "sum": 5904510,
+        "mean": 41290.28,
+        "p50": 40748,
+        "p95": 60215,
+        "min": 16196,
+        "max": 63158
+      },
+      "visible_prompt_utf8_bytes": {
+        "count": 143,
+        "sum": 12106554,
+        "mean": 84661.217,
+        "p50": 84424,
+        "p95": 125425,
+        "min": 29765,
+        "max": 132092
+      },
+      "top_level_fields_by_total_characters": {
+        "evidence": {
+          "count": 143,
+          "sum": 2078069,
+          "mean": 14531.951,
+          "p50": 14083,
+          "p95": 21009,
+          "min": 4824,
+          "max": 21009
+        },
+        "style_references": {
+          "count": 143,
+          "sum": 1879627,
+          "mean": 13144.245,
+          "p50": 13365,
+          "p95": 21058,
+          "min": 2430,
+          "max": 21058
+        },
+        "songs": {
+          "count": 143,
+          "sum": 606454,
+          "mean": 4240.937,
+          "p50": 3439,
+          "p95": 6812,
+          "min": 1938,
+          "max": 6812
+        },
+        "interaction_examples": {
+          "count": 143,
+          "sum": 329008,
+          "mean": 2300.755,
+          "p50": 2516,
+          "p95": 2757,
+          "min": 1538,
+          "max": 2757
+        },
+        "persona_entries": {
+          "count": 143,
+          "sum": 218219,
+          "mean": 1526.007,
+          "p50": 1429,
+          "p95": 2713,
+          "min": 300,
+          "max": 2713
+        },
+        "messages": {
+          "count": 143,
+          "sum": 213177,
+          "mean": 1490.748,
+          "p50": 1196,
+          "p95": 3540,
+          "min": 341,
+          "max": 4261
+        },
+        "recent_reply_shapes": {
+          "count": 143,
+          "sum": 73696,
+          "mean": 515.357,
+          "p50": 523,
+          "p95": 941,
+          "min": 2,
+          "max": 1040
+        },
+        "recent_references": {
+          "count": 143,
+          "sum": 72351,
+          "mean": 505.951,
+          "p50": 678,
+          "p95": 838,
+          "min": 2,
+          "max": 1144
+        },
+        "all_previous_claims": {
+          "count": 143,
+          "sum": 65484,
+          "mean": 457.93,
+          "p50": 386,
+          "p95": 1243,
+          "min": 2,
+          "max": 1767
+        },
+        "behavior": {
+          "count": 143,
+          "sum": 59774,
+          "mean": 418,
+          "p50": 418,
+          "p95": 418,
+          "min": 418,
+          "max": 418
+        },
+        "aligned_translations": {
+          "count": 143,
+          "sum": 20032,
+          "mean": 140.084,
+          "p50": 2,
+          "p95": 463,
+          "min": 2,
+          "max": 463
+        },
+        "previous_expression_actions": {
+          "count": 143,
+          "sum": 10380,
+          "mean": 72.587,
+          "p50": 69,
+          "p95": 140,
+          "min": 2,
+          "max": 148
+        },
+        "run_fingerprint": {
+          "count": 143,
+          "sum": 9438,
+          "mean": 66,
+          "p50": 66,
+          "p95": 66,
+          "min": 66,
+          "max": 66
+        },
+        "length_guidance": {
+          "count": 143,
+          "sum": 9009,
+          "mean": 63,
+          "p50": 63,
+          "p95": 63,
+          "min": 63,
+          "max": 63
+        },
+        "previous_attempt_feedback": {
+          "count": 143,
+          "sum": 6396,
+          "mean": 44.727,
+          "p50": 2,
+          "p95": 561,
+          "min": 2,
+          "max": 561
+        },
+        "boundaries": {
+          "count": 143,
+          "sum": 5863,
+          "mean": 41,
+          "p50": 41,
+          "p95": 41,
+          "min": 41,
+          "max": 41
+        },
+        "attempt": {
+          "count": 143,
+          "sum": 143,
+          "mean": 1,
+          "p50": 1,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "calls_with_fresh_cli_usage": 143,
+      "cli_reported_usage_totals": {
+        "input_tokens": 5341311,
+        "cached_input_tokens": 211840,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 188912,
+        "reasoning_output_tokens": 142488
+      }
+    },
+    "user_turn": {
+      "seconds": {
+        "count": 112,
+        "sum": 4342.207,
+        "mean": 38.77,
+        "p50": 38.47,
+        "p95": 50.464,
+        "min": 19.857,
+        "max": 71.09
+      },
+      "visible_prompt_characters": {
+        "count": 112,
+        "sum": 261865,
+        "mean": 2338.08,
+        "p50": 2089.5,
+        "p95": 4194,
+        "min": 1159,
+        "max": 4873
+      },
+      "visible_prompt_utf8_bytes": {
+        "count": 112,
+        "sum": 631213,
+        "mean": 5635.83,
+        "p50": 5000.5,
+        "p95": 10430,
+        "min": 2525,
+        "max": 12243
+      },
+      "top_level_fields_by_total_characters": {
+        "history": {
+          "count": 112,
+          "sum": 138490,
+          "mean": 1236.518,
+          "p50": 951.0,
+          "p95": 3088,
+          "min": 220,
+          "max": 3639
+        },
+        "possible_changes": {
+          "count": 112,
+          "sum": 30155,
+          "mean": 269.241,
+          "p50": 271.0,
+          "p95": 382,
+          "min": 105,
+          "max": 382
+        },
+        "run_fingerprint": {
+          "count": 112,
+          "sum": 7392,
+          "mean": 66,
+          "p50": 66.0,
+          "p95": 66,
+          "min": 66,
+          "max": 66
+        },
+        "background": {
+          "count": 112,
+          "sum": 5750,
+          "mean": 51.339,
+          "p50": 49.0,
+          "p95": 63,
+          "min": 36,
+          "max": 63
+        },
+        "goal": {
+          "count": 112,
+          "sum": 5255,
+          "mean": 46.92,
+          "p50": 49.0,
+          "p95": 61,
+          "min": 38,
+          "max": 61
+        },
+        "ending": {
+          "count": 112,
+          "sum": 4739,
+          "mean": 42.312,
+          "p50": 41.0,
+          "p95": 54,
+          "min": 30,
+          "max": 54
+        },
+        "emotional_cues": {
+          "count": 112,
+          "sum": 3907,
+          "mean": 34.884,
+          "p50": 34.0,
+          "p95": 42,
+          "min": 25,
+          "max": 42
+        },
+        "dialogue_phase": {
+          "count": 112,
+          "sum": 1266,
+          "mean": 11.304,
+          "p50": 12.0,
+          "p95": 12,
+          "min": 9,
+          "max": 12
+        },
+        "total_turns": {
+          "count": 112,
+          "sum": 170,
+          "mean": 1.518,
+          "p50": 2.0,
+          "p95": 2,
+          "min": 1,
+          "max": 2
+        },
+        "turn": {
+          "count": 112,
+          "sum": 116,
+          "mean": 1.036,
+          "p50": 1.0,
+          "p95": 1,
+          "min": 1,
+          "max": 2
+        },
+        "remaining_user_turns_after_this": {
+          "count": 112,
+          "sum": 113,
+          "mean": 1.009,
+          "p50": 1.0,
+          "p95": 1,
+          "min": 1,
+          "max": 2
+        },
+        "attempt": {
+          "count": 112,
+          "sum": 112,
+          "mean": 1,
+          "p50": 1.0,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "calls_with_fresh_cli_usage": 112,
+      "cli_reported_usage_totals": {
+        "input_tokens": 1526427,
+        "cached_input_tokens": 441472,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 30671,
+        "reasoning_output_tokens": 16273
+      }
+    },
+    "independent_review": {
+      "seconds": {
+        "count": 31,
+        "sum": 2446.102,
+        "mean": 78.907,
+        "p50": 75.781,
+        "p95": 128.949,
+        "min": 36.508,
+        "max": 173.751
+      },
+      "visible_prompt_characters": {
+        "count": 31,
+        "sum": 1013135,
+        "mean": 32681.774,
+        "p50": 32199,
+        "p95": 55138,
+        "min": 16390,
+        "max": 60846
+      },
+      "visible_prompt_utf8_bytes": {
+        "count": 31,
+        "sum": 2134539,
+        "mean": 68856.097,
+        "p50": 69580,
+        "p95": 120356,
+        "min": 31374,
+        "max": 132762
+      },
+      "top_level_fields_by_total_characters": {
+        "evidence": {
+          "count": 31,
+          "sum": 354835,
+          "mean": 11446.29,
+          "p50": 11531,
+          "p95": 20332,
+          "min": 4824,
+          "max": 21009
+        },
+        "style_references": {
+          "count": 31,
+          "sum": 319432,
+          "mean": 10304.258,
+          "p50": 11501,
+          "p95": 18193,
+          "min": 2430,
+          "max": 21058
+        },
+        "songs": {
+          "count": 31,
+          "sum": 98867,
+          "mean": 3189.258,
+          "p50": 2430,
+          "p95": 6550,
+          "min": 1938,
+          "max": 6812
+        },
+        "interactions": {
+          "count": 31,
+          "sum": 70175,
+          "mean": 2263.71,
+          "p50": 2316,
+          "p95": 2757,
+          "min": 1538,
+          "max": 2757
+        },
+        "messages": {
+          "count": 31,
+          "sum": 56636,
+          "mean": 1826.968,
+          "p50": 1324,
+          "p95": 4230,
+          "min": 522,
+          "max": 4421
+        },
+        "original_assistant_replies": {
+          "count": 31,
+          "sum": 19113,
+          "mean": 616.548,
+          "p50": 435,
+          "p95": 1451,
+          "min": 129,
+          "max": 1674
+        },
+        "body_without_markers": {
+          "count": 31,
+          "sum": 17355,
+          "mean": 559.839,
+          "p50": 402,
+          "p95": 1325,
+          "min": 118,
+          "max": 1514
+        },
+        "behavior": {
+          "count": 31,
+          "sum": 12958,
+          "mean": 418,
+          "p50": 418,
+          "p95": 418,
+          "min": 418,
+          "max": 418
+        },
+        "context": {
+          "count": 31,
+          "sum": 9205,
+          "mean": 296.935,
+          "p50": 330,
+          "p95": 524,
+          "min": 143,
+          "max": 529
+        },
+        "supervised_assistant_indices": {
+          "count": 31,
+          "sum": 433,
+          "mean": 13.968,
+          "p50": 9,
+          "p95": 34,
+          "min": 3,
+          "max": 38
+        },
+        "history_skill": {
+          "count": 31,
+          "sum": 186,
+          "mean": 6,
+          "p50": 6,
+          "p95": 6,
+          "min": 6,
+          "max": 6
+        },
+        "previous_protocol_errors": {
+          "count": 31,
+          "sum": 62,
+          "mean": 2,
+          "p50": 2,
+          "p95": 2,
+          "min": 2,
+          "max": 2
+        },
+        "review_protocol_retry": {
+          "count": 31,
+          "sum": 31,
+          "mean": 1,
+          "p50": 1,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "calls_with_fresh_cli_usage": 31,
+      "cli_reported_usage_totals": {
+        "input_tokens": 1015078,
+        "cached_input_tokens": 98560,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 70502,
+        "reasoning_output_tokens": 30064
+      }
+    },
+    "translate": {
+      "seconds": {
+        "count": 6,
+        "sum": 239.867,
+        "mean": 39.978,
+        "p50": 35.584,
+        "p95": 58.881,
+        "min": 34.065,
+        "max": 58.881
+      },
+      "visible_prompt_characters": {
+        "count": 6,
+        "sum": 16134,
+        "mean": 2689,
+        "p50": 2752.5,
+        "p95": 2795,
+        "min": 2427,
+        "max": 2795
+      },
+      "visible_prompt_utf8_bytes": {
+        "count": 6,
+        "sum": 38992,
+        "mean": 6498.667,
+        "p50": 6611.0,
+        "p95": 6975,
+        "min": 5798,
+        "max": 6975
+      },
+      "top_level_fields_by_total_characters": {
+        "before": {
+          "count": 6,
+          "sum": 6129,
+          "mean": 1021.5,
+          "p50": 1215.0,
+          "p95": 1225,
+          "min": 355,
+          "max": 1225
+        },
+        "after": {
+          "count": 6,
+          "sum": 3701,
+          "mean": 616.833,
+          "p50": 612.0,
+          "p95": 635,
+          "min": 610,
+          "max": 635
+        },
+        "reply": {
+          "count": 6,
+          "sum": 1123,
+          "mean": 187.167,
+          "p50": 163.5,
+          "p95": 350,
+          "min": 101,
+          "max": 350
+        },
+        "lineage": {
+          "count": 6,
+          "sum": 1044,
+          "mean": 174,
+          "p50": 158.0,
+          "p95": 254,
+          "min": 158,
+          "max": 254
+        },
+        "question": {
+          "count": 6,
+          "sum": 653,
+          "mean": 108.833,
+          "p50": 63.5,
+          "p95": 355,
+          "min": 43,
+          "max": 355
+        },
+        "id": {
+          "count": 6,
+          "sum": 476,
+          "mean": 79.333,
+          "p50": 78.0,
+          "p95": 86,
+          "min": 78,
+          "max": 86
+        },
+        "evidence_id": {
+          "count": 6,
+          "sum": 404,
+          "mean": 67.333,
+          "p50": 66.0,
+          "p95": 74,
+          "min": 66,
+          "max": 74
+        },
+        "locator": {
+          "count": 6,
+          "sum": 346,
+          "mean": 57.667,
+          "p50": 54.0,
+          "p95": 67,
+          "min": 53,
+          "max": 67
+        },
+        "occasion": {
+          "count": 6,
+          "sum": 342,
+          "mean": 57,
+          "p50": 63.0,
+          "p95": 63,
+          "min": 36,
+          "max": 63
+        },
+        "translation_zh": {
+          "count": 6,
+          "sum": 137,
+          "mean": 22.833,
+          "p50": 4.0,
+          "p95": 117,
+          "min": 4,
+          "max": 117
+        },
+        "question_origin": {
+          "count": 6,
+          "sum": 93,
+          "mean": 15.5,
+          "p50": 15.5,
+          "p95": 17,
+          "min": 14,
+          "max": 17
+        },
+        "speaker": {
+          "count": 6,
+          "sum": 42,
+          "mean": 7,
+          "p50": 7.0,
+          "p95": 7,
+          "min": 7,
+          "max": 7
+        }
+      },
+      "calls_with_fresh_cli_usage": 6,
+      "cli_reported_usage_totals": {
+        "input_tokens": 82573,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1927,
+        "reasoning_output_tokens": 1184
+      }
+    },
+    "pilot_plan": {
+      "seconds": {
+        "count": 20,
+        "sum": 2859.555,
+        "mean": 142.978,
+        "p50": 143.531,
+        "p95": 154.856,
+        "min": 109.556,
+        "max": 204.141
+      },
+      "visible_prompt_characters": {
+        "count": 20,
+        "sum": 4251555,
+        "mean": 212577.75,
+        "p50": 213795.5,
+        "p95": 219854,
+        "min": 202171,
+        "max": 220775
+      },
+      "visible_prompt_utf8_bytes": {
+        "count": 20,
+        "sum": 8563011,
+        "mean": 428150.55,
+        "p50": 432675.0,
+        "p95": 462146,
+        "min": 382272,
+        "max": 463040
+      },
+      "top_level_fields_by_total_characters": {
+        "slots": {
+          "count": 20,
+          "sum": 4151267,
+          "mean": 207563.35,
+          "p50": 208735.0,
+          "p95": 215846,
+          "min": 193045,
+          "max": 216138
+        },
+        "previous": {
+          "count": 20,
+          "sum": 62828,
+          "mean": 3141.4,
+          "p50": 2985.0,
+          "p95": 8123,
+          "min": 144,
+          "max": 11487
+        },
+        "behavior": {
+          "count": 20,
+          "sum": 8360,
+          "mean": 418,
+          "p50": 418.0,
+          "p95": 418,
+          "min": 418,
+          "max": 418
+        },
+        "run_fingerprint": {
+          "count": 20,
+          "sum": 1320,
+          "mean": 66,
+          "p50": 66.0,
+          "p95": 66,
+          "min": 66,
+          "max": 66
+        }
+      },
+      "calls_with_fresh_cli_usage": 20,
+      "cli_reported_usage_totals": {
+        "input_tokens": 2756783,
+        "cached_input_tokens": 9984,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 86371,
+        "reasoning_output_tokens": 42282
+      }
+    },
+    "pilot_plan_fit": {
+      "seconds": {
+        "count": 62,
+        "sum": 2282.872,
+        "mean": 36.821,
+        "p50": 37.167,
+        "p95": 46.388,
+        "min": 22.074,
+        "max": 51.066
+      },
+      "visible_prompt_characters": {
+        "count": 62,
+        "sum": 846474,
+        "mean": 13652.806,
+        "p50": 12556.0,
+        "p95": 22675,
+        "min": 5934,
+        "max": 25597
+      },
+      "visible_prompt_utf8_bytes": {
+        "count": 62,
+        "sum": 1756341,
+        "mean": 28328.081,
+        "p50": 26103.5,
+        "p95": 47053,
+        "min": 11990,
+        "max": 52144
+      },
+      "top_level_fields_by_total_characters": {
+        "facts": {
+          "count": 62,
+          "sum": 505225,
+          "mean": 8148.79,
+          "p50": 7604.5,
+          "p95": 14906,
+          "min": 2066,
+          "max": 17559
+        },
+        "interaction": {
+          "count": 62,
+          "sum": 138913,
+          "mean": 2240.532,
+          "p50": 2314.0,
+          "p95": 2688,
+          "min": 1354,
+          "max": 2775
+        },
+        "previous": {
+          "count": 62,
+          "sum": 64953,
+          "mean": 1047.629,
+          "p50": 2.0,
+          "p95": 3562,
+          "min": 2,
+          "max": 5476
+        },
+        "candidate": {
+          "count": 62,
+          "sum": 59516,
+          "mean": 959.935,
+          "p50": 930.5,
+          "p95": 1370,
+          "min": 593,
+          "max": 1495
+        },
+        "run_fingerprint": {
+          "count": 62,
+          "sum": 4092,
+          "mean": 66,
+          "p50": 66.0,
+          "p95": 66,
+          "min": 66,
+          "max": 66
+        },
+        "category": {
+          "count": 62,
+          "sum": 612,
+          "mean": 9.871,
+          "p50": 10.0,
+          "p95": 11,
+          "min": 8,
+          "max": 11
+        },
+        "history_skill": {
+          "count": 62,
+          "sum": 372,
+          "mean": 6,
+          "p50": 6.0,
+          "p95": 6,
+          "min": 6,
+          "max": 6
+        },
+        "turns": {
+          "count": 62,
+          "sum": 65,
+          "mean": 1.048,
+          "p50": 1.0,
+          "p95": 1,
+          "min": 1,
+          "max": 2
+        }
+      },
+      "calls_with_fresh_cli_usage": 62,
+      "cli_reported_usage_totals": {
+        "input_tokens": 1249948,
+        "cached_input_tokens": 140544,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 20374,
+        "reasoning_output_tokens": 10404
+      }
+    },
+    "pilot_plan_repair": {
+      "seconds": {
+        "count": 2,
+        "sum": 139.515,
+        "mean": 69.757,
+        "p50": 69.757,
+        "p95": 74.509,
+        "min": 65.006,
+        "max": 74.509
+      },
+      "visible_prompt_characters": {
+        "count": 2,
+        "sum": 145982,
+        "mean": 72991,
+        "p50": 72991.0,
+        "p95": 74401,
+        "min": 71581,
+        "max": 74401
+      },
+      "visible_prompt_utf8_bytes": {
+        "count": 2,
+        "sum": 299714,
+        "mean": 149857,
+        "p50": 149857.0,
+        "p95": 157238,
+        "min": 142476,
+        "max": 157238
+      },
+      "top_level_fields_by_total_characters": {
+        "slot": {
+          "count": 2,
+          "sum": 139878,
+          "mean": 69939,
+          "p50": 69939.0,
+          "p95": 72156,
+          "min": 67722,
+          "max": 72156
+        },
+        "rejected": {
+          "count": 2,
+          "sum": 2002,
+          "mean": 1001,
+          "p50": 1001.0,
+          "p95": 1098,
+          "min": 904,
+          "max": 1098
+        },
+        "previous": {
+          "count": 2,
+          "sum": 1441,
+          "mean": 720.5,
+          "p50": 720.5,
+          "p95": 1439,
+          "min": 2,
+          "max": 1439
+        },
+        "reasons": {
+          "count": 2,
+          "sum": 415,
+          "mean": 207.5,
+          "p50": 207.5,
+          "p95": 216,
+          "min": 199,
+          "max": 216
+        },
+        "run_fingerprint": {
+          "count": 2,
+          "sum": 132,
+          "mean": 66,
+          "p50": 66.0,
+          "p95": 66,
+          "min": 66,
+          "max": 66
+        },
+        "attempt": {
+          "count": 2,
+          "sum": 2,
+          "mean": 1,
+          "p50": 1.0,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "calls_with_fresh_cli_usage": 2,
+      "cli_reported_usage_totals": {
+        "input_tokens": 109118,
+        "cached_input_tokens": 9856,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3151,
+        "reasoning_output_tokens": 1964
+      }
+    }
+  },
+  "dialogue_summed_seconds_by_length": {
+    "7-12": {
+      "count": 5,
+      "sum": 6233.293,
+      "mean": 1246.659,
+      "p50": 1225.24,
+      "p95": 1343.532,
+      "min": 1185.235,
+      "max": 1343.532
+    },
+    "2-6": {
+      "count": 19,
+      "sum": 8094.035,
+      "mean": 426.002,
+      "p50": 364.385,
+      "p95": 726.435,
+      "min": 196.146,
+      "max": 726.435
+    },
+    "1": {
+      "count": 5,
+      "sum": 590.708,
+      "mean": 118.142,
+      "p50": 112.065,
+      "p95": 158.275,
+      "min": 82.664,
+      "max": 158.275
+    }
+  },
+  "dialogue_summed_seconds_notes": "Sums generation plus final review; excludes planning, rejected earlier attempts, local overhead and interrupted calls. Not a direct wall-clock measurement.",
+  "dialogue_details": [
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0039:run:9ba458775fd39d4e:attempt:0",
+      "turns": 10,
+      "fresh_call_count": 20,
+      "summed_call_seconds": 1186.72,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0040:run:9ba458775fd39d4e:attempt:0",
+      "turns": 6,
+      "fresh_call_count": 12,
+      "summed_call_seconds": 717.198,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0041:run:9ba458775fd39d4e:attempt:1",
+      "turns": 10,
+      "fresh_call_count": 21,
+      "summed_call_seconds": 1185.235,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0042:run:9ba458775fd39d4e:attempt:0",
+      "turns": 1,
+      "fresh_call_count": 2,
+      "summed_call_seconds": 112.065,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0043:run:9ba458775fd39d4e:attempt:0",
+      "turns": 2,
+      "fresh_call_count": 4,
+      "summed_call_seconds": 228.709,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0044:run:9ba458775fd39d4e:attempt:0",
+      "turns": 2,
+      "fresh_call_count": 4,
+      "summed_call_seconds": 206.978,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0045:run:9ba458775fd39d4e:attempt:0",
+      "turns": 1,
+      "fresh_call_count": 2,
+      "summed_call_seconds": 88.774,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0046:run:9ba458775fd39d4e:attempt:0",
+      "turns": 11,
+      "fresh_call_count": 22,
+      "summed_call_seconds": 1292.565,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0047:run:9ba458775fd39d4e:attempt:0",
+      "turns": 11,
+      "fresh_call_count": 22,
+      "summed_call_seconds": 1343.532,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0048:run:9ba458775fd39d4e:attempt:0",
+      "turns": 3,
+      "fresh_call_count": 6,
+      "summed_call_seconds": 306.593,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0049:run:9ba458775fd39d4e:attempt:0",
+      "turns": 3,
+      "fresh_call_count": 6,
+      "summed_call_seconds": 364.385,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0050:run:9ba458775fd39d4e:attempt:0",
+      "turns": 3,
+      "fresh_call_count": 6,
+      "summed_call_seconds": 325.657,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0051:run:9ba458775fd39d4e:attempt:0",
+      "turns": 3,
+      "fresh_call_count": 6,
+      "summed_call_seconds": 326.687,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0052:run:9ba458775fd39d4e:attempt:0",
+      "turns": 3,
+      "fresh_call_count": 6,
+      "summed_call_seconds": 345.687,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0053:run:9ba458775fd39d4e:attempt:0",
+      "turns": 5,
+      "fresh_call_count": 10,
+      "summed_call_seconds": 573.484,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0054:run:9ba458775fd39d4e:attempt:0",
+      "turns": 2,
+      "fresh_call_count": 4,
+      "summed_call_seconds": 196.146,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0055:run:9ba458775fd39d4e:attempt:0",
+      "turns": 12,
+      "fresh_call_count": 25,
+      "summed_call_seconds": 1225.24,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0056:run:9ba458775fd39d4e:attempt:0",
+      "turns": 1,
+      "fresh_call_count": 2,
+      "summed_call_seconds": 82.664,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0057:run:9ba458775fd39d4e:attempt:0",
+      "turns": 6,
+      "fresh_call_count": 12,
+      "summed_call_seconds": 634.742,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0058:run:9ba458775fd39d4e:attempt:0",
+      "turns": 6,
+      "fresh_call_count": 12,
+      "summed_call_seconds": 558.738,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0059:run:9ba458775fd39d4e:attempt:0",
+      "turns": 1,
+      "fresh_call_count": 3,
+      "summed_call_seconds": 148.929,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0060:run:9ba458775fd39d4e:attempt:0",
+      "turns": 5,
+      "fresh_call_count": 10,
+      "summed_call_seconds": 558.483,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0061:run:9ba458775fd39d4e:attempt:0",
+      "turns": 5,
+      "fresh_call_count": 11,
+      "summed_call_seconds": 600.59,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0062:run:9ba458775fd39d4e:attempt:0",
+      "turns": 4,
+      "fresh_call_count": 8,
+      "summed_call_seconds": 524.111,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0063:run:9ba458775fd39d4e:attempt:0",
+      "turns": 4,
+      "fresh_call_count": 8,
+      "summed_call_seconds": 434.781,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0064:run:9ba458775fd39d4e:attempt:0",
+      "turns": 2,
+      "fresh_call_count": 4,
+      "summed_call_seconds": 241.441,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0065:run:9ba458775fd39d4e:attempt:0",
+      "turns": 6,
+      "fresh_call_count": 13,
+      "summed_call_seconds": 726.435,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0066:run:9ba458775fd39d4e:attempt:1",
+      "turns": 2,
+      "fresh_call_count": 4,
+      "summed_call_seconds": 223.191,
+      "excludes_rejected_attempts_and_planning": true
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0067:run:9ba458775fd39d4e:attempt:0",
+      "turns": 1,
+      "fresh_call_count": 2,
+      "summed_call_seconds": 158.275,
+      "excludes_rejected_attempts_and_planning": true
+    }
+  ],
+  "rejected_attempt_details": [
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0041:run:9ba458775fd39d4e:attempt:0",
+      "failed_assistant_indices": [
+        8,
+        9
+      ],
+      "reasons": [
+        "turn:8:assistant_index 0、2、7 已分别用“以前看大家的周边棚时”“以前看周边棚”“以前看大家的挂毯”回顾同一次展示经历，本轮再次插入“那次看周边棚，也注意到了摆着的机器人”。这一句只重申曾见过机器人，没有展开新的观察，使对白衣小人与老机器人关系的即时回应再次停下来介绍背景，形成反复回顾公开经历的模板化推进。",
+        "turn:9:紧接 assistant_index 8 的“那次看周边棚，也注意到了……”后，本轮再次使用“那次看大家的周边棚，也为……”，延续 assistant_index 0、2、7、8 对同一直播的反复介绍。连续两轮都在当下感受之后插入旧直播回顾，再回到摆件并以“哈哈”及休息玩笑收尾，使本可直接完成的感谢收束再次被背景卡式段落拉长；失败点不是用户结束后正常回应一次告别。"
+      ],
+      "turns": 10,
+      "hypothetical_suffix_regeneration_calls": 4,
+      "hypothetical_full_regeneration_calls": 20,
+      "source_full_summed_seconds": 1202.956,
+      "source_suffix_summed_seconds": 346.597,
+      "estimate_only": "Counterfactual from saved calls, not an executed optimization benchmark."
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0066:run:9ba458775fd39d4e:attempt:0",
+      "failed_assistant_indices": [
+        0
+      ],
+      "reasons": [
+        "turn:0:“自己写词的《みらいのかたち》和《モシモノセカイ》”存在将两首歌一并归为本人作词的歧义，无法明确限定修饰前者。证据仅支持本人为《みらいのかたち》作词，《モシモノセカイ》的词曲编曲均署名Junky；按不确定时拒绝的要求，事实支持不通过。"
+      ],
+      "turns": 2,
+      "hypothetical_suffix_regeneration_calls": 4,
+      "hypothetical_full_regeneration_calls": 4,
+      "source_full_summed_seconds": 247.777,
+      "source_suffix_summed_seconds": 247.777,
+      "estimate_only": "Counterfactual from saved calls, not an executed optimization benchmark."
+    }
+  ],
+  "actor_exact_style_reference_duplicate_characters": {
+    "count": 143,
+    "sum": 1875196,
+    "mean": 13113.259,
+    "p50": 13330,
+    "p95": 21009,
+    "min": 2423,
+    "max": 21009
+  },
+  "limitations": [
+    "Visible prompt characters are not provider tokens.",
+    "CLI usage fields are provider-reported, not independently verified cache behavior.",
+    "Interrupted current requests have no completed usage receipt and are excluded.",
+    "Concurrent speedup and compressed-prompt quality have not been measured."
+  ]
+}

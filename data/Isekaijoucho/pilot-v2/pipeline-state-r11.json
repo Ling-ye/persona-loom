@@ -1,8 +1,15 @@
 {
   "recipe_id": "custom_strict_v1-pilot-v2-r11",
-  "phase": "plan",
+  "phase": "generate",
   "target": 120,
-  "status": "running",
+  "status": "paused",
+  "user_paused": true,
+  "recorded_at": "2026-10-20T13:26:24.013600+00:00",
+  "reason": "User requested pausing generation and preserving outputs before throughput optimization design.",
   "complete": false,
-  "dataset_release": false
+  "dataset_release": false,
+  "automatic_resume": false,
+  "worker_running": false,
+  "worker_pids": [],
+  "resume_requires_explicit_user_request": true
 }
