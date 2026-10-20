@@ -41,6 +41,17 @@ R12 诊断在恢复旧失败样本导入入口前停止，保留 1 段已接受�
 
 `tool/scripts/run_optimization_benchmark.py` 核验暂停快照、建立独立数据库、固定前 12 个逻辑情境、运行生成并执行实际 Factory 标签审核。包括五类任务、三种长度和 12 轮对话；失败槽位不能用后面更容易的情境替换。输出目录不可覆盖，不自动推进到 24/60/120。
 
+12 段实测验收后，可使用以下命令接续已完成的旧成果，再分别运行 24 和 60 段 `pilot-audit`。已有新版合格对话优先保留；同一情境不会重复计数。
+
+```bash
+.venv/bin/persona-loom carry-optimization workspace/loom-pilot-v2-r13-benchmark \
+  tool/configs/loom-pilot-v2-r11.yaml tool/configs/loom-pilot-v2-r13.yaml \
+  tool/configs/isekaijoucho-pilot-teacher-r8.yaml \
+  --persona-id isekaijoucho-pilot-v2-d70a058c897b
+```
+
+接续要求事实、档案、规则、情境、教师配置和评测保留项不变，并重新执行当前审核程序的所有确定性检查。教师请求必须与历史缓存完全一致，包括完整提示、消息、证据、模型参数及输出 schema；缺少相同缓存就拒绝接续，不回退到网络请求。接续后的逐轮结论还必须等于原结论。凭据明确写明 `new_teacher_judgement=false`，原始生成调用与旧审核继续可追溯，不把复用的意见称为新意见。此路径不会改变正文、标注或 SFT 监督范围。
+
 发布会保留 `dialogue-checkpoint.jsonl`、`suffix-repair.jsonl` 和 `throughput.json`。局部重做前缀保留原始生成调用和原始尝试号，避免将一次调用登记成多个来源。运行指纹新增执行调度、提示压缩、局部修复、存储、Factory 桥和教师后端代码；改动后必须使用新配方版本。旧 `reuse-plans` 与 `carry-reviewed-data` 的边界不放宽。
 
 ## 历史修复与素材确认

@@ -138,6 +138,16 @@ def fork_optimization(workspace: Path, source_recipe: Path, recipe: Path, teache
                             teacher_at(store, teacher_config), persona_id))
 
 
+@app.command("carry-optimization")
+def carry_optimization(workspace: Path, source_recipe: Path, recipe: Path, teacher_config: Path,
+                       persona_id: str = "isekaijoucho-evidence-v1"):
+    """Carry unchanged baseline outputs only through exact cached reviewer requests."""
+    from .optimization_carry import carry_unchanged
+    with writer_lock(workspace), Store(workspace) as store:
+        show(carry_unchanged(store, recipe_at(source_recipe), recipe_at(recipe),
+                             teacher_at(store, teacher_config), persona_id))
+
+
 @app.command("publish")
 def publish(workspace: Path, recipe: Path, output: Path, persona_id: str = "isekaijoucho-evidence-v1",
             factory_python: Path | None = None, model: Path | None = None, records: Path | None = None):
