@@ -51,8 +51,13 @@ def read_rows(path):
 
 
 class Store:
-    def __init__(self, root):
+    def __init__(self, root, *, read_only=False):
         self.root = Path(root).resolve()
+        if read_only:
+            self.connection = sqlite3.connect((self.root / "loom.sqlite").as_uri() + "?mode=ro",
+                                              uri=True, timeout=30)
+            self.connection.row_factory = sqlite3.Row
+            return
         self.root.mkdir(parents=True, exist_ok=True)
         self.connection = sqlite3.connect(self.root / "loom.sqlite", timeout=30)
         self.connection.row_factory = sqlite3.Row
@@ -99,23 +104,38 @@ class Store:
     def stage(self, name, inputs, operation):
         fingerprint = digest(payload(inputs))
         key = digest([name, fingerprint])
-        row = self.connection.execute("SELECT * FROM stages WHERE id=?", (key,)).fetchone()
+        row = self.stage_read(key)
         if row and row["status"] == "complete":
-            return json.loads(row["payload"])
+            return row["payload"]
+        self.stage_start(key, name, fingerprint)
+        try:
+            result = payload(operation())
+        except BaseException as exc:
+            self.stage_finish(key, "interrupted" if isinstance(exc, KeyboardInterrupt) else "failed",
+                              {"error": type(exc).__name__ + ": " + str(exc)})
+            raise
+        self.stage_finish(key, "complete", result)
+        return result
+
+    def stage_read(self, key):
+        row = self.connection.execute("SELECT * FROM stages WHERE id=?", (key,)).fetchone()
+        return {**dict(row), "payload": json.loads(row["payload"])} if row else None
+
+    def stage_start(self, key, name, fingerprint):
         with self.connection:
             self.connection.execute("INSERT OR REPLACE INTO stages VALUES (?,?,?,?,?,?)",
                                     (key, name, fingerprint, "running", "{}", now()))
-        try:
-            result = payload(operation())
-        except Exception as exc:
-            with self.connection:
-                self.connection.execute("UPDATE stages SET status=?,payload=?,updated_at=? WHERE id=?",
-                                        ("failed", json.dumps({"error": str(exc)}), now(), key))
-            raise
+
+    def stage_finish(self, key, status, result):
         with self.connection:
             self.connection.execute("UPDATE stages SET status=?,payload=?,updated_at=? WHERE id=?",
-                                    ("complete", json.dumps(result, ensure_ascii=False), now(), key))
-        return result
+                                    (status, json.dumps(result, ensure_ascii=False), now(), key))
+
+    def append_event(self, kind, value):
+        value = {**payload(value), "sequence": self.connection.execute(
+            "SELECT count(*) FROM objects WHERE kind=?", (kind,)).fetchone()[0]}
+        self.put(kind, digest(value), value)
+        return value
 
     def consume_evaluation(self, case_id, reason):
         with self.connection:

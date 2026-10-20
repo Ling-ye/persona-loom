@@ -275,6 +275,14 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
             candidates = [r for r in store.objects("generated") if r["plan"]["id"].startswith(recipe.id + ":")]
             write_rows(stage / "attempt-candidates.jsonl", candidates)
             call_ids.update(c for r in candidates for c in r["generation_call_ids"])
+            if recipe.optimization:
+                for kind in ("dialogue_checkpoint", "suffix_repair"):
+                    saved = [r for r in store.objects(kind)
+                             if (r.get("record_id") or r.get("target_record_id", "")).startswith(recipe.id + ":")]
+                    write_rows(stage / (kind.replace("_", "-") + ".jsonl"), saved)
+                    call_ids.update(c for r in saved for c in r.get("generation_call_ids", []))
+                from .performance import report as performance_report
+                write_json(stage / "throughput.json", performance_report(store, recipe))
             attempt_reviews = [dict(record_id=row["id"], **json.loads(row["payload"]))
                                for row in store.connection.execute(
                                    "SELECT id,payload FROM objects WHERE kind='turn_review' ORDER BY id")

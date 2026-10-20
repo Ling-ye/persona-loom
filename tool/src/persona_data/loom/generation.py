@@ -159,6 +159,16 @@ def prior_feedback(store, plan, attempt):
 
 
 def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, attempt=0):
+    from .suffix_repair import (
+        causal_feedback,
+        check_partial,
+        choose_suffix,
+        latest_checkpoint,
+        save_checkpoint,
+    )
+
+    optimization = getattr(teacher, "optimization", None)
+    persona_sha = digest(persona.model_dump(mode="json"))
     pack = BehaviorPack.model_validate(store.get("behavior", plan.behavior_id))
     if pack.fingerprint != plan.behavior_sha256:
         raise ValueError("Plan BehaviorPack changed")
@@ -170,6 +180,8 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
     reply_schema = character_schema(references) if plan.run_fingerprint else CharacterReply
     messages, annotations, call_ids = [render(plan.context)], [], []
     expression_actions = []
+    styles, turn_calls, repair_lineage = [], [], []
+    repair_proof, pending_user, pending_user_call = None, None, None
     feedback = prior_feedback(store, plan, attempt)
     compact_level = sum("overlength_retry_more_concise" in r.get("reasons", []) for r in feedback)
     translation_ids = []
@@ -183,8 +195,46 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
                                                        "call_id": call_id, "human_verified": False})
             translation_ids.append(translation_id)
             call_ids.append(call_id)
-    for turn in range(plan.turns):
-        if turn == 0:
+    if optimization:
+        state = latest_checkpoint(store, plan, persona_sha, attempt)
+        if state is None and optimization.suffix_repair:
+            state = choose_suffix(store, plan, persona_sha, attempt)
+        if state:
+            messages = [Message.model_validate(m) for m in state["messages"]]
+            annotations = [TurnAnnotation.model_validate(a) for a in state["annotations"]]
+            call_ids, translation_ids = state["generation_call_ids"], state["translation_ids"]
+            expression_actions, turn_calls = state["expression_actions"], state["turn_calls"]
+            repair_lineage = state["lineage"]
+            if "repair_proof" in state:
+                repair_proof = state["repair_proof"]
+                pending_user, pending_user_call = state["pending_user"], state["pending_user_call_id"]
+                repair_lineage = repair_lineage + [Transform(
+                    operation="repair", parent_ids=[repair_proof["source_record_id"]],
+                    actor="teacher", prompt_hash=digest(repair_proof)).model_dump()]
+            else:
+                try:
+                    repair_proof = store.get("suffix_repair", state["record_id"])
+                except ValueError:
+                    pass
+            for original in state["styles"]:
+                receipt = dict(original)
+                # Preserve the actual producing attempt. Copying an actor receipt
+                # under the repair attempt would count the same call twice.
+                store.put("actor_style", digest(receipt), receipt)
+                styles.append(receipt)
+            if annotations and optimization.early_checks:
+                check_partial(store, plan, persona_sha, messages, annotations, pack)
+    for turn in range(len(annotations), plan.turns):
+        runtime = getattr(teacher, "runtime", None)
+        if runtime:
+            runtime.check()
+        user_call = None
+        if pending_user is not None:
+            user_text, user_call = pending_user["content"], pending_user_call
+            if user_call:
+                call_ids.append(user_call)
+            pending_user = None
+        elif turn == 0:
             user_text = plan.opening
         else:
             user, call_id, _ = teacher.call("user_turn", (
@@ -204,6 +254,7 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
                  "remaining_user_turns_after_this": plan.turns - turn - 1,
                  "run_fingerprint": plan.run_fingerprint}, SimulatedUserReply if plan.run_fingerprint else UserReply)
             user_text = user.content
+            user_call = call_id
             call_ids.append(call_id)
             if plan.run_fingerprint and user.conversation_finished and turn < plan.turns - 1:
                 ended = {"plan_id": plan.id, "run_fingerprint": plan.run_fingerprint, "attempt": attempt,
@@ -253,7 +304,7 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
              "recent_references": [a.model_dump() for a in annotations[-2:]],
              "recent_reply_shapes": recent_reply_shapes(messages, annotations),
              "previous_expression_actions": expression_actions[-4:],
-             "previous_attempt_feedback": feedback,
+             "previous_attempt_feedback": causal_feedback(feedback, turn, repair_proof) if optimization else feedback,
              "length_guidance": ({"body_characters": max(60, 140 - 25 * compact_level),
                                   "reason": "保留完整会话上下文，精炼表达，所有定制要求仍须满足"}
                                  if plan.run_fingerprint else None),
@@ -270,15 +321,24 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
                        "source_sha256": source["source_sha256"], "expression_action": reply.expression_action,
                        "generator_annotation_only": True}
             store.put("actor_style", digest(receipt), receipt)
+            styles.append(receipt)
             expression_actions.append(reply.expression_action)
         messages.append(Message(role="assistant", content=reply.content))
         annotations.append(TurnAnnotation(assistant_index=turn, **reply.model_dump(
             exclude={"content", "style_reference_id", "source_quote", "expression_action"})))
+        turn_calls.append({"user": user_call, "assistant": call_id})
+        if optimization:
+            save_checkpoint(store, plan, persona_sha, attempt, messages=messages, annotations=annotations,
+                            call_ids=call_ids, translation_ids=translation_ids, expression_actions=expression_actions,
+                            styles=styles, turn_calls=turn_calls, lineage=repair_lineage)
+            if optimization.early_checks:
+                check_partial(store, plan, persona_sha, messages, annotations, pack)
     operations = [Transform(operation="translation", parent_ids=plan.interaction_ids, actor="teacher")]
     if plan.category != "alignment":
         operations = []
     operations.append(Transform(operation="rewrite" if translation_ids else "simulation",
                                 parent_ids=translation_ids or plan.evidence_ids, actor="teacher"))
+    operations.extend(Transform.model_validate(t) for t in repair_lineage)
     identity = plan.id + (":run:" + plan.run_fingerprint[:16] if plan.run_fingerprint else "")
     record = DialogueRecord(id=identity + f":attempt:{attempt}", plan=plan, messages=messages,
                             supervised_assistant_indices=list(range(plan.turns)), annotations=annotations,
@@ -389,7 +449,15 @@ def review_dialogue(store, teacher, record: DialogueRecord):
     return reviewed
 
 
-def generate(store, teacher, recipe, persona_id, limit=None, plan_id=None, max_new=None, count_messages=None):
+def generate(store, teacher, recipe, persona_id, limit=None, plan_id=None, max_new=None, count_messages=None,
+             concurrency=1, max_inflight=None, resume=False):
+    if recipe.optimization and recipe.pilot:
+        from .optimized_generation import generate_optimized
+        return generate_optimized(store, teacher, recipe, persona_id, max_new if max_new is not None else limit,
+                                  plan_id, count_messages, concurrency=concurrency,
+                                  max_inflight=max_inflight, resume=resume)
+    if concurrency != 1 or max_inflight is not None or resume:
+        raise ValueError("Concurrent/pause execution requires a versioned optimization recipe")
     if recipe.pilot:
         return generate_pilot(store, teacher, recipe, persona_id, max_new if max_new is not None else limit,
                               plan_id, count_messages)

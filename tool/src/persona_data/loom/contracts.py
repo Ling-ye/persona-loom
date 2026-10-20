@@ -281,6 +281,12 @@ class PilotPolicy(StrictModel):
     require_factory_encoding: bool = True
 
 
+class OptimizationPolicy(StrictModel):
+    prompt_profile: Literal["legacy_v1", "compact_v1"] = "compact_v1"
+    suffix_repair: bool = True
+    early_checks: bool = True
+
+
 class Recipe(StrictModel):
     id: str = "custom_strict_v1-pilot"
     behavior_id: str = "custom_strict_v1"
@@ -295,6 +301,7 @@ class Recipe(StrictModel):
     calibration_pairs: int = 40
     calibration_dialogues: int = 8
     pilot: PilotPolicy | None = None
+    optimization: OptimizationPolicy | None = None
 
     @model_serializer(mode="wrap")
     def canonical_optional_fields(self, handler):
@@ -303,10 +310,14 @@ class Recipe(StrictModel):
             data.pop("planned_count_weights", None)
         if self.pilot is None:
             data.pop("pilot", None)
+        if self.optimization is None:
+            data.pop("optimization", None)
         return data
 
     @model_validator(mode="after")
     def proportions(self):
+        if self.optimization and not self.pilot:
+            raise ValueError("Optimization requires an explicit pilot recipe")
         if self.max_attempts_per_slot < 1 or self.cutoff_len < 128:
             raise ValueError("Invalid generation attempt or length limit")
         if any(n < 1 for n in self.targets.values()) or self.targets.get("test"):

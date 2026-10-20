@@ -29,6 +29,14 @@ class CodexCLI:
             raise AdapterError("missing_config", "Codex CLI not found; set generation.command")
         self.windows_bridge = os.name != "nt" and self.command.lower().endswith(".exe")
         self.workspace.mkdir(parents=True, exist_ok=True)
+        self._requests = {}
+        self._guard = threading.Lock()
+        self._local = threading.local()
+        self.capacity_handler = None
+
+    @property
+    def last_receipt(self):
+        return getattr(self._local, "receipt", None)
 
     def check(self):
         try:
@@ -72,8 +80,16 @@ class CodexCLI:
                     strict(item)
         strict(schema_json)
         request_hash = digest([self.config.model, self.config.reasoning_effort, prompt, schema_json, search])
+        with self._guard:
+            lock = self._requests.setdefault(request_hash, threading.Lock())
+        with lock:
+            self._local.receipt = None
+            return self._generate(prompt, schema, schema_json, request_hash, search=search)
+
+    def _generate(self, prompt, schema, schema_json, request_hash, *, search):
         cache = self.workspace / "teacher" / (request_hash + ".json")
         if cache.exists():
+            self._local.receipt = {"request": request_hash, "cache_hit": True, "usage": None}
             return schema.model_validate_json(cache.read_text(encoding="utf-8"))
         print(json.dumps({"event": "teacher_request", "schema": schema.__name__,
                           "model": self.config.model, "search": search, "at": now()}), flush=True)
@@ -107,6 +123,8 @@ class CodexCLI:
                 except subprocess.TimeoutExpired as exc:
                     raise AdapterError("teacher_timeout", "Codex generation timed out; completed calls are cached", True) from exc
                 capacity = 'selected model is at capacity' in (result.stderr + '\n' + result.stdout).lower()
+                if result.returncode and capacity and self.capacity_handler:
+                    self.capacity_handler()
                 if not result.returncode or not capacity or retry == self.config.capacity_retries:
                     break
                 # A transport failure is not a semantic rejection. Retry exactly
@@ -118,7 +136,7 @@ class CodexCLI:
                     'model':self.config.model,'effort':self.config.reasoning_effort,
                     'retry':retry+1,'delay_seconds':delay,'at':now()}
                 print(json.dumps(event),flush=True)
-                with (self.workspace/'teacher_retries.jsonl').open('a',encoding='utf-8') as log:
+                with self._guard, (self.workspace/'teacher_retries.jsonl').open('a',encoding='utf-8') as log:
                     log.write(json.dumps(event)+'\n')
                 time.sleep(delay)
             usage = []
@@ -137,7 +155,8 @@ class CodexCLI:
         temp = cache.with_suffix(".tmp")
         temp.write_text(response.model_dump_json(), encoding="utf-8")
         temp.replace(cache)
-        with (self.workspace / "teacher_calls.jsonl").open("a", encoding="utf-8") as log:
+        self._local.receipt = {"request": request_hash, "cache_hit": False, "usage": usage}
+        with self._guard, (self.workspace / "teacher_calls.jsonl").open("a", encoding="utf-8") as log:
             log.write(json.dumps({"request": request_hash, "model": self.config.model,
                                   "effort": self.config.reasoning_effort, "search": search,
                                   "usage": usage, "at": now()}) + "\n")

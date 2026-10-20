@@ -10,7 +10,7 @@ import yaml
 from ..generator import CodexCLI
 from ..models import load_config
 from .contracts import Recipe
-from .store import Store, writer_lock
+from .store import Store, write_json, writer_lock
 from .teacher import Teacher
 
 app = typer.Typer(no_args_is_help=True, pretty_exceptions_enable=False)
@@ -103,7 +103,8 @@ def register(workspace: Path, kind: str, document: Path):
 def generate(workspace: Path, recipe: Path, teacher_config: Path,
              persona_id: str = "isekaijoucho-evidence-v1", limit: int | None = None,
              plan_id: str | None = None, max_new: int | None = None,
-             factory_python: Path | None = None, model: Path | None = None):
+             factory_python: Path | None = None, model: Path | None = None,
+             concurrency: int = 1, max_inflight: int | None = None, resume: bool = False):
     from .generation import generate as run
     from .tokenization import FactoryCounter
     config = recipe_at(recipe)
@@ -113,9 +114,28 @@ def generate(workspace: Path, recipe: Path, teacher_config: Path,
                 raise typer.BadParameter("试样生成需要 --factory-python 和 --model，用实际编码检查长度")
             with FactoryCounter(factory_python, model) as counter:
                 show(run(store, teacher_at(store, teacher_config), config, persona_id, limit, plan_id,
-                         max_new=max_new, count_messages=counter))
+                         max_new=max_new, count_messages=counter, concurrency=concurrency,
+                         max_inflight=max_inflight, resume=resume))
         else:
-            show(run(store, teacher_at(store, teacher_config), config, persona_id, limit, plan_id, max_new=max_new))
+            show(run(store, teacher_at(store, teacher_config), config, persona_id, limit, plan_id, max_new=max_new,
+                     concurrency=concurrency, max_inflight=max_inflight, resume=resume))
+
+
+@app.command("pause")
+def pause(workspace: Path, recipe: Path):
+    """Stop admitting requests; already-started responses are saved before exit."""
+    from .execution import request_pause
+    show(request_pause(workspace, recipe_at(recipe).id))
+
+
+@app.command("fork-optimization")
+def fork_optimization(workspace: Path, source_recipe: Path, recipe: Path, teacher_config: Path,
+                      persona_id: str = "isekaijoucho-evidence-v1"):
+    """Reuse verified scenarios only; old accepted conversations remain the baseline."""
+    from .optimization_versions import fork_scenarios
+    with writer_lock(workspace), Store(workspace) as store:
+        show(fork_scenarios(store, recipe_at(source_recipe), recipe_at(recipe),
+                            teacher_at(store, teacher_config), persona_id))
 
 
 @app.command("publish")
@@ -288,11 +308,11 @@ def pilot_preflight(workspace: Path, recipe: Path):
 @app.command("status")
 def status(workspace: Path, recipe: Path | None = None):
     from .pilot import progress
-    with Store(workspace) as store:
+    with Store(workspace, read_only=True) as store:
         if recipe:
             from .audit import teacher_statistics
             config = recipe_at(recipe)
-            show({**progress(store, config), "teacher_usage": teacher_statistics(store, config.id),
+            show({**progress(store, config, persist=False), "teacher_usage": teacher_statistics(store, config.id),
                   "planning_technical_failures": sum(r["recipe_id"] == config.id
                                                      for r in store.objects("planning_technical_failure")),
                   "open_quality_issues": [r for r in store.objects("quality_issue") if r["recipe_id"] == config.id
@@ -303,6 +323,17 @@ def status(workspace: Path, recipe: Path | None = None):
               "stages": [dict(row) for row in store.connection.execute(
                   "SELECT stage,status,count(*) AS count FROM stages GROUP BY stage,status")],
               "retired_evaluations": sorted(store.used_evaluations())})
+
+
+@app.command("throughput-report")
+def throughput_report(workspace: Path, recipe: Path, output: Path | None = None):
+    """Report actual execution wall time, requests, packing and repair savings."""
+    from .performance import report
+    with Store(workspace, read_only=True) as store:
+        result = report(store, recipe_at(recipe))
+    if output:
+        write_json(output, result)
+    show(result)
 
 
 @app.command("pilot-audit")

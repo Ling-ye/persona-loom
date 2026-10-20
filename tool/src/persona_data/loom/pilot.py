@@ -196,6 +196,11 @@ def run_binding(store, recipe, persona, teacher):
     directory = Path(__file__).parent
     names = ("pilot.py", "planning.py", "generation.py", "contracts.py", "context.py",
              "teacher.py", "segmentation.py", "token_worker.py")
+    if recipe.optimization:
+        names += ("execution.py", "optimized_generation.py", "suffix_repair.py", "repair.py", "prompt_packing.py", "store.py",
+                  "tokenization.py", "optimization_versions.py", "../generator.py")
+        teacher.optimization = recipe.optimization
+        teacher.prompt_profile = recipe.optimization.prompt_profile
     binding = {"recipe": recipe.model_dump(mode="json"), "persona_sha256": digest(persona.model_dump(mode="json")),
                "evidence_snapshot": digest(store.objects("evidence")),
                "interactions_snapshot": digest(store.objects("interaction")),
@@ -211,7 +216,7 @@ def run_binding(store, recipe, persona, teacher):
     return binding
 
 
-def progress(store, recipe):
+def progress(store, recipe, *, persist=True):
     plans = [p for p in store.objects("plan") if p["id"].startswith(recipe.id + ":")]
     accepted = [r for r in store.objects("accepted") if r["plan"]["id"].startswith(recipe.id + ":")]
     outcomes = [r for r in store.objects("attempt_outcome") if r["recipe_id"] == recipe.id]
@@ -225,5 +230,6 @@ def progress(store, recipe):
               "complete": all(counts[s] == n for s, n in recipe.targets.items()),
               "status": "awaiting_release_checks" if all(counts[s] == n for s, n in recipe.targets.items())
                         else "pilot_incomplete"}
-    write_json(store.root / (recipe.id + "-progress.json"), result)
+    if persist:
+        write_json(store.root / (recipe.id + "-progress.json"), result)
     return result
