@@ -1,0 +1,190 @@
+{
+  "recorded_at": "2026-10-20T15:56:31.526106+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r12",
+  "target_logical_dialogues": 12,
+  "logical_dialogues": 1,
+  "training_segments": 1,
+  "missing_slots": [
+    "custom_strict_v1-pilot-v2-r12:train:0024",
+    "custom_strict_v1-pilot-v2-r12:train:0004",
+    "custom_strict_v1-pilot-v2-r12:train:0000",
+    "custom_strict_v1-pilot-v2-r12:train:0008",
+    "custom_strict_v1-pilot-v2-r12:train:0010",
+    "custom_strict_v1-pilot-v2-r12:train:0002",
+    "custom_strict_v1-pilot-v2-r12:train:0005",
+    "custom_strict_v1-pilot-v2-r12:validation:0000",
+    "custom_strict_v1-pilot-v2-r12:train:0003",
+    "custom_strict_v1-pilot-v2-r12:train:0006",
+    "custom_strict_v1-pilot-v2-r12:train:0007"
+  ],
+  "checkpoint_complete": false,
+  "factory_labels_verified": true,
+  "milestone": true,
+  "ready_to_expand": false,
+  "ready_for_release_checks": false,
+  "dataset_release": false,
+  "training_ready": false,
+  "actual_tokens": {
+    "custom_strict_v1-pilot-v2-r12:train:0001:run:6000786e37b5abec:attempt:0": 558
+  },
+  "isolation": {
+    "groups": 10,
+    "records": 1,
+    "cross_split_conflicts": 0
+  },
+  "logical_supervision": {
+    "dialogue_records": 1,
+    "turn_buckets": {
+      "1": 0,
+      "2-6": 1,
+      "7-12": 0
+    },
+    "multi_turn_records": 1,
+    "multi_turn_fraction": 1.0,
+    "assistant_turns": 3,
+    "supervised_assistant_turns": 3,
+    "supervised_continuations": 2,
+    "history_only_assistant_turns": 0,
+    "exported_sequences": 1,
+    "exported_turn_buckets": {
+      "1": 0,
+      "2-6": 1,
+      "7-12": 0
+    },
+    "by_split": {
+      "train": {
+        "dialogue_records": 1,
+        "turn_buckets": {
+          "1": 0,
+          "2-6": 1,
+          "7-12": 0
+        },
+        "multi_turn_records": 1,
+        "multi_turn_fraction": 1.0,
+        "assistant_turns": 3,
+        "supervised_assistant_turns": 3,
+        "supervised_continuations": 2,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 1,
+        "exported_turn_buckets": {
+          "1": 0,
+          "2-6": 1,
+          "7-12": 0
+        }
+      }
+    }
+  },
+  "statistics": {
+    "supervision_measure": "token",
+    "token_measure_method": "encode each supervised body/lyric without special tokens; Factory audits full labels separately",
+    "supervised_body": {
+      "alignment": 230
+    },
+    "lyrics": {
+      "alignment": 11
+    },
+    "body_distribution": {
+      "alignment": 1.0
+    },
+    "dialogue_turns": {
+      "3": 1
+    },
+    "multi_turn_supervision": {
+      "dialogue_records": 1,
+      "turn_buckets": {
+        "1": 0,
+        "2-6": 1,
+        "7-12": 0
+      },
+      "multi_turn_records": 1,
+      "multi_turn_fraction": 1.0,
+      "assistant_turns": 3,
+      "supervised_assistant_turns": 3,
+      "supervised_continuations": 2,
+      "history_only_assistant_turns": 0,
+      "exported_sequences": 1,
+      "exported_turn_buckets": {
+        "1": 0,
+        "2-6": 1,
+        "7-12": 0
+      },
+      "by_split": {
+        "train": {
+          "dialogue_records": 1,
+          "turn_buckets": {
+            "1": 0,
+            "2-6": 1,
+            "7-12": 0
+          },
+          "multi_turn_records": 1,
+          "multi_turn_fraction": 1.0,
+          "assistant_turns": 3,
+          "supervised_assistant_turns": 3,
+          "supervised_continuations": 2,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 1,
+          "exported_turn_buckets": {
+            "1": 0,
+            "2-6": 1,
+            "7-12": 0
+          }
+        }
+      }
+    },
+    "categories": {
+      "alignment": 1
+    },
+    "human_reviewed": 0,
+    "same_source_judges": 1
+  },
+  "semantic_rejections": 0,
+  "technical_failures": 0,
+  "planning_technical_failures": 0,
+  "teacher_usage": {
+    "unique_calls": 188,
+    "prompt_bound_to_run_calls": 12,
+    "recorded_seconds": 9810.613460138999,
+    "by_purpose": {
+      "pilot_plan_fit": {
+        "calls": 120,
+        "recorded_seconds": 3305.230035476021,
+        "max_seconds": 47.536362679002195
+      },
+      "pilot_plan": {
+        "calls": 41,
+        "recorded_seconds": 5117.739942977987,
+        "max_seconds": 204.14073040400035
+      },
+      "pilot_plan_repair": {
+        "calls": 13,
+        "recorded_seconds": 601.796364011996,
+        "max_seconds": 74.50893241699669
+      },
+      "character_turn": {
+        "calls": 7,
+        "recorded_seconds": 468.4041017990021,
+        "max_seconds": 78.38945207399956
+      },
+      "user_turn": {
+        "calls": 5,
+        "recorded_seconds": 195.4393900149953,
+        "max_seconds": 42.96694484299951
+      },
+      "independent_review": {
+        "calls": 1,
+        "recorded_seconds": 71.17939256099635,
+        "max_seconds": 71.17939256099635
+      },
+      "translate": {
+        "calls": 1,
+        "recorded_seconds": 50.82423329800076,
+        "max_seconds": 50.82423329800076
+      }
+    },
+    "measure": "recorded_unique_call_durations_including_referenced_cached_calls; not batch_wall_time",
+    "failed_transport_duration_included": false
+  },
+  "open_quality_issues": [],
+  "same_source_judge": true,
+  "human_calibrated": false
+}

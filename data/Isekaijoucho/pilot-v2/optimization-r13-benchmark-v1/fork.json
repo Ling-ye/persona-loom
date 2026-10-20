@@ -1,0 +1,13 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r13",
+  "source_recipe_id": "custom_strict_v1-pilot-v2-r11",
+  "reused_plans": 120,
+  "generated_dialogues_reused": 0,
+  "reviewed_dialogues_reused": 0,
+  "run_fingerprint": "128f90ee659f2ba994a5cae8893f548142494dbc88f5c47708fcfc3bda896e20",
+  "complete": true,
+  "targets": {
+    "train": 100,
+    "validation": 20
+  }
+}

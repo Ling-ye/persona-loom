@@ -1,0 +1,100 @@
+{
+  "recorded_at": "2026-10-20T17:10:53.290006+00:00",
+  "optimization_implemented": true,
+  "independent_fresh_benchmark": {
+    "recipe_id": "custom_strict_v1-pilot-v2-r13",
+    "target_count": 12,
+    "passed": true,
+    "snapshot_sha256": "67f37cf4e74e767a5cda80da22ba04b481e34b9dfdb707d8a3b1605dadbfeffb",
+    "output": "data/Isekaijoucho/pilot-v2/optimization-r13-benchmark-v1",
+    "dataset_release": false,
+    "human_calibrated": false,
+    "expand_automatically": false
+  },
+  "tests": {
+    "passed": 756,
+    "skipped": 12,
+    "seconds": 33.48,
+    "ruff": "passed"
+  },
+  "batch_wall_seconds": 3874.989994896998,
+  "fresh_network_requests": 141,
+  "cumulative_fresh_request_seconds": 7463.502,
+  "peak_inflight": 2,
+  "character_prompt_reduction_fraction": 0.26906009859359137,
+  "controlled_speedup_claim": null,
+  "repair_prefixes": [
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r13:train:0010:run:128f90ee659f2ba9:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r13:train:0010:run:128f90ee659f2ba9:attempt:1",
+      "preserved_assistant_turns": 2,
+      "prefix_basis": "all_review_dimensions_passed",
+      "full_dialogue_review_required": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r13:train:0010:run:128f90ee659f2ba9:attempt:1",
+      "target_record_id": "custom_strict_v1-pilot-v2-r13:train:0010:run:128f90ee659f2ba9:attempt:2",
+      "preserved_assistant_turns": 5,
+      "prefix_basis": "all_review_dimensions_passed",
+      "full_dialogue_review_required": true
+    }
+  ],
+  "generation_requests_avoided_vs_two_full_regenerations": 14,
+  "fresh_benchmark_assistant_turns": 60,
+  "fresh_benchmark_token_range": [
+    236,
+    2213
+  ],
+  "milestone_checks": {
+    "12": {
+      "report": "data/Isekaijoucho/pilot-v2/optimization-r14-audit-12-v1/report.json",
+      "sha256": "1ab2bb8e6fb5bcb792ca80fd5d426d09a97840b6f95ee54cfbe7b8399976d77a",
+      "supervised_assistant_turns": 60,
+      "cross_split_conflicts": 0
+    },
+    "24": {
+      "report": "data/Isekaijoucho/pilot-v2/optimization-r14-audit-24-v1/report.json",
+      "sha256": "e67fca4333c5684c5e8cbaf138e02ae96a24031cb426e087750bd68d9a96a6a9",
+      "supervised_assistant_turns": 102,
+      "cross_split_conflicts": 0
+    },
+    "60": {
+      "report": "data/Isekaijoucho/pilot-v2/optimization-r14-audit-60-v1/report.json",
+      "sha256": "fc1e0dd3d1341fefc4ff2fbdf09e8b53cfe73131719622ab5ca9a56fed324698",
+      "supervised_assistant_turns": 276,
+      "cross_split_conflicts": 0
+    }
+  },
+  "run_fingerprint": "4db172031a7ce342be72b510bf2805a11f39e9c5d0398d0c1e2f0f57a337faeb",
+  "generation_before_continuation": {
+    "recipe_id": "custom_strict_v1-pilot-v2-r14",
+    "planned": 120,
+    "accepted": 69,
+    "counts": {
+      "train": 68,
+      "validation": 1
+    },
+    "targets": {
+      "train": 100,
+      "validation": 20
+    },
+    "gaps": {
+      "train": 32,
+      "validation": 19
+    },
+    "semantic_rejections": 0,
+    "technical_failures": 0,
+    "complete": false,
+    "status": "pilot_incomplete"
+  },
+  "r11_snapshot_unchanged": true,
+  "r11_snapshot_sha256": "67f37cf4e74e767a5cda80da22ba04b481e34b9dfdb707d8a3b1605dadbfeffb",
+  "dataset_release": false,
+  "human_calibrated": false,
+  "remaining": [
+    "51 logical dialogue slots",
+    "120-dialogue final release checks",
+    "40 blinded comparisons and 8 dialogue review pages",
+    "human calibration labels"
+  ]
+}

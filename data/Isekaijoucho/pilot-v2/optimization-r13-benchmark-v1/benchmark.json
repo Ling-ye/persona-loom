@@ -1,0 +1,10 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r13",
+  "target_count": 12,
+  "passed": true,
+  "snapshot_sha256": "67f37cf4e74e767a5cda80da22ba04b481e34b9dfdb707d8a3b1605dadbfeffb",
+  "output": "data/Isekaijoucho/pilot-v2/optimization-r13-benchmark-v1",
+  "dataset_release": false,
+  "human_calibrated": false,
+  "expand_automatically": false
+}

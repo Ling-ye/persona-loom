@@ -16,8 +16,8 @@ from persona_data.models import digest
 pytest_plugins = ["test_loom_plan_versions"]
 
 
-@pytest.fixture
-def prepared(versioned):
+@pytest.fixture(params=["legacy_v1", "compact_v1"])
+def prepared(versioned, request):
     store, source, target, teacher, plan, _ = versioned
     target = target.model_copy(update={"optimization": OptimizationPolicy()})
     binding = store.get("run_binding", source.id)
@@ -32,6 +32,7 @@ def prepared(versioned):
             return TurnTeacher().call("review", "", data, schema)[0]
     producing_teacher = CacheOnlyTeacher(store, teacher.identity)
     producing_teacher.backend = Producer()
+    producing_teacher.prompt_profile = request.param
     old = review_dialogue(store, producing_teacher, original)
     store.put("accepted", plan.id, old)
     e = store.get("evidence", "e1")

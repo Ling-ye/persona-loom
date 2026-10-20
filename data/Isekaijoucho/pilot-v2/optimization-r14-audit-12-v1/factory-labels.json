@@ -1,0 +1,95 @@
+{
+  "texts": [],
+  "conversations": [],
+  "encoder": "llamafactory.SupervisedDatasetProcessor",
+  "labels_verified": true,
+  "records": [
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:26920d1b2a6823e812e2",
+      "supervision": "all_assistant",
+      "tokens": 2213,
+      "supervised_tokens": 1065,
+      "encoded_sha256": "fee7a66ebc36876d0c7bc00c4bf30a00d3e1fb836010dfab96af987d58463053"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:9edb68a875a9f50506f3",
+      "supervision": "all_assistant",
+      "tokens": 574,
+      "supervised_tokens": 273,
+      "encoded_sha256": "1384de28987daebc39b57a04170ca61199e9f6d490a6f013562c3761efacc8ad"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:adf1f6af8b2e6c5bf3c0",
+      "supervision": "all_assistant",
+      "tokens": 627,
+      "supervised_tokens": 265,
+      "encoded_sha256": "8465cb5443ff0a1bee3a863d7fe4d34ff09797fd564fce40e953e4edf2a67557"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:817888fb26d047065e0a",
+      "supervision": "all_assistant",
+      "tokens": 769,
+      "supervised_tokens": 351,
+      "encoded_sha256": "7541eab0ac8a2458a4aaba96301614c2a614517a5cbfe84716d8a1c1a1a3e8aa"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:aefea193f1b037be2301",
+      "supervision": "all_assistant",
+      "tokens": 1065,
+      "supervised_tokens": 460,
+      "encoded_sha256": "ba800a5f86439373a132a7e593651016155c4c7d2e43c33421f175ab8f086fa5"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:02326e8f98f404ea0a33",
+      "supervision": "all_assistant",
+      "tokens": 1519,
+      "supervised_tokens": 731,
+      "encoded_sha256": "ecc4a7d244c9157e8a9d8cfad3084282a4fcab4dc479fe06eb5a55100ade8008"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:76cdfbc33826ca729873",
+      "supervision": "all_assistant",
+      "tokens": 236,
+      "supervised_tokens": 81,
+      "encoded_sha256": "2e0fad9e1fa9cbf614c118940fa4cbf808adadd0ba3de5545faf2601fdeff7ac"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:69615155678a15a9a916",
+      "supervision": "all_assistant",
+      "tokens": 474,
+      "supervised_tokens": 187,
+      "encoded_sha256": "4faae2bbe39dce8fddcf641c8719454c9f57769c159a7d01c6e73844be41626f"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:30bd250e5794e56bc4de",
+      "supervision": "all_assistant",
+      "tokens": 2016,
+      "supervised_tokens": 987,
+      "encoded_sha256": "334b8f42fac477d4fb466eaede872fc0bea27df4f7fbc1ba0d7e8a290a6ea369"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:f55400b5f6b647c15a89",
+      "supervision": "all_assistant",
+      "tokens": 301,
+      "supervised_tokens": 83,
+      "encoded_sha256": "5de00ccdd37f98a825e0a7ae38eafd473e6e5dfe8ddcac443c645da5e90de7fd"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:d3804a3694cacf9b2187",
+      "supervision": "all_assistant",
+      "tokens": 952,
+      "supervised_tokens": 376,
+      "encoded_sha256": "e5b214f911cd94470dc2b6fe0c366d6fbd35472d2f097f96ad4e3cf46a85221b"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r14:carry:5f811ff93cd290b86156",
+      "supervision": "all_assistant",
+      "tokens": 1060,
+      "supervised_tokens": 495,
+      "encoded_sha256": "d57305e197d12893f21cbc0a84b6c1592bbfde82f3504d9f00c8043bb981b2b5"
+    }
+  ],
+  "no_truncation": true,
+  "template": "qwen3_5",
+  "enable_thinking": false
+}

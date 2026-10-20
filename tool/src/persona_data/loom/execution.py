@@ -37,10 +37,15 @@ class Coordinator:
         self.pending = queue.Queue()
         self.locks = {}
         self.lock_guard = threading.Lock()
+        self.counter_interrupted = False
 
     def call(self, method, *args):
         if threading.get_ident() == self.owner:
-            return self.counter(*args) if method == "count_messages" else getattr(self.store, method)(*args)
+            if method == "count_messages":
+                if self.counter_interrupted:
+                    raise ExecutionStopped("user_pause")
+                return self.counter(*args)
+            return getattr(self.store, method)(*args)
         future = Future()
         self.pending.put((future, method, args))
         return future.result()
@@ -52,6 +57,13 @@ class Coordinator:
             return
         try:
             future.set_result(self.call(method, *args))
+        except KeyboardInterrupt:
+            # The encoder may still return the interrupted request's response.
+            # Do not let another dialogue consume it. A resumed run gets a new
+            # coordinator/encoder; persistence RPCs continue while workers drain.
+            self.counter_interrupted |= method == "count_messages"
+            future.set_exception(ExecutionStopped("user_pause"))
+            raise  # The owner loop records the durable pause.
         except BaseException as exc:
             future.set_exception(exc)
 

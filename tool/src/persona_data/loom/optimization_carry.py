@@ -93,6 +93,8 @@ def carry_unchanged(store, source_recipe, recipe, teacher, persona_id):
                                   prompt_hash=digest(proof)).model_dump()]})
         if candidate.messages[0] != render(candidate.plan.context):
             raise ValueError("Context rendering changed")
+        source_call = store.get("teacher_call", source_audit["call_id"])
+        cached_teacher.prompt_profile = source_call.get("prompt_profile", "legacy_v1")
         reviewed = None
         for retry in range(recipe.pilot.technical_retries + 1):
             try:

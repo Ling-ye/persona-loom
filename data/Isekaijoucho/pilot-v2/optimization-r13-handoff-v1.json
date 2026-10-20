@@ -1,0 +1,9 @@
+{
+  "source_workspace": "/home/lingye/projects/llm-training/persona-loom/workspace/loom-pilot-v2-r13-benchmark",
+  "snapshot": "/home/lingye/projects/llm-training/persona-loom/workspace/loom-pilot-v2-r13-benchmark/checkpoints/r13-accepted69-before-interrupt-fix.sqlite",
+  "sha256": "a6db1b7516d18a5b26796f352892702c0a399a28e7b18bbe22e0237d2579270e",
+  "logical_dialogues": 69,
+  "benchmark_fresh_dialogues": 12,
+  "carried_unchanged_dialogues": 57,
+  "last_verified_milestone": 60
+}

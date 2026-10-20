@@ -1,0 +1,33 @@
+{
+  "fork": {
+    "recipe_id": "custom_strict_v1-pilot-v2-r14",
+    "source_recipe_id": "custom_strict_v1-pilot-v2-r13",
+    "reused_plans": 120,
+    "generated_dialogues_reused": 0,
+    "reviewed_dialogues_reused": 0,
+    "run_fingerprint": "4db172031a7ce342be72b510bf2805a11f39e9c5d0398d0c1e2f0f57a337faeb",
+    "complete": true,
+    "targets": {
+      "train": 100,
+      "validation": 20
+    }
+  },
+  "carry": {
+    "recipe_id": "custom_strict_v1-pilot-v2-r14",
+    "source_dialogues": 69,
+    "carried_this_call": 69,
+    "carried_dialogues": 69,
+    "new_generation_calls": 0,
+    "new_judgements": 0,
+    "human_calibrated": false,
+    "run_fingerprint": "4db172031a7ce342be72b510bf2805a11f39e9c5d0398d0c1e2f0f57a337faeb"
+  },
+  "changed_engine_files": [
+    "execution.py"
+  ],
+  "source_snapshot_sha256": "a6db1b7516d18a5b26796f352892702c0a399a28e7b18bbe22e0237d2579270e",
+  "reason": "owner-thread KeyboardInterrupt records a sticky pause; interrupted encoder is never reused",
+  "generation_and_review_prompts_changed": false,
+  "new_teacher_calls": 0,
+  "actual_fresh_benchmark": "data/Isekaijoucho/pilot-v2/optimization-r13-benchmark-v1"
+}

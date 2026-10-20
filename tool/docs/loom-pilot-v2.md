@@ -1,6 +1,45 @@
 # 120 段试样：pilot v2
 
-## R13：生成吞吐优化
+## 当前入口：R14
+
+工作区为 `workspace/loom-pilot-v2-r14`，配方为 `tool/configs/loom-pilot-v2-r14.yaml`。R14 只修改 R13 的 `execution.py`：在协调线程访问编码器或存储时收到 Ctrl+C，也会登记持久暂停并排空待保存操作；被中断的编码器不会再接收其他对话，避免把尚未读取的结果误用于下一条。显式恢复时新建协调器和编码器。建议日常使用 `pause` 命令，让在途教师请求自然完成。
+
+R13 新生成的 12 段全部通过逐轮审核和真实 Factory 标签检查，然后接续 R11 的另外 57 段。R14 对这 69 段执行相同审核请求的缓存重放与确定性验证，正文、标注和监督范围未改，新增教师调用为 0。两版都通过 12、24、60 段里程碑；对应监督回复为 60、102、276 个，来源隔离冲突为 0。R14 不是重新生成了 69 段，旧版拒绝记录、原始调用和继承链仍保留。
+
+R13 的独立实测记录在 `data/Isekaijoucho/pilot-v2/optimization-r13-benchmark-v1/`：
+
+| 指标 | 实测 |
+|---|---:|
+| 新合格逻辑对话 / 监督回复 | 12 / 60 |
+| 批次墙钟时间 | 64.6 分钟 |
+| 141 次真实教师请求的累计耗时 | 124.4 分钟 |
+| 请求并发峰值 | 2 |
+| 本批角色提示字符缩减 | 26.9% |
+| 真实训练序列长度 | 236–2213 token |
+| 质量拒绝 / 技术失败 | 2 / 0 |
+
+累计请求耗时与墙钟时间说明请求确实并行执行，不能当作在相同服务负载下测得的加速倍数。两次局部重做分别保留 2 和 5 个已通过回复，从首个失败回合重做后续并整段复审；相比这两次都整段重做，少需 14 次用户/角色生成请求。第二次重做后 8 轮全部通过，最终普通样本仍监督全部回复。
+
+```bash
+# 先查看状态。若已有生成进程，不要另起一个写同一工作区。
+.venv/bin/persona-loom status workspace/loom-pilot-v2-r14 --recipe tool/configs/loom-pilot-v2-r14.yaml
+.venv/bin/persona-loom throughput-report workspace/loom-pilot-v2-r14 tool/configs/loom-pilot-v2-r14.yaml
+
+# 69 段之后剩余 51 个逻辑情境；只处理未完成槽位，不以重试凑数。
+.venv/bin/persona-loom generate workspace/loom-pilot-v2-r14 \
+  tool/configs/loom-pilot-v2-r14.yaml tool/configs/isekaijoucho-pilot-teacher-r8.yaml \
+  --persona-id isekaijoucho-pilot-v2-d70a058c897b --max-new 51 \
+  --concurrency 2 --max-inflight 2 \
+  --factory-python ../llama-factory/.venv/bin/python \
+  --model ../llm-training-assets/models/Qwen3.5-4B
+
+.venv/bin/persona-loom pause workspace/loom-pilot-v2-r14 tool/configs/loom-pilot-v2-r14.yaml
+# 暂停后，经用户要求恢复，在 generate 命令中增加 --resume。
+```
+
+当前进度以 `data/Isekaijoucho/pilot-v2/resume-checkpoint.json` 及工作区 `execution/*-status.json` 为准。120 段最终发布、40 组匿名比较和 8 段多轮校准包仍须完成；自动评委仍明确标为同源，尚未人工校准。工程测试为 756 通过、12 跳过；真实 Factory 检查单独执行，已验证全部目标回合、system/user 屏蔽和无截断。
+
+## R13：生成吞吐优化与实测记录
 
 R11 已保留 69 段合格对话和 120 个审核通过的情境，数据库暂停快照哈希为 `67f37cf4e74e767a5cda80da22ba04b481e34b9dfdb707d8a3b1605dadbfeffb`。R13 使用独立工作区 `workspace/loom-pilot-v2-r13-benchmark` 和配方 `tool/configs/loom-pilot-v2-r13.yaml` 验证优化；情境复用经过原始教师结果、独立规划审核、事实选择及来源链核对，旧对话不计作新生成。教师保持 `gpt-6.1-sol / high`。
 
@@ -14,7 +53,7 @@ R12 诊断在恢复旧失败样本导入入口前停止，保留 1 段已接受�
 - **逐轮检查与恢复**：每个角色回复完成即保存不可变检查点，再检查昵称、歌词引用、经历引用及特征标注。断点绑定情境、档案和运行指纹；技术失败续跑跳过已完成回合。尚未整体通过审核的前缀只是候选。
 - **限流和暂停**：容量错误使当前运行的请求上限降至 1 并冷却，连续技术失败熔断；模型不会自动切换。`pause` 停止接收新请求，已在途请求返回后保存结果。它不是立即杀进程；异常请求仍受教师配置的超时限制。暂停后必须显式 `--resume`。
 
-推荐命令在 WSL 仓库根目录执行：
+以下是 R13 基准当时执行的命令，保留用于追溯。当前源码继续生成应使用上面的 R14 入口，不能把修改后的引擎写入旧运行版本。
 
 ```bash
 # 本工作区已由已核验的暂停快照独立建立。只复用经过审核的情境。
@@ -41,7 +80,7 @@ R12 诊断在恢复旧失败样本导入入口前停止，保留 1 段已接受�
 
 `tool/scripts/run_optimization_benchmark.py` 核验暂停快照、建立独立数据库、固定前 12 个逻辑情境、运行生成并执行实际 Factory 标签审核。包括五类任务、三种长度和 12 轮对话；失败槽位不能用后面更容易的情境替换。输出目录不可覆盖，不自动推进到 24/60/120。
 
-12 段实测验收后，可使用以下命令接续已完成的旧成果，再分别运行 24 和 60 段 `pilot-audit`。已有新版合格对话优先保留；同一情境不会重复计数。
+R13 在 12 段实测验收后通过以下命令接续旧成果，并通过 24 和 60 段 `pilot-audit`。已有新版合格对话优先保留；同一情境不会重复计数。此处命令同样属于历史记录。
 
 ```bash
 .venv/bin/persona-loom carry-optimization workspace/loom-pilot-v2-r13-benchmark \

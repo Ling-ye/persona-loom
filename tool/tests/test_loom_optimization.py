@@ -159,6 +159,44 @@ def test_transport_circuit_and_capacity_never_switch_model(tmp_path):
             pytest.fail("No admission after circuit")
 
 
+def test_interrupt_inside_owner_encoder_pauses_and_does_not_reuse_pending_response(tmp_path):
+    barrier = threading.Barrier(2)
+    calls = []
+    with Store(tmp_path) as store:
+        def count(messages):
+            calls.append(messages)
+            if len(calls) == 1:
+                # The persistent encoder may have already received this request.
+                raise KeyboardInterrupt
+            pytest.fail("Interrupted encoder must not consume a stale response for another dialogue")
+        def work(proxy, teacher, plan, counter):
+            proxy.put("checkpoint", plan.id, {"id": plan.id})
+            barrier.wait(timeout=3)
+            try:
+                counter([plan.id])
+            finally:
+                proxy.put("drained", plan.id, {"id": plan.id})
+            return {"status": "accepted"}
+        plans = [SimpleNamespace(id=str(i), run_fingerprint="TEST") for i in range(3)]
+        try:
+            result = run_workers(store, Teacher(store, Backend()), config(), plans, count, work)
+        except KeyboardInterrupt:
+            pytest.fail("Owner interrupt escaped instead of recording a resumable pause")
+        assert result["paused"] and not result["selection_complete"]
+        assert result["processed_slots"] == 0 and len(calls) == 1
+        assert len(store.objects("checkpoint")) == len(store.objects("drained")) == 2
+        assert not store.objects("attempt_outcome")
+        with pytest.raises(ValueError, match="--resume"):
+            RequestGate(tmp_path, config().id)
+        fresh_counts = []
+        def resumed_work(proxy, teacher, plan, counter):
+            counter([plan.id])
+            return {"status": "accepted"}
+        resumed = run_workers(store, Teacher(store, Backend()), config(), plans,
+                              fresh_counts.append, resumed_work, resume=True)
+        assert resumed["selection_complete"] and len(fresh_counts) == 3
+
+
 def test_coordinator_error_drains_workers_instead_of_deadlocking(tmp_path):
     backend = Backend(threading.Barrier(2))
     with Store(tmp_path) as store:

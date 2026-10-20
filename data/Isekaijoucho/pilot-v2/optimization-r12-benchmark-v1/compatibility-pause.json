@@ -1,0 +1,8 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r12",
+  "reason": "Restored original model-failure import; suffix regeneration moved into its own module in R13",
+  "candidate_prefixes": 7,
+  "accepted_dialogues": 1,
+  "new_version": "custom_strict_v1-pilot-v2-r13",
+  "complete": false
+}

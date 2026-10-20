@@ -1,0 +1,7 @@
+{
+  "run_fingerprint": "128f90ee659f2ba994a5cae8893f548142494dbc88f5c47708fcfc3bda896e20",
+  "engine_zip_sha256": "80b4da8f1580818718a6655414418bde5ea4ed56f9dc983e47eeebabe8fd8ede",
+  "run_binding_sha256": "b417a74585b396770f876f7c825307f94fe6f2ec65268a136fb6f5fbdc08a719",
+  "files": 17,
+  "purpose": "preserve exact R13 benchmark engine before owner-interrupt fix"
+}

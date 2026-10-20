@@ -1,0 +1,303 @@
+{
+  "recorded_at": "2026-10-20T17:07:23.667114+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r13",
+  "target_logical_dialogues": 60,
+  "logical_dialogues": 60,
+  "training_segments": 60,
+  "missing_slots": [],
+  "checkpoint_complete": true,
+  "factory_labels_verified": true,
+  "milestone": true,
+  "ready_to_expand": true,
+  "ready_for_release_checks": false,
+  "dataset_release": false,
+  "training_ready": false,
+  "actual_tokens": {
+    "custom_strict_v1-pilot-v2-r13:train:0024:run:128f90ee659f2ba9:attempt:0": 2213,
+    "custom_strict_v1-pilot-v2-r13:train:0001:run:128f90ee659f2ba9:attempt:0": 574,
+    "custom_strict_v1-pilot-v2-r13:train:0004:run:128f90ee659f2ba9:attempt:0": 627,
+    "custom_strict_v1-pilot-v2-r13:train:0000:run:128f90ee659f2ba9:attempt:0": 769,
+    "custom_strict_v1-pilot-v2-r13:train:0008:run:128f90ee659f2ba9:attempt:0": 1065,
+    "custom_strict_v1-pilot-v2-r13:train:0010:run:128f90ee659f2ba9:attempt:2": 1519,
+    "custom_strict_v1-pilot-v2-r13:train:0002:run:128f90ee659f2ba9:attempt:0": 236,
+    "custom_strict_v1-pilot-v2-r13:train:0005:run:128f90ee659f2ba9:attempt:0": 474,
+    "custom_strict_v1-pilot-v2-r13:validation:0000:run:128f90ee659f2ba9:attempt:0": 2016,
+    "custom_strict_v1-pilot-v2-r13:train:0003:run:128f90ee659f2ba9:attempt:0": 301,
+    "custom_strict_v1-pilot-v2-r13:train:0006:run:128f90ee659f2ba9:attempt:0": 952,
+    "custom_strict_v1-pilot-v2-r13:train:0007:run:128f90ee659f2ba9:attempt:0": 1060,
+    "custom_strict_v1-pilot-v2-r13:carry:719c9a1469292926f2e6": 787,
+    "custom_strict_v1-pilot-v2-r13:carry:e1565e970a81dd6cccaa": 862,
+    "custom_strict_v1-pilot-v2-r13:carry:cd030ed30d647cf96bfc": 423,
+    "custom_strict_v1-pilot-v2-r13:carry:0fedcd49e5c0896bebce": 465,
+    "custom_strict_v1-pilot-v2-r13:carry:926ad3b8ea04606e485d": 785,
+    "custom_strict_v1-pilot-v2-r13:carry:60548ae5618de7211a14": 323,
+    "custom_strict_v1-pilot-v2-r13:carry:e70277ceeca27abda84f": 413,
+    "custom_strict_v1-pilot-v2-r13:carry:e09912a5a2160e3df887": 815,
+    "custom_strict_v1-pilot-v2-r13:carry:0419ecd81da96697980b": 855,
+    "custom_strict_v1-pilot-v2-r13:carry:c85513fd1fb1fc29ba70": 302,
+    "custom_strict_v1-pilot-v2-r13:carry:8974b0c46d479e28623b": 691,
+    "custom_strict_v1-pilot-v2-r13:carry:895a5cca0a11772241f1": 1667,
+    "custom_strict_v1-pilot-v2-r13:carry:c508601216ad0ab09cb1": 351,
+    "custom_strict_v1-pilot-v2-r13:carry:eaa28fbae4144c6e5296": 1333,
+    "custom_strict_v1-pilot-v2-r13:carry:84505fe0e8ccda3889cd": 2264,
+    "custom_strict_v1-pilot-v2-r13:carry:b3cd17f656e8efbbfc2e": 320,
+    "custom_strict_v1-pilot-v2-r13:carry:174f4e319cc981b5b9e0": 1888,
+    "custom_strict_v1-pilot-v2-r13:carry:cc7747eacce745fdaf85": 289,
+    "custom_strict_v1-pilot-v2-r13:carry:4583ec5653ddd6547600": 720,
+    "custom_strict_v1-pilot-v2-r13:carry:3980d788ecc7b2819be8": 768,
+    "custom_strict_v1-pilot-v2-r13:carry:49eee79d3e71d075aeb8": 1011,
+    "custom_strict_v1-pilot-v2-r13:carry:94e8c18a8c8ee7fd6907": 944,
+    "custom_strict_v1-pilot-v2-r13:carry:6b5cf7acf7be44aa297f": 1049,
+    "custom_strict_v1-pilot-v2-r13:carry:3a586f140f8f3eeb4c90": 431,
+    "custom_strict_v1-pilot-v2-r13:carry:9d567f3857a24f1dd1bd": 320,
+    "custom_strict_v1-pilot-v2-r13:carry:8de2b48a888d571642d4": 532,
+    "custom_strict_v1-pilot-v2-r13:carry:d4eb76e20f712eb459e1": 1016,
+    "custom_strict_v1-pilot-v2-r13:carry:135420d7373c1b8f8e22": 1867,
+    "custom_strict_v1-pilot-v2-r13:carry:7f67692fea4574f32d0d": 2248,
+    "custom_strict_v1-pilot-v2-r13:carry:4125e99ba12cb779e9b2": 1206,
+    "custom_strict_v1-pilot-v2-r13:carry:762e394e23ffafc781a0": 1908,
+    "custom_strict_v1-pilot-v2-r13:carry:7ed39b491cb4a93bd21a": 255,
+    "custom_strict_v1-pilot-v2-r13:carry:fa427e0fe45a4996c23e": 506,
+    "custom_strict_v1-pilot-v2-r13:carry:1da872613368d89e99a8": 418,
+    "custom_strict_v1-pilot-v2-r13:carry:ed0e979e176689438573": 311,
+    "custom_strict_v1-pilot-v2-r13:carry:ff6704218156cefe966c": 2252,
+    "custom_strict_v1-pilot-v2-r13:carry:b5b3e574f9278eb80a7a": 2320,
+    "custom_strict_v1-pilot-v2-r13:carry:03af77a2ce945522b9a4": 598,
+    "custom_strict_v1-pilot-v2-r13:carry:887776ed18c9aa0cf9a8": 690,
+    "custom_strict_v1-pilot-v2-r13:carry:b858be9150179bceb8df": 601,
+    "custom_strict_v1-pilot-v2-r13:carry:ac719805b37ba1af1733": 618,
+    "custom_strict_v1-pilot-v2-r13:carry:397d2cf0254952d6488b": 649,
+    "custom_strict_v1-pilot-v2-r13:carry:f1f98b62d18695ee05d4": 909,
+    "custom_strict_v1-pilot-v2-r13:carry:eb3ea34c92708ff76941": 437,
+    "custom_strict_v1-pilot-v2-r13:carry:b1ca75e3a30b3e6bced4": 2054,
+    "custom_strict_v1-pilot-v2-r13:carry:9475889db02ab7b23086": 253,
+    "custom_strict_v1-pilot-v2-r13:carry:06042dd11214ca4a6a06": 1369,
+    "custom_strict_v1-pilot-v2-r13:carry:79f57a35f0cf459d4aa1": 1279
+  },
+  "isolation": {
+    "groups": 279,
+    "records": 60,
+    "cross_split_conflicts": 0
+  },
+  "logical_supervision": {
+    "dialogue_records": 60,
+    "turn_buckets": {
+      "1": 12,
+      "2-6": 36,
+      "7-12": 12
+    },
+    "multi_turn_records": 48,
+    "multi_turn_fraction": 0.8,
+    "assistant_turns": 276,
+    "supervised_assistant_turns": 276,
+    "supervised_continuations": 216,
+    "history_only_assistant_turns": 0,
+    "exported_sequences": 60,
+    "exported_turn_buckets": {
+      "1": 12,
+      "2-6": 36,
+      "7-12": 12
+    },
+    "by_split": {
+      "train": {
+        "dialogue_records": 59,
+        "turn_buckets": {
+          "1": 12,
+          "2-6": 36,
+          "7-12": 11
+        },
+        "multi_turn_records": 47,
+        "multi_turn_fraction": 0.7966101694915254,
+        "assistant_turns": 265,
+        "supervised_assistant_turns": 265,
+        "supervised_continuations": 206,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 59,
+        "exported_turn_buckets": {
+          "1": 12,
+          "2-6": 36,
+          "7-12": 11
+        }
+      },
+      "validation": {
+        "dialogue_records": 1,
+        "turn_buckets": {
+          "1": 0,
+          "2-6": 0,
+          "7-12": 1
+        },
+        "multi_turn_records": 1,
+        "multi_turn_fraction": 1.0,
+        "assistant_turns": 11,
+        "supervised_assistant_turns": 11,
+        "supervised_continuations": 10,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 1,
+        "exported_turn_buckets": {
+          "1": 0,
+          "2-6": 0,
+          "7-12": 1
+        }
+      }
+    }
+  },
+  "statistics": {
+    "supervision_measure": "token",
+    "token_measure_method": "encode each supervised body/lyric without special tokens; Factory audits full labels separately",
+    "supervised_body": {
+      "memory": 5367,
+      "alignment": 4622,
+      "knowledge": 3347,
+      "reaction": 8043,
+      "general": 843
+    },
+    "lyrics": {
+      "memory": 398,
+      "alignment": 307,
+      "knowledge": 208,
+      "reaction": 619,
+      "general": 50
+    },
+    "body_distribution": {
+      "memory": 0.24151741517415173,
+      "alignment": 0.2079920799207992,
+      "knowledge": 0.15061650616506164,
+      "reaction": 0.36193861938619387,
+      "general": 0.03793537935379354
+    },
+    "dialogue_turns": {
+      "12": 3,
+      "3": 8,
+      "4": 8,
+      "5": 6,
+      "8": 1,
+      "1": 12,
+      "2": 8,
+      "11": 3,
+      "6": 6,
+      "9": 1,
+      "10": 4
+    },
+    "multi_turn_supervision": {
+      "dialogue_records": 60,
+      "turn_buckets": {
+        "1": 12,
+        "2-6": 36,
+        "7-12": 12
+      },
+      "multi_turn_records": 48,
+      "multi_turn_fraction": 0.8,
+      "assistant_turns": 276,
+      "supervised_assistant_turns": 276,
+      "supervised_continuations": 216,
+      "history_only_assistant_turns": 0,
+      "exported_sequences": 60,
+      "exported_turn_buckets": {
+        "1": 12,
+        "2-6": 36,
+        "7-12": 12
+      },
+      "by_split": {
+        "train": {
+          "dialogue_records": 59,
+          "turn_buckets": {
+            "1": 12,
+            "2-6": 36,
+            "7-12": 11
+          },
+          "multi_turn_records": 47,
+          "multi_turn_fraction": 0.7966101694915254,
+          "assistant_turns": 265,
+          "supervised_assistant_turns": 265,
+          "supervised_continuations": 206,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 59,
+          "exported_turn_buckets": {
+            "1": 12,
+            "2-6": 36,
+            "7-12": 11
+          }
+        },
+        "validation": {
+          "dialogue_records": 1,
+          "turn_buckets": {
+            "1": 0,
+            "2-6": 0,
+            "7-12": 1
+          },
+          "multi_turn_records": 1,
+          "multi_turn_fraction": 1.0,
+          "assistant_turns": 11,
+          "supervised_assistant_turns": 11,
+          "supervised_continuations": 10,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 1,
+          "exported_turn_buckets": {
+            "1": 0,
+            "2-6": 0,
+            "7-12": 1
+          }
+        }
+      }
+    },
+    "categories": {
+      "memory": 13,
+      "alignment": 11,
+      "knowledge": 13,
+      "reaction": 21,
+      "general": 2
+    },
+    "human_reviewed": 0,
+    "same_source_judges": 60
+  },
+  "semantic_rejections": 2,
+  "technical_failures": 0,
+  "planning_technical_failures": 0,
+  "teacher_usage": {
+    "unique_calls": 818,
+    "prompt_bound_to_run_calls": 124,
+    "recorded_seconds": 39060.817398551946,
+    "by_purpose": {
+      "pilot_plan_fit": {
+        "calls": 120,
+        "recorded_seconds": 3305.230035476021,
+        "max_seconds": 47.536362679002195
+      },
+      "user_turn": {
+        "calls": 244,
+        "recorded_seconds": 7359.422788030941,
+        "max_seconds": 71.09042171699912
+      },
+      "pilot_plan": {
+        "calls": 41,
+        "recorded_seconds": 5117.739942977987,
+        "max_seconds": 204.14073040400035
+      },
+      "character_turn": {
+        "calls": 315,
+        "recorded_seconds": 17468.763318285968,
+        "max_seconds": 92.76265053600218
+      },
+      "independent_review": {
+        "calls": 71,
+        "recorded_seconds": 4782.012902916049,
+        "max_seconds": 139.53082974199788
+      },
+      "pilot_plan_repair": {
+        "calls": 13,
+        "recorded_seconds": 601.796364011996,
+        "max_seconds": 74.50893241699669
+      },
+      "translate": {
+        "calls": 14,
+        "recorded_seconds": 425.85204685298413,
+        "max_seconds": 58.88136588999987
+      }
+    },
+    "measure": "recorded_unique_call_durations_including_referenced_cached_calls; not batch_wall_time",
+    "failed_transport_duration_included": false
+  },
+  "open_quality_issues": [],
+  "same_source_judge": true,
+  "human_calibrated": false
+}
