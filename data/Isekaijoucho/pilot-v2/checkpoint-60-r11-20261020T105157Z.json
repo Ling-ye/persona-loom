@@ -1,0 +1,14 @@
+{
+  "recorded_at": "2026-10-20T10:51:57.768356+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r11",
+  "verified_milestone": 60,
+  "audit": "data/Isekaijoucho/pilot-v2/audit-60-r11-20261020T105033Z",
+  "audit_report_sha256": "0cea893936428abc3d376fef8285528bb8518b9fc704eef1b30769b3736abfba",
+  "local_sqlite_backup": "workspace/loom-pilot-v2/checkpoints/r11-60-20261020T105157Z.sqlite",
+  "backup_sha256": "70cff225b1a99c20f9abb20f53bcbb31b04718e41d4f52ebd5fa2589f90b3322",
+  "backup_bytes": 101691392,
+  "sqlite_integrity_check": "ok",
+  "accepted_r11_in_backup": 60,
+  "backup_is_local_ignored_runtime_asset": true,
+  "note": "Atomic database snapshot includes historical failures and raw cached calls; the audit defines the accepted milestone."
+}

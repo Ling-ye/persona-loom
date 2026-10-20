@@ -1,0 +1,88 @@
+{
+  "recorded_at": "2026-10-20T10:50:44.992194+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r11",
+  "logical_dialogues": 60,
+  "checkpoint_complete": true,
+  "factory_labels_verified": true,
+  "logical_supervision": {
+    "dialogue_records": 60,
+    "turn_buckets": {
+      "1": 12,
+      "2-6": 36,
+      "7-12": 12
+    },
+    "multi_turn_records": 48,
+    "multi_turn_fraction": 0.8,
+    "assistant_turns": 276,
+    "supervised_assistant_turns": 276,
+    "supervised_continuations": 216,
+    "history_only_assistant_turns": 0,
+    "exported_sequences": 60,
+    "exported_turn_buckets": {
+      "1": 12,
+      "2-6": 36,
+      "7-12": 12
+    },
+    "by_split": {
+      "train": {
+        "dialogue_records": 59,
+        "turn_buckets": {
+          "1": 12,
+          "2-6": 36,
+          "7-12": 11
+        },
+        "multi_turn_records": 47,
+        "multi_turn_fraction": 0.7966101694915254,
+        "assistant_turns": 265,
+        "supervised_assistant_turns": 265,
+        "supervised_continuations": 206,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 59,
+        "exported_turn_buckets": {
+          "1": 12,
+          "2-6": 36,
+          "7-12": 11
+        }
+      },
+      "validation": {
+        "dialogue_records": 1,
+        "turn_buckets": {
+          "1": 0,
+          "2-6": 0,
+          "7-12": 1
+        },
+        "multi_turn_records": 1,
+        "multi_turn_fraction": 1.0,
+        "assistant_turns": 11,
+        "supervised_assistant_turns": 11,
+        "supervised_continuations": 10,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 1,
+        "exported_turn_buckets": {
+          "1": 0,
+          "2-6": 0,
+          "7-12": 1
+        }
+      }
+    }
+  },
+  "isolation": {
+    "groups": 251,
+    "records": 60,
+    "cross_split_conflicts": 0
+  },
+  "semantic_rejections": 1,
+  "technical_failures": 0,
+  "same_source_judge": true,
+  "human_calibrated": false,
+  "audit": "data/Isekaijoucho/pilot-v2/audit-60-r11-20261020T105033Z",
+  "audit_report_sha256": "0cea893936428abc3d376fef8285528bb8518b9fc704eef1b30769b3736abfba",
+  "min_tokens": 231,
+  "max_tokens": 2320,
+  "carried_dialogues": 40,
+  "new_accepted_dialogues": 20,
+  "dataset_release": false,
+  "complete": false,
+  "next_target": 120,
+  "actor_provenance": "actor-provenance-60-r11-v1.json"
+}

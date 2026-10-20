@@ -1,0 +1,33 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r10",
+  "accepted_dialogues": 40,
+  "last_verified_milestone": 24,
+  "target_60_passed": false,
+  "dataset_release": false,
+  "source_run_fingerprint": "7bec5add1107e4d3063fd61a7e3e88c545f66a3ab7aae310c3ba3518a63e4890",
+  "successor_recipe": "custom_strict_v1-pilot-v2-r11",
+  "source_checkpoint": "pause-checkpoint-r10-20261019T172338Z.json",
+  "files": {
+    "generated.jsonl": "62175faf3f8b4cf6baf34cd8334034b7fcb220a0bb69d76746f252ae7a2e6827",
+    "technical-failure.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "review-provenance.jsonl": "e22aaad37daae08f51d6999cd8600a82c3cb37cadd5582277917f4200bbcaad5",
+    "quality-report.md": "76b66794c4c0861e251b0236e3eb1662301e0c4c4d8f466ace118883fc389c2d",
+    "plan.jsonl": "42cf2642bf46c8b8ac4c1295089e466556190688dd403046427fc35de1528f4e",
+    "status.json": "7878dba8d3300c34d86f29fdd7bbf2ee8819ffd58a5d38e4c56292a1ec5ed77a",
+    "plan-provenance.jsonl": "46a915f0f31a87302094bc254ba93a066c41dd38f48637e2f5cde6f6d0fde264",
+    "run-binding.json": "e5c2883e8e088f98ff94824f59bfd013c8ecc5f6c635ac968813bec021b49893",
+    "resume-checkpoint.json": "5e25372ca5af0a5db6cd519f256623dcd1513b283b964b50fc15a7c3a810912c",
+    "plan-fit.jsonl": "5c91fb302b7e78e6f39b32c5bf6bc79205d8a9b93c3e37606cc8c0aa8534a21d",
+    "attempt-outcome.jsonl": "610b44f68f255c2d9a0be77ed2bd7d7995ccdc8607a9917f84303f6c21dc44d2",
+    "planning-technical-failure.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "accepted.jsonl": "294d32fdbdbe4a372a3369429297f994f8c58e416653526220f43e0229f8ac81",
+    "actor-style.jsonl": "95dbdd54756c2839cf3905aa1d6d0792ff80c9f2b0353e0e46d8d1ff07e8b2e9",
+    "review-protocol-failure.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pipeline-state-r10.json": "41438f452daffac7a40fa23553a9ca46f7899510b56f0c0f65a3797fb88aab69",
+    "data-reuse-binding.jsonl": "c1c67ab247c2d2e99134ef509380ac71c5c4f3ae293b13339e8069a08b903ecd",
+    "plan-reuse.jsonl": "4f0085b8013afead5a672161c5eb1d51fae13c9efecac9bb8eae819413161bf7",
+    "plan-rejection.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "turn-review.jsonl": "7f7c8cf3b6c2e0a6b7b8b87a86f2d0ecfe46fa556cffbf43b83f761d9c8f8503",
+    "dialogue-reuse.jsonl": "315d7899132be6c45a8f72dd72416c382e98a6e00c80870c484451ca3853189f"
+  }
+}

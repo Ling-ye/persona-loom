@@ -1,0 +1,46 @@
+{
+  "recorded_at": "2026-10-20T09:30:11.009798+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r11",
+  "generation": {
+    "recipe_id": "custom_strict_v1-pilot-v2-r11",
+    "planned": 60,
+    "accepted": 49,
+    "counts": {
+      "train": 48,
+      "validation": 1
+    },
+    "targets": {
+      "train": 100,
+      "validation": 20
+    },
+    "gaps": {
+      "train": 52,
+      "validation": 19
+    },
+    "semantic_rejections": 1,
+    "technical_failures": 0,
+    "complete": false,
+    "status": "pilot_incomplete"
+  },
+  "logical_dialogues": 49,
+  "carried_dialogues": 40,
+  "new_accepted_dialogues": 9,
+  "assistant_turns": 229,
+  "supervised_assistant_turns": 229,
+  "turn_buckets": {
+    "2-6": 27,
+    "1": 11,
+    "7-12": 11
+  },
+  "last_verified_milestone": 24,
+  "next_milestone": 60,
+  "complete": false,
+  "dataset_release": false,
+  "human_calibrated": false,
+  "source_history": [
+    "r10-terminal-v1",
+    "r9-terminal-v1"
+  ],
+  "reuse_proof": "r11-resume-provenance-v1.json",
+  "remote_sync": "remote-sync-20261020-v1.json"
+}

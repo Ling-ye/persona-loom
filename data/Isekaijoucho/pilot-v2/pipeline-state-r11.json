@@ -1,0 +1,8 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r11",
+  "phase": "plan",
+  "target": 120,
+  "status": "running",
+  "complete": false,
+  "dataset_release": false
+}

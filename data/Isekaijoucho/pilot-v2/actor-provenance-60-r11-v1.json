@@ -1,0 +1,373 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r11",
+  "checkpoint": "data/Isekaijoucho/pilot-v2/audit-60-r11-20261020T105033Z",
+  "checkpoint_report_sha256": "0cea893936428abc3d376fef8285528bb8518b9fc704eef1b30769b3736abfba",
+  "logical_dialogues": 60,
+  "assistant_turns": 276,
+  "all_canonical_quotes_match": true,
+  "all_source_hashes_match": true,
+  "scope": "Actor metadata provenance, not factual support or persona quality. Semantic review remains independent.",
+  "human_calibrated": false,
+  "checks": [
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:d65760abef243be807ff",
+      "assistant_turns": 12,
+      "canonical_quote_matches": 12,
+      "source_hash_matches": 12
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:63a626e0a5420020ae51",
+      "assistant_turns": 3,
+      "canonical_quote_matches": 3,
+      "source_hash_matches": 3
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:d3cdfff120814a72cd1a",
+      "assistant_turns": 3,
+      "canonical_quote_matches": 3,
+      "source_hash_matches": 3
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:5e8d8f3f4e8122fe5159",
+      "assistant_turns": 4,
+      "canonical_quote_matches": 4,
+      "source_hash_matches": 4
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:c467397c97abbd630ba1",
+      "assistant_turns": 5,
+      "canonical_quote_matches": 5,
+      "source_hash_matches": 5
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:42b79a876f1bcad33040",
+      "assistant_turns": 8,
+      "canonical_quote_matches": 8,
+      "source_hash_matches": 8
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:7e886d71dd11d3412416",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:1073155f018a9c61815e",
+      "assistant_turns": 2,
+      "canonical_quote_matches": 2,
+      "source_hash_matches": 2
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:1e094588aeb50940bbf8",
+      "assistant_turns": 11,
+      "canonical_quote_matches": 11,
+      "source_hash_matches": 11
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:5820ae3a383f010dada0",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:b4811a7498ccf1ff38da",
+      "assistant_turns": 4,
+      "canonical_quote_matches": 4,
+      "source_hash_matches": 4
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:d550584bebff32fd34d5",
+      "assistant_turns": 6,
+      "canonical_quote_matches": 6,
+      "source_hash_matches": 6
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:60164d5831213ef03005",
+      "assistant_turns": 4,
+      "canonical_quote_matches": 4,
+      "source_hash_matches": 4
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:39a3f2fba56276188354",
+      "assistant_turns": 4,
+      "canonical_quote_matches": 4,
+      "source_hash_matches": 4
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:78d06c5d48b3db83f1d4",
+      "assistant_turns": 2,
+      "canonical_quote_matches": 2,
+      "source_hash_matches": 2
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:3c6e8a1751846abe3dbb",
+      "assistant_turns": 2,
+      "canonical_quote_matches": 2,
+      "source_hash_matches": 2
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:7a054ce957c8e5fa0a2d",
+      "assistant_turns": 4,
+      "canonical_quote_matches": 4,
+      "source_hash_matches": 4
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:5027c7ad685cf878352a",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:8a4cc4112b2df9adbbc7",
+      "assistant_turns": 2,
+      "canonical_quote_matches": 2,
+      "source_hash_matches": 2
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:353e448cb0d0539f3757",
+      "assistant_turns": 4,
+      "canonical_quote_matches": 4,
+      "source_hash_matches": 4
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:a58bcc47d0f7f39f6aa1",
+      "assistant_turns": 5,
+      "canonical_quote_matches": 5,
+      "source_hash_matches": 5
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:94c7cc8d20e25ac708ec",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:58bacd7dec24c3b64e8c",
+      "assistant_turns": 4,
+      "canonical_quote_matches": 4,
+      "source_hash_matches": 4
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:f3f03106a7105282c6f7",
+      "assistant_turns": 9,
+      "canonical_quote_matches": 9,
+      "source_hash_matches": 9
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:ef37d1555e11b8aff4ce",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:740e6bd3e1eeacf3ed44",
+      "assistant_turns": 6,
+      "canonical_quote_matches": 6,
+      "source_hash_matches": 6
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:fbd8d4216720e092059a",
+      "assistant_turns": 12,
+      "canonical_quote_matches": 12,
+      "source_hash_matches": 12
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:88423b5bcefec7845fcb",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:279fc74fa60cbc46486c",
+      "assistant_turns": 10,
+      "canonical_quote_matches": 10,
+      "source_hash_matches": 10
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:549636aa83c1f7d2d9b1",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:62c9653a14df4e32b168",
+      "assistant_turns": 3,
+      "canonical_quote_matches": 3,
+      "source_hash_matches": 3
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:8e4825c667ea150c7129",
+      "assistant_turns": 4,
+      "canonical_quote_matches": 4,
+      "source_hash_matches": 4
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:0aeb9cd186ca0da66026",
+      "assistant_turns": 5,
+      "canonical_quote_matches": 5,
+      "source_hash_matches": 5
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:a711dece6f01bce5d6ef",
+      "assistant_turns": 5,
+      "canonical_quote_matches": 5,
+      "source_hash_matches": 5
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:19c2e7fd6a4541db6f6f",
+      "assistant_turns": 6,
+      "canonical_quote_matches": 6,
+      "source_hash_matches": 6
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:89f9cabc29f51c1cef45",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:753416f882e08e46f5fc",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:ced8acd66d6f29d269b2",
+      "assistant_turns": 2,
+      "canonical_quote_matches": 2,
+      "source_hash_matches": 2
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:4d8a8d581d94edd10d06",
+      "assistant_turns": 5,
+      "canonical_quote_matches": 5,
+      "source_hash_matches": 5
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:carry:c671a79837267a4bb3bc",
+      "assistant_turns": 10,
+      "canonical_quote_matches": 10,
+      "source_hash_matches": 10
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0039:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 10,
+      "canonical_quote_matches": 10,
+      "source_hash_matches": 10
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0040:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 6,
+      "canonical_quote_matches": 6,
+      "source_hash_matches": 6
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0041:run:9ba458775fd39d4e:attempt:1",
+      "assistant_turns": 10,
+      "canonical_quote_matches": 10,
+      "source_hash_matches": 10
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0042:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0043:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 2,
+      "canonical_quote_matches": 2,
+      "source_hash_matches": 2
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0044:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 2,
+      "canonical_quote_matches": 2,
+      "source_hash_matches": 2
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0045:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0046:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 11,
+      "canonical_quote_matches": 11,
+      "source_hash_matches": 11
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0047:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 11,
+      "canonical_quote_matches": 11,
+      "source_hash_matches": 11
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0048:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 3,
+      "canonical_quote_matches": 3,
+      "source_hash_matches": 3
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0049:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 3,
+      "canonical_quote_matches": 3,
+      "source_hash_matches": 3
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0050:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 3,
+      "canonical_quote_matches": 3,
+      "source_hash_matches": 3
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0051:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 3,
+      "canonical_quote_matches": 3,
+      "source_hash_matches": 3
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0052:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 3,
+      "canonical_quote_matches": 3,
+      "source_hash_matches": 3
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0053:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 5,
+      "canonical_quote_matches": 5,
+      "source_hash_matches": 5
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0054:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 2,
+      "canonical_quote_matches": 2,
+      "source_hash_matches": 2
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0055:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 12,
+      "canonical_quote_matches": 12,
+      "source_hash_matches": 12
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0056:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 1,
+      "canonical_quote_matches": 1,
+      "source_hash_matches": 1
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0057:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 6,
+      "canonical_quote_matches": 6,
+      "source_hash_matches": 6
+    },
+    {
+      "record_id": "custom_strict_v1-pilot-v2-r11:train:0058:run:9ba458775fd39d4e:attempt:0",
+      "assistant_turns": 6,
+      "canonical_quote_matches": 6,
+      "source_hash_matches": 6
+    }
+  ]
+}
