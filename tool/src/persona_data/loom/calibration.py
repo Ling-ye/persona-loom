@@ -78,6 +78,10 @@ def reviewed_alternative(store, teacher, record, binding):
     for attempt in range(3):
         alternative, call_id, _ = teacher.call("calibration_alternative", (
             "针对同一实际对话前缀生成另一种高质量角色回复，遵守行为规则，不能故意写差。"
+            "先回应用户当前目的，守住用户限定的成品字数、语气和内容范围。"
+            "代写日记、便条、邀请等成品时，不能把角色的经历写成用户的经历。"
+            "自称、歌词和公开经历须与眼前情境有具体联系，不能以无关附言打断成品的使用；"
+            "避免反复采用成品后补经历再接歌词的收尾，也不能只靠强制元素证明人物感。"
             "公开经历只能来自证据。不要读取或猜测另一个候选。标注精确正文事实子串和歌词子串。"),
             {"history": history, "behavior": pack.model_dump(), "attempt": attempt,
              "release_binding": binding, "record_id": record.id,
