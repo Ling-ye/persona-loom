@@ -48,8 +48,8 @@ class Backend:
         return schema(content="TEST alternative ヰヰ参加公开演出。ああ", **note)
 
 
-@pytest.mark.parametrize("pause,transient", [(False,False), (True,False), (False,True)])
-def test_calibration_is_bounded_resumable_ordered_and_keeps_human_labels_blank(tmp_path, monkeypatch, pause, transient):
+@pytest.mark.parametrize("pause,transient,limit", [(False,False,None), (True,False,None), (False,True,None), (False,False,7)])
+def test_calibration_is_bounded_resumable_ordered_and_keeps_human_labels_blank(tmp_path, monkeypatch, pause, transient, limit):
     recipe = recipe_at(Path(__file__).parents[1] / "configs/loom-pilot-v2-r14.yaml")
     release = tmp_path / "release"
     release.mkdir()
@@ -82,7 +82,7 @@ def test_calibration_is_bounded_resumable_ordered_and_keeps_human_labels_blank(t
         teacher = Teacher(store, backend)
         output = tmp_path / "bundle"
         result = calibration.prepare_calibration(store, teacher, recipe, output, release,
-                                                 concurrency=3, max_inflight=2)
+                                                 concurrency=3, max_inflight=2, max_new=limit)
         if pause:
             assert result["status"] == "paused" and not output.exists()
             assert store.objects("teacher_call") and not store.objects("accepted")
@@ -90,6 +90,13 @@ def test_calibration_is_bounded_resumable_ordered_and_keeps_human_labels_blank(t
                 calibration.prepare_calibration(store, teacher, recipe, output, release, concurrency=2)
             result = calibration.prepare_calibration(store, teacher, recipe, output, release,
                                                      concurrency=3, max_inflight=2, resume=True)
+        if limit:
+            previous = 0
+            while result['status'] == 'incomplete':
+                assert not output.exists() and previous < result['pairs'] <= previous + limit
+                previous = result['pairs']
+                result = calibration.prepare_calibration(store, teacher, recipe, output, release,
+                                                         concurrency=3, max_inflight=2, max_new=limit)
         assert result["status"] == "awaiting_human_labels"
         assert backend.peak == 2 and backend.calls == 80 + transient
         assert len(store.objects("calibration_technical_failure")) == transient

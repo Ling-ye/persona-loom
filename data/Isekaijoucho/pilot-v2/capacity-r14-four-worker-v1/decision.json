@@ -1,0 +1,10 @@
+{
+  "qualified_new_dialogues": 4,
+  "logical_dialogues": 88,
+  "peak_inflight": 4,
+  "capacity_events": 1,
+  "continued_max_inflight": 2,
+  "reason": "four-worker preflight encountered a backend startup failure and one automatic load reduction; continue with the validated two-worker setting",
+  "same_model_and_run": true,
+  "dataset_release": false
+}

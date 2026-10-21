@@ -134,10 +134,12 @@ def build_pair(store, teacher, record, release_sha, order):
 
 
 def prepare_calibration(store, teacher, recipe, output, release=None, *, concurrency=1,
-                        max_inflight=None, resume=False):
+                        max_inflight=None, resume=False, max_new=None):
     output = Path(output)
     if output.exists():
         raise ValueError("Calibration bundle is immutable")
+    if max_new is not None and max_new < 1:
+        raise ValueError("max-new must be positive")
     release_sha = None
     if recipe.pilot and not release:
         raise ValueError("Pilot calibration must bind to the final immutable release")
@@ -182,15 +184,26 @@ def prepare_calibration(store, teacher, recipe, output, release=None, *, concurr
                 raise ValueError("Calibration technical retries exhausted for " + record.id)
             proxy.put("calibration_pair_checkpoint", digest(inputs[plan.id]), value)
             return {"status": "prepared", "pair_id": value["pair"]["id"]}
-        execution = run_workers(store, teacher, recipe, [r.plan for r in records], None, work,
+        def completed_keys():
+            return {row['id'] for row in store.connection.execute(
+                "SELECT id FROM objects WHERE kind='calibration_pair_checkpoint'")}
+        completed = completed_keys()
+        pending = [r.plan for r in records if digest(inputs[r.plan.id]) not in completed]
+        execution = run_workers(store, teacher, recipe, pending[:max_new] if max_new else pending, None, work,
                                 concurrency=concurrency, max_inflight=max_inflight, resume=resume)
+        completed = completed_keys()
+        total = sum(digest(inputs[r.plan.id]) in completed for r in records)
+        progress = {"output": None, "pairs": total, "target_pairs": len(records), "complete": False,
+                    "release_manifest_sha256": release_sha, "execution_id": execution["id"],
+                    "status": "paused" if execution["paused"] else "incomplete"}
+        write_json(store.root / (recipe.id + "-calibration-progress.json"), progress)
         if not execution["selection_complete"]:
-            return {"output": None, "pairs": execution["processed_slots"], "complete": False,
-                    "status": "paused" if execution["paused"] else "incomplete",
-                    "execution_id": execution["id"]}
+            return progress
+        if total < len(records):
+            return progress
         prepared = [store.get("calibration_pair_checkpoint", digest(inputs[r.plan.id])) for r in records]
     else:
-        if concurrency != 1 or max_inflight not in (None, 1) or resume:
+        if concurrency != 1 or max_inflight not in (None, 1) or resume or max_new is not None:
             raise ValueError("Concurrent calibration requires an optimization recipe")
         prepared = [build_pair(store, teacher, r, release_sha, orders[r.id]) for r in records]
     pairs = [r["pair"] for r in prepared]
@@ -232,8 +245,11 @@ def prepare_calibration(store, teacher, recipe, output, release=None, *, concurr
     except Exception:
         shutil.rmtree(stage)
         raise
-    return {"output": str(output), "pairs": len(pairs), "dialogues": recipe.calibration_dialogues,
-            "status": "awaiting_human_labels"}
+    result = {"output": str(output), "pairs": len(pairs), "dialogues": recipe.calibration_dialogues,
+              "complete": True, "release_manifest_sha256": release_sha, "status": "awaiting_human_labels"}
+    if recipe.optimization:
+        write_json(store.root / (recipe.id + "-calibration-progress.json"), result)
+    return result
 
 
 def import_calibration(store, bundle, pairs_path, multi_path, approve_expansion=False):
