@@ -1,0 +1,26 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r14",
+  "planned": 120,
+  "accepted": 84,
+  "counts": {
+    "train": 83,
+    "validation": 1
+  },
+  "targets": {
+    "train": 100,
+    "validation": 20
+  },
+  "gaps": {
+    "train": 17,
+    "validation": 19
+  },
+  "semantic_rejections": 1,
+  "technical_failures": 2,
+  "complete": false,
+  "status": "pilot_incomplete",
+  "processed_this_call": 2,
+  "technical_circuit_open": false,
+  "paused": true,
+  "run_fingerprint": "4db172031a7ce342be72b510bf2805a11f39e9c5d0398d0c1e2f0f57a337faeb",
+  "execution_id": "execution-ecad6bdcae694b2cb867c41561258774"
+}

@@ -8,8 +8,11 @@ import tempfile
 from pathlib import Path
 from typing import Literal
 
-from ..models import StrictModel, digest
+from pydantic import ValidationError
+
+from ..models import AdapterError, StrictModel, digest
 from .contracts import BehaviorPack, DialogueRecord, Message, TurnAnnotation
+from .execution import run_workers
 from .generation import CharacterReply, review_dialogue
 from .release import verify_release
 from .review_ui import write_review_page
@@ -108,7 +111,30 @@ def reviewed_alternative(store, teacher, record, binding):
     raise ValueError("No independently eligible alternative for " + record.id)
 
 
-def prepare_calibration(store, teacher, recipe, output, release=None):
+def build_pair(store, teacher, record, release_sha, order):
+    history = [m.model_dump() for m in record.messages[:-1]]
+    alternative, call_id = reviewed_alternative(store, teacher, record, release_sha)
+    replies = {"original": record.messages[-1].content, "alternative": alternative.messages[-1].content}
+    pair = {"id": digest([record.id, call_id]), "history": history,
+            "A": replies[order[0]], "B": replies[order[1]], "winner": None, "reason": ""}
+    judge, judge_call, _ = teacher.call("calibration_judge", (
+        "匿名比较同一前缀的两条角色回复，综合正文人物感、情境反应、事实、自然度。"
+        "不能把昵称和歌词数量当作人物感。明显无据事实或没有回应用户应判较差；都不合格可 neither。"),
+        {"history": history, "A": pair["A"], "B": pair["B"],
+         "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids]}, PairJudgment)
+    return {"pair": pair,
+            "alternative": {"pair_id": pair["id"], "source_record_id": record.id,
+                            "candidate": alternative.model_dump(mode="json")},
+            "mapping": {"id": pair["id"], "record_id": record.id, "A": order[0], "B": order[1],
+                "alternative_record_id": alternative.id,
+                "alternative_review": alternative.reviews[-1].model_dump(mode="json"),
+                "alternative_eligibility_policy": "facts_rules_context_v1" if record.plan.run_fingerprint else "all_dimensions_v1",
+                "teacher": teacher.identity, "category": record.plan.category, "same_source_judge": True,
+                "teacher_winner": judge.winner, "teacher_reason": judge.reason, "judge_call": judge_call}}
+
+
+def prepare_calibration(store, teacher, recipe, output, release=None, *, concurrency=1,
+                        max_inflight=None, resume=False):
     output = Path(output)
     if output.exists():
         raise ValueError("Calibration bundle is immutable")
@@ -128,31 +154,48 @@ def prepare_calibration(store, teacher, recipe, output, release=None):
                    if r["plan"]["id"].startswith(recipe.id + ":")]
     records, multi = select_calibration(records, recipe)
     rng = random.Random(recipe.seed)
-    pairs, mapping, alternatives = [], [], []
+    orders = {}
     for record in records:
-        history = [m.model_dump() for m in record.messages[:-1]]
-        alternative, call_id = reviewed_alternative(store, teacher, record, release_sha)
-        original = record.messages[-1].content
-        candidates = [("original", original), ("alternative", alternative.messages[-1].content)]
-        rng.shuffle(candidates)
-        pair_id = digest([record.id, call_id])
-        pair = {"id": pair_id, "history": history, "A": candidates[0][1], "B": candidates[1][1],
-                "winner": None, "reason": ""}
-        judge, judge_call, _ = teacher.call("calibration_judge", (
-            "匿名比较同一前缀的两条角色回复，综合正文人物感、情境反应、事实、自然度。"
-            "不能把昵称和歌词数量当作人物感。明显无据事实或没有回应用户应判较差；都不合格可 neither。"),
-            {"history": history, "A": pair["A"], "B": pair["B"],
-             "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids]}, PairJudgment)
-        pairs.append(pair)
-        alternatives.append({"pair_id": pair_id, "source_record_id": record.id,
-                             "candidate": alternative.model_dump(mode="json")})
-        mapping.append({"id": pair_id, "record_id": record.id, "A": candidates[0][0], "B": candidates[1][0],
-                        "alternative_record_id": alternative.id,
-                        "alternative_review": alternative.reviews[-1].model_dump(mode="json"),
-                        "alternative_eligibility_policy": "facts_rules_context_v1" if recipe.pilot else "all_dimensions_v1",
-                        "teacher": teacher.identity,
-                        "category": record.plan.category, "same_source_judge": True,
-                        "teacher_winner": judge.winner, "teacher_reason": judge.reason, "judge_call": judge_call})
+        orders[record.id] = ["original", "alternative"]
+        rng.shuffle(orders[record.id])
+    if recipe.optimization:
+        teacher.prompt_profile = recipe.optimization.prompt_profile
+        selected = {r.plan.id: r for r in records}
+        engine = file_hash(Path(__file__))
+        inputs = {r.plan.id: {"record_sha256": digest(r.model_dump(mode="json")),
+            "release_sha256": release_sha, "engine_sha256": engine, "teacher": teacher.identity,
+            "prompt_profile": teacher.prompt_profile, "order": orders[r.id]} for r in records}
+        def work(proxy, local_teacher, plan, counter):
+            record = selected[plan.id]
+            for retry in range(recipe.pilot.technical_retries + 1):
+                local_teacher.runtime.check()
+                try:
+                    value = proxy.stage("calibration_pair", inputs[plan.id],
+                        lambda: build_pair(proxy, local_teacher, record, release_sha, orders[record.id]))
+                    break
+                except (AdapterError, ValidationError) as exc:
+                    local_teacher.runtime.technical_failure(exc)
+                    proxy.append_event("calibration_technical_failure", {
+                        "recipe_id": recipe.id, "release_binding": release_sha, "record_id": record.id,
+                        "retry": retry, "reason": str(exc)[:2000], "error_type": type(exc).__name__})
+            else:
+                raise ValueError("Calibration technical retries exhausted for " + record.id)
+            proxy.put("calibration_pair_checkpoint", digest(inputs[plan.id]), value)
+            return {"status": "prepared", "pair_id": value["pair"]["id"]}
+        execution = run_workers(store, teacher, recipe, [r.plan for r in records], None, work,
+                                concurrency=concurrency, max_inflight=max_inflight, resume=resume)
+        if not execution["selection_complete"]:
+            return {"output": None, "pairs": execution["processed_slots"], "complete": False,
+                    "status": "paused" if execution["paused"] else "incomplete",
+                    "execution_id": execution["id"]}
+        prepared = [store.get("calibration_pair_checkpoint", digest(inputs[r.plan.id])) for r in records]
+    else:
+        if concurrency != 1 or max_inflight not in (None, 1) or resume:
+            raise ValueError("Concurrent calibration requires an optimization recipe")
+        prepared = [build_pair(store, teacher, r, release_sha, orders[r.id]) for r in records]
+    pairs = [r["pair"] for r in prepared]
+    mapping = [r["mapping"] for r in prepared]
+    alternatives = [r["alternative"] for r in prepared]
     output.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".calibration-", dir=output.parent))
     multi_rows = [{"id": r.id, "messages": [m.model_dump() for m in r.messages],

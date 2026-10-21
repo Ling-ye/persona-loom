@@ -199,10 +199,12 @@ def freeze_eval(workspace: Path, output: Path, behavior_id: str = "custom_strict
 
 
 @app.command("calibration")
-def calibration(workspace: Path, recipe: Path, teacher_config: Path, output: Path, release: Path | None = None):
+def calibration(workspace: Path, recipe: Path, teacher_config: Path, output: Path, release: Path | None = None,
+                concurrency: int = 1, max_inflight: int | None = None, resume: bool = False):
     from .calibration import prepare_calibration
     with writer_lock(workspace), Store(workspace) as store:
-        show(prepare_calibration(store, teacher_at(store, teacher_config), recipe_at(recipe), output, release=release))
+        show(prepare_calibration(store, teacher_at(store, teacher_config), recipe_at(recipe), output, release=release,
+                                 concurrency=concurrency, max_inflight=max_inflight, resume=resume))
 
 
 @app.command("import-calibration")

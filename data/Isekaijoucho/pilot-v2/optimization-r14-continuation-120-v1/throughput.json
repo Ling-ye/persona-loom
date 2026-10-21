@@ -1,0 +1,335 @@
+{
+  "recorded_at": "2026-10-21T06:31:38.792316+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r14",
+  "planned": 120,
+  "accepted": 84,
+  "counts": {
+    "train": 83,
+    "validation": 1
+  },
+  "targets": {
+    "train": 100,
+    "validation": 20
+  },
+  "gaps": {
+    "train": 17,
+    "validation": 19
+  },
+  "semantic_rejections": 1,
+  "technical_failures": 2,
+  "complete": false,
+  "status": "pilot_incomplete",
+  "execution_count": 2,
+  "finished_execution_count": 1,
+  "finished_batch_wall_seconds": 573.4489398589994,
+  "wall_time_scope": "finished invocations only; includes queueing, retries, local checks and persistence",
+  "current_execution": {
+    "id": "execution-ecad6bdcae694b2cb867c41561258774",
+    "recipe_id": "custom_strict_v1-pilot-v2-r14",
+    "started_at": "2026-10-21T06:21:54.028091+00:00",
+    "elapsed_seconds": 573.4489398589994,
+    "max_inflight": 2,
+    "effective_inflight": 2,
+    "peak_inflight": 2,
+    "capacity_events": 0,
+    "technical_circuit_open": false,
+    "paused": true,
+    "stop_reason": "user_pause",
+    "concurrency": 2,
+    "selected_plan_ids": [
+      "custom_strict_v1-pilot-v2-r14:train:0080",
+      "custom_strict_v1-pilot-v2-r14:train:0082",
+      "custom_strict_v1-pilot-v2-r14:train:0083",
+      "custom_strict_v1-pilot-v2-r14:train:0084",
+      "custom_strict_v1-pilot-v2-r14:train:0085",
+      "custom_strict_v1-pilot-v2-r14:train:0086",
+      "custom_strict_v1-pilot-v2-r14:train:0087",
+      "custom_strict_v1-pilot-v2-r14:train:0088",
+      "custom_strict_v1-pilot-v2-r14:train:0089",
+      "custom_strict_v1-pilot-v2-r14:train:0090",
+      "custom_strict_v1-pilot-v2-r14:train:0091",
+      "custom_strict_v1-pilot-v2-r14:train:0092",
+      "custom_strict_v1-pilot-v2-r14:train:0093",
+      "custom_strict_v1-pilot-v2-r14:train:0094",
+      "custom_strict_v1-pilot-v2-r14:train:0095",
+      "custom_strict_v1-pilot-v2-r14:train:0096",
+      "custom_strict_v1-pilot-v2-r14:train:0097",
+      "custom_strict_v1-pilot-v2-r14:train:0098",
+      "custom_strict_v1-pilot-v2-r14:train:0099",
+      "custom_strict_v1-pilot-v2-r14:validation:0001",
+      "custom_strict_v1-pilot-v2-r14:validation:0002",
+      "custom_strict_v1-pilot-v2-r14:validation:0003",
+      "custom_strict_v1-pilot-v2-r14:validation:0004",
+      "custom_strict_v1-pilot-v2-r14:validation:0005",
+      "custom_strict_v1-pilot-v2-r14:validation:0006",
+      "custom_strict_v1-pilot-v2-r14:validation:0007",
+      "custom_strict_v1-pilot-v2-r14:validation:0008",
+      "custom_strict_v1-pilot-v2-r14:validation:0009",
+      "custom_strict_v1-pilot-v2-r14:validation:0010",
+      "custom_strict_v1-pilot-v2-r14:validation:0011",
+      "custom_strict_v1-pilot-v2-r14:validation:0012",
+      "custom_strict_v1-pilot-v2-r14:validation:0013",
+      "custom_strict_v1-pilot-v2-r14:validation:0014",
+      "custom_strict_v1-pilot-v2-r14:validation:0015",
+      "custom_strict_v1-pilot-v2-r14:validation:0016",
+      "custom_strict_v1-pilot-v2-r14:validation:0017",
+      "custom_strict_v1-pilot-v2-r14:validation:0018",
+      "custom_strict_v1-pilot-v2-r14:validation:0019"
+    ],
+    "processed_slots": 2,
+    "completed": [
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r14:train:0082",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r14:train:0082:run:4db172031a7ce342:attempt:0"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r14:train:0080",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r14:train:0080:run:4db172031a7ce342:attempt:0"
+      }
+    ],
+    "selection_complete": false,
+    "dataset_complete": false,
+    "finished_at": "2026-10-21T06:31:24.477517+00:00",
+    "active_plan_ids": []
+  },
+  "executions": [
+    {
+      "id": "execution-ecad6bdcae694b2cb867c41561258774",
+      "recipe_id": "custom_strict_v1-pilot-v2-r14",
+      "started_at": "2026-10-21T06:21:54.028091+00:00",
+      "elapsed_seconds": 573.4489398589994,
+      "max_inflight": 2,
+      "effective_inflight": 2,
+      "peak_inflight": 2,
+      "capacity_events": 0,
+      "technical_circuit_open": false,
+      "paused": true,
+      "stop_reason": "user_pause",
+      "concurrency": 2,
+      "selected_plan_ids": [
+        "custom_strict_v1-pilot-v2-r14:train:0080",
+        "custom_strict_v1-pilot-v2-r14:train:0082",
+        "custom_strict_v1-pilot-v2-r14:train:0083",
+        "custom_strict_v1-pilot-v2-r14:train:0084",
+        "custom_strict_v1-pilot-v2-r14:train:0085",
+        "custom_strict_v1-pilot-v2-r14:train:0086",
+        "custom_strict_v1-pilot-v2-r14:train:0087",
+        "custom_strict_v1-pilot-v2-r14:train:0088",
+        "custom_strict_v1-pilot-v2-r14:train:0089",
+        "custom_strict_v1-pilot-v2-r14:train:0090",
+        "custom_strict_v1-pilot-v2-r14:train:0091",
+        "custom_strict_v1-pilot-v2-r14:train:0092",
+        "custom_strict_v1-pilot-v2-r14:train:0093",
+        "custom_strict_v1-pilot-v2-r14:train:0094",
+        "custom_strict_v1-pilot-v2-r14:train:0095",
+        "custom_strict_v1-pilot-v2-r14:train:0096",
+        "custom_strict_v1-pilot-v2-r14:train:0097",
+        "custom_strict_v1-pilot-v2-r14:train:0098",
+        "custom_strict_v1-pilot-v2-r14:train:0099",
+        "custom_strict_v1-pilot-v2-r14:validation:0001",
+        "custom_strict_v1-pilot-v2-r14:validation:0002",
+        "custom_strict_v1-pilot-v2-r14:validation:0003",
+        "custom_strict_v1-pilot-v2-r14:validation:0004",
+        "custom_strict_v1-pilot-v2-r14:validation:0005",
+        "custom_strict_v1-pilot-v2-r14:validation:0006",
+        "custom_strict_v1-pilot-v2-r14:validation:0007",
+        "custom_strict_v1-pilot-v2-r14:validation:0008",
+        "custom_strict_v1-pilot-v2-r14:validation:0009",
+        "custom_strict_v1-pilot-v2-r14:validation:0010",
+        "custom_strict_v1-pilot-v2-r14:validation:0011",
+        "custom_strict_v1-pilot-v2-r14:validation:0012",
+        "custom_strict_v1-pilot-v2-r14:validation:0013",
+        "custom_strict_v1-pilot-v2-r14:validation:0014",
+        "custom_strict_v1-pilot-v2-r14:validation:0015",
+        "custom_strict_v1-pilot-v2-r14:validation:0016",
+        "custom_strict_v1-pilot-v2-r14:validation:0017",
+        "custom_strict_v1-pilot-v2-r14:validation:0018",
+        "custom_strict_v1-pilot-v2-r14:validation:0019"
+      ],
+      "processed_slots": 2,
+      "completed": [
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r14:train:0082",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r14:train:0082:run:4db172031a7ce342:attempt:0"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r14:train:0080",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r14:train:0080:run:4db172031a7ce342:attempt:0"
+        }
+      ],
+      "selection_complete": false,
+      "dataset_complete": false,
+      "finished_at": "2026-10-21T06:31:24.477517+00:00",
+      "active_plan_ids": []
+    }
+  ],
+  "failed_request_seconds": {
+    "count": 2,
+    "sum": 5.365,
+    "p50": 2.682,
+    "p95": 3.139
+  },
+  "fresh_request_metrics": {
+    "user_turn": {
+      "completed_requests": 52,
+      "fresh_network_requests": 52,
+      "backend_cache_hits": 0,
+      "unknown_cache_status": 0,
+      "network_seconds": {
+        "count": 52,
+        "sum": 1760.525,
+        "p50": 32.78,
+        "p95": 59.659
+      },
+      "queue_seconds": {
+        "count": 52,
+        "sum": 0.002,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "prompt_characters": {
+        "count": 52,
+        "sum": 102996,
+        "p50": 1898.0,
+        "p95": 3054
+      },
+      "uncompressed_characters": 105561,
+      "prompt_character_reduction_fraction": 0.024298746696223006,
+      "input_tokens": 695131,
+      "cached_input_tokens": 262400,
+      "cache_fraction": 0.37748280539927004,
+      "output_tokens": 13490
+    },
+    "character_turn": {
+      "completed_requests": 70,
+      "fresh_network_requests": 70,
+      "backend_cache_hits": 0,
+      "unknown_cache_status": 0,
+      "network_seconds": {
+        "count": 70,
+        "sum": 3983.743,
+        "p50": 56.085,
+        "p95": 77.395
+      },
+      "queue_seconds": {
+        "count": 70,
+        "sum": 0.003,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "prompt_characters": {
+        "count": 70,
+        "sum": 1841163,
+        "p50": 27483.5,
+        "p95": 35715
+      },
+      "uncompressed_characters": 2750626,
+      "prompt_character_reduction_fraction": 0.33063855282397536,
+      "input_tokens": 1944726,
+      "cached_input_tokens": 85376,
+      "cache_fraction": 0.04390130023458318,
+      "output_tokens": 90581
+    },
+    "independent_review": {
+      "completed_requests": 16,
+      "fresh_network_requests": 16,
+      "backend_cache_hits": 0,
+      "unknown_cache_status": 0,
+      "network_seconds": {
+        "count": 16,
+        "sum": 1155.03,
+        "p50": 71.188,
+        "p95": 125.354
+      },
+      "queue_seconds": {
+        "count": 16,
+        "sum": 0.001,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "prompt_characters": {
+        "count": 16,
+        "sum": 355615,
+        "p50": 20787.5,
+        "p95": 34756
+      },
+      "uncompressed_characters": 531943,
+      "prompt_character_reduction_fraction": 0.33147912464305385,
+      "input_tokens": 415699,
+      "cached_input_tokens": 35584,
+      "cache_fraction": 0.08560039836516325,
+      "output_tokens": 33864
+    },
+    "translate": {
+      "completed_requests": 3,
+      "fresh_network_requests": 3,
+      "backend_cache_hits": 0,
+      "unknown_cache_status": 0,
+      "network_seconds": {
+        "count": 3,
+        "sum": 103.409,
+        "p50": 32.518,
+        "p95": 46.788
+      },
+      "queue_seconds": {
+        "count": 3,
+        "sum": 0.0,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "prompt_characters": {
+        "count": 3,
+        "sum": 7408,
+        "p50": 2397,
+        "p95": 2744
+      },
+      "uncompressed_characters": 7498,
+      "prompt_character_reduction_fraction": 0.012003200853560991,
+      "input_tokens": 44500,
+      "cached_input_tokens": 0,
+      "cache_fraction": 0.0,
+      "output_tokens": 877
+    }
+  },
+  "referenced_historical_calls_included": false,
+  "repair_attempts": 1,
+  "preserved_assistant_turns": 1,
+  "repair_prefixes": [
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r14:train:0077:run:4db172031a7ce342:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r14:train:0077:run:4db172031a7ce342:attempt:1",
+      "preserved_assistant_turns": 1,
+      "prefix_basis": "all_review_dimensions_passed",
+      "full_dialogue_review_required": true
+    }
+  ],
+  "accepted_by_turns": {
+    "4": 10,
+    "3": 10,
+    "1": 18,
+    "2": 12,
+    "6": 8,
+    "5": 10,
+    "8": 2,
+    "9": 1,
+    "12": 3,
+    "10": 4,
+    "11": 3,
+    "7": 3
+  },
+  "accepted_by_category": {
+    "reaction": 28,
+    "alignment": 17,
+    "knowledge": 17,
+    "memory": 15,
+    "general": 7
+  },
+  "same_source_automatic_review": true,
+  "human_calibrated": false,
+  "speedup_claim": null,
+  "comparison_note": "Historical latency is a reference, not a controlled provider-load comparison."
+}
