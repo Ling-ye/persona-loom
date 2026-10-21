@@ -1,0 +1,12 @@
+{
+  "kind": "development_preference_screen",
+  "files": {
+    "calls.jsonl": "2ff76e5fb0edb82040ef5d4638cff477fd3dd69a18540fa6cbb91c530b35a39e",
+    "judge-engine.py": "06b03871024454b1678962b505a0986c6f644b68e4146f7a340d7ec0d4c795d6",
+    "judgments.jsonl": "b0d5cd17a683c6df6106949f4c110964e2ff927a3a4c2e3c16cd41c20b01b403",
+    "preference-engine.py": "6dbf058f16e36594ad2a61bbd19e0d3b1f08be5dedb89f227da6b4c7b051d060",
+    "report.json": "7f2ec5965e1baaca6df772d6d3706b895d6d0ddca897f7b09380eeae21b012c1",
+    "runner-engine.py": "fbeb8ed386d783c3f567b3cdf4a98481dd1e93ab2f68bbfda704f5d641dab485",
+    "trial-plan.json": "a5f79a5dc26615240b645181233ebfaf6c29c717d1125e32741c9b19d0a6d5c4"
+  }
+}

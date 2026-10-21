@@ -1,0 +1,14 @@
+{
+  "complete": true,
+  "scope": "Development screening; not a model benchmark or expansion approval",
+  "pairs": 12,
+  "matched_context_v2_agreed": 4,
+  "preference_agreed": 6,
+  "minimum_required": 7,
+  "passed": false,
+  "target_human_labels_in_prompts": false,
+  "validation_examples_in_prompts": 0,
+  "same_source_or_family_examples": 0,
+  "approved_for_expansion": false,
+  "recorded_at": "2026-10-21T14:24:36.471421+00:00"
+}

@@ -1,0 +1,123 @@
+{
+  "complete": true,
+  "feedback_id": "8a35847fa804befc5909bdf379fa7f40bd749a2a82b78e8ce720d7ce567e93d4",
+  "binding": {
+    "recipe_sha256": "8d993ecee6c4906664f90bc82e417c8e4f27ef427e1e9018b54c8ff223a89ee3",
+    "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+    "behavior_id": "custom_strict_v1",
+    "behavior_sha256": "a560e399c014be154a7074320718b652983f5315bf6f49dcf1513dc4facf5c97",
+    "pairs": 40,
+    "dialogues": 8,
+    "blind_sha256": "a34ef232147afdfd647a4cefaf63d85ea883b4daf81c87e9d8945811d089d4c1",
+    "mapping_sha256": "c2691be64a213de84583250705b652e36371ce05fbd8a1e6b28565ca7d5abd8d",
+    "alternatives_sha256": "76754efe4fc760b04c89b86e82e5104359ce7d9cc238c6f425e2ab107e4a532f",
+    "candidate_reviews_sha256": "461dea9bcd69a78ed1ee4389f8dfc83658ef1005fb133d122ccf25d3cedcc4a7",
+    "annotation_normalizations_sha256": "c7b4eee79d79d5a3f5eb3168318877c5e7b1daf3b12c3077f231e6c155796e8c",
+    "calibration_engine_sha256": "23ab8b12daa69abc30f06212d485ae16141f84704305916fbe1c052b875b05ba",
+    "teacher_sha256": "0a85b769221be2097a3a61975e14d6b07a25dc62e7ecae78553870c68870e221",
+    "multi_sha256": "0cfaf2b961085c4268a2f07a82f899e41fcb196ed9ceec543bea32755b4c7cd7"
+  },
+  "human_labels_in_judge_prompt": false,
+  "same_source_judge": true,
+  "model": {
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "backend": "codex_cli",
+    "external_tools": false
+  },
+  "prompt_profile": "compact_v1",
+  "old_summary": {
+    "pairs": 40,
+    "agreed": 15,
+    "agreement": 0.375,
+    "agreement_wilson_95": [
+      0.24222979167233274,
+      0.5296756086269889
+    ],
+    "preferred": {
+      "alternative": 26,
+      "original": 13,
+      "tie": 1
+    }
+  },
+  "new_summary": {
+    "pairs": 40,
+    "agreed": 13,
+    "agreement": 0.325,
+    "agreement_wilson_95": [
+      0.20084502231782703,
+      0.4798225381012233
+    ]
+  },
+  "by_category": {
+    "alignment": {
+      "pairs": 8,
+      "agreed": 3,
+      "agreement": 0.375,
+      "agreement_wilson_95": [
+        0.13684428582359742,
+        0.6942576053973726
+      ]
+    },
+    "general": {
+      "pairs": 4,
+      "agreed": 2,
+      "agreement": 0.5,
+      "agreement_wilson_95": [
+        0.15003898915214958,
+        0.8499610108478504
+      ]
+    },
+    "knowledge": {
+      "pairs": 8,
+      "agreed": 2,
+      "agreement": 0.25,
+      "agreement_wilson_95": [
+        0.07147921275210906,
+        0.5907245696898311
+      ]
+    },
+    "memory": {
+      "pairs": 8,
+      "agreed": 2,
+      "agreement": 0.25,
+      "agreement_wilson_95": [
+        0.07147921275210906,
+        0.5907245696898311
+      ]
+    },
+    "reaction": {
+      "pairs": 12,
+      "agreed": 4,
+      "agreement": 0.3333333333333333,
+      "agreement_wilson_95": [
+        0.1381200910912132,
+        0.6093779111272004
+      ]
+    }
+  },
+  "by_split": {
+    "train": {
+      "pairs": 37,
+      "agreed": 12,
+      "agreement": 0.32432432432432434,
+      "agreement_wilson_95": [
+        0.19633266528144183,
+        0.48536332758027795
+      ]
+    },
+    "validation": {
+      "pairs": 3,
+      "agreed": 1,
+      "agreement": 0.3333333333333333,
+      "agreement_wilson_95": [
+        0.06149194472039632,
+        0.7923403991979523
+      ]
+    }
+  },
+  "approved_for_expansion": false,
+  "training_ready": false,
+  "scope": "Development comparison on the same human-labelled pairs; not independent model evaluation",
+  "id": "cfbaf81f4eda78a572804b7be193bc032048a6919986d07b9758a25780447f92"
+}

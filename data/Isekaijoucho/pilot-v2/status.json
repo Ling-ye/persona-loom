@@ -1,9 +1,9 @@
 {
-  "controller_pid": 590487,
+  "controller_pid": 755193,
   "started_at": "2026-10-21T11:37:14.275629+00:00",
   "recipe_id": "custom_strict_v1-pilot-v2-r14",
   "workspace": "workspace/loom-pilot-v2-r14",
-  "controller_sha256": "b8951ce4650977226fcfdb950b0ecbb89813f3ade59edc8f856eda57d7358e62",
+  "controller_sha256": "48711d0f9faa847f4831248c48bdbfdc76535ac978d35f1b25b7690f650a855a",
   "calibration_engine_sha256": "23ab8b12daa69abc30f06212d485ae16141f84704305916fbe1c052b875b05ba",
   "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
   "teacher": {
@@ -307,9 +307,9 @@
     "status": "awaiting_release_checks"
   },
   "run_fingerprint": "4db172031a7ce342be72b510bf2805a11f39e9c5d0398d0c1e2f0f57a337faeb",
-  "recorded_at": "2026-10-21T13:02:55.856239+00:00",
+  "recorded_at": "2026-10-21T14:30:55.389585+00:00",
   "phase": "awaiting_human_calibration",
-  "status": "awaiting_human_calibration",
+  "status": "awaiting_targeted_style_feedback",
   "worker_running": false,
   "worker_pids": [],
   "final_dataset_release": "data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14",
@@ -328,7 +328,7 @@
   "plan_acceptance_complete": false,
   "delivery_audit_verified": true,
   "delivery_audit": "data/Isekaijoucho/pilot-v2/delivery-qa-r14-v1.json",
-  "next_action": "Complete 40 blind comparisons and 8 multi-turn checks, then export separate label files",
+  "next_action": "Use two targeted human explanations to revise the persona style standard; keep the 40 choices and 8 acceptances",
   "browser_interaction_qa": {
     "performed": false,
     "status": "blocked_by_file_url_policy"
@@ -342,5 +342,148 @@
     "html_sha256": "d04f180d9da7cdeea969ab5777913ced9d16c06fcb9dad6a31377f1aa2701ec0"
   },
   "human_confirmed_clips": 24,
-  "sources": 6
+  "sources": 6,
+  "previous_controller_pid": 705525,
+  "human_selection_complete": true,
+  "human_feedback_path": "data/Isekaijoucho/pilot-v2/human-calibration-r14-v1",
+  "human_feedback_id": "8a35847fa804befc5909bdf379fa7f40bd749a2a82b78e8ce720d7ce567e93d4",
+  "human_reasons_missing": 48,
+  "approved_for_expansion": false,
+  "training_ready": false,
+  "rejudge_started_at": "2026-10-21T13:57:29.723901+00:00",
+  "rejudge_input_hashes": {
+    "tool/src/persona_data/loom/calibration.py": "06b03871024454b1678962b505a0986c6f644b68e4146f7a340d7ec0d4c795d6",
+    "tool/src/persona_data/loom/calibration_rejudge.py": "6567fc12e804f8ea85025ed03bcf801428bb1bda5dd7f62787d137f5ba1b9f21",
+    "tool/configs/isekaijoucho-pilot-teacher-r8.yaml": "36289b155d1e5e9cc5babaa4205aab54291f640392ad8ab33565151b7c7c9bf7",
+    "data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14/manifest.json": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04"
+  },
+  "rejudge_batches": [
+    {
+      "from": 4,
+      "prepared": 8,
+      "log": "workspace/loom-pilot-v2-r14/logs/feedback-rejudge-20261021-04.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:00:16.887928+00:00"
+    },
+    {
+      "from": 8,
+      "prepared": 12,
+      "log": "workspace/loom-pilot-v2-r14/logs/feedback-rejudge-20261021-08.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:01:59.570796+00:00"
+    },
+    {
+      "from": 12,
+      "prepared": 16,
+      "log": "workspace/loom-pilot-v2-r14/logs/feedback-rejudge-20261021-12.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:04:20.132782+00:00"
+    },
+    {
+      "from": 16,
+      "prepared": 20,
+      "log": "workspace/loom-pilot-v2-r14/logs/feedback-rejudge-20261021-16.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:06:08.862165+00:00"
+    },
+    {
+      "from": 20,
+      "prepared": 24,
+      "log": "workspace/loom-pilot-v2-r14/logs/feedback-rejudge-20261021-20.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:08:21.000748+00:00"
+    },
+    {
+      "from": 24,
+      "prepared": 28,
+      "log": "workspace/loom-pilot-v2-r14/logs/feedback-rejudge-20261021-24.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:10:07.029146+00:00"
+    },
+    {
+      "from": 28,
+      "prepared": 32,
+      "log": "workspace/loom-pilot-v2-r14/logs/feedback-rejudge-20261021-28.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:11:56.320997+00:00"
+    },
+    {
+      "from": 32,
+      "prepared": 36,
+      "log": "workspace/loom-pilot-v2-r14/logs/feedback-rejudge-20261021-32.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:13:45.630042+00:00"
+    },
+    {
+      "from": 36,
+      "prepared": 40,
+      "log": "workspace/loom-pilot-v2-r14/logs/feedback-rejudge-20261021-36.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:15:16.980500+00:00"
+    }
+  ],
+  "rejudge_complete": true,
+  "rejudge_output": "data/Isekaijoucho/pilot-v2/calibration-rejudge-r14-v2",
+  "rejudge_result": {
+    "pairs": 40,
+    "agreed": 13,
+    "agreement": 0.325,
+    "agreement_wilson_95": [
+      0.20084502231782703,
+      0.4798225381012233
+    ]
+  },
+  "preference_trial_plan": "data/Isekaijoucho/pilot-v2/calibration-preference-trial-r14-v1.json",
+  "preference_started_at": "2026-10-21T14:18:57.083454+00:00",
+  "preference_input_hashes": {
+    "tool/src/persona_data/loom/preference_judging.py": "6dbf058f16e36594ad2a61bbd19e0d3b1f08be5dedb89f227da6b4c7b051d060",
+    "tool/src/persona_data/loom/calibration.py": "06b03871024454b1678962b505a0986c6f644b68e4146f7a340d7ec0d4c795d6",
+    "tool/src/persona_data/loom/calibration_rejudge.py": "fbeb8ed386d783c3f567b3cdf4a98481dd1e93ab2f68bbfda704f5d641dab485",
+    "tool/configs/isekaijoucho-pilot-teacher-r8.yaml": "36289b155d1e5e9cc5babaa4205aab54291f640392ad8ab33565151b7c7c9bf7",
+    "data/Isekaijoucho/pilot-v2/calibration-preference-trial-r14-v1.json": "a5f79a5dc26615240b645181233ebfaf6c29c717d1125e32741c9b19d0a6d5c4"
+  },
+  "preference_batches": [
+    {
+      "from": 0,
+      "prepared": 4,
+      "log": "workspace/loom-pilot-v2-r14/logs/preference-judge-20261021-00.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:20:51.361030+00:00"
+    },
+    {
+      "from": 4,
+      "prepared": 8,
+      "log": "workspace/loom-pilot-v2-r14/logs/preference-judge-20261021-04.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:22:30.162391+00:00"
+    },
+    {
+      "from": 8,
+      "prepared": 12,
+      "log": "workspace/loom-pilot-v2-r14/logs/preference-judge-20261021-08.log",
+      "returncode": 0,
+      "finished_at": "2026-10-21T14:24:36.461573+00:00"
+    }
+  ],
+  "preference_screen": {
+    "complete": true,
+    "scope": "Development screening; not a model benchmark or expansion approval",
+    "pairs": 12,
+    "matched_context_v2_agreed": 4,
+    "preference_agreed": 6,
+    "minimum_required": 7,
+    "passed": false,
+    "target_human_labels_in_prompts": false,
+    "validation_examples_in_prompts": 0,
+    "same_source_or_family_examples": 0,
+    "approved_for_expansion": false,
+    "recorded_at": "2026-10-21T14:24:36.471421+00:00"
+  },
+  "feedback_delivery_qa": "data/Isekaijoucho/pilot-v2/feedback-use-qa-r14-v1/report.json",
+  "feedback_delivery_verified": true,
+  "targeted_followup": "data/Isekaijoucho/pilot-v2/calibration-followup-r14-v1.json",
+  "pending_reason_pair_ids": [
+    "3db91f2f97b6425bf5b5ca632786651a48b6b77183d214a49b6f83c02a9ecc43",
+    "bb9e4d05b46203a5a46f12cb5771387d519a37b1f0aacd475150b8fdc674c339"
+  ]
 }

@@ -1,0 +1,36 @@
+{
+  "recorded_at": "2026-10-21T14:27:22.162838+00:00",
+  "human_choices": 40,
+  "multi_turn_passed": 8,
+  "missing_human_reasons": 48,
+  "original_dataset_unchanged": true,
+  "original_calibration_unchanged": true,
+  "accepted_messages_and_supervision_unchanged": true,
+  "old_comparisons_missing_sources": 40,
+  "context_v2": {
+    "pairs": 40,
+    "agreed": 13,
+    "agreement": 0.325,
+    "unique_call_ids": 40,
+    "sources_verified": true,
+    "target_label_leaks": 0
+  },
+  "preference_screen": {
+    "pairs": 12,
+    "agreed": 6,
+    "agreement": 0.5,
+    "unique_call_ids": 12,
+    "sources_verified": true,
+    "target_label_leaks": 0
+  },
+  "full_preference_trial": null,
+  "validation_or_same_group_examples": 0,
+  "approved_for_expansion": false,
+  "training_started": false,
+  "tests": {
+    "passed": 809,
+    "skipped": 12
+  },
+  "scope": "Development calibration, not trained-model evaluation",
+  "audit_script_sha256": "2747f4f9fcdefa745b31b946ab7eeac5a7e1229a4572df60e7a47efc94e4e4ec"
+}

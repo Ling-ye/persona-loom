@@ -227,13 +227,13 @@ def analyze_calibration_draft(workspace: Path, bundle: Path, draft: Path, releas
 def rejudge_calibration(workspace: Path, bundle: Path, feedback: Path, release: Path, output: Path,
                         teacher_config: Path = Path("tool/configs/isekaijoucho-pilot-teacher-r8.yaml"),
                         max_new: int | None = None, concurrency: int = 2, max_inflight: int = 2,
-                        resume: bool = False):
+                        resume: bool = False, strategy: str = "context_v2"):
     """补齐评审资料后重评原比较，人工选项仅用于调用结束后的统计。"""
     from .calibration_rejudge import rejudge
     with writer_lock(workspace), Store(workspace) as store:
         result = rejudge(store, teacher_at(store, teacher_config),
                          bundle, feedback, release, output, max_new=max_new,
-                         concurrency=concurrency, max_inflight=max_inflight, resume=resume)
+                         concurrency=concurrency, max_inflight=max_inflight, resume=resume, strategy=strategy)
         show(result)
         if result.get("paused") or not result.get("selection_complete", True):
             raise typer.Exit(1)

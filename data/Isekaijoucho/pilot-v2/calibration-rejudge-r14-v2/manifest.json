@@ -1,0 +1,12 @@
+{
+  "id": "cfbaf81f4eda78a572804b7be193bc032048a6919986d07b9758a25780447f92",
+  "kind": "calibration_rejudge_diagnostic",
+  "feedback_id": "8a35847fa804befc5909bdf379fa7f40bd749a2a82b78e8ce720d7ce567e93d4",
+  "files": {
+    "calls.jsonl": "1331a828c4b491aa80e3a0286aa27a824e82634fe71869edc4097edb0438068c",
+    "judge-engine.py": "06b03871024454b1678962b505a0986c6f644b68e4146f7a340d7ec0d4c795d6",
+    "judgments.jsonl": "4f9d67c90bee8f36b682699cea2cae45dd225a3a7e592013d5b015ab10185aeb",
+    "report.json": "2aa68ea68f10326a4bbc9c2b5f029507a2f65348eb6b753a1981d4087878e7b6",
+    "runner-engine.py": "6567fc12e804f8ea85025ed03bcf801428bb1bda5dd7f62787d137f5ba1b9f21"
+  }
+}

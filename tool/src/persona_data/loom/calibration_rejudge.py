@@ -11,12 +11,13 @@ from . import calibration
 from .calibration_feedback import ASSETS, indexed, load_json, wilson_interval
 from .contracts import DialogueRecord, Recipe
 from .execution import run_workers
+from .preference_judging import evaluation_order, judge_with_preferences, preference_examples
 from .release import verify_release
 from .store import file_hash, read_rows, write_json, write_rows
 
 
 def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, concurrency=2,
-            max_inflight=2, resume=False):
+            max_inflight=2, resume=False, strategy="context_v2"):
     bundle, feedback, release, output = (Path(p).resolve() for p in (bundle, feedback, release, output))
     if output.exists():
         raise ValueError("Rejudge output is immutable")
@@ -24,6 +25,8 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
         raise ValueError("Rejudge output must be outside immutable source artifacts")
     if max_new is not None and max_new < 1:
         raise ValueError("max-new must be positive")
+    if strategy not in {"context_v2", "human_preferences_v1"}:
+        raise ValueError("Unknown rejudge strategy")
     for name, sha in load_json(feedback / "manifest.json")["files"].items():
         path = (feedback / name).resolve()
         if not path.is_relative_to(feedback) or file_hash(path) != sha:
@@ -41,7 +44,7 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
     recipe = Recipe.model_validate_json((release / "recipe.json").read_text())
     if digest(recipe.model_dump()) != binding["recipe_sha256"] or not recipe.pilot or not recipe.optimization:
         raise ValueError("Rejudge requires the exact pilot recipe with resumable execution")
-    recipe.id += "-pair-review-v2"
+    recipe.id += "-pair-review-v2" if strategy == "context_v2" else "-pair-review-human-preferences-v1"
     teacher.prompt_profile = recipe.optimization.prompt_profile
     pairs = indexed(read_rows(bundle / "blind-pairs.jsonl"))
     mapping = indexed(read_rows(bundle / "private-mapping.jsonl"))
@@ -51,13 +54,24 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
     if set(pairs) != set(human) or set(pairs) != set(mapping):
         raise ValueError("Incomplete feedback or pair mappings")
     records = {key: DialogueRecord.model_validate(sources[mapping[key]["record_id"]]) for key in pairs}
+    examples, example_receipts = {}, {}
+    order = list(pairs)
+    if strategy == "human_preferences_v1":
+        order = evaluation_order(pairs, mapping, sources, recipe.seed)
+        for key in order:
+            examples[key], example_receipts[key] = preference_examples(
+                records[key], pairs, mapping, human, sources, seed=recipe.seed)
     by_plan = {record.plan.id: key for key, record in records.items()}
     if len(by_plan) != len(pairs):
         raise ValueError("Duplicate source scenarios")
     inputs = {key: {"pair_sha256": digest(pair), "record_sha256": digest(records[key].model_dump(mode="json")),
         "release_sha256": binding["release_manifest_sha256"], "teacher": teacher.identity,
         "judge_engine_sha256": file_hash(Path(calibration.__file__)),
-        "runner_engine_sha256": file_hash(Path(__file__)), "prompt_profile": teacher.prompt_profile}
+        "runner_engine_sha256": file_hash(Path(__file__)), "prompt_profile": teacher.prompt_profile,
+        "strategy": strategy,
+        **({"preference_engine_sha256": file_hash(Path(__file__).with_name("preference_judging.py")),
+            "preference_examples_sha256": digest(examples[key]), "example_receipts": example_receipts[key]}
+           if strategy == "human_preferences_v1" else {})}
         for key, pair in pairs.items()}
 
     def completed():
@@ -71,7 +85,11 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
             local_teacher.runtime.check()
             try:
                 def invoke():
-                    verdict, call_id, prompt_sha = calibration.judge_pair(proxy, local_teacher, records[key], pairs[key])
+                    if strategy == "human_preferences_v1":
+                        verdict, call_id, prompt_sha = judge_with_preferences(
+                            proxy, local_teacher, records[key], pairs[key], examples[key])
+                    else:
+                        verdict, call_id, prompt_sha = calibration.judge_pair(proxy, local_teacher, records[key], pairs[key])
                     return {"pair_id": key, "winner": verdict.winner, "reason": verdict.reason,
                             "call_id": call_id, "prompt_sha256": prompt_sha, "inputs": inputs[key]}
                 result = proxy.stage("calibration_rejudge_context_v2", inputs[key], invoke)
@@ -85,12 +103,12 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
         raise ValueError("Rejudge technical retries exhausted: " + key)
 
     done = completed()
-    pending = [records[key].plan for key in pairs if key not in done]
+    pending = [records[key].plan for key in order if key not in done]
     execution = run_workers(store, teacher, recipe, pending[:max_new] if max_new else pending, None, work,
                             concurrency=concurrency, max_inflight=max_inflight, resume=resume)
     done = completed()
     progress = {"complete": False, "prepared": len(done), "target": len(pairs),
-                "recipe_id": recipe.id, "execution_id": execution["id"],
+                "recipe_id": recipe.id, "strategy": strategy, "execution_id": execution["id"],
                 "paused": execution["paused"], "selection_complete": execution["selection_complete"]}
     progress_path = store.root / (recipe.id + "-progress.json")
     write_json(progress_path, progress)
@@ -108,7 +126,8 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
         return {"pairs": len(values), "agreed": n, "agreement": n / len(values),
                 "agreement_wilson_95": wilson_interval(n, len(values))}
     result = {"complete": True, "feedback_id": report["id"], "binding": binding,
-              "human_labels_in_judge_prompt": False, "same_source_judge": True,
+              "human_labels_in_judge_prompt": strategy == "human_preferences_v1",
+              "target_human_label_in_judge_prompt": False, "strategy": strategy, "same_source_judge": True,
               "model": teacher.identity, "prompt_profile": teacher.prompt_profile,
               "old_summary": report["summary"], "new_summary": summary(rows),
               "by_category": {c: summary([r for r in rows if r["category"] == c])
@@ -117,6 +136,11 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
                            for s in sorted({r["split"] for r in rows})},
               "approved_for_expansion": False, "training_ready": False,
               "scope": "Development comparison on the same human-labelled pairs; not independent model evaluation"}
+    if examples:
+        result["preference_examples"] = {"min": min(map(len, examples.values())),
+            "max": max(map(len, examples.values())), "validation_examples": 0,
+            "same_source_or_family_examples": 0, "target_examples": 0}
+        result["scope"] = "Development leave-source/family-out in-context comparisons; validation choices never used as examples"
     result["id"] = digest(result)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".rejudge-", dir=output.parent) as temporary:
@@ -127,6 +151,8 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
                                             for row in rows])
         (stage / "judge-engine.py").write_bytes(Path(calibration.__file__).read_bytes())
         (stage / "runner-engine.py").write_bytes(Path(__file__).read_bytes())
+        if examples:
+            (stage / "preference-engine.py").write_bytes(Path(__file__).with_name("preference_judging.py").read_bytes())
         write_json(stage / "manifest.json", {"id": result["id"], "kind": "calibration_rejudge_diagnostic",
             "feedback_id": report["id"], "files": {p.name: file_hash(p) for p in sorted(stage.iterdir())}})
         stage.rename(output)
