@@ -14,10 +14,11 @@ from .execution import run_workers
 from .preference_judging import evaluation_order, judge_with_preferences, preference_examples
 from .release import verify_release
 from .store import file_hash, read_rows, write_json, write_rows
+from .user_style import independent_style_cases, judge_user_style, validate_feedback_profile
 
 
 def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, concurrency=2,
-            max_inflight=2, resume=False, strategy="context_v2"):
+            max_inflight=2, resume=False, strategy="context_v2", style_profile=None):
     bundle, feedback, release, output = (Path(p).resolve() for p in (bundle, feedback, release, output))
     if output.exists():
         raise ValueError("Rejudge output is immutable")
@@ -25,8 +26,10 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
         raise ValueError("Rejudge output must be outside immutable source artifacts")
     if max_new is not None and max_new < 1:
         raise ValueError("max-new must be positive")
-    if strategy not in {"context_v2", "human_preferences_v1"}:
+    if strategy not in {"context_v2", "human_preferences_v1", "user_criteria_v1"}:
         raise ValueError("Unknown rejudge strategy")
+    if (strategy == "user_criteria_v1") != (style_profile is not None):
+        raise ValueError("User criteria strategy requires an explicit style profile only")
     for name, sha in load_json(feedback / "manifest.json")["files"].items():
         path = (feedback / name).resolve()
         if not path.is_relative_to(feedback) or file_hash(path) != sha:
@@ -44,7 +47,8 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
     recipe = Recipe.model_validate_json((release / "recipe.json").read_text())
     if digest(recipe.model_dump()) != binding["recipe_sha256"] or not recipe.pilot or not recipe.optimization:
         raise ValueError("Rejudge requires the exact pilot recipe with resumable execution")
-    recipe.id += "-pair-review-v2" if strategy == "context_v2" else "-pair-review-human-preferences-v1"
+    recipe.id += {"context_v2": "-pair-review-v2", "human_preferences_v1": "-pair-review-human-preferences-v1",
+                  "user_criteria_v1": "-pair-review-user-criteria-v1"}[strategy]
     teacher.prompt_profile = recipe.optimization.prompt_profile
     pairs = indexed(read_rows(bundle / "blind-pairs.jsonl"))
     mapping = indexed(read_rows(bundle / "private-mapping.jsonl"))
@@ -53,6 +57,11 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
     human = indexed(read_rows(feedback / "cases.jsonl"))
     if set(pairs) != set(human) or set(pairs) != set(mapping):
         raise ValueError("Incomplete feedback or pair mappings")
+    profile, original_pair_count = None, len(pairs)
+    if strategy == "user_criteria_v1":
+        profile = validate_feedback_profile(load_json(Path(style_profile)), file_hash(feedback / "manifest.json"), human)
+        selected = independent_style_cases(profile, pairs, mapping, sources)
+        pairs = {key: pairs[key] for key in selected}
     records = {key: DialogueRecord.model_validate(sources[mapping[key]["record_id"]]) for key in pairs}
     examples, example_receipts = {}, {}
     order = list(pairs)
@@ -71,7 +80,9 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
         "strategy": strategy,
         **({"preference_engine_sha256": file_hash(Path(__file__).with_name("preference_judging.py")),
             "preference_examples_sha256": digest(examples[key]), "example_receipts": example_receipts[key]}
-           if strategy == "human_preferences_v1" else {})}
+           if strategy == "human_preferences_v1" else {}),
+        **({"user_style_engine_sha256": file_hash(Path(__file__).with_name("user_style.py")),
+            "user_style_profile_sha256": digest(profile.model_dump(mode="json"))} if profile else {})}
         for key, pair in pairs.items()}
 
     def completed():
@@ -88,6 +99,8 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
                     if strategy == "human_preferences_v1":
                         verdict, call_id, prompt_sha = judge_with_preferences(
                             proxy, local_teacher, records[key], pairs[key], examples[key])
+                    elif profile:
+                        verdict, call_id, prompt_sha = judge_user_style(proxy, local_teacher, records[key], pairs[key], profile)
                     else:
                         verdict, call_id, prompt_sha = calibration.judge_pair(proxy, local_teacher, records[key], pairs[key])
                     return {"pair_id": key, "winner": verdict.winner, "reason": verdict.reason,
@@ -130,6 +143,8 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
               "target_human_label_in_judge_prompt": False, "strategy": strategy, "same_source_judge": True,
               "model": teacher.identity, "prompt_profile": teacher.prompt_profile,
               "old_summary": report["summary"], "new_summary": summary(rows),
+              "old_matched_summary": summary([{**r, "agreement": r["old_teacher_winner"] == r["human_winner"]}
+                                               for r in rows]),
               "by_category": {c: summary([r for r in rows if r["category"] == c])
                               for c in sorted({r["category"] for r in rows})},
               "by_split": {s: summary([r for r in rows if r["split"] == s])
@@ -141,6 +156,16 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
             "max": max(map(len, examples.values())), "validation_examples": 0,
             "same_source_or_family_examples": 0, "target_examples": 0}
         result["scope"] = "Development leave-source/family-out in-context comparisons; validation choices never used as examples"
+    if profile:
+        result["user_style"] = {"profile_id": profile.id,
+            "profile_sha256": digest(profile.model_dump(mode="json")),
+            "total_original_pairs": original_pair_count, "selected_pairs": len(pairs),
+            "excluded_shared_source_or_family": original_pair_count - len(pairs),
+            "criterion_source_pair_ids": sorted({c.source_pair_id for c in profile.criteria}),
+            "criteria_in_prompt": True, "example_votes_in_prompt": False,
+            "metric": "agreement_with_user_custom_style_choices"}
+        result["scope"] = ("Small development check excluding sources/families of the clarified cases; "
+                           "all choices previously inspected, not a new independent model/persona evaluation")
     result["id"] = digest(result)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".rejudge-", dir=output.parent) as temporary:
@@ -153,6 +178,9 @@ def rejudge(store, teacher, bundle, feedback, release, output, *, max_new=None, 
         (stage / "runner-engine.py").write_bytes(Path(__file__).read_bytes())
         if examples:
             (stage / "preference-engine.py").write_bytes(Path(__file__).with_name("preference_judging.py").read_bytes())
+        if profile:
+            (stage / "user-style-engine.py").write_bytes(Path(__file__).with_name("user_style.py").read_bytes())
+            write_json(stage / "user-style-profile.json", profile)
         write_json(stage / "manifest.json", {"id": result["id"], "kind": "calibration_rejudge_diagnostic",
             "feedback_id": report["id"], "files": {p.name: file_hash(p) for p in sorted(stage.iterdir())}})
         stage.rename(output)

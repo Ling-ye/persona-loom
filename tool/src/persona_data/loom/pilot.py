@@ -194,6 +194,7 @@ def preflight(store, recipe):
 
 def run_binding(store, recipe, persona, teacher):
     directory = Path(__file__).parent
+    pack = BehaviorPack.model_validate(store.get("behavior", recipe.behavior_id))
     names = ("pilot.py", "planning.py", "generation.py", "contracts.py", "context.py",
              "teacher.py", "segmentation.py", "token_worker.py")
     if recipe.optimization:
@@ -201,11 +202,13 @@ def run_binding(store, recipe, persona, teacher):
                   "tokenization.py", "optimization_versions.py", "../generator.py")
         teacher.optimization = recipe.optimization
         teacher.prompt_profile = recipe.optimization.prompt_profile
+    if pack.user_style:
+        names += ("user_style.py",)
     binding = {"recipe": recipe.model_dump(mode="json"), "persona_sha256": digest(persona.model_dump(mode="json")),
                "evidence_snapshot": digest(store.objects("evidence")),
                "interactions_snapshot": digest(store.objects("interaction")),
                "songs_snapshot": digest(store.objects("song")),
-               "behavior_sha256": BehaviorPack.model_validate(store.get("behavior", recipe.behavior_id)).fingerprint,
+               "behavior_sha256": pack.fingerprint,
                "teacher": teacher.identity, "engine": {n: file_hash(directory / n) for n in names},
                "evaluation_reservation": reservations(store, recipe)}
     if hasattr(teacher, "backend"):

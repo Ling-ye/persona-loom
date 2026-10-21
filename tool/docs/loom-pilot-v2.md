@@ -13,7 +13,7 @@
 
 按全部 120 段的受监督正文 token 统计，原始互动对齐 19.81%、知识 16.25%、新情境反应 31.10%、记忆关系 23.19%、通用任务 9.65%。知识比例低于目标 3.75 个百分点，记忆关系高于目标 3.19 个百分点；不通过重复改写凑比例，歌词另计。
 
-40 组匿名比较及 8 段多轮抽查已完成，入口是 `data/Isekaijoucho/pilot-v2/calibration-r14-v2/review.html`，人工标签全部未填写。比较按五类任务分为 8、8、12、8、4 组，双方使用同一历史；抽查为 4 段 2–6 轮与 4 段 7–12 轮。最终交付核验见 `data/Isekaijoucho/pilot-v2/delivery-qa-r14-v1.json`。另在 `calibration-audit-r14-v2/` 归档 130 次原始调用、47 条候选（包含拒绝记录）、审核来源与精确校准代码，文件均有哈希。
+原始校准包包含 40 组匿名比较及 8 段多轮抽查，入口是 `data/Isekaijoucho/pilot-v2/calibration-r14-v2/review.html`，页面中的初始标签保持未填写；用户的真实答案单独保存于下述反馈目录。比较按五类任务分为 8、8、12、8、4 组，双方使用同一历史；抽查为 4 段 2–6 轮与 4 段 7–12 轮。最终交付核验见 `data/Isekaijoucho/pilot-v2/delivery-qa-r14-v1.json`。另在 `calibration-audit-r14-v2/` 归档 130 次原始调用、47 条候选（包含拒绝记录）、审核来源与精确校准代码，文件均有哈希。
 
 ### 人工选择已收录：human-calibration-r14-v1
 
@@ -29,7 +29,7 @@
 
 实测偏好版一致 6/12，同组完整资料基线为 4/12；达到多对两组的条件，但没有达到 7/12，因此按计划停止。全部 12 次调用、检查点及精确代码保存在 `calibration-preference-screen-r14-v1/`；没有创建完整 40 组的偏好报告目录，没有改变筛选条件。独立交付检查见 `feedback-use-qa-r14-v1/report.json`，逐次验证了材料齐备、人工答案未泄露、示例只来自训练且不共享来源/家族、候选正文和 SFT 监督不变。
 
-当前状态为 `awaiting_targeted_style_feedback`，所有评审进程已退出。用户的 40 组选项与 8 段通过结果全部保留；`calibration-followup-r14-v1.json` 只针对两处训练样本，请用户各补一句具体偏好的原因。不会让用户重做已有选择，也不会把模型推测写成人工理由。正式扩量和 GPU 训练尚未启动。
+此阶段历史状态为 `awaiting_targeted_style_feedback`。用户随后已回答两处训练案例的原因，见下一节；40 组选项与 8 段通过结果全部保留，不要求重做选择，也不把模型推测写成人工理由。正式扩量和 GPU 训练尚未启动。
 
 ```bash
 # 直接使用完成选择的草稿；未填写的理由原样保留，结果不构成扩量审批。
@@ -50,6 +50,40 @@
 偏好版使用上述 `rejudge-calibration` 命令，增加 `--strategy human_preferences_v1`，输出目录改为 `calibration-rejudge-r14-preferences-v1`。不得在旧诊断目录中覆盖或混入偏好版结果。
 
 新入口校验草稿完整绑定、重复 JSON 键、48 项选择、标签类型、原始候选、同一历史以及发布文件哈希。反馈单独存为 `calibration_feedback`，不混入已接受训练数据、人工通过记录或已批准校准。严格导入另外修复了把 `null`、数字等转成文字理由的问题。源码测试为 809 通过、12 跳过；不会因缺失理由而丢弃真实选择，也不会把选择当作已经完成全部审批。
+
+### 两条解释已应用：R15 软审美版本
+
+用户补充原话为“1.提到了具体的歌曲作品2.比较优美有文学性”。`human-explanation-input-r14-v1/` 保存这条消息、两个案例对应的原话以及仅增加两条理由的派生草稿，`human-calibration-r14-v2/` 重新核验完整绑定。原始桌面文件和 V1 反馈保持原样；40 组选项、8 段抽查都未改变，另外 46 处文字理由仍缺失，不补写，也不要求为了分析而补齐。
+
+`user-style-artistic-v1/profile.json` 将用户审美与人物事实分开。`user_statement` 是原话，`guidance` 明确标为实现解释：适合且有依据时联系具体歌曲、作品及创作细节，并偏好优美、有文学性的中文表达；允许朴素直答，不增加每轮报歌名或堆意象的硬规则。昵称、歌词、公开经历及强化特征要求均保留。新的 `BehaviorPack` ID 为 `custom_strict_v1-artistic_v1`，嵌入独立 `user_style`；旧包未设置此字段时，序列化和内容哈希保持原值。
+
+生成与校准备选提示读取这份档案。逐轮审核新增单独的 `user_custom_style`，分别记录作品联系和文学表达的适配情况；无必要联系作品或适合朴素表达不直接构成拒绝。事实、记忆、规则、回应性仍是原有硬门槛，正文人物感仍对照本人原文；优美表达不能抵消事实错误。
+
+`fork-user-style` 只允许修改规则版本 ID 和软审美档案，拒绝改变自称、歌曲库、经历或特征等硬约束。复用经过审核的场景、证据选择及关系输入，重新生成对话和逐轮意见，不继承旧对话的通过结论。独立工作区为 `workspace/loom-pilot-v2-r15`，配方为 `tool/configs/loom-pilot-v2-r15.yaml`；新的运行指纹绑定档案及实现文件，旧 R14 发布不改写。12 段预跑固定覆盖五类、三种长度和 12 轮长对话。
+
+`user_criteria_v1` 评审只读取这两项通用偏好，不读取人工 A/B 答案、解释案例的候选正文或案例 ID。严格排除两处解释案例的全部来源分组及情境家族后，40 组只剩 6 组可用于开发检查，包含全部 3 组开发比较；不放松隔离来凑 12 组。试验计划在请求前固定。新标准一致 4/6，同组完整资料基线一致 2/6；其中开发组为 1/3。区间很宽，所有选项之前也已检查过，这不是新独立测试、人物还原胜率或扩量通过证明。完整请求和精确代码见 `calibration-user-criteria-r14-v1/`。
+
+新教师调用曾被自动审批以缺少本批外发授权为由拒绝，未换通道重试。请求预览保存在 `teacher-request-preview-r15-v1/`，用户随后明确回答“授权这批教师调用，继续试样”；授权绑定预览与冻结计划，见 `teacher-authorization-r15-v1/`。本批范围是 6 组开发检查及 12 段新候选的生成、有限重试和审核。
+
+```bash
+# 已执行的版本化操作；现有对象和目录均不能覆盖。
+.venv/bin/persona-loom register workspace/loom-pilot-v2-r15 behavior \
+  data/Isekaijoucho/pilot-v2/user-style-artistic-v1/behavior-pack.json
+.venv/bin/persona-loom fork-user-style workspace/loom-pilot-v2-r15 \
+  tool/configs/loom-pilot-v2-r14.yaml tool/configs/loom-pilot-v2-r15.yaml \
+  tool/configs/isekaijoucho-pilot-teacher-r8.yaml \
+  --persona-id isekaijoucho-pilot-v2-d70a058c897b
+
+.venv/bin/persona-loom rejudge-calibration workspace/loom-pilot-v2-r15 \
+  data/Isekaijoucho/pilot-v2/calibration-r14-v2 \
+  data/Isekaijoucho/pilot-v2/human-calibration-r14-v2 \
+  data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14 NEW_DIAGNOSTIC_DIRECTORY \
+  --strategy user_criteria_v1 \
+  --style-profile data/Isekaijoucho/pilot-v2/user-style-artistic-v1/profile.json \
+  --max-new 6 --concurrency 2 --max-inflight 2
+```
+
+R15 是新的诊断版本，预跑目标为 12，原配方的完整目标仍是 120。未达到全部配额时不发布成完整数据集，也不替换 R14；新的诊断结果和真实 Factory 标签写入独立目录，最终状态以 `status.json` 为准。新增测试覆盖原哈希兼容、真实理由绑定、开发理由禁入、来源/家族排除、提示中目标答案屏蔽、软档案分叉及不放松事实规则。全套源码测试 820 通过、12 跳过，Ruff 通过。
 
 ### 校准包与历史构建命令
 

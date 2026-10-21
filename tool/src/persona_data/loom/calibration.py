@@ -80,6 +80,7 @@ def select_calibration(records, recipe):
 
 
 def reviewed_alternative(store, teacher, record, binding):
+    from .user_style import style_instruction
     pack = BehaviorPack.model_validate(store.get("behavior", record.plan.behavior_id))
     history = [m.model_dump() for m in record.messages[:-1]]
     personas = [p for p in store.objects("persona") if digest(p) == record.persona_sha256]
@@ -92,7 +93,8 @@ def reviewed_alternative(store, teacher, record, binding):
             "代写日记、便条、邀请等成品时，不能把角色的经历写成用户的经历。"
             "自称、歌词和公开经历须与眼前情境有具体联系，不能以无关附言打断成品的使用；"
             "避免反复采用成品后补经历再接歌词的收尾，也不能只靠强制元素证明人物感。"
-            "公开经历只能来自证据。不要读取或猜测另一个候选。标注精确正文事实子串和歌词子串。"),
+            "公开经历只能来自证据。不要读取或猜测另一个候选。标注精确正文事实子串和歌词子串。"
+            + style_instruction(pack)),
             {"history": history, "behavior": pack.model_dump(), "attempt": attempt,
              "release_binding": binding, "record_id": record.id,
              "previous_candidate_reviews": feedback,

@@ -1,0 +1,11 @@
+{
+  "kind": "versioned_user_style_customization",
+  "files": {
+    "behavior-pack.json": "b56ac0b870e4b4f3c720d58a18d11f81f18dc3d6c3e0fb1482888c5ab0cbbaf2",
+    "profile.json": "dd11063d574939e7dbcd4ba5cd11b437e56c25688d9c81ba6e6a3b8e97b4de34",
+    "recipe.json": "ac95bf68b5b65c0fbcd4d8a938d1a1415a5275787d2e8e61bb1b8c557aee9075",
+    "scenario-fork.json": "85d8ee192742f070bbb011c9b931fffab99336c2e64e9e605e99ce6476dcdc37",
+    "source.json": "c34ee5ba428bc9b1fff8aa79c19c94b1921ead9886033a2ded1cd04168db0ec8",
+    "trial-plan.json": "a267180c46604bcabfbdb71be24184a7e87b526fd3a0a960f3c058b6f393dc86"
+  }
+}

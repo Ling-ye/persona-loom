@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "recorded_at": "2026-10-21T14:57:48.428252+00:00",
+  "raw_choices_unchanged": 48,
+  "human_explanations_added_verbatim": 2,
+  "other_missing_reasons_preserved": 46,
+  "original_release_and_bundle_unchanged": true,
+  "hard_behavior_fields_unchanged": true,
+  "user_style_is_separate_customization": true,
+  "profile_changes_run_fingerprint": true,
+  "judge_requests_verified": 6,
+  "current_target_choices_in_prompt": false,
+  "same_source_or_family_cases_in_check": 0,
+  "new_judge_agreed": 4,
+  "matched_context_baseline_agreed": 2,
+  "development_agreed": 1,
+  "development_count": 3,
+  "scope": "Local feedback/version/request audit; not validation of new generated conversations or model ability",
+  "source_tests": {
+    "passed": 820,
+    "skipped": 12,
+    "ruff": "passed"
+  },
+  "approved_for_expansion": false,
+  "training_ready": false,
+  "source_manifests": {
+    "data/Isekaijoucho/pilot-v2/human-calibration-r14-v1": "e632572fe0a22a9136954dc80a2c9a031a2ff8074387c315a436f82023795839",
+    "data/Isekaijoucho/pilot-v2/human-calibration-r14-v2": "f8085893b7bc506b212c68f10cc492d27c434052594ab1c0bd80e76b5eaf053b",
+    "data/Isekaijoucho/pilot-v2/human-explanation-input-r14-v1": "e298d8505db27f8037d774ec853b8154f5ab9d30b4e3f114b630a910cba74a74",
+    "data/Isekaijoucho/pilot-v2/user-style-artistic-v1": "34a096d6dbaccb363116702e0a02671cb31ff6962204656ad89d96f3d89b681c",
+    "data/Isekaijoucho/pilot-v2/calibration-user-criteria-r14-v1": "d793ef27c12337f4cbceb2e61a91e085374e3f7c9ee79786d9997533bb373b2d",
+    "data/Isekaijoucho/pilot-v2/teacher-request-preview-r15-v1": "01281b20256a09027d084fd32cafe3cdd879442b08af4c0d31b9aac06b3d6e7f",
+    "data/Isekaijoucho/pilot-v2/teacher-authorization-r15-v1": "c141a02312172e4c4347fa562dd675d876ae06ea13b37afc0f77460d01349f42"
+  }
+}

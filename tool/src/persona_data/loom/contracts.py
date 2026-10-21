@@ -100,6 +100,29 @@ class PersonaSpec(StrictModel):
     evidence_snapshot: str
 
 
+class UserStyleCriterion(StrictModel):
+    id: str = Field(min_length=1)
+    source_pair_id: str = Field(min_length=1)
+    user_statement: str = Field(min_length=1)
+    guidance: str = Field(min_length=1)
+
+
+class UserStyleProfile(StrictModel):
+    """Human customization, kept separate from evidence about the performer."""
+    id: str = Field(min_length=1)
+    scope: Literal["user_customization"] = "user_customization"
+    feedback_manifest_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    explanation_manifest_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    criteria: list[UserStyleCriterion] = Field(min_length=1)
+    limitations: list[str] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def unique_criteria(self):
+        if len({c.id for c in self.criteria}) != len(self.criteria):
+            raise ValueError("Duplicate user style criterion")
+        return self
+
+
 class BehaviorPack(StrictModel):
     id: str
     self_reference: str | None
@@ -112,6 +135,14 @@ class BehaviorPack(StrictModel):
     language: str = "zh"
     historical_status: Literal["confirmed", "partially_known", "unknown"] = "confirmed"
     notes: list[str] = Field(default_factory=list)
+    user_style: UserStyleProfile | None = None
+
+    @model_serializer(mode="wrap")
+    def canonical_optional_fields(self, handler):
+        data = handler(self)
+        if self.user_style is None:
+            data.pop("user_style", None)
+        return data
 
     @property
     def fingerprint(self):

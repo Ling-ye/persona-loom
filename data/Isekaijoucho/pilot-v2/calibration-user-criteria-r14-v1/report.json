@@ -1,0 +1,139 @@
+{
+  "complete": true,
+  "feedback_id": "4c530a4a42694c29d07554bc9d5b3174b905f5a65a1156d02a6e5899648eb206",
+  "binding": {
+    "recipe_sha256": "8d993ecee6c4906664f90bc82e417c8e4f27ef427e1e9018b54c8ff223a89ee3",
+    "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+    "behavior_id": "custom_strict_v1",
+    "behavior_sha256": "a560e399c014be154a7074320718b652983f5315bf6f49dcf1513dc4facf5c97",
+    "pairs": 40,
+    "dialogues": 8,
+    "blind_sha256": "a34ef232147afdfd647a4cefaf63d85ea883b4daf81c87e9d8945811d089d4c1",
+    "mapping_sha256": "c2691be64a213de84583250705b652e36371ce05fbd8a1e6b28565ca7d5abd8d",
+    "alternatives_sha256": "76754efe4fc760b04c89b86e82e5104359ce7d9cc238c6f425e2ab107e4a532f",
+    "candidate_reviews_sha256": "461dea9bcd69a78ed1ee4389f8dfc83658ef1005fb133d122ccf25d3cedcc4a7",
+    "annotation_normalizations_sha256": "c7b4eee79d79d5a3f5eb3168318877c5e7b1daf3b12c3077f231e6c155796e8c",
+    "calibration_engine_sha256": "23ab8b12daa69abc30f06212d485ae16141f84704305916fbe1c052b875b05ba",
+    "teacher_sha256": "0a85b769221be2097a3a61975e14d6b07a25dc62e7ecae78553870c68870e221",
+    "multi_sha256": "0cfaf2b961085c4268a2f07a82f899e41fcb196ed9ceec543bea32755b4c7cd7"
+  },
+  "human_labels_in_judge_prompt": false,
+  "target_human_label_in_judge_prompt": false,
+  "strategy": "user_criteria_v1",
+  "same_source_judge": true,
+  "model": {
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "backend": "codex_cli",
+    "external_tools": false
+  },
+  "prompt_profile": "compact_v1",
+  "old_summary": {
+    "pairs": 40,
+    "agreed": 15,
+    "agreement": 0.375,
+    "agreement_wilson_95": [
+      0.24222979167233274,
+      0.5296756086269889
+    ],
+    "preferred": {
+      "alternative": 26,
+      "original": 13,
+      "tie": 1
+    }
+  },
+  "new_summary": {
+    "pairs": 6,
+    "agreed": 4,
+    "agreement": 0.6666666666666666,
+    "agreement_wilson_95": [
+      0.2999933151383921,
+      0.9032285888942196
+    ]
+  },
+  "old_matched_summary": {
+    "pairs": 6,
+    "agreed": 2,
+    "agreement": 0.3333333333333333,
+    "agreement_wilson_95": [
+      0.09677141110578047,
+      0.700006684861608
+    ]
+  },
+  "by_category": {
+    "alignment": {
+      "pairs": 1,
+      "agreed": 0,
+      "agreement": 0.0,
+      "agreement_wilson_95": [
+        0.0,
+        0.7934506856227626
+      ]
+    },
+    "knowledge": {
+      "pairs": 1,
+      "agreed": 1,
+      "agreement": 1.0,
+      "agreement_wilson_95": [
+        0.20654931437723745,
+        1.0
+      ]
+    },
+    "memory": {
+      "pairs": 3,
+      "agreed": 3,
+      "agreement": 1.0,
+      "agreement_wilson_95": [
+        0.4385029682449546,
+        1.0
+      ]
+    },
+    "reaction": {
+      "pairs": 1,
+      "agreed": 0,
+      "agreement": 0.0,
+      "agreement_wilson_95": [
+        0.0,
+        0.7934506856227626
+      ]
+    }
+  },
+  "by_split": {
+    "train": {
+      "pairs": 3,
+      "agreed": 3,
+      "agreement": 1.0,
+      "agreement_wilson_95": [
+        0.4385029682449546,
+        1.0
+      ]
+    },
+    "validation": {
+      "pairs": 3,
+      "agreed": 1,
+      "agreement": 0.3333333333333333,
+      "agreement_wilson_95": [
+        0.06149194472039632,
+        0.7923403991979523
+      ]
+    }
+  },
+  "approved_for_expansion": false,
+  "training_ready": false,
+  "scope": "Small development check excluding sources/families of the clarified cases; all choices previously inspected, not a new independent model/persona evaluation",
+  "user_style": {
+    "profile_id": "isekaijoucho-user-artistic-v1",
+    "profile_sha256": "e0aafc4642caeef4eaade8283590504480d2e42ba9a0e3692c185cbdd82fc630",
+    "total_original_pairs": 40,
+    "selected_pairs": 6,
+    "excluded_shared_source_or_family": 34,
+    "criterion_source_pair_ids": [
+      "3db91f2f97b6425bf5b5ca632786651a48b6b77183d214a49b6f83c02a9ecc43",
+      "bb9e4d05b46203a5a46f12cb5771387d519a37b1f0aacd475150b8fdc674c339"
+    ],
+    "criteria_in_prompt": true,
+    "example_votes_in_prompt": false,
+    "metric": "agreement_with_user_custom_style_choices"
+  },
+  "id": "94ef7e09590fc156eb114cefb9e68465fdf78ced2cfe2414c413e5ef63a9d0ec"
+}

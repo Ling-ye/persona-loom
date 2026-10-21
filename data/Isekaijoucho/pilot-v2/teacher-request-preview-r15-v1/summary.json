@@ -1,0 +1,51 @@
+{
+  "kind": "local_request_preview_no_network",
+  "created_at": "2026-10-21T14:50:37.134703+00:00",
+  "network_calls": 0,
+  "teacher": {
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "backend": "existing configured Codex CLI teacher"
+  },
+  "judge_requests": 6,
+  "generation_logical_dialogues": 12,
+  "generation_assistant_turns": 60,
+  "scope": "six source/family excluded development pairs and twelve new multiround pilot probes",
+  "judge_sent_fields": [
+    "A",
+    "B",
+    "behavior",
+    "context",
+    "evidence",
+    "history",
+    "interactions",
+    "songs",
+    "style_references",
+    "user_custom_style_criteria"
+  ],
+  "human_votes_in_prompt": false,
+  "human_style_words_in_prompt": [
+    "提到了具体的歌曲作品",
+    "比较优美有文学性"
+  ],
+  "generation_future_inputs": "Later user turns depend on actual preceding model output; retries and independent reviews are preserved",
+  "source_release_unchanged": true,
+  "hard_behavior_rules_unchanged": true,
+  "new_generated_dialogues": 0,
+  "new_accepted_dialogues": 0,
+  "new_teacher_calls": 0,
+  "approved_for_expansion": false,
+  "training_ready": false,
+  "request_approval_required": true,
+  "reason": "Automatic approval rejected external transfer pending explicit permission",
+  "engines": {
+    "tool/src/persona_data/loom/contracts.py": "fe769c77bf5d685c6d112a912fc777e7b971e16944e2b08b4980990797403dce",
+    "tool/src/persona_data/loom/user_style.py": "39e411bedacd55f0fa5374fff785303df327c73f501e270bc07d89046b864083",
+    "tool/src/persona_data/loom/generation.py": "fc1939f9881534b459fd882bb3b953554fb70f6f174b40c0fb4dd7ef624fc0a7",
+    "tool/src/persona_data/loom/calibration.py": "bed23c1cab247b3d89ef421222cf5eefd113f53831528cac125552c45af0a896",
+    "tool/src/persona_data/loom/calibration_rejudge.py": "4ab1d23d705bb0c02d02cf8428c3fe898f6c090d09c9e1836a5f2ec14ac3744e",
+    "tool/src/persona_data/loom/pilot.py": "ff68c3ea27cf2bb6ba3bdb813ebef6d36143faa4c4ed26da5b731c16cc75e9b0",
+    "tool/src/persona_data/loom/optimization_versions.py": "4232d820e6a2070487a76dd13d70c1511e78506a0d15d5b2684e6f6d3657f2ed"
+  },
+  "profile_manifest_sha256": "34a096d6dbaccb363116702e0a02671cb31ff6962204656ad89d96f3d89b681c"
+}

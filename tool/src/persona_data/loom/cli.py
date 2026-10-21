@@ -148,6 +148,16 @@ def carry_optimization(workspace: Path, source_recipe: Path, recipe: Path, teach
                              teacher_at(store, teacher_config), persona_id))
 
 
+@app.command("fork-user-style")
+def fork_user_style(workspace: Path, source_recipe: Path, recipe: Path, teacher_config: Path,
+                    persona_id: str = "isekaijoucho-evidence-v1"):
+    """仅更换软审美档案，新版本重新生成；原事实、场景及硬规则不变。"""
+    from .optimization_versions import fork_scenarios
+    with writer_lock(workspace), Store(workspace) as store:
+        show(fork_scenarios(store, recipe_at(source_recipe), recipe_at(recipe),
+                            teacher_at(store, teacher_config), persona_id, user_style=True))
+
+
 @app.command("publish")
 def publish(workspace: Path, recipe: Path, output: Path, persona_id: str = "isekaijoucho-evidence-v1",
             factory_python: Path | None = None, model: Path | None = None, records: Path | None = None):
@@ -227,13 +237,14 @@ def analyze_calibration_draft(workspace: Path, bundle: Path, draft: Path, releas
 def rejudge_calibration(workspace: Path, bundle: Path, feedback: Path, release: Path, output: Path,
                         teacher_config: Path = Path("tool/configs/isekaijoucho-pilot-teacher-r8.yaml"),
                         max_new: int | None = None, concurrency: int = 2, max_inflight: int = 2,
-                        resume: bool = False, strategy: str = "context_v2"):
+                        resume: bool = False, strategy: str = "context_v2", style_profile: Path | None = None):
     """补齐评审资料后重评原比较，人工选项仅用于调用结束后的统计。"""
     from .calibration_rejudge import rejudge
     with writer_lock(workspace), Store(workspace) as store:
         result = rejudge(store, teacher_at(store, teacher_config),
                          bundle, feedback, release, output, max_new=max_new,
-                         concurrency=concurrency, max_inflight=max_inflight, resume=resume, strategy=strategy)
+                         concurrency=concurrency, max_inflight=max_inflight, resume=resume, strategy=strategy,
+                         style_profile=style_profile)
         show(result)
         if result.get("paused") or not result.get("selection_complete", True):
             raise typer.Exit(1)

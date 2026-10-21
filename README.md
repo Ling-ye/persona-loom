@@ -5,7 +5,7 @@
 
 安装、分阶段命令、数据契约和交付边界见 [新流水线操作说明](tool/docs/loom-v1.md)。首版配方为 `custom_strict_v1`；自然版单独生成和训练。当前模型指针仍为 v9。
 
-120 段新试样的操作见 [pilot v2](tool/docs/loom-pilot-v2.md)。来自 6 个官方视频的 24 段素材已获人工确认，当前修复版本为 `custom_strict_v1-pilot-v2-r9`，教师为 `gpt-6.1-sol / high`，固定 Codex CLI `0.163.0`。R9 先验证此前失败的 12 轮对话，再按 12/24/60/120 检查点推进；R8 的 11 段合格样本独立保留。修复说明见 [R9](data/Isekaijoucho/pilot-v2/r9-repair-notes.md)，实时累计数据见 [status.json](data/Isekaijoucho/pilot-v2/status.json)。完整发布仍需达到 120 段及各项配额。
+120 段新试样的操作见 [pilot v2](tool/docs/loom-pilot-v2.md)。[R14 完整试样](data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14/) 已完成 100/20 划分、逐轮自动审核和真实 Factory 标签检查，包含 96 段多轮对话、541 个监督回复。24 段自然素材来自 6 个官方视频并获人工确认。用户已完成 40 组选择和 8 段抽查，又补充了“具体歌曲作品”“优美、有文学性”两项审美理由；[R15 偏好档案](data/Isekaijoucho/pilot-v2/user-style-artistic-v1/profile.json) 将它们作为独立的软定制要求，重新生成 12 段诊断候选。教师为 `gpt-6.1-sol / high`、Codex CLI `0.163.0`；实时进度见 [status.json](data/Isekaijoucho/pilot-v2/status.json)。当前尚未训练新模型。
 
 
 源码工作区包含本仓库、LLaMA-Factory 和 `llm-training-assets/`；共享模型、产物和归档位于资产目录中。双工程目录、离线快照导出和训练桥接见 [工作区说明](tool/docs/workspace-layout.md)。

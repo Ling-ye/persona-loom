@@ -96,6 +96,20 @@ class TurnVerdicts(StrictModel):
     turns: list[TurnVerdict]
 
 
+class UserStyleAssessment(StrictModel):
+    work_connection: Literal["relevant", "not_needed", "forced_or_unsupported"]
+    literary_expression: Literal["natural", "plain_but_appropriate", "forced"]
+    explanation: str = Field(min_length=1)
+
+
+class StyledTurnVerdict(TurnVerdict):
+    user_custom_style: UserStyleAssessment
+
+
+class StyledTurnVerdicts(StrictModel):
+    turns: list[StyledTurnVerdict]
+
+
 def style_references(store, plan, pack):
     result = {}
     for ref in plan.evidence_ids:
@@ -166,6 +180,7 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
         latest_checkpoint,
         save_checkpoint,
     )
+    from .user_style import style_instruction
 
     optimization = getattr(teacher, "optimization", None)
     persona_sha = digest(persona.model_dump(mode="json"))
@@ -293,7 +308,8 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
             "区分已经做过、准备做、想做、愿望和不确定。资料里想沿海开车，不能写成已经沿海走过。"
             "all_previous_claims 用于避免反复复述同一经历；优先选未使用且适合当前用户信息的新细节。"
             "previous_attempt_feedback 是失败审核依据，修复对应问题，不能把它写进回复。"
-            "有 length_guidance 时遵守其中的正文长度目标；否则正文尽量 80–180 中文字。"),
+            "有 length_guidance 时遵守其中的正文长度目标；否则正文尽量 80–180 中文字。"
+            + style_instruction(pack)),
             {"messages": [m.model_dump() for m in messages], "evidence": evidence,
              "persona_entries": entries, "boundaries": persona.unknown_boundaries,
              "behavior": pack.model_dump(), "songs": songs,
@@ -349,6 +365,7 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
 
 
 def review_dialogue(store, teacher, record: DialogueRecord):
+    from .user_style import style_instruction
     pack = BehaviorPack.model_validate(store.get("behavior", record.plan.behavior_id))
     errors = deterministic_checks(record, pack, store)
     bodies = []
@@ -391,7 +408,7 @@ def review_dialogue(store, teacher, record: DialogueRecord):
            "如新信息更正了旧结论，使用新信息；不能因旧历史本身有错误而拒绝正确的修复目标。"
            if per_turn else "")
         + "reasons 仅记录失败原因，全部通过时可为空；continuity_explanation 用简短一两句指出实际历史依赖，"
-          "不复述整段回复或逐项堆叠正向评价。"),
+          "不复述整段回复或逐项堆叠正向评价。" + style_instruction(pack, review=True)),
         {"messages": [m.model_dump() for m in record.messages], "body_without_markers": bodies,
          "original_assistant_replies": [m.content for m in record.messages if m.role == "assistant"],
          "context": record.plan.context.model_dump(mode="json"), "behavior": pack.model_dump(),
@@ -403,7 +420,7 @@ def review_dialogue(store, teacher, record: DialogueRecord):
          "history_skill": record.plan.history_skill,
          "review_protocol_retry": len(protocol_failures),
          "previous_protocol_errors": protocol_failures[-1]["errors"] if protocol_failures else []},
-         TurnVerdicts if per_turn else Verdict)
+         (StyledTurnVerdicts if pack.user_style else TurnVerdicts) if per_turn else Verdict)
     if per_turn:
         protocol_errors = []
         if [v.assistant_index for v in verdict.turns] != list(range(record.plan.turns)):

@@ -1,0 +1,14 @@
+{
+  "recipe_id": "custom_strict_v1-pilot-v2-r15",
+  "source_recipe_id": "custom_strict_v1-pilot-v2-r14",
+  "reused_plans": 120,
+  "generated_dialogues_reused": 0,
+  "reviewed_dialogues_reused": 0,
+  "run_fingerprint": "b645161bec6786ba51834b26696c10ef2cd5404aff0f53ec4f8a220ee8cb4895",
+  "complete": true,
+  "targets": {
+    "train": 100,
+    "validation": 20
+  },
+  "user_style_profile_id": "isekaijoucho-user-artistic-v1"
+}

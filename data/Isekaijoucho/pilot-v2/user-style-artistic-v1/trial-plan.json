@@ -1,0 +1,149 @@
+{
+  "created_at": "2026-10-21T14:47:24.621703+00:00",
+  "profile_id": "isekaijoucho-user-artistic-v1",
+  "judge_strategy": "user_criteria_v1",
+  "judge_pair_ids": [
+    "79e9f356b37a559ffd215c9a0e328272fd10c37f1d464068131231db1b2e20b7",
+    "69db64b517ac1bd92aa9b9b7b87f8823f87849590114d018f35578fa727c01e4",
+    "6dbde9017609a335673b11f93755b05558baed13e33cc2db971195dae50b35b3",
+    "3524e0978e9074b045b4146ee4b4cb6061ce47ec3123e4de4c7b73108c439798",
+    "5fdb9b2061c12ad7673eb842317a128fb0192d9ae9028447ba38dccbd61e1448",
+    "0ab1c7235dd0985a1228f61867fd7615237d80491ca725bb987e4ac41bb9b434"
+  ],
+  "judge_target": 6,
+  "excluded_shared_source_or_family": 34,
+  "matched_context_v2_agreed": 2,
+  "scope": "Small development check; all choices already inspected; not independent model evaluation",
+  "teacher": {
+    "model": "gpt-6.1-sol",
+    "effort": "high"
+  },
+  "concurrency": 2,
+  "seed": 42,
+  "engine_hashes": {
+    "tool/src/persona_data/loom/contracts.py": "fe769c77bf5d685c6d112a912fc777e7b971e16944e2b08b4980990797403dce",
+    "tool/src/persona_data/loom/user_style.py": "39e411bedacd55f0fa5374fff785303df327c73f501e270bc07d89046b864083",
+    "tool/src/persona_data/loom/generation.py": "fc1939f9881534b459fd882bb3b953554fb70f6f174b40c0fb4dd7ef624fc0a7",
+    "tool/src/persona_data/loom/calibration.py": "bed23c1cab247b3d89ef421222cf5eefd113f53831528cac125552c45af0a896",
+    "tool/src/persona_data/loom/calibration_rejudge.py": "4ab1d23d705bb0c02d02cf8428c3fe898f6c090d09c9e1836a5f2ec14ac3744e",
+    "tool/src/persona_data/loom/pilot.py": "ff68c3ea27cf2bb6ba3bdb813ebef6d36143faa4c4ed26da5b731c16cc75e9b0",
+    "tool/src/persona_data/loom/optimization_versions.py": "4232d820e6a2070487a76dd13d70c1511e78506a0d15d5b2684e6f6d3657f2ed"
+  },
+  "generation_probe_slots": [
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:train:0024",
+      "split": "train",
+      "category": "memory",
+      "turns": 12,
+      "family": "生活小事与幽默",
+      "history_skill": "只想分享",
+      "natural": true
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:train:0001",
+      "split": "train",
+      "category": "alignment",
+      "turns": 3,
+      "family": "工作后的分享",
+      "history_skill": "纠正误解",
+      "natural": true
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:train:0004",
+      "split": "train",
+      "category": "knowledge",
+      "turns": 3,
+      "family": "生活小事与幽默",
+      "history_skill": "话题切换",
+      "natural": true
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:train:0000",
+      "split": "train",
+      "category": "reaction",
+      "turns": 4,
+      "family": "作品草稿反馈",
+      "history_skill": "补充信息",
+      "natural": true
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:train:0008",
+      "split": "train",
+      "category": "memory",
+      "turns": 5,
+      "family": "表达不同审美",
+      "history_skill": "纠正误解",
+      "natural": true
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:train:0010",
+      "split": "train",
+      "category": "general",
+      "turns": 8,
+      "family": "作品草稿反馈",
+      "history_skill": "只想分享",
+      "natural": true
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:train:0002",
+      "split": "train",
+      "category": "alignment",
+      "turns": 1,
+      "family": "误解创作动机",
+      "history_skill": "表达分歧",
+      "natural": true
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:train:0005",
+      "split": "train",
+      "category": "alignment",
+      "turns": 2,
+      "family": "学习新事物",
+      "history_skill": "记忆更新",
+      "natural": true
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:validation:0000",
+      "split": "validation",
+      "category": "reaction",
+      "turns": 11,
+      "family": "公开展示后的失落",
+      "history_skill": "补充信息",
+      "natural": true
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:train:0003",
+      "split": "train",
+      "category": "reaction",
+      "turns": 1,
+      "family": "临时改变约定",
+      "history_skill": "只想分享",
+      "natural": true
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:train:0006",
+      "split": "train",
+      "category": "reaction",
+      "turns": 4,
+      "family": "整理公开活动",
+      "history_skill": "信息不足",
+      "natural": true
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15:train:0007",
+      "split": "train",
+      "category": "reaction",
+      "turns": 6,
+      "family": "面对表扬",
+      "history_skill": "补充信息",
+      "natural": true
+    }
+  ],
+  "generation_probe_target": 12,
+  "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+  "recipe_sha256": "98d91011abb531624bb528618700016c819a4dd7bb3b1e1ae1f2cbc63ba7a083",
+  "profile_sha256": "dd11063d574939e7dbcd4ba5cd11b437e56c25688d9c81ba6e6a3b8e97b4de34",
+  "expansion_approved": false,
+  "gpu_training_authorized_by_this_artifact": false,
+  "stop_after_probe": true
+}

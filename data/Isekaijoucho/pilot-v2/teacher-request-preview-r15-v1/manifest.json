@@ -1,0 +1,9 @@
+{
+  "kind": "local_teacher_request_preview",
+  "files": {
+    "auditor.py": "2f0995db00fdb28ab438a6baca347283895ef8d36467075273c30f45460ca5f1",
+    "generation-materials.jsonl": "f4df3e602878d9fb0a3888bb7b5ebe985755400094a7040a4d60c0371afed1d8",
+    "judge-requests.jsonl": "b944bcc0e2479e0c0f993b31628bfcabf0c71e72dfa27133969f8617eb7c5b91",
+    "summary.json": "7457dc8c5eb27c5e7022facaeea080a21276cd79f344d21948fea04623e4ff1f"
+  }
+}

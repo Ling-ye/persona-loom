@@ -1,0 +1,15 @@
+{
+  "actor": "human",
+  "recorded_at": "2026-10-21T14:54:20.949203+00:00",
+  "verbatim_answer": "授权这批教师调用，继续试样",
+  "question": "是否授权将已保存的这批材料发送给现有 gpt-6.1-sol/high 教师服务：6 组匿名候选及其合成对话历史、公开证据，以及含你这两条审美偏好的 12 段新试样生成与审核上下文？",
+  "teacher": {
+    "model": "gpt-6.1-sol",
+    "effort": "high"
+  },
+  "request_preview_manifest_sha256": "01281b20256a09027d084fd32cafe3cdd879442b08af4c0d31b9aac06b3d6e7f",
+  "trial_plan_sha256": "a267180c46604bcabfbdb71be24184a7e87b526fd3a0a960f3c058b6f393dc86",
+  "judge_pairs": 6,
+  "generation_dialogues": 12,
+  "includes_bounded_technical_and_semantic_retries_and_independent_reviews": true
+}
