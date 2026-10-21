@@ -2,7 +2,20 @@
 
 ## 当前入口：R14
 
-2026-10-21 继续试样时发现上次进程已退出，已保存合格对话为 82 段。恢复保持同一运行指纹和教师配置，保留原有语义尝试预算与逐轮检查点。两路恢复后另做 4 个情境的四路容量试跑；并发参数逐次写入执行凭据，不改变情境、审核或训练契约。进度以 CLI `status` 为准，旧启动时的数量只是快照。
+2026-10-21 已发布完整 120 段试样，目录为 `data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14/`。全部通过逐轮自动审核及真实 Factory 标签验证：96 段多轮、541 个监督回复，其中 421 个是承接回复；system/user 被屏蔽，序列长度为 236–2491 token，没有截断或分段。数据发布状态为等待人工校准，尚未进行 GPU 训练。
+
+| 划分 | 对话 | 单轮 | 2–6 轮 | 7–12 轮 | 监督回复 |
+|---|---:|---:|---:|---:|---:|
+| 训练 | 100 | 20 | 60 | 20 | 448 |
+| 开发 | 20 | 4 | 12 | 4 | 93 |
+
+24 段新互动的人工确认仍绑定原材料哈希，来自 6 个独立视频（训练 4 个来源、开发 2 个来源）。48 段试样使用这些互动，其中原始互动对齐 12 段；每个互动最多支持 3 个情境。来源、事件及派生关系的 481 个分组没有跨划分冲突，冻结评测保留项未进入生成。发布独立核验见 `data/Isekaijoucho/pilot-v2/publication-qa-r14-v1.json`。
+
+按全部 120 段的受监督正文 token 统计，原始互动对齐 19.81%、知识 16.25%、新情境反应 31.10%、记忆关系 23.19%、通用任务 9.65%。知识比例低于目标 3.75 个百分点，记忆关系高于目标 3.19 个百分点；不通过重复改写凑比例，歌词另计。
+
+40 组匿名比较及 8 段多轮抽查正在基于最终不可变发布构建，人工标签保持未填写。此前日记和邀请任务暴露的成品范围问题已补入校准候选提示：区分角色与用户经历、保持成品字数与语气、避免无关附言。该更新在首个真实校准候选生成前完成，校准代码哈希单独绑定，不改变生成试样的运行指纹。
+
+本次恢复从 82 段接续至 120 段，保持同一生成指纹和 `gpt-6.1-sol / high` 教师，保留原有语义尝试预算与逐轮检查点。两路恢复后另做 4 个情境的四路容量试跑；并发参数逐次写入执行凭据，不改变情境、审核或训练契约。旧启动时的数量只是快照。
 
 `calibration` 现支持 `--concurrency`、`--max-inflight`、`--resume`、`--max-new`，使用与生成相同的单写者协调器及总请求上限。每组的另一候选、独立资格审核和匿名评审按顺序执行；组与组之间并行。完整比较组保存为检查点，绑定最终发布、原对话、教师和校准代码版本。`--max-new` 限制本次新处理的比较组数量，已完成组不重复调用；进度保存在工作区的 `*-calibration-progress.json`。满 40 组之前返回 `incomplete`，不生成完整 HTML 包。技术失败独立记录并有限重试，结果按固定 seed 排序，人工判断与理由初始均为空。历史未优化配方继续使用串行入口。
 
@@ -38,14 +51,15 @@ R13 的独立实测记录在 `data/Isekaijoucho/pilot-v2/optimization-r13-benchm
 累计请求耗时与墙钟时间说明请求确实并行执行，不能当作在相同服务负载下测得的加速倍数。两次局部重做分别保留 2 和 5 个已通过回复，从首个失败回合重做后续并整段复审；相比这两次都整段重做，少需 14 次用户/角色生成请求。第二次重做后 8 轮全部通过，最终普通样本仍监督全部回复。
 
 ```bash
-# 先查看状态。若已有生成进程，不要另起一个写同一工作区。
+# 先查看状态。若已有生成或校准进程，不要另起一个写同一工作区。
 .venv/bin/persona-loom status workspace/loom-pilot-v2-r14 --recipe tool/configs/loom-pilot-v2-r14.yaml
 .venv/bin/persona-loom throughput-report workspace/loom-pilot-v2-r14 tool/configs/loom-pilot-v2-r14.yaml
 
-# 69 段之后剩余 51 个逻辑情境；只处理未完成槽位，不以重试凑数。
+# 以下为当时的分批续跑用法。当前 120 段已发布，不需要再次生成。
+# 每次只处理最多 4 个未完成逻辑槽位，不以重试凑数。
 .venv/bin/persona-loom generate workspace/loom-pilot-v2-r14 \
   tool/configs/loom-pilot-v2-r14.yaml tool/configs/isekaijoucho-pilot-teacher-r8.yaml \
-  --persona-id isekaijoucho-pilot-v2-d70a058c897b --max-new 51 \
+  --persona-id isekaijoucho-pilot-v2-d70a058c897b --max-new 4 \
   --concurrency 2 --max-inflight 2 \
   --factory-python ../llama-factory/.venv/bin/python \
   --model ../llm-training-assets/models/Qwen3.5-4B
@@ -54,7 +68,7 @@ R13 的独立实测记录在 `data/Isekaijoucho/pilot-v2/optimization-r13-benchm
 # 暂停后，经用户要求恢复，在 generate 命令中增加 --resume。
 ```
 
-当前进度以 `data/Isekaijoucho/pilot-v2/resume-checkpoint.json` 及工作区 `execution/*-status.json` 为准。120 段最终发布、40 组匿名比较和 8 段多轮校准包仍须完成；自动评委仍明确标为同源，尚未人工校准。R14 初版工程测试为 756 通过、12 跳过，当前测试结果见本节开头；真实 Factory 检查单独执行，已验证全部目标回合、system/user 屏蔽和无截断。
+当前阶段以 `data/Isekaijoucho/pilot-v2/resume-checkpoint.json` 及工作区 `execution/*-status.json` 为准。120 段已完成不可变发布；剩余工作是校准包与交付核验。自动评委明确标为同源，尚未人工校准。当前工程测试为 760 通过、12 跳过；真实 Factory 已单独验证全部 541 个目标回合、system/user 屏蔽和无截断。
 
 ## R13：生成吞吐优化与实测记录
 

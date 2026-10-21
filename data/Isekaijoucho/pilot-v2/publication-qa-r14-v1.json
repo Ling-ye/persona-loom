@@ -1,0 +1,117 @@
+{
+  "recorded_at": "2026-10-21T11:19:35.845072+00:00",
+  "dataset": "data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14",
+  "manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+  "data_complete": true,
+  "human_calibrated": false,
+  "training_ready": false,
+  "logical_dialogues": 120,
+  "counts": {
+    "train": 100,
+    "validation": 20
+  },
+  "logical_supervision": {
+    "dialogue_records": 120,
+    "turn_buckets": {
+      "1": 24,
+      "2-6": 72,
+      "7-12": 24
+    },
+    "multi_turn_records": 96,
+    "multi_turn_fraction": 0.8,
+    "assistant_turns": 541,
+    "supervised_assistant_turns": 541,
+    "supervised_continuations": 421,
+    "history_only_assistant_turns": 0,
+    "exported_sequences": 120,
+    "exported_turn_buckets": {
+      "1": 24,
+      "2-6": 72,
+      "7-12": 24
+    },
+    "by_split": {
+      "train": {
+        "dialogue_records": 100,
+        "turn_buckets": {
+          "1": 20,
+          "2-6": 60,
+          "7-12": 20
+        },
+        "multi_turn_records": 80,
+        "multi_turn_fraction": 0.8,
+        "assistant_turns": 448,
+        "supervised_assistant_turns": 448,
+        "supervised_continuations": 348,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 100,
+        "exported_turn_buckets": {
+          "1": 20,
+          "2-6": 60,
+          "7-12": 20
+        }
+      },
+      "validation": {
+        "dialogue_records": 20,
+        "turn_buckets": {
+          "1": 4,
+          "2-6": 12,
+          "7-12": 4
+        },
+        "multi_turn_records": 16,
+        "multi_turn_fraction": 0.8,
+        "assistant_turns": 93,
+        "supervised_assistant_turns": 93,
+        "supervised_continuations": 73,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 20,
+        "exported_turn_buckets": {
+          "1": 4,
+          "2-6": 12,
+          "7-12": 4
+        }
+      }
+    }
+  },
+  "factory_labels_verified": true,
+  "no_truncation": true,
+  "token_range": [
+    236,
+    2491
+  ],
+  "natural_supported_dialogues": 48,
+  "natural_supported_by_split": {
+    "train": 40,
+    "validation": 8
+  },
+  "natural_alignment_dialogues": 12,
+  "cross_split_conflicts": 0,
+  "body_distribution": {
+    "reaction": 0.311021732672136,
+    "alignment": 0.1981078178203341,
+    "knowledge": 0.1625037135217898,
+    "memory": 0.23186087433442262,
+    "general": 0.09650586165131744
+  },
+  "token_deviation": {
+    "alignment": -0.0018921821796659133,
+    "knowledge": -0.03749628647821021,
+    "reaction": 0.01102173267213602,
+    "memory": 0.03186087433442261,
+    "general": -0.003494138348682563
+  },
+  "lyric_tokens": {
+    "reaction": 1061,
+    "alignment": 592,
+    "knowledge": 453,
+    "memory": 696,
+    "general": 263
+  },
+  "status": "published_waiting_for_calibration_bundle",
+  "tests": {
+    "passed": 760,
+    "skipped": 12,
+    "seconds": 35.71
+  },
+  "calibration_engine_sha256": "2efe179ed46869eaa3782b54cacaee6fe8ad2585983ef424e950491aab00ae9b",
+  "browser_interaction_qa": "blocked_by_file_url_policy"
+}
