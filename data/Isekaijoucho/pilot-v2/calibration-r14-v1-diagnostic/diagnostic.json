@@ -1,0 +1,19 @@
+{
+  "recorded_at": "2026-10-21T11:32:49.846868+00:00",
+  "complete": false,
+  "pairs": 1,
+  "target_pairs": 40,
+  "status": "superseded_by_annotation_fix_v2",
+  "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+  "old_engine_sha256": "2efe179ed46869eaa3782b54cacaee6fe8ad2585983ef424e950491aab00ae9b",
+  "new_engine_sha256": "23ab8b12daa69abc30f06212d485ae16141f84704305916fbe1c052b875b05ba",
+  "human_labels_written": false,
+  "files": {
+    "annotation-replay.json": "d0622b8234a33b865c4556497b2e6a3016cdc0b767114e36b8617badca6ebd4d",
+    "controller-state.json": "7f72d4a49718da60ac6131fa70b4e82759d517d7965ab5933482b4314d2b28c4",
+    "candidate-reviews.jsonl": "ec04d4ea6c2efe5fe5904c577bba70fea1be483f1a2483faa536b3b0a749dc9c",
+    "pair-checkpoints.jsonl": "046e8c613186579931d714a5112749542bd55cbf59ce7c4f3c6ad65007ab690b",
+    "calibration-v1.py": "2efe179ed46869eaa3782b54cacaee6fe8ad2585983ef424e950491aab00ae9b",
+    "execution-results.jsonl": "051234eeebcd58881056ad29000c46d93b6be6e90ddf119917da7cd98a36f10a"
+  }
+}

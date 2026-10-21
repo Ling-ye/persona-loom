@@ -35,6 +35,16 @@ def alternative_eligible(record):
         "chinese_naturalness", "responsive")) and not review.unsupported_claims
 
 
+def normalize_trait_annotation(reply, pack):
+    """Include an already declared feature; never invent a trait or edit text."""
+    distinctive = reply.distinctive_trait
+    if (not pack.distinctive_trait_each_turn or not distinctive or not distinctive.strip()
+            or distinctive in reply.traits
+            or len({t for t in reply.traits if t.strip()}) < pack.min_traits_each_turn):
+        return reply
+    return reply.model_copy(update={"traits": [*reply.traits, distinctive]})
+
+
 def select_calibration(records, recipe):
     rng = random.Random(recipe.seed)
     records = list(records)
@@ -92,8 +102,22 @@ def reviewed_alternative(store, teacher, record, binding):
              "songs": [store.get("song", s) for s in record.plan.song_ids]}, CharacterReply)
         if record.messages[-1].content == alternative.content:
             continue
+        original_annotation = alternative.model_dump(mode="json")
+        alternative = normalize_trait_annotation(alternative, pack)
+        annotation_suffix = ""
+        if original_annotation != alternative.model_dump(mode="json"):
+            normalization = {"policy": "include_declared_distinctive_trait_v1",
+                "release_binding": binding, "source_record_id": record.id, "call_id": call_id,
+                "original_reply_sha256": digest(original_annotation),
+                "normalized_reply_sha256": digest(alternative.model_dump(mode="json")),
+                "original_traits": original_annotation["traits"], "normalized_traits": alternative.traits,
+                "declared_distinctive_trait": alternative.distinctive_trait,
+                "content_sha256": digest(alternative.content), "content_changed": False,
+                "independent_review_required": True, "training_accepted": False}
+            store.put("calibration_annotation_normalization", digest(normalization), normalization)
+            annotation_suffix = ":annotation:" + normalization["normalized_reply_sha256"][:16]
         last = record.plan.turns - 1
-        candidate = record.model_copy(update={"id": record.id + ":alternative:" + call_id,
+        candidate = record.model_copy(update={"id": record.id + ":alternative:" + call_id + annotation_suffix,
             "messages": [*record.messages[:-1], Message(role="assistant", content=alternative.content)],
             "annotations": [*record.annotations[:-1], TurnAnnotation(
                 assistant_index=last, **alternative.model_dump(exclude={"content"}))],
@@ -224,6 +248,8 @@ def prepare_calibration(store, teacher, recipe, output, release=None, *, concurr
         chosen_ids = {r.id for r in records}
         write_rows(stage / "private-candidate-reviews.jsonl", [r for r in store.objects("calibration_candidate")
             if r["release_binding"] == release_sha and r["source_record_id"] in chosen_ids])
+        write_rows(stage / "private-annotation-normalizations.jsonl", [r for r in store.objects("calibration_annotation_normalization")
+            if r["release_binding"] == release_sha and r["source_record_id"] in chosen_ids])
         write_rows(stage / "multi-turn.jsonl", multi_rows)
         binding = {"recipe_sha256": digest(recipe.model_dump()), "release_manifest_sha256": release_sha,
                "behavior_id": recipe.behavior_id,
@@ -233,6 +259,7 @@ def prepare_calibration(store, teacher, recipe, output, release=None, *, concurr
                "mapping_sha256": file_hash(stage / "private-mapping.jsonl"),
                "alternatives_sha256": file_hash(stage / "private-alternatives.jsonl"),
                "candidate_reviews_sha256": file_hash(stage / "private-candidate-reviews.jsonl"),
+               "annotation_normalizations_sha256": file_hash(stage / "private-annotation-normalizations.jsonl"),
                "calibration_engine_sha256": file_hash(Path(__file__)), "teacher_sha256": digest(teacher.identity),
                "multi_sha256": file_hash(stage / "multi-turn.jsonl")}
         write_json(stage / "binding.json", binding)
@@ -261,8 +288,9 @@ def import_calibration(store, bundle, pairs_path, multi_path, approve_expansion=
     binding = json.loads((bundle / "binding.json").read_text(encoding="utf-8"))
     for name, key in (("blind-pairs.jsonl", "blind_sha256"), ("private-mapping.jsonl", "mapping_sha256"),
                       ("multi-turn.jsonl", "multi_sha256"), ("private-alternatives.jsonl", "alternatives_sha256"),
-                      ("private-candidate-reviews.jsonl", "candidate_reviews_sha256")):
-        if key not in binding and key in {"alternatives_sha256", "candidate_reviews_sha256"}:
+                      ("private-candidate-reviews.jsonl", "candidate_reviews_sha256"),
+                      ("private-annotation-normalizations.jsonl", "annotation_normalizations_sha256")):
+        if key not in binding and key in {"alternatives_sha256", "candidate_reviews_sha256", "annotation_normalizations_sha256"}:
             continue  # Historical bundles retain their existing import contract.
         if file_hash(bundle / name) != binding[key]:
             raise ValueError("Original calibration bundle changed; edit copies for human labels")

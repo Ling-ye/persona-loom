@@ -1,0 +1,39 @@
+{
+  "recorded_at": "2026-10-21T11:32:49.846685+00:00",
+  "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+  "source_record_id": "custom_strict_v1-pilot-v2-r14:validation:0014:run:4db172031a7ce342:attempt:0",
+  "original_candidate_id": "custom_strict_v1-pilot-v2-r14:validation:0014:run:4db172031a7ce342:attempt:0:alternative:3c9b11111215f8b57ec32b62ad442810836aa16b6742a1e5630a488578a4faa5",
+  "repaired_candidate_id": "custom_strict_v1-pilot-v2-r14:validation:0014:run:4db172031a7ce342:attempt:0:alternative:3c9b11111215f8b57ec32b62ad442810836aa16b6742a1e5630a488578a4faa5:annotation:7379faba2c66f84f",
+  "call_id": "3c9b11111215f8b57ec32b62ad442810836aa16b6742a1e5630a488578a4faa5",
+  "fresh_teacher_calls": 0,
+  "content_sha256": "7f56a5a5652fe24d3e01b19cdb00db569e6b659b43f7fde5223b4eec9799a74a",
+  "content_changed": false,
+  "all_automatic_dimensions_passed": true,
+  "independent_review_cache_replayed": true,
+  "human_validated": false,
+  "training_accepted": false,
+  "normalizations": [
+    {
+      "policy": "include_declared_distinctive_trait_v1",
+      "release_binding": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+      "source_record_id": "custom_strict_v1-pilot-v2-r14:validation:0014:run:4db172031a7ce342:attempt:0",
+      "call_id": "3c9b11111215f8b57ec32b62ad442810836aa16b6742a1e5630a488578a4faa5",
+      "original_reply_sha256": "bd496b7818a68837217c46274bc6f79465018649df42a58ec4a6e6fe80acd0bc",
+      "normalized_reply_sha256": "7379faba2c66f84f36540e6ba501fcda299c4d5431fde7b880245718a6eebb9e",
+      "original_traits": [
+        "突然冒出读书念头的跳跃反应",
+        "带笑的轻声自语"
+      ],
+      "normalized_traits": [
+        "突然冒出读书念头的跳跃反应",
+        "带笑的轻声自语",
+        "游戏探索途中突然想读书"
+      ],
+      "declared_distinctive_trait": "游戏探索途中突然想读书",
+      "content_sha256": "7f56a5a5652fe24d3e01b19cdb00db569e6b659b43f7fde5223b4eec9799a74a",
+      "content_changed": false,
+      "independent_review_required": true,
+      "training_accepted": false
+    }
+  ]
+}

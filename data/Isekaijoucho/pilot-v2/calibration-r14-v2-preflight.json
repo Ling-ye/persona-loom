@@ -1,0 +1,46 @@
+{
+  "recorded_at": "2026-10-21T11:38:02.843647+00:00",
+  "pairs": 2,
+  "complete": false,
+  "target_pairs": 40,
+  "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+  "engine_sha256": "23ab8b12daa69abc30f06212d485ae16141f84704305916fbe1c052b875b05ba",
+  "execution": {
+    "id": "execution-6996b5cc7a754482b22a5a7e85da4c44",
+    "recipe_id": "custom_strict_v1-pilot-v2-r14",
+    "started_at": "2026-10-21T11:37:14.715478+00:00",
+    "elapsed_seconds": 49.15863585700208,
+    "max_inflight": 2,
+    "effective_inflight": 2,
+    "peak_inflight": 1,
+    "capacity_events": 0,
+    "technical_circuit_open": false,
+    "paused": false,
+    "stop_reason": null,
+    "concurrency": 2,
+    "selected_plan_ids": [
+      "custom_strict_v1-pilot-v2-r14:validation:0014",
+      "custom_strict_v1-pilot-v2-r14:train:0092"
+    ],
+    "processed_slots": 2,
+    "completed": [
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r14:train:0092",
+        "status": "prepared",
+        "pair_id": "c4a9db1c0c5bf62f98046c6f44dadc8b1c8e4a6f51019f6c92fc3d5a743a322e"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r14:validation:0014",
+        "status": "prepared",
+        "pair_id": "79e9f356b37a559ffd215c9a0e328272fd10c37f1d464068131231db1b2e20b7"
+      }
+    ],
+    "selection_complete": true,
+    "dataset_complete": false,
+    "finished_at": "2026-10-21T11:38:02.797555+00:00",
+    "active_plan_ids": []
+  },
+  "annotation_replay": "calibration-r14-v1-diagnostic/annotation-replay.json",
+  "human_labels_written": false,
+  "status": "v2_preflight_passed"
+}
