@@ -1,0 +1,20 @@
+{
+  "recorded_at": "2026-10-21T12:56:23.148936+00:00",
+  "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+  "calibration_binding_sha256": "e2530537565402a3bfe981f2a13e8eafeb31478b24af26b3d07d3fd1e1495401",
+  "calibration_html_sha256": "d04f180d9da7cdeea969ab5777913ced9d16c06fcb9dad6a31377f1aa2701ec0",
+  "calibration_engine_sha256": "23ab8b12daa69abc30f06212d485ae16141f84704305916fbe1c052b875b05ba",
+  "raw_calls": 130,
+  "candidate_records": 47,
+  "call_ids_verified": true,
+  "human_labels_written": false,
+  "files": {
+    "calibration-engine.py": "23ab8b12daa69abc30f06212d485ae16141f84704305916fbe1c052b875b05ba",
+    "review-provenance.jsonl": "7f36674bcac72e058ec00502e0ada46b884492714e1c6994bb17625b3fcadd9f",
+    "candidate-records.jsonl": "840ab3006c138c17362386a124cb5c358b52be9a9a93500f0882ff36bd62fb11",
+    "request-events.jsonl": "f5ef8c4563fcca6f00dd9333c5292e14b633c3587763bf786e52e72da01fa657",
+    "calls.jsonl": "dbaa84997ed4f9166920dabeddf4d4dfc235807ce2c97fa9d0bc3c836b1afd99",
+    "teacher-config.yaml": "36289b155d1e5e9cc5babaa4205aab54291f640392ad8ab33565151b7c7c9bf7",
+    "execution-results.jsonl": "59e4108f01363f5c8f41ebe7d964c0c4f528eac8483f0842184eb471a2f3c3c9"
+  }
+}

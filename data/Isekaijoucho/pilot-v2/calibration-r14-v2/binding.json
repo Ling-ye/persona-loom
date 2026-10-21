@@ -1,0 +1,16 @@
+{
+  "recipe_sha256": "8d993ecee6c4906664f90bc82e417c8e4f27ef427e1e9018b54c8ff223a89ee3",
+  "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+  "behavior_id": "custom_strict_v1",
+  "behavior_sha256": "a560e399c014be154a7074320718b652983f5315bf6f49dcf1513dc4facf5c97",
+  "pairs": 40,
+  "dialogues": 8,
+  "blind_sha256": "a34ef232147afdfd647a4cefaf63d85ea883b4daf81c87e9d8945811d089d4c1",
+  "mapping_sha256": "c2691be64a213de84583250705b652e36371ce05fbd8a1e6b28565ca7d5abd8d",
+  "alternatives_sha256": "76754efe4fc760b04c89b86e82e5104359ce7d9cc238c6f425e2ab107e4a532f",
+  "candidate_reviews_sha256": "461dea9bcd69a78ed1ee4389f8dfc83658ef1005fb133d122ccf25d3cedcc4a7",
+  "annotation_normalizations_sha256": "c7b4eee79d79d5a3f5eb3168318877c5e7b1daf3b12c3077f231e6c155796e8c",
+  "calibration_engine_sha256": "23ab8b12daa69abc30f06212d485ae16141f84704305916fbe1c052b875b05ba",
+  "teacher_sha256": "0a85b769221be2097a3a61975e14d6b07a25dc62e7ecae78553870c68870e221",
+  "multi_sha256": "0cfaf2b961085c4268a2f07a82f899e41fcb196ed9ceec543bea32755b4c7cd7"
+}
