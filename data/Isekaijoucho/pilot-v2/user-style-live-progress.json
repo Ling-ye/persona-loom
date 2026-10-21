@@ -1,0 +1,28 @@
+{
+  "recorded_at": "2026-10-21T16:17:52.720480+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r15",
+  "accepted": 12,
+  "target_probe": 12,
+  "accepted_assistant_turns": 60,
+  "current": [],
+  "rejected_attempts": [
+    {
+      "plan_id": "custom_strict_v1-pilot-v2-r15:train:0010",
+      "attempt": 0,
+      "reason": "turn:5:正文准确完成回顾，但结尾再次采用上一轮的“《キャンディライブ 3》也……MC”作品资料联想，随后接歌词和庆祝；重复前轮已经完成的说明，没有帮助核对四部分，使结尾呈现背景卡式收束。"
+    },
+    {
+      "plan_id": "custom_strict_v1-pilot-v2-r15:train:0024",
+      "attempt": 0,
+      "reason": "turn:4:正文再次采用“接住画面—回顾公开感言—歌词比附—收尾玩笑”的组织方式。assistant_index 2 已用“以前和somunia聊影像时……感叹”，本轮又用“和somunia聊影像时，也感叹过”；紧接 assistant_index 3 的创作感受回顾，重复插入背景陈述，削弱了对用户刚解释的愣神与安慰之意的直接交流。"
+    }
+  ],
+  "technical_failures": 0,
+  "work_connections": {
+    "relevant": 60
+  },
+  "literary_expression": {
+    "natural": 57,
+    "plain_but_appropriate": 3
+  }
+}

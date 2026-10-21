@@ -1,0 +1,35 @@
+{
+  "recorded_at": "2026-10-21T16:17:04.797846+00:00",
+  "probe_complete": true,
+  "accepted": 12,
+  "target": 12,
+  "assistant_turns": 60,
+  "hard_rules_unchanged": true,
+  "soft_user_style_assessments": 60,
+  "work_connections": {
+    "relevant": 60
+  },
+  "literary_expression": {
+    "natural": 57,
+    "plain_but_appropriate": 3
+  },
+  "factory_labels_verified": true,
+  "is_complete_120_release": false,
+  "training_ready": false,
+  "approved_for_formal_expansion": false,
+  "same_source_judge": true,
+  "human_review_of_new_probe": false,
+  "judge_development_result": {
+    "pairs": 6,
+    "agreed": 4,
+    "agreement": 0.6666666666666666,
+    "agreement_wilson_95": [
+      0.2999933151383921,
+      0.9032285888942196
+    ]
+  },
+  "teacher_authorization_sha256": "c141a02312172e4c4347fa562dd675d876ae06ea13b37afc0f77460d01349f42",
+  "frozen_trial_plan_sha256": "a267180c46604bcabfbdb71be24184a7e87b526fd3a0a960f3c058b6f393dc86",
+  "generate_returncode": 0,
+  "stop_after_authorized_probe": true
+}

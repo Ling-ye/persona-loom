@@ -1,9 +1,9 @@
 {
-  "controller_pid": 755193,
+  "controller_pid": 775192,
   "started_at": "2026-10-21T11:37:14.275629+00:00",
-  "recipe_id": "custom_strict_v1-pilot-v2-r14",
-  "workspace": "workspace/loom-pilot-v2-r14",
-  "controller_sha256": "48711d0f9faa847f4831248c48bdbfdc76535ac978d35f1b25b7690f650a855a",
+  "recipe_id": "custom_strict_v1-pilot-v2-r15",
+  "workspace": "workspace/loom-pilot-v2-r15",
+  "controller_sha256": "072d897483cab8f65e8acd6baf309af219c63f62bb572349e34c8597179f50c5",
   "calibration_engine_sha256": "23ab8b12daa69abc30f06212d485ae16141f84704305916fbe1c052b875b05ba",
   "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
   "teacher": {
@@ -307,9 +307,9 @@
     "status": "awaiting_release_checks"
   },
   "run_fingerprint": "4db172031a7ce342be72b510bf2805a11f39e9c5d0398d0c1e2f0f57a337faeb",
-  "recorded_at": "2026-10-21T14:30:55.389585+00:00",
+  "recorded_at": "2026-10-21T16:18:32.268149+00:00",
   "phase": "awaiting_human_calibration",
-  "status": "awaiting_targeted_style_feedback",
+  "status": "user_style_probe_verified",
   "worker_running": false,
   "worker_pids": [],
   "final_dataset_release": "data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14",
@@ -328,7 +328,7 @@
   "plan_acceptance_complete": false,
   "delivery_audit_verified": true,
   "delivery_audit": "data/Isekaijoucho/pilot-v2/delivery-qa-r14-v1.json",
-  "next_action": "Use two targeted human explanations to revise the persona style standard; keep the 40 choices and 8 acceptances",
+  "next_action": "Use the verified twelve-dialogue probe for the next dataset/SFT experiment decision; automatic style judge remains unreliable for formal expansion",
   "browser_interaction_qa": {
     "performed": false,
     "status": "blocked_by_file_url_policy"
@@ -343,11 +343,11 @@
   },
   "human_confirmed_clips": 24,
   "sources": 6,
-  "previous_controller_pid": 705525,
+  "previous_controller_pid": 755193,
   "human_selection_complete": true,
-  "human_feedback_path": "data/Isekaijoucho/pilot-v2/human-calibration-r14-v1",
-  "human_feedback_id": "8a35847fa804befc5909bdf379fa7f40bd749a2a82b78e8ce720d7ce567e93d4",
-  "human_reasons_missing": 48,
+  "human_feedback_path": "data/Isekaijoucho/pilot-v2/human-calibration-r14-v2",
+  "human_feedback_id": "4c530a4a42694c29d07554bc9d5b3174b905f5a65a1156d02a6e5899648eb206",
+  "human_reasons_missing": 46,
   "approved_for_expansion": false,
   "training_ready": false,
   "rejudge_started_at": "2026-10-21T13:57:29.723901+00:00",
@@ -482,8 +482,80 @@
   "feedback_delivery_qa": "data/Isekaijoucho/pilot-v2/feedback-use-qa-r14-v1/report.json",
   "feedback_delivery_verified": true,
   "targeted_followup": "data/Isekaijoucho/pilot-v2/calibration-followup-r14-v1.json",
-  "pending_reason_pair_ids": [
-    "3db91f2f97b6425bf5b5ca632786651a48b6b77183d214a49b6f83c02a9ecc43",
-    "bb9e4d05b46203a5a46f12cb5771387d519a37b1f0aacd475150b8fdc674c339"
-  ]
+  "pending_reason_pair_ids": [],
+  "previous_human_feedback_path": "data/Isekaijoucho/pilot-v2/human-calibration-r14-v1",
+  "human_targeted_explanations_received": 2,
+  "user_style_profile": "data/Isekaijoucho/pilot-v2/user-style-artistic-v1/profile.json",
+  "user_style_recipe": "tool/configs/loom-pilot-v2-r15.yaml",
+  "user_style_workspace": "workspace/loom-pilot-v2-r15",
+  "user_style_trial_plan": "data/Isekaijoucho/pilot-v2/user-style-artistic-v1/trial-plan.json",
+  "user_style_request_preview": "data/Isekaijoucho/pilot-v2/teacher-request-preview-r15-v1",
+  "user_style_generated": 12,
+  "approval_block": null,
+  "teacher_batch_authorization": "data/Isekaijoucho/pilot-v2/teacher-authorization-r15-v1",
+  "custom_style_judge_output": "data/Isekaijoucho/pilot-v2/calibration-user-criteria-r14-v1",
+  "probe_started_at": "2026-10-21T14:54:20.949768+00:00",
+  "probe_batches": [
+    {
+      "stage": "generate-12",
+      "returncode": 0,
+      "log": "workspace/loom-pilot-v2-r15/logs/user-style-20261021-generate-12.log",
+      "finished_at": "2026-10-21T16:16:48.338220+00:00"
+    },
+    {
+      "stage": "audit-12",
+      "returncode": 0,
+      "log": "workspace/loom-pilot-v2-r15/logs/user-style-20261021-audit-12.log",
+      "finished_at": "2026-10-21T16:17:03.801388+00:00"
+    }
+  ],
+  "user_style_probe": "data/Isekaijoucho/pilot-v2/user-style-probe-r15-v1",
+  "user_style_probe_summary": {
+    "recorded_at": "2026-10-21T16:17:04.797846+00:00",
+    "probe_complete": true,
+    "accepted": 12,
+    "target": 12,
+    "assistant_turns": 60,
+    "hard_rules_unchanged": true,
+    "soft_user_style_assessments": 60,
+    "work_connections": {
+      "relevant": 60
+    },
+    "literary_expression": {
+      "natural": 57,
+      "plain_but_appropriate": 3
+    },
+    "factory_labels_verified": true,
+    "is_complete_120_release": false,
+    "training_ready": false,
+    "approved_for_formal_expansion": false,
+    "same_source_judge": true,
+    "human_review_of_new_probe": false,
+    "judge_development_result": {
+      "pairs": 6,
+      "agreed": 4,
+      "agreement": 0.6666666666666666,
+      "agreement_wilson_95": [
+        0.2999933151383921,
+        0.9032285888942196
+      ]
+    },
+    "teacher_authorization_sha256": "c141a02312172e4c4347fa562dd675d876ae06ea13b37afc0f77460d01349f42",
+    "frozen_trial_plan_sha256": "a267180c46604bcabfbdb71be24184a7e87b526fd3a0a960f3c058b6f393dc86",
+    "generate_returncode": 0,
+    "stop_after_authorized_probe": true
+  },
+  "baseline_recipe_id": "custom_strict_v1-pilot-v2-r14",
+  "baseline_workspace": "workspace/loom-pilot-v2-r14",
+  "release_manifest_scope": "Preserved R14 baseline; R15 is a 12-dialogue development probe",
+  "user_style_delivery": "data/Isekaijoucho/pilot-v2/user-style-delivery-r15-v1.json",
+  "user_style_probe_qa": "data/Isekaijoucho/pilot-v2/user-style-probe-qa-r15-v1/report.json",
+  "user_style_feedback_qa": "data/Isekaijoucho/pilot-v2/user-style-feedback-qa-r14-v2/report.json",
+  "current_live_progress": "data/Isekaijoucho/pilot-v2/user-style-live-progress.json",
+  "targeted_feedback_complete": true,
+  "machine_judge_calibrated": false,
+  "R15_probe_complete": true,
+  "R15_full_120_release_complete": false,
+  "new_model_trained": false,
+  "controller_status": "completed"
 }

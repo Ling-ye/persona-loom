@@ -1,0 +1,70 @@
+{
+  "recorded_at": "2026-10-21T16:18:32.266791+00:00",
+  "status": "verified_development_probe",
+  "recipe_id": "custom_strict_v1-pilot-v2-r15",
+  "user_style_profile_id": "isekaijoucho-user-artistic-v1",
+  "human_choices_retained": 40,
+  "human_multiround_acceptances_retained": 8,
+  "targeted_explanations_applied": [
+    "提到了具体的歌曲作品",
+    "比较优美有文学性"
+  ],
+  "logical_dialogues": 12,
+  "splits": {
+    "train": 11,
+    "validation": 1
+  },
+  "supervised_assistant_turns": 60,
+  "multiround_dialogues": 10,
+  "categories": {
+    "memory": 2,
+    "alignment": 3,
+    "knowledge": 1,
+    "reaction": 5,
+    "general": 1
+  },
+  "actual_factory_tokens": {
+    "minimum": 240,
+    "maximum": 2247,
+    "cutoff": 4096
+  },
+  "all_qualified_assistant_turns_supervised": true,
+  "system_user_masked": true,
+  "no_truncation": true,
+  "per_turn_reviews_complete": true,
+  "separate_soft_style_assessments": 60,
+  "same_source_automatic_review": true,
+  "new_probe_human_review_complete": false,
+  "semantic_rejections": 2,
+  "technical_failures": 0,
+  "repair_attempts": 2,
+  "preserved_assistant_turns": 9,
+  "generation_requests_avoided_vs_full_regeneration": 18,
+  "batch_wall_minutes": 83.0,
+  "new_user_style_judge_development": {
+    "agreed": 4,
+    "pairs": 6,
+    "matched_context_baseline_agreed": 2,
+    "validation_agreed": 1,
+    "validation_pairs": 3,
+    "reliable_for_formal_expansion": false
+  },
+  "source_tests": {
+    "passed": 820,
+    "skipped": 12,
+    "ruff": "passed"
+  },
+  "baseline_R14_120_release_preserved": true,
+  "R15_full_120_release_complete": false,
+  "new_model_trained": false,
+  "formal_expansion_approved": false,
+  "scope": "Twelve new development dialogues after explicit human style feedback; not a complete replacement dataset or model acceptance",
+  "artifacts": {
+    "data/Isekaijoucho/pilot-v2/user-style-probe-r15-v1": "6ef7d4d4f485ad2e7a083f5a2784188e5f52271e7df8d69b0af2348028727cbf",
+    "data/Isekaijoucho/pilot-v2/user-style-probe-qa-r15-v1": "dae8ecfa85ff5da9fc9bb67adf5c1b7cabe17ad6a46309598976e0d89b3d384a",
+    "data/Isekaijoucho/pilot-v2/user-style-probe-receipts-r15-v1": "eb8c49b800d24d4899fea6af04f08d5ef0bbf735b7ebc5369d6b1457c7e0ea2d",
+    "data/Isekaijoucho/pilot-v2/user-style-feedback-qa-r14-v2": "03051e00bfc15e03ebeca85c1afd8ec1e7e204883d1010b4167c7d97f8307fd9",
+    "data/Isekaijoucho/pilot-v2/human-calibration-r14-v2": "f8085893b7bc506b212c68f10cc492d27c434052594ab1c0bd80e76b5eaf053b",
+    "data/Isekaijoucho/pilot-v2/user-style-artistic-v1": "34a096d6dbaccb363116702e0a02671cb31ff6962204656ad89d96f3d89b681c"
+  }
+}

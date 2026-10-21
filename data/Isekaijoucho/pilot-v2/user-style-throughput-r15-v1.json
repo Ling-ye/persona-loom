@@ -1,0 +1,357 @@
+{
+  "recorded_at": "2026-10-21T16:18:12.739679+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r15",
+  "planned": 120,
+  "accepted": 12,
+  "counts": {
+    "train": 11,
+    "validation": 1
+  },
+  "targets": {
+    "train": 100,
+    "validation": 20
+  },
+  "gaps": {
+    "train": 89,
+    "validation": 19
+  },
+  "semantic_rejections": 2,
+  "technical_failures": 0,
+  "complete": false,
+  "status": "pilot_incomplete",
+  "execution_count": 1,
+  "finished_execution_count": 1,
+  "finished_batch_wall_seconds": 4979.890954480004,
+  "wall_time_scope": "finished invocations only; includes queueing, retries, local checks and persistence",
+  "current_execution": {
+    "id": "execution-b8ff8974f1104e878044c57f3e8b8eb8",
+    "recipe_id": "custom_strict_v1-pilot-v2-r15",
+    "started_at": "2026-10-21T14:54:21.881270+00:00",
+    "elapsed_seconds": 4979.890954480004,
+    "max_inflight": 2,
+    "effective_inflight": 2,
+    "peak_inflight": 2,
+    "capacity_events": 0,
+    "technical_circuit_open": false,
+    "paused": false,
+    "stop_reason": null,
+    "concurrency": 2,
+    "selected_plan_ids": [
+      "custom_strict_v1-pilot-v2-r15:train:0024",
+      "custom_strict_v1-pilot-v2-r15:train:0001",
+      "custom_strict_v1-pilot-v2-r15:train:0004",
+      "custom_strict_v1-pilot-v2-r15:train:0000",
+      "custom_strict_v1-pilot-v2-r15:train:0008",
+      "custom_strict_v1-pilot-v2-r15:train:0010",
+      "custom_strict_v1-pilot-v2-r15:train:0002",
+      "custom_strict_v1-pilot-v2-r15:train:0005",
+      "custom_strict_v1-pilot-v2-r15:validation:0000",
+      "custom_strict_v1-pilot-v2-r15:train:0003",
+      "custom_strict_v1-pilot-v2-r15:train:0006",
+      "custom_strict_v1-pilot-v2-r15:train:0007"
+    ],
+    "processed_slots": 12,
+    "completed": [
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:train:0001",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:train:0001:run:b645161bec6786ba:attempt:0"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:train:0004",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:train:0004:run:b645161bec6786ba:attempt:0"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:train:0000",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:train:0000:run:b645161bec6786ba:attempt:0"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:train:0008",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:train:0008:run:b645161bec6786ba:attempt:0"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:train:0024",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:train:0024:run:b645161bec6786ba:attempt:1"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:train:0002",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:train:0002:run:b645161bec6786ba:attempt:0"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:train:0005",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:train:0005:run:b645161bec6786ba:attempt:0"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:train:0010",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:train:0010:run:b645161bec6786ba:attempt:1"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:train:0003",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:train:0003:run:b645161bec6786ba:attempt:0"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:train:0006",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:train:0006:run:b645161bec6786ba:attempt:0"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:validation:0000",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:validation:0000:run:b645161bec6786ba:attempt:0"
+      },
+      {
+        "plan_id": "custom_strict_v1-pilot-v2-r15:train:0007",
+        "status": "accepted",
+        "record_id": "custom_strict_v1-pilot-v2-r15:train:0007:run:b645161bec6786ba:attempt:0"
+      }
+    ],
+    "selection_complete": true,
+    "dataset_complete": false,
+    "finished_at": "2026-10-21T16:16:43.070692+00:00",
+    "active_plan_ids": []
+  },
+  "executions": [
+    {
+      "id": "execution-b8ff8974f1104e878044c57f3e8b8eb8",
+      "recipe_id": "custom_strict_v1-pilot-v2-r15",
+      "started_at": "2026-10-21T14:54:21.881270+00:00",
+      "elapsed_seconds": 4979.890954480004,
+      "max_inflight": 2,
+      "effective_inflight": 2,
+      "peak_inflight": 2,
+      "capacity_events": 0,
+      "technical_circuit_open": false,
+      "paused": false,
+      "stop_reason": null,
+      "concurrency": 2,
+      "selected_plan_ids": [
+        "custom_strict_v1-pilot-v2-r15:train:0024",
+        "custom_strict_v1-pilot-v2-r15:train:0001",
+        "custom_strict_v1-pilot-v2-r15:train:0004",
+        "custom_strict_v1-pilot-v2-r15:train:0000",
+        "custom_strict_v1-pilot-v2-r15:train:0008",
+        "custom_strict_v1-pilot-v2-r15:train:0010",
+        "custom_strict_v1-pilot-v2-r15:train:0002",
+        "custom_strict_v1-pilot-v2-r15:train:0005",
+        "custom_strict_v1-pilot-v2-r15:validation:0000",
+        "custom_strict_v1-pilot-v2-r15:train:0003",
+        "custom_strict_v1-pilot-v2-r15:train:0006",
+        "custom_strict_v1-pilot-v2-r15:train:0007"
+      ],
+      "processed_slots": 12,
+      "completed": [
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:train:0001",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:train:0001:run:b645161bec6786ba:attempt:0"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:train:0004",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:train:0004:run:b645161bec6786ba:attempt:0"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:train:0000",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:train:0000:run:b645161bec6786ba:attempt:0"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:train:0008",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:train:0008:run:b645161bec6786ba:attempt:0"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:train:0024",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:train:0024:run:b645161bec6786ba:attempt:1"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:train:0002",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:train:0002:run:b645161bec6786ba:attempt:0"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:train:0005",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:train:0005:run:b645161bec6786ba:attempt:0"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:train:0010",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:train:0010:run:b645161bec6786ba:attempt:1"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:train:0003",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:train:0003:run:b645161bec6786ba:attempt:0"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:train:0006",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:train:0006:run:b645161bec6786ba:attempt:0"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:validation:0000",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:validation:0000:run:b645161bec6786ba:attempt:0"
+        },
+        {
+          "plan_id": "custom_strict_v1-pilot-v2-r15:train:0007",
+          "status": "accepted",
+          "record_id": "custom_strict_v1-pilot-v2-r15:train:0007:run:b645161bec6786ba:attempt:0"
+        }
+      ],
+      "selection_complete": true,
+      "dataset_complete": false,
+      "finished_at": "2026-10-21T16:16:43.070692+00:00",
+      "active_plan_ids": []
+    }
+  ],
+  "failed_request_seconds": {
+    "count": 0,
+    "sum": 0,
+    "p50": null,
+    "p95": null
+  },
+  "fresh_request_metrics": {
+    "user_turn": {
+      "completed_requests": 57,
+      "fresh_network_requests": 57,
+      "backend_cache_hits": 0,
+      "unknown_cache_status": 0,
+      "network_seconds": {
+        "count": 57,
+        "sum": 2328.692,
+        "p50": 39.244,
+        "p95": 53.795
+      },
+      "queue_seconds": {
+        "count": 57,
+        "sum": 0.002,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "prompt_characters": {
+        "count": 57,
+        "sum": 138030,
+        "p50": 2242,
+        "p95": 4118
+      },
+      "uncompressed_characters": 141577,
+      "prompt_character_reduction_fraction": 0.025053504453406927,
+      "input_tokens": 789074,
+      "cached_input_tokens": 314368,
+      "cache_fraction": 0.39840116389590835,
+      "output_tokens": 14392
+    },
+    "character_turn": {
+      "completed_requests": 71,
+      "fresh_network_requests": 71,
+      "backend_cache_hits": 0,
+      "unknown_cache_status": 0,
+      "network_seconds": {
+        "count": 71,
+        "sum": 5626.528,
+        "p50": 74.176,
+        "p95": 102.21
+      },
+      "queue_seconds": {
+        "count": 71,
+        "sum": 0.003,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "prompt_characters": {
+        "count": 71,
+        "sum": 2253378,
+        "p50": 29767,
+        "p95": 43396
+      },
+      "uncompressed_characters": 3137807,
+      "prompt_character_reduction_fraction": 0.28186214129804665,
+      "input_tokens": 2198987,
+      "cached_input_tokens": 151168,
+      "cache_fraction": 0.06874438093540344,
+      "output_tokens": 105399
+    },
+    "independent_review": {
+      "completed_requests": 14,
+      "fresh_network_requests": 14,
+      "backend_cache_hits": 0,
+      "unknown_cache_status": 0,
+      "network_seconds": {
+        "count": 14,
+        "sum": 1738.621,
+        "p50": 94.655,
+        "p95": 324.241
+      },
+      "queue_seconds": {
+        "count": 14,
+        "sum": 0.001,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "prompt_characters": {
+        "count": 14,
+        "sum": 354047,
+        "p50": 23212.5,
+        "p95": 41625
+      },
+      "uncompressed_characters": 481336,
+      "prompt_character_reduction_fraction": 0.2644493659314907,
+      "input_tokens": 385350,
+      "cached_input_tokens": 46080,
+      "cache_fraction": 0.11957960295834955,
+      "output_tokens": 49165
+    }
+  },
+  "referenced_historical_calls_included": false,
+  "repair_attempts": 2,
+  "preserved_assistant_turns": 9,
+  "repair_prefixes": [
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r15:train:0010:run:b645161bec6786ba:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r15:train:0010:run:b645161bec6786ba:attempt:1",
+      "preserved_assistant_turns": 5,
+      "prefix_basis": "all_review_dimensions_passed",
+      "full_dialogue_review_required": true
+    },
+    {
+      "source_record_id": "custom_strict_v1-pilot-v2-r15:train:0024:run:b645161bec6786ba:attempt:0",
+      "target_record_id": "custom_strict_v1-pilot-v2-r15:train:0024:run:b645161bec6786ba:attempt:1",
+      "preserved_assistant_turns": 4,
+      "prefix_basis": "all_review_dimensions_passed",
+      "full_dialogue_review_required": true
+    }
+  ],
+  "accepted_by_turns": {
+    "4": 2,
+    "3": 2,
+    "1": 2,
+    "2": 1,
+    "6": 1,
+    "5": 1,
+    "8": 1,
+    "12": 1,
+    "11": 1
+  },
+  "accepted_by_category": {
+    "reaction": 5,
+    "alignment": 3,
+    "knowledge": 1,
+    "memory": 2,
+    "general": 1
+  },
+  "same_source_automatic_review": true,
+  "human_calibrated": false,
+  "speedup_claim": null,
+  "comparison_note": "Historical latency is a reference, not a controlled provider-load comparison."
+}

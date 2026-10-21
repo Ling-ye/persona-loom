@@ -5,7 +5,7 @@
 
 安装、分阶段命令、数据契约和交付边界见 [新流水线操作说明](tool/docs/loom-v1.md)。首版配方为 `custom_strict_v1`；自然版单独生成和训练。当前模型指针仍为 v9。
 
-120 段新试样的操作见 [pilot v2](tool/docs/loom-pilot-v2.md)。[R14 完整试样](data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14/) 已完成 100/20 划分、逐轮自动审核和真实 Factory 标签检查，包含 96 段多轮对话、541 个监督回复。24 段自然素材来自 6 个官方视频并获人工确认。用户已完成 40 组选择和 8 段抽查，又补充了“具体歌曲作品”“优美、有文学性”两项审美理由；[R15 偏好档案](data/Isekaijoucho/pilot-v2/user-style-artistic-v1/profile.json) 将它们作为独立的软定制要求，重新生成 12 段诊断候选。教师为 `gpt-6.1-sol / high`、Codex CLI `0.163.0`；实时进度见 [status.json](data/Isekaijoucho/pilot-v2/status.json)。当前尚未训练新模型。
+120 段新试样的操作见 [pilot v2](tool/docs/loom-pilot-v2.md)。[R14 完整试样](data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14/) 已完成 100/20 划分、逐轮自动审核和真实 Factory 标签检查，包含 96 段多轮对话、541 个监督回复。24 段自然素材来自 6 个官方视频并获人工确认。用户已完成 40 组选择和 8 段抽查，又补充了“具体歌曲作品”“优美、有文学性”两项审美理由；[R15 偏好档案](data/Isekaijoucho/pilot-v2/user-style-artistic-v1/profile.json) 将它们作为独立的软定制要求。[R15 首批结果](data/Isekaijoucho/pilot-v2/user-style-delivery-r15-v1.json) 为 12 段、60 个监督回复，已通过逐轮审核和真实标签验证；它是独立诊断批次，未替换 R14 的完整发布。教师为 `gpt-6.1-sol / high`、Codex CLI `0.163.0`；[R15 累计数量](data/Isekaijoucho/pilot-v2/user-style-live-progress.json) 与[全阶段状态](data/Isekaijoucho/pilot-v2/status.json) 分别保存。当前尚未训练新模型。
 
 
 源码工作区包含本仓库、LLaMA-Factory 和 `llm-training-assets/`；共享模型、产物和归档位于资产目录中。双工程目录、离线快照导出和训练桥接见 [工作区说明](tool/docs/workspace-layout.md)。
@@ -58,11 +58,11 @@ persona-data validate BUILD_ID --config configs/person-demo.yaml
 
 需要固定角色行为时，使用[沉浸身份与每回合演唱配方](tool/configs/isekaijoucho-experience-immersive-singing.recipe.yaml)：每次正文自称ヰヰ、保持ヰ世界情緒身份，末尾演唱一行原歌词；空与短系统提示按分区固定分配，分别统计昵称、身份和演唱表现。产物为合成角色对话，先生成12条审阅，再准备正式SFT数据。
 
-## 当前数据
+## 历史数据发布（500 条）
 
 更新日期：2026-10-07，最新构建 `f24fcb33ecf7896c4982bac4`。
 
-[最新数据集](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/)为 500 条角色与文字唱歌对话：
+[该历史数据集](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/)为 500 条角色与文字唱歌对话：
 训练 400、验证 50、测试 50，共 997 次 assistant 回复。
 原 200 条完整继承；新增 300 条的每个回复至少体现两种角色特征，其中一处有明确辨识度，允许高频、鲜明地放大本人公开表达。
 每回合正文以“ヰヰ”自称、呈现有公开依据的角色特征，结尾附 `♪` 与一行真实日语歌词；三项覆盖率均为 100%。
@@ -79,7 +79,7 @@ persona-data validate BUILD_ID --config configs/person-demo.yaml
 昵称是用户指定的角色规则；特征池只来自训练分区的本人原话。歌词明确共享，事实和风格证据保持原有分区约束。
 验证、测试使用训练出现过的唱词和接唱组合，评估新的对话情境；不能用于声称未见歌曲泛化或完整歌词记忆。
 
-新数据没有待补样本，`human_verified` 为 false；机器审核不能证明合成内容由本人说过。
+该历史发布没有待补样本，`human_verified` 为 false；机器审核不能证明合成内容由本人说过。
 本次已完成数据库与文本数据集更新，尚未训练模型权重；实际行为保持率须在训练后另测。
 
 ## 恢复数据库

@@ -1,0 +1,21 @@
+{
+  "structural_audit_passed": true,
+  "recorded_at": "2026-10-21T16:18:23.396157+00:00",
+  "probe_complete": true,
+  "accepted_logical_dialogues": 12,
+  "target": 12,
+  "actual_actor_history_and_output_verified": 60,
+  "actual_simulated_user_history_and_output_verified": 48,
+  "per_turn_separate_user_style_assessments": 60,
+  "normal_sft_targets_include_all_assistant_turns": true,
+  "factory_labels_verified": true,
+  "raw_call_prompt_hashes_and_model_verified": true,
+  "future_messages_in_generation_prompt": false,
+  "actor_quality_annotations_given_to_reviewer": false,
+  "baseline_120_release_unchanged": true,
+  "probe_manifest_sha256": "6ef7d4d4f485ad2e7a083f5a2784188e5f52271e7df8d69b0af2348028727cbf",
+  "key_associated_receipts_manifest_sha256": "eb8c49b800d24d4899fea6af04f08d5ef0bbf735b7ebc5369d6b1457c7e0ea2d",
+  "training_ready": false,
+  "formal_expansion_approved": false,
+  "scope": "Version/source/causal-history/label audit; same-source style opinions do not prove persona similarity"
+}

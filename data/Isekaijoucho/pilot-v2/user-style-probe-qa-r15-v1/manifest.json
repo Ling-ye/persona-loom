@@ -1,0 +1,7 @@
+{
+  "kind": "user_style_probe_delivery_audit",
+  "files": {
+    "auditor.py": "bd53eff697bed0882f83bb3e626d145c42663938201ae25cb563316f5fb23edf",
+    "report.json": "ad47e34a5bbafec7ee87f88ef9ccbd74ad65d300175b71befb568d3e4b1d81fd"
+  }
+}

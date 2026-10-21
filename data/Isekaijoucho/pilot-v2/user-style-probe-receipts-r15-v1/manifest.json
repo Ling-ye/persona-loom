@@ -1,0 +1,11 @@
+{
+  "kind": "key_associated_receipt_export",
+  "files": {
+    "calls.jsonl": "ef46d2cab082b73f6f9d43ab6c4178be074e9d4ecb73dbb06d2d8f1b015d3ece",
+    "exporter.py": "f7026b67b17bb4c6aa0f75e4f7409ffcf79fd93bba7b048799314f1c3655e02c",
+    "plan_provenance.jsonl": "dab6ee9a3738f000c5cbe4a3dc9819453138c524cd3820fdaa0c481c7be26d15",
+    "report.json": "ce3631026c2b63616f85dead7d2de5baef5e87752e2f32b6d7c18e7b2e3a32f0",
+    "review_provenance.jsonl": "9a823b7e2cdacd4de13ef5e10c7ce490f8555da2271526b7f1391e1aea7f6331",
+    "turn_review.jsonl": "98f6ad406341e9517ebb837e183e43d1aabd7bb91549fdc3f07752825987a3f7"
+  }
+}
