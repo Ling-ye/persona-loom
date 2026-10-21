@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from ..models import AdapterError, StrictModel, digest
 from .contracts import BehaviorPack, DialogueRecord, Message, TurnAnnotation
 from .execution import run_workers
-from .generation import CharacterReply, review_dialogue
+from .generation import CharacterReply, review_dialogue, style_references
 from .release import verify_release
 from .review_ui import write_review_page
 from .store import file_hash, read_rows, write_json, write_rows
@@ -139,17 +139,34 @@ def reviewed_alternative(store, teacher, record, binding):
     raise ValueError("No independently eligible alternative for " + record.id)
 
 
+def judge_pair(store, teacher, record, pair):
+    """Judge with the same factual/interaction/song sources as eligibility review."""
+    pack = BehaviorPack.model_validate(store.get("behavior", record.plan.behavior_id))
+    return teacher.call("calibration_judge_context_v2", (
+        "匿名比较同一前缀的两条角色回复，综合正文人物感、情境反应、事实、自然度。"
+        "不能把昵称和歌词数量当作人物感；强制规则本身不是风格加分或扣分项。"
+        "人物感应对照 style_references 与 interactions 中本人的实际表达动作及适用情境。"
+        "事实审核必须同时核对 evidence、interactions、songs 与 context；"
+        "歌词原文、可识别的中文翻译/改写以 songs 为依据，不能因它未列于 evidence 就判无据。"
+        "同样，interactions 中的已核查实际发言也属于依据，不能忽略。"
+        "作品第一人称不自动等于本人的真实经历，当前模拟反应不能升级为真实过去或长期偏好。"
+        "明显无据事实或没有回应用户应判较差；都不合格可 neither。"
+        "理由指出具体措辞和已提供材料；只判断两条回复，不推测其来源或用户偏好。"),
+        {"history": pair["history"], "A": pair["A"], "B": pair["B"],
+         "context": record.plan.context.model_dump(mode="json"), "behavior": pack.model_dump(),
+         "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids],
+         "interactions": [store.get("interaction", i) for i in record.plan.interaction_ids],
+         "style_references": style_references(store, record.plan, pack),
+         "songs": [store.get("song", s) for s in record.plan.song_ids]}, PairJudgment)
+
+
 def build_pair(store, teacher, record, release_sha, order):
     history = [m.model_dump() for m in record.messages[:-1]]
     alternative, call_id = reviewed_alternative(store, teacher, record, release_sha)
     replies = {"original": record.messages[-1].content, "alternative": alternative.messages[-1].content}
     pair = {"id": digest([record.id, call_id]), "history": history,
             "A": replies[order[0]], "B": replies[order[1]], "winner": None, "reason": ""}
-    judge, judge_call, _ = teacher.call("calibration_judge", (
-        "匿名比较同一前缀的两条角色回复，综合正文人物感、情境反应、事实、自然度。"
-        "不能把昵称和歌词数量当作人物感。明显无据事实或没有回应用户应判较差；都不合格可 neither。"),
-        {"history": history, "A": pair["A"], "B": pair["B"],
-         "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids]}, PairJudgment)
+    judge, judge_call, _ = judge_pair(store, teacher, record, pair)
     return {"pair": pair,
             "alternative": {"pair_id": pair["id"], "source_record_id": record.id,
                             "candidate": alternative.model_dump(mode="json")},
@@ -300,7 +317,8 @@ def import_calibration(store, bundle, pairs_path, multi_path, approve_expansion=
     if len(labels) != binding["pairs"] or {r["id"] for r in labels} != set(originals):
         raise ValueError("Incomplete/duplicate human comparison labels")
     for row in labels:
-        if row.get("winner") not in {"A", "B", "tie", "neither"} or not str(row.get("reason", "")).strip():
+        if (row.get("winner") not in {"A", "B", "tie", "neither"}
+                or not isinstance(row.get("reason"), str) or not row["reason"].strip()):
             raise ValueError("Every human comparison requires winner and reason")
         if any(row[k] != originals[row["id"]][k] for k in ("history", "A", "B")):
             raise ValueError("Human labels refer to changed candidates")
@@ -309,7 +327,8 @@ def import_calibration(store, bundle, pairs_path, multi_path, approve_expansion=
     if len(multi) != binding["dialogues"] or {r["id"] for r in multi} != set(original_multi):
         raise ValueError("Incomplete multi-turn human review")
     for row in multi:
-        if (type(row.get("accepted")) is not bool or not str(row.get("reason", "")).strip()
+        if (type(row.get("accepted")) is not bool
+                or not isinstance(row.get("reason"), str) or not row["reason"].strip()
                 or row.get("messages") != original_multi[row["id"]]["messages"]):
             raise ValueError("Invalid multi-turn review")
     agreements = sum(r["winner"] == mapping[r["id"]]["teacher_winner"] for r in labels)

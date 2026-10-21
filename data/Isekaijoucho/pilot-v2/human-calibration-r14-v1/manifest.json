@@ -1,0 +1,12 @@
+{
+  "id": "8a35847fa804befc5909bdf379fa7f40bd749a2a82b78e8ce720d7ce567e93d4",
+  "kind": "human_calibration_feedback",
+  "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+  "files": {
+    "cases.jsonl": "9601970d6b1a75662330c88115a33d64798d39ca1fea76159582eb84cd1236d9",
+    "multi-turn-selections.jsonl": "95f7e28eb0ce28b2f9b023d4033e94e1b3920d104ec655402c294ea970c2b376",
+    "pair-selections.jsonl": "496928247aac08d90da9433a2d4e71f1ee9d265359d2748433609d996a141d52",
+    "report.json": "20f9f555226b72c3a155ee027bee8da35d22d29b64f8bee4e4f940f556edd16d",
+    "review-draft.json": "4fc2e93a957517d2f4fa58c4c71b80dff67c3f8d5a73a554097c72a3056f4680"
+  }
+}

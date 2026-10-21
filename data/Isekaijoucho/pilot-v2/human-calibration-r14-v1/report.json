@@ -1,0 +1,182 @@
+{
+  "schema_version": "loom/calibration-feedback/1",
+  "binding": {
+    "recipe_sha256": "8d993ecee6c4906664f90bc82e417c8e4f27ef427e1e9018b54c8ff223a89ee3",
+    "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
+    "behavior_id": "custom_strict_v1",
+    "behavior_sha256": "a560e399c014be154a7074320718b652983f5315bf6f49dcf1513dc4facf5c97",
+    "pairs": 40,
+    "dialogues": 8,
+    "blind_sha256": "a34ef232147afdfd647a4cefaf63d85ea883b4daf81c87e9d8945811d089d4c1",
+    "mapping_sha256": "c2691be64a213de84583250705b652e36371ce05fbd8a1e6b28565ca7d5abd8d",
+    "alternatives_sha256": "76754efe4fc760b04c89b86e82e5104359ce7d9cc238c6f425e2ab107e4a532f",
+    "candidate_reviews_sha256": "461dea9bcd69a78ed1ee4389f8dfc83658ef1005fb133d122ccf25d3cedcc4a7",
+    "annotation_normalizations_sha256": "c7b4eee79d79d5a3f5eb3168318877c5e7b1daf3b12c3077f231e6c155796e8c",
+    "calibration_engine_sha256": "23ab8b12daa69abc30f06212d485ae16141f84704305916fbe1c052b875b05ba",
+    "teacher_sha256": "0a85b769221be2097a3a61975e14d6b07a25dc62e7ecae78553870c68870e221",
+    "multi_sha256": "0cfaf2b961085c4268a2f07a82f899e41fcb196ed9ceec543bea32755b4c7cd7"
+  },
+  "analysis_engine_sha256": "008d6827e8474bc1db0a67d42c1d9abd808e55f9d23b6d98992f174a2bf20b14",
+  "human_source": {
+    "draft_sha256": "4fc2e93a957517d2f4fa58c4c71b80dff67c3f8d5a73a554097c72a3056f4680",
+    "inferred_reasons": false
+  },
+  "selection_complete": true,
+  "reasons_complete": false,
+  "reasons_present": 0,
+  "reasons_missing": 48,
+  "status": "selections_recorded_reasons_missing",
+  "summary": {
+    "pairs": 40,
+    "agreed": 15,
+    "agreement": 0.375,
+    "agreement_wilson_95": [
+      0.24222979167233274,
+      0.5296756086269889
+    ],
+    "preferred": {
+      "alternative": 26,
+      "original": 13,
+      "tie": 1
+    }
+  },
+  "by_category": {
+    "alignment": {
+      "pairs": 8,
+      "agreed": 2,
+      "agreement": 0.25,
+      "agreement_wilson_95": [
+        0.07147921275210906,
+        0.5907245696898311
+      ],
+      "preferred": {
+        "alternative": 6,
+        "original": 2
+      }
+    },
+    "general": {
+      "pairs": 4,
+      "agreed": 3,
+      "agreement": 0.75,
+      "agreement_wilson_95": [
+        0.300641842582402,
+        0.9544127391902995
+      ],
+      "preferred": {
+        "original": 3,
+        "alternative": 1
+      }
+    },
+    "knowledge": {
+      "pairs": 8,
+      "agreed": 2,
+      "agreement": 0.25,
+      "agreement_wilson_95": [
+        0.07147921275210906,
+        0.5907245696898311
+      ],
+      "preferred": {
+        "alternative": 6,
+        "original": 2
+      }
+    },
+    "memory": {
+      "pairs": 8,
+      "agreed": 3,
+      "agreement": 0.375,
+      "agreement_wilson_95": [
+        0.13684428582359742,
+        0.6942576053973726
+      ],
+      "preferred": {
+        "original": 2,
+        "alternative": 6
+      }
+    },
+    "reaction": {
+      "pairs": 12,
+      "agreed": 5,
+      "agreement": 0.4166666666666667,
+      "agreement_wilson_95": [
+        0.19326031365875668,
+        0.6804886874504503
+      ],
+      "preferred": {
+        "alternative": 7,
+        "original": 4,
+        "tie": 1
+      }
+    }
+  },
+  "by_split": {
+    "train": {
+      "pairs": 37,
+      "agreed": 14,
+      "agreement": 0.3783783783783784,
+      "agreement_wilson_95": [
+        0.24063999175798262,
+        0.5389956956078235
+      ],
+      "preferred": {
+        "alternative": 23,
+        "original": 13,
+        "tie": 1
+      }
+    },
+    "validation": {
+      "pairs": 3,
+      "agreed": 1,
+      "agreement": 0.3333333333333333,
+      "agreement_wilson_95": [
+        0.06149194472039632,
+        0.7923403991979523
+      ],
+      "preferred": {
+        "alternative": 3
+      }
+    }
+  },
+  "display_side_choices": {
+    "A": 27,
+    "B": 12,
+    "tie": 1
+  },
+  "teacher_choices": {
+    "B": 27,
+    "A": 11,
+    "neither": 2
+  },
+  "decisive_preferences": {
+    "pairs": 39,
+    "original_wins": 13,
+    "alternative_wins": 26,
+    "original_win_rate": 0.3333333333333333,
+    "original_win_rate_wilson_95": [
+      0.20632956189598378,
+      0.49022605600654007
+    ]
+  },
+  "multi_turn": {
+    "reviewed": 8,
+    "accepted": 8
+  },
+  "body_length_comparison": {
+    "decisive_pairs": 39,
+    "preferred_mean_characters": 132.74358974358975,
+    "other_mean_characters": 110.07692307692308,
+    "preferred_shorter": 9,
+    "definition": "Unicode codepoints excluding exact annotated lyric and nickname; descriptive only"
+  },
+  "approved_for_expansion": false,
+  "training_ready": false,
+  "dpo_pairs_created": 0,
+  "limitations": [
+    "Missing reasons remain missing; choices do not explain the user's reasoning.",
+    "Comparisons are synthetic candidates, not trained-model win rates.",
+    "Style preference does not establish factual support or waive hard gates.",
+    "Display-side counts and response length do not establish a causal preference.",
+    "Wilson 95% intervals treat pairs as independent; shared sources limit this approximation.",
+    "This report does not grant expansion or training approval."
+  ],
+  "id": "8a35847fa804befc5909bdf379fa7f40bd749a2a82b78e8ce720d7ce567e93d4"
+}

@@ -215,6 +215,30 @@ def import_calibration(workspace: Path, bundle: Path, pairs: Path, multi: Path, 
         show(run(store, bundle, pairs, multi, approve_expansion))
 
 
+@app.command("analyze-calibration-draft")
+def analyze_calibration_draft(workspace: Path, bundle: Path, draft: Path, release: Path, output: Path):
+    """保存真实人工选择并分析分歧；缺失理由不补写，不授予扩量或训练审批。"""
+    from .calibration_feedback import analyze_draft
+    with writer_lock(workspace), Store(workspace) as store:
+        show(analyze_draft(store, bundle, draft, release, output))
+
+
+@app.command("rejudge-calibration")
+def rejudge_calibration(workspace: Path, bundle: Path, feedback: Path, release: Path, output: Path,
+                        teacher_config: Path = Path("tool/configs/isekaijoucho-pilot-teacher-r8.yaml"),
+                        max_new: int | None = None, concurrency: int = 2, max_inflight: int = 2,
+                        resume: bool = False):
+    """补齐评审资料后重评原比较，人工选项仅用于调用结束后的统计。"""
+    from .calibration_rejudge import rejudge
+    with writer_lock(workspace), Store(workspace) as store:
+        result = rejudge(store, teacher_at(store, teacher_config),
+                         bundle, feedback, release, output, max_new=max_new,
+                         concurrency=concurrency, max_inflight=max_inflight, resume=resume)
+        show(result)
+        if result.get("paused") or not result.get("selection_complete", True):
+            raise typer.Exit(1)
+
+
 @app.command("factory-audit")
 def factory_audit(release: Path, model: Path, output: Path, factory_python: Path):
     from .training import audit_factory

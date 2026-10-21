@@ -2,7 +2,7 @@
 
 ## 当前入口：R14
 
-2026-10-21 已发布完整 120 段试样，目录为 `data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14/`。全部通过逐轮自动审核及真实 Factory 标签验证：96 段多轮、541 个监督回复，其中 421 个是承接回复；system/user 被屏蔽，序列长度为 236–2491 token，没有截断或分段。数据发布状态为等待人工校准，尚未进行 GPU 训练。
+2026-10-21 已发布完整 120 段试样，目录为 `data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14/`。全部通过逐轮自动审核及真实 Factory 标签验证：96 段多轮、541 个监督回复，其中 421 个是承接回复；system/user 被屏蔽，序列长度为 236–2491 token，没有截断或分段。不可变发布仍保留当时的等待人工校准状态；用户随后完成了 40 组比较和 8 段抽查的选择，另存为下面的人工作业，不改写发布。尚未进行 GPU 训练。
 
 | 划分 | 对话 | 单轮 | 2–6 轮 | 7–12 轮 | 监督回复 |
 |---|---:|---:|---:|---:|---:|
@@ -15,7 +15,35 @@
 
 40 组匿名比较及 8 段多轮抽查已完成，入口是 `data/Isekaijoucho/pilot-v2/calibration-r14-v2/review.html`，人工标签全部未填写。比较按五类任务分为 8、8、12、8、4 组，双方使用同一历史；抽查为 4 段 2–6 轮与 4 段 7–12 轮。最终交付核验见 `data/Isekaijoucho/pilot-v2/delivery-qa-r14-v1.json`。另在 `calibration-audit-r14-v2/` 归档 130 次原始调用、47 条候选（包含拒绝记录）、审核来源与精确校准代码，文件均有哈希。
 
-先打开页面填写判断和理由；中途用“保存草稿文件”，可用“导入草稿或标签”恢复。完成各部分后分别点“导出此部分审核结果”，得到 `blind-pairs-labels.jsonl` 与 `multi-turn-labels.jsonl`。原校准包保持不变，标签保存在单独文件中。CLI 导入会拒绝改过正文、缺失、重复或未填写完整的结果；最终真实包已在临时存储中验证这些拒绝条件，没有写入虚假的人工标签。
+### 人工选择已收录：human-calibration-r14-v1
+
+用户提供了桌面的 `review-draft.json`。48 项选择全部存在，完整绑定 R14 校准包和发布哈希；原始文件逐字节保存于 `data/Isekaijoucho/pilot-v2/human-calibration-r14-v1/`。其中备选回复胜出 26 组、原回复胜出 13 组、相当 1 组，多轮抽查 8/8 通过。文字理由均未填写，保持缺失，不由模型代填。选择可用于量化偏好分析；严格标签导入和扩量审批仍是独立步骤。
+
+旧自动评委与人工选择一致 15/40（37.5%，Wilson 95% 区间约 24.2%–53.0%）。分项和逐例差异见该目录的 `report.json` 与 `cases.jsonl`。这比较的是两种合成候选，不是 SFT 模型胜率。39 组明确偏好中，首选正文平均 132.74 字符，另一候选 110.08 字符（移除已标注歌词和昵称）；不能据此把简短或冗长当作人物感的替代指标。
+
+检查原始调用发现：40 次旧比较都没有提供歌曲、互动片段与风格参照。生成和独立资格审核使用过这些资料，但比较评委看不到，导致部分歌词与真实互动被判为无据。`judge_pair` 已与资格审核对齐，增加这些原始资料、关系记忆上下文和行为包；比较仍检查事实与规则。现在以 `calibration-rejudge-r14-v2` 独立诊断重评同一 40 组，原匿名包与人工选择不变。模型调用仅接收原比较与资料，人工选择在调用完成后才用于统计。
+
+```bash
+# 直接使用完成选择的草稿；未填写的理由原样保留，结果不构成扩量审批。
+.venv/bin/persona-loom analyze-calibration-draft workspace/loom-pilot-v2-r14 \
+  data/Isekaijoucho/pilot-v2/calibration-r14-v2 /path/to/review-draft.json \
+  data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14 \
+  NEW_FEEDBACK_DIRECTORY
+
+# 每次最多新评四组；已完成检查点复用，未满 40 组不创建完整报告目录。
+.venv/bin/persona-loom rejudge-calibration workspace/loom-pilot-v2-r14 \
+  data/Isekaijoucho/pilot-v2/calibration-r14-v2 \
+  data/Isekaijoucho/pilot-v2/human-calibration-r14-v1 \
+  data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14 \
+  data/Isekaijoucho/pilot-v2/calibration-rejudge-r14-v2 \
+  --max-new 4 --concurrency 2 --max-inflight 2
+```
+
+新入口校验草稿完整绑定、重复 JSON 键、48 项选择、标签类型、原始候选、同一历史以及发布文件哈希。反馈单独存为 `calibration_feedback`，不混入已接受训练数据、人工通过记录或已批准校准。严格导入另外修复了把 `null`、数字等转成文字理由的问题。源码测试为 803 通过、12 跳过；不会因缺失理由而丢弃真实选择，也不会把选择当作已经完成全部审批。
+
+### 校准包与历史构建命令
+
+页面支持填写判断和理由；中途用“保存草稿文件”，可用“导入草稿或标签”恢复。完成各部分后分别点“导出此部分审核结果”，得到 `blind-pairs-labels.jsonl` 与 `multi-turn-labels.jsonl`。原校准包保持不变，标签保存在单独文件中。严格 CLI 导入会拒绝改过正文、缺失、重复或未填写完整的结果；选择型草稿使用上面的分析入口，不伪装为完整的严格标签。
 
 此前日记和邀请任务暴露的成品范围问题已补入校准候选提示：区分角色与用户经历、保持成品字数与语气、避免无关附言。该更新在首个真实校准候选生成前完成，校准代码哈希单独绑定，不改变生成试样的运行指纹。
 
@@ -83,7 +111,7 @@ R13 的独立实测记录在 `data/Isekaijoucho/pilot-v2/optimization-r13-benchm
 # 暂停后，经用户要求恢复，在 generate 命令中增加 --resume。
 ```
 
-当前状态为 `awaiting_human_calibration`，后台生成与校准进程均已退出。120 段、40 组和 8 段材料以及交付核验已完成；人工校准与浏览器交互验收仍未完成。自动评委明确标为同源，不将其分数当作人工人物感评价。当前工程测试为 767 通过、12 跳过；真实 Factory 已单独验证全部 541 个目标回合、system/user 屏蔽和无截断。
+120 段、40 组和 8 段材料以及交付核验已完成；用户的 48 项选择已收录，具体执行进度见 `status.json` 与 `resume-checkpoint.json`。自动评委明确标为同源，不将其分数当作人工人物感评价。当前工程测试为 803 通过、12 跳过；真实 Factory 已单独验证全部 541 个目标回合、system/user 屏蔽和无截断。浏览器交互自动验收仍受原先的 file URL 策略限制，用户实际完成选择不等于自动浏览器验收通过。
 
 R14 的 7 次局部重做累计保留 18 个已合格回复，相对这些尝试都从头重做，少需 36 次用户/角色生成请求；每次仍整段复审。264 次新角色请求的提示字符总量相对完整渲染减少 31.65%，服务端输入缓存比例为 7.07%。两者统计口径不同，不据此声称同等比例的耗时下降；分用途请求耗时、队列时间与缓存原始统计保存在最终报告。
 
