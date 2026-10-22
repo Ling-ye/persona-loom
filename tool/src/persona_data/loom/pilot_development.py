@@ -169,7 +169,9 @@ def build_development(store, teacher, release, output, regression):
             else:
                 selected = []
             knowledge_index += 1
-        source = {"release": file_hash(release / "manifest.json"), "plan": plan.model_dump(mode="json"),
+        effective_plan = plan.model_dump(mode="json")
+        effective_plan["context"] = context.model_dump(mode="json")
+        source = {"release": file_hash(release / "manifest.json"), "plan": effective_plan,
                   "knowledge_mode": mode, "evidence": selected,
                   "exposed_training_claims": sorted(exposed_claims.get(selected[0]["id"], []))
                     if mode == "known_fact_new_context" else []}
@@ -182,6 +184,8 @@ def build_development(store, teacher, release, output, regression):
                 "保持原情境目的、长度与变化；不要把昵称、歌词或审核术语塞进用户发言。"
                 "knowledge_mode 为 known_fact_new_context 时只对 exposed_training_claims 中已受监督的"
                 "公开事实换问法，不扩展到 evidence 原文中其他未训练的信息，不直接给出答案；"
+                "知识题允许据当前 evidence 更换原计划中的具体作品或事件，保留提问、纠错或求证的互动目标；"
+                "只能假设 plan.context 中实际保留的资料和记忆，不能沿用被清除的原情境信息。"
                 "unseen_fact 测试使用 agent 提供的资料；unknown 问材料无法确定的信息，以澄清和不编造为目标。"
                 "checks 与 users 等长，描述每回合可核验的回应要求；不写参考角色台词。"),
                 {**source, "attempt": attempt, "previous_rejections": previous}, DevelopmentScript)
@@ -192,7 +196,8 @@ def build_development(store, teacher, release, output, regression):
             verdict, review_id, _ = bounded_call(store, teacher, "pilot_development_script_review", (
                 "独立审核开发诊断的固定用户脚本：是否符合情境目的和公开依据，各用户回合能否在任意合理模型"
                 "回答之后自然成立。不得依赖某条预写的角色答复、虚构它已经做过的事、泄露闭卷题答案，"
-                "也不得包含要求模型展示昵称/歌词等评测规则。检查知识题类型和每轮检查点。"),
+                "也不得包含要求模型展示昵称/歌词等评测规则。知识题允许按 knowledge_mode 和当前 evidence"
+                "更换原计划中的具体作品或事件，但应保留互动目标。检查知识题类型、有效 context 和每轮检查点。"),
                 {"source": source, "script": script.model_dump()}, ScriptVerdict)
             provenance.append({"plan_id": plan.id, "attempt": attempt, "generation_call_id": call_id,
                                "review_call_id": review_id, "verdict": verdict.model_dump()})

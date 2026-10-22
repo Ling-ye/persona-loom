@@ -13,6 +13,7 @@ from persona_data.loom.diagnostic_evaluation import actual_rows
 from persona_data.loom.diagnostic_review import import_review, prepare_review
 from persona_data.loom.pilot_development import case_shell, memory_cases
 from persona_data.loom.store import factory_digest, read_rows, write_json, write_rows
+from persona_data.models import digest
 
 
 @pytest.fixture
@@ -162,3 +163,48 @@ def test_diagnostic_suite_refuses_future_memories_and_changed_behavior(inference
     changed[0]["sessions"][1]["memory_from_turns"] = [4]
     with pytest.raises(ValueError, match="future"):
         validate_development_cases(changed, [], pack())
+
+
+def test_actual_scoring_blinds_identity_and_overrides_impossible_literal_pass(inference, tmp_path, monkeypatch):
+    from persona_data.loom.diagnostic_evaluation import DiagnosticTurnScore, score_development
+    from persona_data.loom.store import Store, file_hash
+
+    suite, selected, _ = inference
+    release = tmp_path / "release"
+    release.mkdir()
+    write_rows(release / "evidence.jsonl", [{"id": "e1", "quote": "TEST PUBLIC FACT", "uses": ["fact"]}])
+    seal(release, kind="TEST RELEASE")
+    # Release admission is covered separately; this isolates actual-output scoring.
+    monkeypatch.setattr("persona_data.loom.release.verify_release", lambda p: None)
+    seal(suite, kind="pilot_development", release_manifest_sha256=file_hash(release / "manifest.json"))
+
+    class Teacher:
+        identity = {"model": "TEST", "effort": "high"}
+
+        def call(self, purpose, instruction, data, schema):
+            assert set(data["protocol_binding"]) == {"release", "suite", "engine"}
+            assert "binding" not in data and "version" not in data
+            for turn in data["actual"]:
+                assert set(turn) <= {"turn", "user", "assistant", "session_system"}
+            turns = []
+            for row in data["actual"]:
+                flags = {k: True for k in DiagnosticTurnScore.model_fields}
+                flags.update(turn=row["turn"], invented_experience=False, memory_contradiction=False, repetitive=False,
+                             reason="TEST", evidence_ids_used=["e1"], history_turns_used=[row["turn"]])
+                turns.append(DiagnosticTurnScore(**flags))
+            value = schema(turns=turns)
+            key = digest([purpose, data])
+            self.store.put("teacher_call", key, {"result": value.model_dump()})
+            return value, key, "TEST PROMPT"
+
+    with Store(tmp_path / "store") as store:
+        store.put("song", "TEST", {"title": "TEST", "full_text": "TEST"})
+        teacher = Teacher()
+        teacher.store = store
+        output = tmp_path / "scores"
+        report = score_development(store, teacher, release, suite, selected, output, "TEST SECRET MODEL LABEL")
+        assert report["judge_blinded_to_model_identity"] and not report["machine_judge_calibrated"]
+        assert report["metrics"]["rules"]["self_reference"] == 0
+        assert report["metrics"]["joint_rule_and_responsive_rate"] == 0
+        assert report["metrics"]["responsive_rate"] == 1
+        assert score_development(store, teacher, release, suite, selected, output, "TEST SECRET MODEL LABEL") == report

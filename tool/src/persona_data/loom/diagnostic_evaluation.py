@@ -94,7 +94,8 @@ def score_development(store, teacher, release, suite, run, output, version):
                 turn["session_system"] = row["agent_system"]
                 previous_system = row["agent_system"]
             transcript.append(turn)
-        data = {"binding": binding, "case": case, "actual": transcript, "public_evidence": public, "songs": songs}
+        data = {"protocol_binding": {k: binding[k] for k in ("release", "suite", "engine")},
+                "case": case, "actual": transcript, "public_evidence": public, "songs": songs}
         last_error = None
         for protocol_attempt in range(3):
             scores, call_id, _ = bounded_call(work_store, work_teacher, "pilot_score_actual_model", (
@@ -124,6 +125,7 @@ def score_development(store, teacher, release, suite, run, output, version):
             value = score.model_dump()
             # An absent literal self-reference cannot be passed by a semantic judge.
             value["self_reference"] = value["self_reference"] and "ヰヰ" in row["text"]
+            value["truncated"] = row.get("finish_reason") == "length"
             case_scores.append({"case_id": case["id"], "category": case["category"], **value,
                                "source_row_sha256": row["row_sha256"], "judge_call_id": call_id})
         return {"scores": case_scores, "calls": sorted(calls)}
@@ -135,6 +137,7 @@ def score_development(store, teacher, release, suite, run, output, version):
     report = {"version": version, "binding": binding, "run": str(run.resolve()), "execution_id": execution_id,
         "protocol": protocol["evaluation"], "metrics": metrics,
         "same_source_judge": True, "machine_judge_calibrated": False, "human_review_pending": True,
+        "judge_blinded_to_model_identity": True,
         "approved_for_expansion": False, "model_accepted": False,
         "four_objectives": {goal: {"passed": sum(r[goal] for r in all_scores if r["category"] == goal),
             "total": sum(r["category"] == goal for r in all_scores)}
@@ -143,7 +146,9 @@ def score_development(store, teacher, release, suite, run, output, version):
                         "Semantic scores use the same teacher family and are not calibrated persona ratings.",
                         "Unsupported experience means absent evidence, not proof the statement is false."]}
     failures = [r for r in all_scores if not r["responsive"] or not all(r[k] for k in RULES)
-                or r["invented_experience"] or r["memory_contradiction"] or r["repetitive"]]
+                or r["invented_experience"] or r["memory_contradiction"] or r["repetitive"] or r["truncated"]]
+    report["first_failure_turn"] = {case["id"]: min((r["turn"] for r in failures if r["case_id"] == case["id"]), default=None)
+                                    for case in cases}
     with artifact_stage(output) as stage:
         write_json(stage / "report.json", report)
         write_rows(stage / "turn-scores.jsonl", all_scores)
@@ -161,6 +166,7 @@ def summarize_scores(rows):
     return {"turns": len(rows), "critical_turns": sum(r["invented_experience"] or r["memory_contradiction"] for r in rows),
         "unsupported_experience_turns": sum(r["invented_experience"] for r in rows),
         "memory_conflict_turns": sum(r["memory_contradiction"] for r in rows),
+        "truncated_turns": sum(r.get("truncated", False) for r in rows),
         "joint_rule_and_responsive_rate": joint / len(rows),
         "repetition_rate": sum(r["repetitive"] for r in rows) / len(rows),
         "responsive_rate": sum(r["responsive"] for r in rows) / len(rows),

@@ -117,6 +117,19 @@ def main():
                 run("freeze-development-" + mode, [LF, "benchmark", "freeze", "--config", config,
                     "--dataset", dataset, "--output", protocol])
 
+    def validate_admission_binding():
+        verify_bundle(CONFIGS)
+        verify_bundle(SUITE)
+        admission = json.loads((CONFIGS / "admission.json").read_text())
+        expected = {"release_manifest_sha256": file_hash(RELEASE / "manifest.json"),
+                    "development_manifest_sha256": file_hash(SUITE / "manifest.json"),
+                    "feedback_manifest_sha256": file_hash(DATA / "human-calibration-r14-v2/manifest.json"),
+                    "factory_labels_sha256": file_hash(RELEASE / "factory-labels.json"),
+                    "diagnostic_training_allowed": True, "approved_for_expansion": False,
+                    "new_release_human_review_complete": False}
+        if any(admission.get(k) != v for k, v in expected.items()):
+            raise ValueError("Diagnostic admission belongs to different data, feedback or development protocol")
+
     def train():
         for tag in ("lr5e-5", "lr1e-4"):
             prepared, checked = ARTIFACTS / ("prepared-" + tag), ARTIFACTS / ("preflight-" + tag)
@@ -247,6 +260,7 @@ def main():
         save("pilot_diagnostic_started")
         if phase in {"prepare", "all"}:
             prepare()
+        validate_admission_binding()
         if phase in {"train", "all"}:
             train()
         if phase in {"evaluate", "all"}:

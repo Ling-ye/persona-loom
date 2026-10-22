@@ -211,6 +211,7 @@ def test_development_scripts_receive_plans_and_exposed_facts_without_reference_r
             r.annotations[0].public_claims = [Claim(text="TEST SUPERVISED FACT", evidence_ids=["fact-a", "fact-b"])]
         else:
             r.plan.evidence_ids = ["fact-unseen"]
+            r.plan.context.supplemental_facts = ["TEST ORIGINAL PROVIDED ANSWER"]
         for m in r.messages:
             if m.role == "assistant":
                 m.content = "TEST REFERENCE REPLY MUST NOT ENTER SCRIPT PROMPT"
@@ -232,6 +233,7 @@ def test_development_scripts_receive_plans_and_exposed_facts_without_reference_r
             assert "messages" not in source["plan"] and "annotations" not in source["plan"]
             if source["knowledge_mode"] == "known_fact_new_context":
                 assert source["exposed_training_claims"] == ["TEST SUPERVISED FACT"]
+                assert source["plan"]["context"]["supplemental_facts"] == []
             self.calls.append(purpose)
             if schema is DevelopmentScript:
                 n = data["plan"]["turns"]
@@ -250,5 +252,7 @@ def test_development_scripts_receive_plans_and_exposed_facts_without_reference_r
     assert build_development(store, teacher, release, output, regression) == result
     assert len(teacher.calls) == 40
     cases = read_rows(output / "cases.jsonl")
+    assert all(c["sessions"][0]["context"]["supplemental_facts"] == [] for c in cases
+               if c["knowledge_status"] == "known_fact_new_context")
     from persona_data.loom.pilot_diagnostic import validate_development_cases
     validate_development_cases(cases, logical, captured[2])
