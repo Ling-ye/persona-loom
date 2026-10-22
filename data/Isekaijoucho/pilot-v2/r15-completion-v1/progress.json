@@ -11,24 +11,36 @@
       "returncode": 0,
       "log": "workspace/loom-pilot-v2-r15/logs/completion-audit-24-20261022T103842278954Z.log",
       "finished_at": "2026-10-22T10:38:54.424908+00:00"
+    },
+    {
+      "stage": "generate-60",
+      "returncode": 0,
+      "log": "workspace/loom-pilot-v2-r15/logs/completion-generate-60-20261022T103854461241Z.log",
+      "finished_at": "2026-10-22T12:47:29.163550+00:00"
+    },
+    {
+      "stage": "audit-60",
+      "returncode": 0,
+      "log": "workspace/loom-pilot-v2-r15/logs/completion-audit-60-20261022T124729205877Z.log",
+      "finished_at": "2026-10-22T12:47:41.926854+00:00"
     }
   ],
-  "recorded_at": "2026-10-22T10:38:54.461795+00:00",
-  "status": "generate-60",
+  "recorded_at": "2026-10-22T12:47:41.989339+00:00",
+  "status": "generate-120",
   "recipe_id": "custom_strict_v1-pilot-v2-r15",
   "controller_pid": 25639,
   "controller_sha256": "df1019b7d44f3e5d68a2e92de341d4f9409c8f7d9b8b5ba93d15924cb5becb0b",
   "worker_running": true,
   "worker_pids": [
     25639,
-    109521
+    183994
   ],
   "progress": {
     "recipe_id": "custom_strict_v1-pilot-v2-r15",
     "planned": 120,
-    "accepted": 24,
+    "accepted": 60,
     "counts": {
-      "train": 23,
+      "train": 59,
       "validation": 1
     },
     "targets": {
@@ -36,10 +48,10 @@
       "validation": 20
     },
     "gaps": {
-      "train": 77,
+      "train": 41,
       "validation": 19
     },
-    "semantic_rejections": 3,
+    "semantic_rejections": 4,
     "technical_failures": 0,
     "complete": false,
     "status": "pilot_incomplete"
