@@ -242,7 +242,7 @@ def test_development_scripts_receive_plans_and_exposed_facts_without_reference_r
             else:
                 value = schema(accepted=True, no_assumed_model_answers=True, faithful_goal_and_facts=True, reasons=["TEST"])
             call_id = digest([purpose, data])
-            store.put("teacher_call", call_id, {"result": value.model_dump()})
+            self.store.put("teacher_call", call_id, {"result": value.model_dump()})
             return value, call_id, "TEST"
 
     teacher = Teacher()

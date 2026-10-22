@@ -1,0 +1,17 @@
+{
+  "date": "2026-10-22",
+  "code_commit": "f6fdc34",
+  "persona_loom_full_suite": {
+    "command": ".venv/bin/pytest -q tool/tests --tb=short",
+    "passed": 848,
+    "skipped": 12,
+    "seconds": 49.43
+  },
+  "includes_cpu_checkpoint_verification": true,
+  "includes_actual_history_and_blind_scoring_integration": true,
+  "includes_diagnostic_admission_and_feedback_import": true,
+  "gpu_training_executed": false,
+  "browser_interaction_test": "not_run",
+  "model_quality_measured": false,
+  "formal_expansion_approved": false
+}

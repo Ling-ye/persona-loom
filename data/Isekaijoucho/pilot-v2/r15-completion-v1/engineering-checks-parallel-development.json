@@ -1,0 +1,12 @@
+{
+  "recorded_at": "2026-10-22T12:18:33.4237235Z",
+  "base_commit": "f6fdc34",
+  "command": ".venv/bin/pytest -q tool/tests --tb=short",
+  "passed": 848,
+  "skipped": 12,
+  "duration_seconds": 49.89,
+  "ruff": "passed",
+  "changed_code_sha256": "4d30ca9012cb9d05ebb2e19feedfb876a41eafa34bafd60dfcd85b0b409ecdcf",
+  "scope": "Independent development script generation uses two workers; R15 generation fingerprint unchanged",
+  "real_gpu_training_complete": false
+}

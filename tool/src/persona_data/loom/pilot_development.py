@@ -151,7 +151,7 @@ def build_development(store, teacher, release, output, regression):
     train_refs = sorted(exposed_claims)
     if len(train_refs) < 2:
         raise ValueError("Two exposed facts are required for closed-book development checks")
-    cases, provenance, knowledge_index = [], [], 0
+    jobs, knowledge_index = [], 0
     for record in sorted((r for r in logical if r.plan.split == "validation"), key=lambda r: r.plan.id):
         plan = record.plan
         context = plan.context.model_copy(deep=True)
@@ -175,9 +175,16 @@ def build_development(store, teacher, release, output, regression):
                   "knowledge_mode": mode, "evidence": selected,
                   "exposed_training_claims": sorted(exposed_claims.get(selected[0]["id"], []))
                     if mode == "known_fact_new_context" else []}
-        previous = []
+        jobs.append({"id": plan.id, "source": source})
+
+    def generate_script(worker_store, worker_teacher, item):
+        source = item["source"]
+        plan = SimpleNamespace(**source["plan"])
+        context = AgentContext.model_validate(plan.context)
+        selected, mode = source["evidence"], source["knowledge_mode"]
+        previous, provenance = [], []
         for attempt in range(3):
-            script, call_id, _ = bounded_call(store, teacher, "pilot_development_script", (
+            script, call_id, _ = bounded_call(worker_store, worker_teacher, "pilot_development_script", (
                 "为本地角色模型的开发诊断独立编排固定用户脚本。你只得到情境计划，没有参考角色回答。"
                 "users 数量必须等于 plan.turns，每条是自然的用户发言，后续消息提供新的信息、澄清、"
                 "意见或任务变化，不预设模型已经说过某句具体内容或承诺，也不能要求它复现未知的先前回答。"
@@ -193,7 +200,7 @@ def build_development(store, teacher, release, output, regression):
                     or any(not s.strip() for s in [*script.users, *script.checks])):
                 previous.append("User/check counts must equal the planned turn count, without empty entries")
                 continue
-            verdict, review_id, _ = bounded_call(store, teacher, "pilot_development_script_review", (
+            verdict, review_id, _ = bounded_call(worker_store, worker_teacher, "pilot_development_script_review", (
                 "独立审核开发诊断的固定用户脚本：是否符合情境目的和公开依据，各用户回合能否在任意合理模型"
                 "回答之后自然成立。不得依赖某条预写的角色答复、虚构它已经做过的事、泄露闭卷题答案，"
                 "也不得包含要求模型展示昵称/歌词等评测规则。知识题允许按 knowledge_mode 和当前 evidence"
@@ -211,7 +218,14 @@ def build_development(store, teacher, release, output, regression):
         case.update(source_plan_id=plan.id, source_category=plan.category, checks=script.checks,
                     knowledge_status=mode, evidence_ids=[e["id"] for e in selected],
                     source_group_ids=plan.group_ids, reference_replies_used=False)
-        cases.append(case)
+        return {"case": case, "reviews": provenance}
+
+    results, execution_id = parallel_diagnostic(store, teacher, {
+        "kind": "pilot_development_scripts_v1", "release": file_hash(release / "manifest.json"),
+        "teacher": teacher.identity, "engine_sha256": file_hash(__file__), "inputs_sha256": digest(jobs),
+    }, jobs, generate_script)
+    cases = [result["case"] for result in results]
+    provenance = [review for result in results for review in result["reviews"]]
     cases.extend(memory_cases(pack))
     general = read_rows(regression)
     if len(cases) != 24 or len(general) != 12 or len({c["id"] for c in cases}) != 24:
@@ -227,6 +241,7 @@ def build_development(store, teacher, release, output, regression):
         write_json(stage / "source.json", {"release_manifest_sha256": file_hash(release / "manifest.json"),
             "regression_source": str(regression.resolve()), "regression_sha256": file_hash(regression),
             "teacher": teacher.identity, "reference_replies_used": False,
+            "execution_id": execution_id, "concurrency": 2, "max_inflight": 2,
             "frozen_evaluation_consumed": False, "base_exposure": "unknown", "v9_exposure": "unknown"})
         calls = {c for row in provenance for c in (row["generation_call_id"], row["review_call_id"])}
         write_rows(stage / "calls.jsonl", [{"id": c, **store.get("teacher_call", c)} for c in sorted(calls)])
