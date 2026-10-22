@@ -1,9 +1,9 @@
 {
-  "controller_pid": 775192,
+  "controller_pid": 25639,
   "started_at": "2026-10-21T11:37:14.275629+00:00",
   "recipe_id": "custom_strict_v1-pilot-v2-r15",
   "workspace": "workspace/loom-pilot-v2-r15",
-  "controller_sha256": "072d897483cab8f65e8acd6baf309af219c63f62bb572349e34c8597179f50c5",
+  "controller_sha256": "df1019b7d44f3e5d68a2e92de341d4f9409c8f7d9b8b5ba93d15924cb5becb0b",
   "calibration_engine_sha256": "23ab8b12daa69abc30f06212d485ae16141f84704305916fbe1c052b875b05ba",
   "release_manifest_sha256": "a605b0e6dc564d610f87fd77b23526edf45352ef2bda743f14e0c523b47e5f04",
   "teacher": {
@@ -307,11 +307,14 @@
     "status": "awaiting_release_checks"
   },
   "run_fingerprint": "4db172031a7ce342be72b510bf2805a11f39e9c5d0398d0c1e2f0f57a337faeb",
-  "recorded_at": "2026-10-21T16:18:32.268149+00:00",
+  "recorded_at": "2026-10-22T10:38:54.461795+00:00",
   "phase": "awaiting_human_calibration",
-  "status": "user_style_probe_verified",
-  "worker_running": false,
-  "worker_pids": [],
+  "status": "generate-60",
+  "worker_running": true,
+  "worker_pids": [
+    25639,
+    109521
+  ],
   "final_dataset_release": "data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14",
   "human_calibration_bundle": "data/Isekaijoucho/pilot-v2/calibration-r14-v2",
   "resume_requires_explicit_user_request": true,
@@ -490,7 +493,7 @@
   "user_style_workspace": "workspace/loom-pilot-v2-r15",
   "user_style_trial_plan": "data/Isekaijoucho/pilot-v2/user-style-artistic-v1/trial-plan.json",
   "user_style_request_preview": "data/Isekaijoucho/pilot-v2/teacher-request-preview-r15-v1",
-  "user_style_generated": 12,
+  "user_style_generated": 24,
   "approval_block": null,
   "teacher_batch_authorization": "data/Isekaijoucho/pilot-v2/teacher-authorization-r15-v1",
   "custom_style_judge_output": "data/Isekaijoucho/pilot-v2/calibration-user-criteria-r14-v1",
@@ -557,5 +560,6 @@
   "R15_probe_complete": true,
   "R15_full_120_release_complete": false,
   "new_model_trained": false,
-  "controller_status": "completed"
+  "controller_status": "generate-60",
+  "completion_progress": "data/Isekaijoucho/pilot-v2/r15-completion-v1/progress.json"
 }

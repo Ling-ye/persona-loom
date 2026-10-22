@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-22",
+  "code_commit": "cb18683",
+  "persona_loom_full_suite": {
+    "command": ".venv/bin/pytest -q tool/tests --tb=short",
+    "passed": 846,
+    "skipped": 12,
+    "seconds": 47.72
+  },
+  "additional_cpu_checkpoint_test": {
+    "command": ".venv/bin/pytest -q tool/tests/test_pilot_checkpoint_cpu.py --tb=short",
+    "passed": 1,
+    "seconds": 2.24,
+    "training_environment_python_used": true,
+    "gpu_training_executed": false
+  },
+  "factory_helper_shared_renderer_import": "passed_with_explicit_PYTHONPATH",
+  "diagnostic_modules_and_training_scripts_ruff": "passed",
+  "browser_interaction_test": "not_run",
+  "model_quality_measured": false,
+  "formal_expansion_approved": false
+}
