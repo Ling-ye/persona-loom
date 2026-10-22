@@ -1,0 +1,18 @@
+{
+  "verified_at": "2026-10-22T16:42:11.448084+00:00",
+  "remote": "origin",
+  "branch": "main",
+  "repository": "https://github.com/Ling-ye/persona-loom",
+  "private": true,
+  "data_commit": "e22daee18aae47424a84f9d4766d2493a8e41f88",
+  "remote_head_verified": "e22daee18aae47424a84f9d4766d2493a8e41f88",
+  "release_manifest_sha256": "7123b33a4d364b0f8ec560fd3a0042da6a63784a9e83b36500fa107ca2f62097",
+  "release_files_verified": 55,
+  "destination_verification_sha256": "9558924beb6266866d252015a5df82818068356b5e5ab7063596109d406f3388",
+  "counts": {
+    "train": 100,
+    "validation": 20
+  },
+  "sft_started": false,
+  "data_upload_complete": true
+}

@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-10-22T16:40:13.701934+00:00",
+  "origin": "https://github.com/Ling-ye/persona-loom.git",
+  "authenticated_login": "Ling-ye",
+  "owner_login": "Ling-ye",
+  "repository": "Ling-ye/persona-loom",
+  "private": true,
+  "permissions": {
+    "admin": true,
+    "maintain": true,
+    "push": true,
+    "triage": true,
+    "pull": true
+  },
+  "read_only_check": true,
+  "same_owner_as_authenticated_user": true
+}

@@ -259,5 +259,8 @@
   "sft_started": false,
   "frozen_evaluations_consumed": 0,
   "next_action": "User decides when to start small-scale multi-turn SFT after reviewing the saved data",
-  "upload_status": "pending_git_push"
+  "upload_status": "verified_on_origin_main",
+  "data_commit": "e22daee18aae47424a84f9d4766d2493a8e41f88",
+  "upload_receipt": "upload-receipt.json",
+  "upload_verified_at": "2026-10-22T16:42:11.448084+00:00"
 }

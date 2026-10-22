@@ -307,9 +307,9 @@
     "status": "awaiting_release_checks"
   },
   "run_fingerprint": "4db172031a7ce342be72b510bf2805a11f39e9c5d0398d0c1e2f0f57a337faeb",
-  "recorded_at": "2026-10-22T16:36:19.588260+00:00",
+  "recorded_at": "2026-10-22T16:42:11.448084+00:00",
   "phase": "awaiting_human_calibration",
-  "status": "r15_120_published_sft_deferred_awaiting_upload",
+  "status": "r15_120_saved_uploaded_sft_deferred",
   "worker_running": false,
   "worker_pids": [],
   "final_dataset_release": "data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14",
@@ -557,9 +557,13 @@
   "R15_probe_complete": true,
   "R15_full_120_release_complete": false,
   "new_model_trained": false,
-  "controller_status": "r15_completion_stopped_saved",
+  "controller_status": "completed_data_delivery",
   "completion_progress": "data/Isekaijoucho/pilot-v2/r15-repair-v1/progress.json",
   "active_workspace": "workspace/loom-pilot-v2-r15-repair-v1",
   "sft_started": false,
-  "release": "data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r15-repair-v1"
+  "release": "data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r15-repair-v1",
+  "data_upload_complete": true,
+  "data_commit": "e22daee18aae47424a84f9d4766d2493a8e41f88",
+  "upload_receipt": "data/Isekaijoucho/pilot-v2/r15-repair-v1/upload-receipt.json",
+  "release_checks_passed": true
 }

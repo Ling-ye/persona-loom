@@ -31,8 +31,8 @@
       "finished_at": "2026-10-22T16:36:19.459775+00:00"
     }
   ],
-  "status": "r15_120_published_sft_deferred_awaiting_upload",
-  "recorded_at": "2026-10-22T16:36:19.588260+00:00",
+  "status": "r15_120_saved_uploaded_sft_deferred",
+  "recorded_at": "2026-10-22T16:42:11.448084+00:00",
   "progress": {
     "recipe_id": "custom_strict_v1-pilot-v2-r15-repair-v1",
     "planned": 120,
@@ -52,7 +52,7 @@
     "semantic_rejections": 0,
     "technical_failures": 0,
     "complete": true,
-    "status": "awaiting_release_checks"
+    "status": "published_awaiting_human_calibration"
   },
   "recipe_id": "custom_strict_v1-pilot-v2-r15-repair-v1",
   "controller_sha256": "a69e323a7da8683108b810ff7dd9425153ea3473a23391166894c6aa07fd04ef",
@@ -61,5 +61,10 @@
   "sft_started": false,
   "boundary": "Complete, save and upload data; SFT deferred by explicit user request",
   "release": "data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r15-repair-v1",
-  "release_manifest_sha256": "7123b33a4d364b0f8ec560fd3a0042da6a63784a9e83b36500fa107ca2f62097"
+  "release_manifest_sha256": "7123b33a4d364b0f8ec560fd3a0042da6a63784a9e83b36500fa107ca2f62097",
+  "controller_status": "completed_data_delivery",
+  "data_upload_complete": true,
+  "data_commit": "e22daee18aae47424a84f9d4766d2493a8e41f88",
+  "upload_receipt": "data/Isekaijoucho/pilot-v2/r15-repair-v1/upload-receipt.json",
+  "release_checks_passed": true
 }
