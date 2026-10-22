@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..models import digest
 from .context import render
-from .contracts import DialogueRecord, PersonaSpec, ScenarioPlan, Transform
+from .contracts import BehaviorPack, DialogueRecord, PersonaSpec, ScenarioPlan, Transform
 from .generation import deterministic_checks, review_dialogue
 from .pilot import quota_slots, run_binding
 from .planning import Planned
@@ -29,14 +29,28 @@ def _source_plan(store, raw, seen=None):
     if raw["id"] in seen:
         raise ValueError("Cyclic source-plan provenance")
     seen.add(raw["id"])
+    if _optional(store, "plan_revision", raw["id"]):
+        from .scenario_revision import validate_revision
+        return validate_revision(store, raw, seen)
     receipt = _optional(store, "plan_reuse", raw["id"])
     if receipt:
         parent = store.get("plan", receipt["source_plan_id"])
+        metadata = {"id", "run_fingerprint"}
+        if receipt.get("scope") == "unchanged_reviewed_scenario_with_new_soft_user_style; no dialogue or dialogue-review reuse":
+            old_pack = BehaviorPack.model_validate(store.get("behavior", parent["behavior_id"]))
+            new_pack = BehaviorPack.model_validate(store.get("behavior", raw["behavior_id"]))
+            if (new_pack.user_style is None or old_pack.id == new_pack.id
+                    or old_pack.model_dump(exclude={"id", "user_style"})
+                    != new_pack.model_dump(exclude={"id", "user_style"})
+                    or parent["behavior_sha256"] != old_pack.fingerprint
+                    or raw["behavior_sha256"] != new_pack.fingerprint):
+                raise ValueError("Soft style scenario fork changed hard behavior rules")
+            metadata |= {"behavior_id", "behavior_sha256"}
         if (receipt["plan_sha256"] != digest(raw) or receipt["source_plan_sha256"] != digest(parent)
                 or raw["run_fingerprint"] != receipt["run_fingerprint"]
                 or parent["run_fingerprint"] != receipt["source_run_fingerprint"]
-                or {k: v for k, v in raw.items() if k not in {"id", "run_fingerprint"}}
-                != {k: v for k, v in parent.items() if k not in {"id", "run_fingerprint"}}):
+                or {k: v for k, v in raw.items() if k not in metadata}
+                != {k: v for k, v in parent.items() if k not in metadata}):
             raise ValueError("Changed reused source scenario")
         base, review, chain = _source_plan(store, parent, seen)
         if digest(receipt["source_review"]) != digest(review):

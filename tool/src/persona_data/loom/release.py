@@ -309,6 +309,8 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
                             call_ids.update(r["source_turn_review"]["call_id"] for r in history)
                             call_ids.update(c for r in history for c in r["source_record"]["generation_call_ids"])
             call_ids.update(c["teacher_call_id"] for c in store.objects("source_candidate"))
+            from .scenario_revision import export_revision_history
+            call_ids.update(export_revision_history(store, recipe, stage))
         for r in records:
             for kind, key in (("review_provenance", r.id), ("plan_provenance", r.plan.id)):
                 try:

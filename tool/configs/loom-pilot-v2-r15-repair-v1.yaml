@@ -1,0 +1,49 @@
+id: custom_strict_v1-pilot-v2-r15-repair-v1
+behavior_id: custom_strict_v1-artistic_v1
+targets:
+  train: 100
+  validation: 20
+token_mixture:
+  alignment: 0.2
+  knowledge: 0.2
+  reaction: 0.3
+  memory: 0.2
+  general: 0.1
+planned_count_weights:
+  alignment: 0.2
+  knowledge: 0.2
+  reaction: 0.3
+  memory: 0.2
+  general: 0.1
+turn_mixture:
+  '1': 0.2
+  2-6: 0.6
+  7-12: 0.2
+cutoff_len: 4096
+seed: 42
+max_attempts_per_slot: 3
+calibration_pairs: 40
+calibration_dialogues: 8
+pilot:
+  natural_interactions:
+    train: 20
+    validation: 4
+  natural_sources:
+    train: 4
+    validation: 2
+  natural_dialogues:
+    train: 40
+    validation: 8
+  natural_alignment:
+    train: 10
+    validation: 2
+  max_interaction_uses: 3
+  technical_retries: 3
+  consecutive_failure_limit: 5
+  reserved_suite: data/Isekaijoucho/evaluation/loom-v1.2
+  require_turn_review: true
+  require_factory_encoding: true
+optimization:
+  prompt_profile: compact_v1
+  suffix_repair: true
+  early_checks: true

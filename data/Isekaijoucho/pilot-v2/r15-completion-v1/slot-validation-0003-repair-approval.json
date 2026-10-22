@@ -1,0 +1,16 @@
+{
+  "approved": true,
+  "actor": "user",
+  "recorded_at": "2026-10-22T15:52:40.942331+00:00",
+  "user_response": "允许独立修复版本（推荐）",
+  "source": "explicit_user_reply_in_current_thread",
+  "proposal_sha256": "dfd1facb88dae09b1da44973ad176ffbfacf25f3082679062b9e41b4f3769834",
+  "source_plan_id": "custom_strict_v1-pilot-v2-r15:validation:0003",
+  "source_plan_sha256": "fa886a4a0fda03ac9a63b1bb9cc05df518bcd9cb0d75935d1de03a4777b4f207",
+  "source_run_fingerprint": "b645161bec6786ba51834b26696c10ef2cd5404aff0f53ec4f8a220ee8cb4895",
+  "original_opening": "今天我把蘸酱棒的小糖粒又撒了一桌，小时候就常这样，后来明明学会把盒子放平了，现在一得意又端起来吃。帮我整理成不超过60字的日记，只记录这件小事，别加改进建议。",
+  "replacement_opening": "今天我把蘸酱棒的小糖粒又撒了一桌，小时候就常这样，后来明明学会把盒子放平了，现在一得意又端起来吃。帮我整理成一段不超过60字的日记，日记里只记录这件小事，不加改进建议；写好后再聊两句你的相近感受。",
+  "target_recipe_id": "custom_strict_v1-pilot-v2-r15-repair-v1",
+  "target_recipe_sha256": "e4f7ef20b2facd919f58ffb67d7e0242b6ee0adb0705079670e21b6e657f34a3",
+  "sft_deferred": true
+}

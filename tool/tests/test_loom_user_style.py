@@ -138,6 +138,9 @@ def test_style_fork_rebinds_scenarios_but_never_carries_old_dialogues(versioned)
     assert "user_style.py" in store.get("run_binding", target.id)["engine"]
     assert result["generated_dialogues_reused"] == 0 and not store.objects("accepted")
     assert store.get("plan", old.id)["behavior_id"] == old.behavior_id
+    from persona_data.loom.data_versions import _source_plan
+    base, _, chain = _source_plan(store, new)
+    assert base["id"] == old.id and chain[0]["plan_id"] == new["id"]
 
 
 def test_style_fork_cannot_weaken_hard_rules(versioned):

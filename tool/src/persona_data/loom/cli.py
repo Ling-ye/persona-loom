@@ -158,6 +158,16 @@ def fork_user_style(workspace: Path, source_recipe: Path, recipe: Path, teacher_
                             teacher_at(store, teacher_config), persona_id, user_style=True))
 
 
+@app.command("repair-scenario-version")
+def repair_scenario_version(workspace: Path, source_recipe: Path, recipe: Path, teacher_config: Path,
+                            approval: Path, persona_id: str = "isekaijoucho-evidence-v1"):
+    """在独立版本修复一个获准修改的耗尽槽位；原样保留其余对话及审核。"""
+    from .scenario_revision import prepare_revision
+    with writer_lock(workspace), Store(workspace) as store:
+        show(prepare_revision(store, recipe_at(source_recipe), recipe_at(recipe), teacher_at(store, teacher_config),
+                              persona_id, json.loads(approval.read_text(encoding="utf-8"))))
+
+
 @app.command("publish")
 def publish(workspace: Path, recipe: Path, output: Path, persona_id: str = "isekaijoucho-evidence-v1",
             factory_python: Path | None = None, model: Path | None = None, records: Path | None = None):

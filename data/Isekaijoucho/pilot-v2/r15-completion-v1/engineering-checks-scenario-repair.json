@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-10-22T15:57:46.414111+00:00",
+  "scope": "Approved independent scenario revision and source-style provenance compatibility",
+  "tests": {
+    "command": ".venv/bin/pytest -q tool/tests",
+    "passed": 859,
+    "skipped": 12,
+    "duration_seconds": 52.94
+  },
+  "ruff": "passed for changed modules, controller and tests",
+  "browser_qa_performed": false,
+  "sft_started": false
+}
