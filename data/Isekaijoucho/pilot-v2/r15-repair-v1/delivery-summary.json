@@ -1,0 +1,263 @@
+{
+  "recorded_at": "2026-10-22T16:36:39.956322+00:00",
+  "release": "data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r15-repair-v1",
+  "release_manifest_sha256": "7123b33a4d364b0f8ec560fd3a0042da6a63784a9e83b36500fa107ca2f62097",
+  "recipe_id": "custom_strict_v1-pilot-v2-r15-repair-v1",
+  "counts": {
+    "train": 100,
+    "validation": 20
+  },
+  "categories_by_split": {
+    "train": {
+      "reaction": 30,
+      "alignment": 20,
+      "knowledge": 20,
+      "memory": 20,
+      "general": 10
+    },
+    "validation": {
+      "reaction": 6,
+      "knowledge": 4,
+      "memory": 4,
+      "general": 2,
+      "alignment": 4
+    }
+  },
+  "logical_dialogues": 120,
+  "multi_turn_supervision": {
+    "dialogue_records": 120,
+    "turn_buckets": {
+      "1": 24,
+      "2-6": 72,
+      "7-12": 24
+    },
+    "multi_turn_records": 96,
+    "multi_turn_fraction": 0.8,
+    "assistant_turns": 541,
+    "supervised_assistant_turns": 541,
+    "supervised_continuations": 421,
+    "history_only_assistant_turns": 0,
+    "exported_sequences": 120,
+    "exported_turn_buckets": {
+      "1": 24,
+      "2-6": 72,
+      "7-12": 24
+    },
+    "by_split": {
+      "train": {
+        "dialogue_records": 100,
+        "turn_buckets": {
+          "1": 20,
+          "2-6": 60,
+          "7-12": 20
+        },
+        "multi_turn_records": 80,
+        "multi_turn_fraction": 0.8,
+        "assistant_turns": 448,
+        "supervised_assistant_turns": 448,
+        "supervised_continuations": 348,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 100,
+        "exported_turn_buckets": {
+          "1": 20,
+          "2-6": 60,
+          "7-12": 20
+        }
+      },
+      "validation": {
+        "dialogue_records": 20,
+        "turn_buckets": {
+          "1": 4,
+          "2-6": 12,
+          "7-12": 4
+        },
+        "multi_turn_records": 16,
+        "multi_turn_fraction": 0.8,
+        "assistant_turns": 93,
+        "supervised_assistant_turns": 93,
+        "supervised_continuations": 73,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 20,
+        "exported_turn_buckets": {
+          "1": 4,
+          "2-6": 12,
+          "7-12": 4
+        }
+      }
+    }
+  },
+  "unchanged_dialogues": 119,
+  "newly_repaired_dialogues": 1,
+  "original_first_12_unchanged": true,
+  "factory_labels_verified": true,
+  "no_silent_truncation": true,
+  "actual_tokens": {
+    "minimum": 240,
+    "maximum": 2504,
+    "total_encoded": 110328,
+    "supervised": 47967
+  },
+  "body_token_distribution": {
+    "reaction": 0.30897474065083474,
+    "alignment": 0.19838779856642316,
+    "knowledge": 0.16092243570659767,
+    "memory": 0.23216616667048343,
+    "general": 0.09954885840566102
+  },
+  "body_token_deviation": {
+    "alignment": -0.0016122014335768486,
+    "knowledge": -0.03907756429340234,
+    "reaction": 0.008974740650834756,
+    "memory": 0.032166166670483415,
+    "general": -0.00045114159433898293
+  },
+  "lyric_tokens": {
+    "reaction": 1093,
+    "alignment": 634,
+    "knowledge": 478,
+    "memory": 710,
+    "general": 274
+  },
+  "semantic_rejections_across_versions": 15,
+  "technical_failures_across_versions": 0,
+  "isolation": {
+    "groups": 434,
+    "records": 120,
+    "cross_split_conflicts": 0
+  },
+  "natural_sources": {
+    "recipe_id": "custom_strict_v1-pilot-v2-r15-repair-v1",
+    "ready": true,
+    "confirmed_interactions": {
+      "train": 20,
+      "validation": 4
+    },
+    "independent_sources": {
+      "train": 4,
+      "validation": 2
+    },
+    "gaps": [],
+    "reserved_suite_sha256": "74e52ce40adb79fab420f3cb03bc48a00afdf813a0cbe908f4a3c178685f9c73",
+    "category_quotas": {
+      "train": {
+        "memory": 20,
+        "alignment": 20,
+        "knowledge": 20,
+        "reaction": 30,
+        "general": 10
+      },
+      "validation": {
+        "reaction": 6,
+        "knowledge": 4,
+        "memory": 4,
+        "general": 2,
+        "alignment": 4
+      }
+    },
+    "turn_quotas": {
+      "train": {
+        "7-12": 20,
+        "2-6": 60,
+        "1": 20
+      },
+      "validation": {
+        "7-12": 4,
+        "1": 4,
+        "2-6": 12
+      }
+    },
+    "warmup": [
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0024",
+        "split": "train",
+        "category": "memory",
+        "turns": 12,
+        "history_skill": "只想分享"
+      },
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0001",
+        "split": "train",
+        "category": "alignment",
+        "turns": 3,
+        "history_skill": "纠正误解"
+      },
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0004",
+        "split": "train",
+        "category": "knowledge",
+        "turns": 3,
+        "history_skill": "话题切换"
+      },
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0000",
+        "split": "train",
+        "category": "reaction",
+        "turns": 4,
+        "history_skill": "补充信息"
+      },
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0008",
+        "split": "train",
+        "category": "memory",
+        "turns": 5,
+        "history_skill": "纠正误解"
+      },
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0010",
+        "split": "train",
+        "category": "general",
+        "turns": 8,
+        "history_skill": "只想分享"
+      },
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0002",
+        "split": "train",
+        "category": "alignment",
+        "turns": 1,
+        "history_skill": "表达分歧"
+      },
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0005",
+        "split": "train",
+        "category": "alignment",
+        "turns": 2,
+        "history_skill": "记忆更新"
+      },
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:validation:0000",
+        "split": "validation",
+        "category": "reaction",
+        "turns": 11,
+        "history_skill": "补充信息"
+      },
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0003",
+        "split": "train",
+        "category": "reaction",
+        "turns": 1,
+        "history_skill": "只想分享"
+      },
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0006",
+        "split": "train",
+        "category": "reaction",
+        "turns": 4,
+        "history_skill": "信息不足"
+      },
+      {
+        "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0007",
+        "split": "train",
+        "category": "reaction",
+        "turns": 6,
+        "history_skill": "补充信息"
+      }
+    ],
+    "status": "ready_to_plan"
+  },
+  "judge_scope": "same-source automatic review; cached judgements explicitly reused for 119 unchanged dialogues",
+  "human_calibrated": false,
+  "sft_started": false,
+  "frozen_evaluations_consumed": 0,
+  "next_action": "User decides when to start small-scale multi-turn SFT after reviewing the saved data",
+  "upload_status": "pending_git_push"
+}

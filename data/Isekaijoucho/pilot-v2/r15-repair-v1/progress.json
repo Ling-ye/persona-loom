@@ -1,0 +1,65 @@
+{
+  "stages": [
+    {
+      "stage": "audit-original-119",
+      "returncode": 0,
+      "log": "workspace/loom-pilot-v2-r15-repair-v1/logs/audit-original-119-2026-10-22T16-31-16.716665+00-00.log",
+      "finished_at": "2026-10-22T16:31:30.917798+00:00"
+    },
+    {
+      "stage": "prepare-revision",
+      "returncode": 0,
+      "log": "workspace/loom-pilot-v2-r15-repair-v1/logs/prepare-revision-2026-10-22T16-31-30.984065+00-00.log",
+      "finished_at": "2026-10-22T16:31:55.785648+00:00"
+    },
+    {
+      "stage": "generate-revised-slot",
+      "returncode": 0,
+      "log": "workspace/loom-pilot-v2-r15-repair-v1/logs/generate-revised-slot-2026-10-22T16-31-55.917981+00-00.log",
+      "finished_at": "2026-10-22T16:35:52.507874+00:00"
+    },
+    {
+      "stage": "audit-120",
+      "returncode": 0,
+      "log": "workspace/loom-pilot-v2-r15-repair-v1/logs/audit-120-2026-10-22T16-35-52.617618+00-00.log",
+      "finished_at": "2026-10-22T16:36:06.443264+00:00"
+    },
+    {
+      "stage": "publish",
+      "returncode": 0,
+      "log": "workspace/loom-pilot-v2-r15-repair-v1/logs/publish-2026-10-22T16-36-06.478026+00-00.log",
+      "finished_at": "2026-10-22T16:36:19.459775+00:00"
+    }
+  ],
+  "status": "r15_120_published_sft_deferred_awaiting_upload",
+  "recorded_at": "2026-10-22T16:36:19.588260+00:00",
+  "progress": {
+    "recipe_id": "custom_strict_v1-pilot-v2-r15-repair-v1",
+    "planned": 120,
+    "accepted": 120,
+    "counts": {
+      "train": 100,
+      "validation": 20
+    },
+    "targets": {
+      "train": 100,
+      "validation": 20
+    },
+    "gaps": {
+      "train": 0,
+      "validation": 0
+    },
+    "semantic_rejections": 0,
+    "technical_failures": 0,
+    "complete": true,
+    "status": "awaiting_release_checks"
+  },
+  "recipe_id": "custom_strict_v1-pilot-v2-r15-repair-v1",
+  "controller_sha256": "a69e323a7da8683108b810ff7dd9425153ea3473a23391166894c6aa07fd04ef",
+  "worker_running": false,
+  "worker_pids": [],
+  "sft_started": false,
+  "boundary": "Complete, save and upload data; SFT deferred by explicit user request",
+  "release": "data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r15-repair-v1",
+  "release_manifest_sha256": "7123b33a4d364b0f8ec560fd3a0042da6a63784a9e83b36500fa107ca2f62097"
+}

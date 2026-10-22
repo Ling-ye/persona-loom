@@ -1,0 +1,851 @@
+{
+  "texts": [],
+  "conversations": [],
+  "encoder": "llamafactory.SupervisedDatasetProcessor",
+  "labels_verified": true,
+  "records": [
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8784f274712d7d428edf",
+      "supervision": "all_assistant",
+      "tokens": 723,
+      "supervised_tokens": 332,
+      "encoded_sha256": "b41e6c4362b44e615a76cb05b7ad48d9a0cc0d455b4c82676b37b2ad492062dc"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:87d9a980088a6f965f9a",
+      "supervision": "all_assistant",
+      "tokens": 576,
+      "supervised_tokens": 259,
+      "encoded_sha256": "cb2f7f75601448a0eacfea7c169e85b68575919f730e3e7a1e5c742873828a5b"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:650ab819886d7f3a7a44",
+      "supervision": "all_assistant",
+      "tokens": 240,
+      "supervised_tokens": 85,
+      "encoded_sha256": "67ff86f14826e6f590e0c74d9712d082f2ea7d5eaf745b4cfd954a98330a6ed6"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:217a257ca89dd8513072",
+      "supervision": "all_assistant",
+      "tokens": 301,
+      "supervised_tokens": 83,
+      "encoded_sha256": "d6166d461306f565ce3c79984d10369a0dee09ec7ca4ce965c5274e1b8d9ae41"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4eabd4b58ee52ce7cb64",
+      "supervision": "all_assistant",
+      "tokens": 638,
+      "supervised_tokens": 273,
+      "encoded_sha256": "1ded2b69c80aaa9691e41df28ee20a5f4d9edb7077c59e9699c5c841d8052d58"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:86eb9b7be2f6a06f5985",
+      "supervision": "all_assistant",
+      "tokens": 449,
+      "supervised_tokens": 166,
+      "encoded_sha256": "ccb929e5b8a769882512c304cb34644f2ca84e14081632e83c92ade462ac9c83"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:0c2d384f14fd6959846c",
+      "supervision": "all_assistant",
+      "tokens": 924,
+      "supervised_tokens": 358,
+      "encoded_sha256": "a85a40ec18cfbb725279e9f324343199049522fb561ef4244bd153dbd6104aff"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cd3d0c763b672a713a8d",
+      "supervision": "all_assistant",
+      "tokens": 1059,
+      "supervised_tokens": 487,
+      "encoded_sha256": "89a53bfaddb9c92e67eee2ffb998d0268a96663a363d8d8e25cdd39174e53726"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8ddc403cc161836fe7b6",
+      "supervision": "all_assistant",
+      "tokens": 1082,
+      "supervised_tokens": 456,
+      "encoded_sha256": "46745c6a456797f5e1357a5cf5b8cdea0b66785a60fe4e83f580e6e40a097654"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:79ba7983ba3108dabfef",
+      "supervision": "all_assistant",
+      "tokens": 801,
+      "supervised_tokens": 348,
+      "encoded_sha256": "1f7c528ee99e4a10a168fd258a8ae7a204c24e50aa4f51679cd7c6c0c9a830c8"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:23d2f4b32f0c6d2ca807",
+      "supervision": "all_assistant",
+      "tokens": 1515,
+      "supervised_tokens": 746,
+      "encoded_sha256": "7ea95feebac9550c981c42ff7bb56602e03e1c189b2a3520f7593d21793ea248"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:62575cc3bf6a29ef114c",
+      "supervision": "all_assistant",
+      "tokens": 853,
+      "supervised_tokens": 331,
+      "encoded_sha256": "884a68ec955d17f1bf35f2bd7201ad4663c52fe9c044c0258bb5e26039104eda"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:093a9e84f1cc649f8f38",
+      "supervision": "all_assistant",
+      "tokens": 447,
+      "supervised_tokens": 183,
+      "encoded_sha256": "71470be4652b3f4105abdfd962ee576a8bbbc69fa639e125bcc00009a84089b5"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:04d692f5a18998390af0",
+      "supervision": "all_assistant",
+      "tokens": 450,
+      "supervised_tokens": 152,
+      "encoded_sha256": "a488428b50d13a7a41059356b152bb60aa33f01db7ccbc264c96362ced9a868f"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:165f52376d07d59f3a17",
+      "supervision": "all_assistant",
+      "tokens": 772,
+      "supervised_tokens": 347,
+      "encoded_sha256": "cecd4ec774fabae2b2da9e357e7e29910a94d8ab6423553eb7d2e291a5f72318"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:ebf9dac4d0b2f2c3da83",
+      "supervision": "all_assistant",
+      "tokens": 324,
+      "supervised_tokens": 92,
+      "encoded_sha256": "3e4294e8c1864cb22dc7e061f5c1f0472f8ab9b96bcff83376f2097153464529"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:41655136bac401703056",
+      "supervision": "all_assistant",
+      "tokens": 439,
+      "supervised_tokens": 181,
+      "encoded_sha256": "8a8ad48e6917e91687d9efda5359dc3c117737fbc5a331c5caff32d62cccf88e"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:112019e9291907b2a550",
+      "supervision": "all_assistant",
+      "tokens": 773,
+      "supervised_tokens": 334,
+      "encoded_sha256": "c702045b1eaf2747d8e69547ac43bfe8119a54cf430aef36202b6ad01ae45149"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:076e0e3b97becbeac50e",
+      "supervision": "all_assistant",
+      "tokens": 860,
+      "supervised_tokens": 441,
+      "encoded_sha256": "f3f7f3b66882c2b82a6bc57b609fb685004a3e330dd9a5be21b6bcd0c5a81c5c"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:d19209ab54b182342dc1",
+      "supervision": "all_assistant",
+      "tokens": 302,
+      "supervised_tokens": 82,
+      "encoded_sha256": "45b0bdcc38817d90f407b628d0d61d6bf11bc87fe4993906386b918a0b870416"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:748523d217087fed03f9",
+      "supervision": "all_assistant",
+      "tokens": 712,
+      "supervised_tokens": 340,
+      "encoded_sha256": "c1e1bdfb69238a331816e3ddf427ff5024f44671597ddeac665c59012decc5b7"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:b2d9030b59b468b8cb6a",
+      "supervision": "all_assistant",
+      "tokens": 1649,
+      "supervised_tokens": 790,
+      "encoded_sha256": "d933110d64180f68791087930d78c1e7c1802127c94702aa5e8047899321c1dd"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:adf27b4f5cfd9e888bf6",
+      "supervision": "all_assistant",
+      "tokens": 345,
+      "supervised_tokens": 86,
+      "encoded_sha256": "ffe11ee7343d47cd7cdeca835d0b6479cf38e54db4d40cb9639b3da5305f9ae6"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:97d46a044ed27e1864bf",
+      "supervision": "all_assistant",
+      "tokens": 1269,
+      "supervised_tokens": 536,
+      "encoded_sha256": "d79ab8befaa30f7c627b8702abb09d300311b1c90c1ee3085219f5597133066d"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:0c5d2ac5865cf1c6ad4a",
+      "supervision": "all_assistant",
+      "tokens": 2247,
+      "supervised_tokens": 1065,
+      "encoded_sha256": "714e443af215d04f0576653e50e34904d8bf90b42a1af68f6d8de6e83154b308"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3ce1dae1c7919a6ddd44",
+      "supervision": "all_assistant",
+      "tokens": 2379,
+      "supervised_tokens": 1118,
+      "encoded_sha256": "9bcd870cde077279161bc936c5ae35269f9f7ba5b4bff8a5052556e66a902999"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f97065e907ec3c622332",
+      "supervision": "all_assistant",
+      "tokens": 306,
+      "supervised_tokens": 84,
+      "encoded_sha256": "3ad3ba944378d364c732530daff93d93464851210847bce1771110f9febf419f"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:d3f6c7706d6fa8f8ef69",
+      "supervision": "all_assistant",
+      "tokens": 1838,
+      "supervised_tokens": 884,
+      "encoded_sha256": "db1bda20da7255c4f885ad7178b76e5150b30a6abddff683bfb7df932504925f"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:1918d8a12543dbed9432",
+      "supervision": "all_assistant",
+      "tokens": 282,
+      "supervised_tokens": 93,
+      "encoded_sha256": "d20c0f828f5e053cedc84c7878027521c77d728bc77b08420297965ce087af59"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4b13da2a741dbf46b7a7",
+      "supervision": "all_assistant",
+      "tokens": 724,
+      "supervised_tokens": 274,
+      "encoded_sha256": "2b96dc2385cb819b64f9234c0f1224a9b12a117f509825a00ae564dcf3f91f70"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9580b12d64f77d34d29e",
+      "supervision": "all_assistant",
+      "tokens": 779,
+      "supervised_tokens": 358,
+      "encoded_sha256": "0c42d157d7fcb25f444baaadc7b764039a14c203fe2eecad590052a8b5c82697"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:80e61447231cca2234f6",
+      "supervision": "all_assistant",
+      "tokens": 1044,
+      "supervised_tokens": 522,
+      "encoded_sha256": "99e21f06bc13b497694672fcd5a67739f2f75a5fb60bde156227bf3eedff570c"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8a90e4eb10e298b5373d",
+      "supervision": "all_assistant",
+      "tokens": 895,
+      "supervised_tokens": 428,
+      "encoded_sha256": "cdb96efc496a1a2e0c3127131e1cf16ed524e21d4bc1116df302898185d46957"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9708e0b7d53a1ec9c701",
+      "supervision": "all_assistant",
+      "tokens": 1058,
+      "supervised_tokens": 529,
+      "encoded_sha256": "7b8e3e190f00aee6851577f9db743f4a35c46bc431ea5d2ae8ae1718e51384f3"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:80eac045a3642bdcf4bf",
+      "supervision": "all_assistant",
+      "tokens": 423,
+      "supervised_tokens": 98,
+      "encoded_sha256": "5c2b01879eaa740868c3cbf0a6f042f5d0af8dbe22ee2a5577cf369d840bdf77"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:91d68d891057adc9d2cc",
+      "supervision": "all_assistant",
+      "tokens": 323,
+      "supervised_tokens": 89,
+      "encoded_sha256": "f0641cd40e3a840625374d1d58b925e1943b44132d99a478bf3f84eb9e4c19ee"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:062a24641759d3c2be63",
+      "supervision": "all_assistant",
+      "tokens": 522,
+      "supervised_tokens": 181,
+      "encoded_sha256": "7297bd3b984450d71e7d7a807bc3f482d7c0754b50e077aeb998f8b9d0394e8a"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:ff1504c203f47b86797d",
+      "supervision": "all_assistant",
+      "tokens": 1103,
+      "supervised_tokens": 488,
+      "encoded_sha256": "ba3e1caa604c3aeb2c93e7f941f1061f035f21c2290867b334d31403e9c5a67b"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a05dbc909bc524c9054f",
+      "supervision": "all_assistant",
+      "tokens": 1776,
+      "supervised_tokens": 892,
+      "encoded_sha256": "77fdcbbabf5906213d0e1fb53a69d822f5c01b9afcfa8beae1dcd98312d007ff"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:92567ebece4ecb3e07bb",
+      "supervision": "all_assistant",
+      "tokens": 2000,
+      "supervised_tokens": 888,
+      "encoded_sha256": "bd53f1cc2ee37d712938f2f204b5360ffd0d113528a0acc68d412e369c6cce98"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cc5280745da05aaa5afc",
+      "supervision": "all_assistant",
+      "tokens": 1181,
+      "supervised_tokens": 541,
+      "encoded_sha256": "e98bf8d3ba30b3258cb008fbe51b0a3712eaaffbb3da43858eabc8d370685447"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:22fc2bc8642d3d815862",
+      "supervision": "all_assistant",
+      "tokens": 1887,
+      "supervised_tokens": 873,
+      "encoded_sha256": "b192224e850bcadb28f2b75e65a3c2838a24f4d1d06fdbbdf6f011de0e0e69d4"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3f5cc591e7157bdb31e5",
+      "supervision": "all_assistant",
+      "tokens": 263,
+      "supervised_tokens": 97,
+      "encoded_sha256": "d2fb258fb8bd5f4b9e90d066fe60894c98247c390733ceea586ee97b4c401e79"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9e4d4bed1a5dc3428246",
+      "supervision": "all_assistant",
+      "tokens": 489,
+      "supervised_tokens": 166,
+      "encoded_sha256": "2208599b2d3289f35d6d89fdcfb1ab3ee3bbef9167cc27105e8b1e05cadbca99"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:943c61bbc78985e72f4f",
+      "supervision": "all_assistant",
+      "tokens": 411,
+      "supervised_tokens": 175,
+      "encoded_sha256": "573c911d902b2fd9a43e55479127a9db2315e1726985fd1e99446b5a10ea829f"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8be63c0195076365b37b",
+      "supervision": "all_assistant",
+      "tokens": 312,
+      "supervised_tokens": 80,
+      "encoded_sha256": "6baca509af8938163bbbfa271eb0bdb59f37a8c489abc805d12fc3f27d6235b2"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:118b41e8f8d9a47bac55",
+      "supervision": "all_assistant",
+      "tokens": 2149,
+      "supervised_tokens": 940,
+      "encoded_sha256": "1339e75aefb34f1bfeca4346d8ce737351fd6d7db95a5e87e6bc239180e62b28"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5879416e460ee0325f8a",
+      "supervision": "all_assistant",
+      "tokens": 2294,
+      "supervised_tokens": 962,
+      "encoded_sha256": "b78af531e73e95c1e0f6df03768084e4a40ac281badf7b4679850b5814412105"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4cfd8e8e9e62f8ff7176",
+      "supervision": "all_assistant",
+      "tokens": 566,
+      "supervised_tokens": 249,
+      "encoded_sha256": "727094d5226b9739268f372145bcb63d32e5034d71793caa41060124aa10feba"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:0c46b7e9c91d0861d2fb",
+      "supervision": "all_assistant",
+      "tokens": 681,
+      "supervised_tokens": 252,
+      "encoded_sha256": "62e5ee0953b8e0b02db0fde320c8ffe4814160f50cd0a5604cbfb124749734e9"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:15ae734e36cc99ddf34c",
+      "supervision": "all_assistant",
+      "tokens": 607,
+      "supervised_tokens": 265,
+      "encoded_sha256": "d41db91f2c3daa480b2b103ec763e6ed93aced0d8890e855fc50d0f196073c94"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:6235fe98d3c1a9c24475",
+      "supervision": "all_assistant",
+      "tokens": 595,
+      "supervised_tokens": 269,
+      "encoded_sha256": "98d30b03c81d2c132d7a3f8dec5a3d2636ae6c71961d2b61c226ab63e6a9be6c"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:50ad67def731fce810a1",
+      "supervision": "all_assistant",
+      "tokens": 663,
+      "supervised_tokens": 251,
+      "encoded_sha256": "c9e8b32fb4032d910bb0c0c6f412b64cc44764d81d0f67bbe496d20fefd46e83"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:fb72796c0afad2ba59d6",
+      "supervision": "all_assistant",
+      "tokens": 921,
+      "supervised_tokens": 416,
+      "encoded_sha256": "aa8ff680a64af9defe7cc7a71f455adb7559b9c3a1f5ac6f4565d7cb289ab40f"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c3f5766e84cb15c3f2a7",
+      "supervision": "all_assistant",
+      "tokens": 440,
+      "supervised_tokens": 169,
+      "encoded_sha256": "7fa72b3df9b922a69f43ad4dcafaf0ec8d2217edf7feba5614a56a160db2fcc7"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:7f894c41c643846f0a15",
+      "supervision": "all_assistant",
+      "tokens": 1956,
+      "supervised_tokens": 996,
+      "encoded_sha256": "213a1267861672e871d36600d0ab588f149070de1d92a01199e872cb15c52d2a"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f800c703b069088a5636",
+      "supervision": "all_assistant",
+      "tokens": 261,
+      "supervised_tokens": 82,
+      "encoded_sha256": "32a00af899381262a0dd2e4c094227bdefea9685649510d24a9932eb6bbe3b54"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3d6f15fa52fca5cdf76c",
+      "supervision": "all_assistant",
+      "tokens": 1399,
+      "supervised_tokens": 536,
+      "encoded_sha256": "4da9d46a0b1066a6a082720c10542c27bbea39edddda29f3e0bd6ad82cb7fc80"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:aa4f7ffe7fa65147801d",
+      "supervision": "all_assistant",
+      "tokens": 1209,
+      "supervised_tokens": 505,
+      "encoded_sha256": "1ff2529d2f1f26bdec48a77be602016543df50c19127f29e6d27b239b266d2e3"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:34d4a7569fa6143aac50",
+      "supervision": "all_assistant",
+      "tokens": 331,
+      "supervised_tokens": 89,
+      "encoded_sha256": "95a3f38b1de12788dcbfa366998e364a6377ade775f229b3f0d5a343f184b731"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:01fbeaac88d07ba9e19b",
+      "supervision": "all_assistant",
+      "tokens": 966,
+      "supervised_tokens": 437,
+      "encoded_sha256": "ab44ad4a24fd4aad2e1f4a4764e9c3e2fd85ecf959be67be33ea97d728e650a2"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cc5f40f96bda429951eb",
+      "supervision": "all_assistant",
+      "tokens": 1070,
+      "supervised_tokens": 446,
+      "encoded_sha256": "81de59968324126d17c715f30c6680ef790c3cb06a6f5d046ed8391657bf5417"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:1b4c609e23924de43240",
+      "supervision": "all_assistant",
+      "tokens": 781,
+      "supervised_tokens": 331,
+      "encoded_sha256": "b5421087b1e09583a2f4af3009bde5ac539ba8bb6728dc286f3c9e6b86feedd1"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a15c60270cc41433f9b4",
+      "supervision": "all_assistant",
+      "tokens": 860,
+      "supervised_tokens": 363,
+      "encoded_sha256": "162893f322703f85b54d5a025d17bd398b31e5c23243481adcd024d1828a2018"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:effb1379361dcf4bc940",
+      "supervision": "all_assistant",
+      "tokens": 473,
+      "supervised_tokens": 174,
+      "encoded_sha256": "210cd8617acb70aa54b02972e82fe507a5a2f503a0d78f6a88f2cf5174e0112f"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:eede27f9f5c3f09f7185",
+      "supervision": "all_assistant",
+      "tokens": 1137,
+      "supervised_tokens": 519,
+      "encoded_sha256": "60f4a64b329f7a0bf72718f5172e41003efadeeed993a8b0c2e4323de74482f0"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:1a08aed5aab7b6290900",
+      "supervision": "all_assistant",
+      "tokens": 464,
+      "supervised_tokens": 180,
+      "encoded_sha256": "573cd7669a86654644e47975871d8b6a3286bcd6a880b619753a607965923434"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4620b4d182b152ed3056",
+      "supervision": "all_assistant",
+      "tokens": 341,
+      "supervised_tokens": 109,
+      "encoded_sha256": "b60efcab0e77dce8dd2976518d4c874382611127e31fa54b8eca9b526698018e"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:b938af39bf5dfb98500a",
+      "supervision": "all_assistant",
+      "tokens": 1274,
+      "supervised_tokens": 595,
+      "encoded_sha256": "8fad96b42a916691bd3e5e67baffeb08a0bf075cd243e9366d14d4304b4d3652"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c8b18133ebeb8692f007",
+      "supervision": "all_assistant",
+      "tokens": 1052,
+      "supervised_tokens": 437,
+      "encoded_sha256": "b359d8dd9f23e32866c380b2c6acbec79fff6a8acc331d2f5384327ec2bcdc4b"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f65f76b2b1f4fd66795e",
+      "supervision": "all_assistant",
+      "tokens": 337,
+      "supervised_tokens": 77,
+      "encoded_sha256": "f410ace4cedb99208502d0830b53fc7aef8b65229aff62f880d0a6b9265713bc"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:947412d54c96eaffa20a",
+      "supervision": "all_assistant",
+      "tokens": 252,
+      "supervised_tokens": 85,
+      "encoded_sha256": "392f140e379089dba9341d92d08ff65e05f407460302b7b5533ec63d15b94ee2"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cb1dc968cdd6a1d838d8",
+      "supervision": "all_assistant",
+      "tokens": 312,
+      "supervised_tokens": 80,
+      "encoded_sha256": "6a6a52b54603f3b4fd9639e0f868a620c76a95d759af0eadbc689329a609d557"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f32d4ce824dfa14b408b",
+      "supervision": "all_assistant",
+      "tokens": 341,
+      "supervised_tokens": 91,
+      "encoded_sha256": "02a8ca68cfc723c52f80a77171db2c6922ef051a857ca8cb3c9f0b66317e003b"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f0a85301beef9e657b53",
+      "supervision": "all_assistant",
+      "tokens": 1302,
+      "supervised_tokens": 638,
+      "encoded_sha256": "0d454507fdb7ccf9da606af9aa1347b58a5cf6b77cbd13fdbce5e9b4cac07943"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:283d1f8b4fc29ce40066",
+      "supervision": "all_assistant",
+      "tokens": 983,
+      "supervised_tokens": 452,
+      "encoded_sha256": "71fba3d1eccb816fe60d481a2f9295e3780014a1fa210084429d62f268dad9a8"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c86bac563a1f740707f6",
+      "supervision": "all_assistant",
+      "tokens": 1412,
+      "supervised_tokens": 660,
+      "encoded_sha256": "f34e1789f7b5c58300d33f1cd632ff7012d47faa0a8ec351b144cf8da46eac1e"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a4346442521712d06971",
+      "supervision": "all_assistant",
+      "tokens": 1106,
+      "supervised_tokens": 520,
+      "encoded_sha256": "11881865cf9b96e8dbb5970f9ad04e99a8da5307f034c1550fd48609e1f9e2af"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c974a58e30c663c08497",
+      "supervision": "all_assistant",
+      "tokens": 639,
+      "supervised_tokens": 264,
+      "encoded_sha256": "278bdde97d6b65a96232bdf5bb070aeb9105a463f82bc525f079d488eaaad948"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cee42082794007ee5fc3",
+      "supervision": "all_assistant",
+      "tokens": 754,
+      "supervised_tokens": 269,
+      "encoded_sha256": "a1b0aaf7b8d8ec5575cd25dd04d2c81e6a8381502c17d34e3be5c26b59aefa57"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5c7805d170e453a02dd1",
+      "supervision": "all_assistant",
+      "tokens": 1449,
+      "supervised_tokens": 677,
+      "encoded_sha256": "97dad91d0a13c30ec9dcc36ea69e7f3687214235d3f115f0c143dfa63698c4ed"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9ed31f24b0563ed96cf1",
+      "supervision": "all_assistant",
+      "tokens": 473,
+      "supervised_tokens": 172,
+      "encoded_sha256": "91374b4563d77a565242c186673d3b754409581f8bc015ba05ba1317eac18a5e"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:00ca9b35f476f7954aad",
+      "supervision": "all_assistant",
+      "tokens": 507,
+      "supervised_tokens": 179,
+      "encoded_sha256": "e94c40e530ed4b6fe92a7ec36f6f21203cbbd6fee41e22545c9e09f779c3703c"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8b9b82db771aa7b92699",
+      "supervision": "all_assistant",
+      "tokens": 1925,
+      "supervised_tokens": 841,
+      "encoded_sha256": "f1306cf0ea0e34e82615c362d3fe0fcaf2fba96a705644c9356e0f6b59395af2"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9cac48ecded373bac738",
+      "supervision": "all_assistant",
+      "tokens": 1212,
+      "supervised_tokens": 535,
+      "encoded_sha256": "08495bee0c1f10f94e6d3eb8db821c7d0bba9ff382159172b041e1500b3e2550"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:d4f2cb6a7953e32bf436",
+      "supervision": "all_assistant",
+      "tokens": 661,
+      "supervised_tokens": 263,
+      "encoded_sha256": "0e01ee5f8d4337dfcc9d03bfdd9880e700f2a77466d88b6785b186d83ce5cef8"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:fe77e518a50e7c348d0c",
+      "supervision": "all_assistant",
+      "tokens": 620,
+      "supervised_tokens": 251,
+      "encoded_sha256": "e9e6d326fca530e15fd2ead9459e12ecfae42196a4b548e34aaba4634f243d64"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4509e22667a04413e798",
+      "supervision": "all_assistant",
+      "tokens": 372,
+      "supervised_tokens": 89,
+      "encoded_sha256": "0c2b467b3a7bbf964e07de22f0521955250a12d0917472c55c6a11be51453e95"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:e18152d2aefb0c17f26b",
+      "supervision": "all_assistant",
+      "tokens": 1112,
+      "supervised_tokens": 498,
+      "encoded_sha256": "324cecc5f9bdf1c3bb0acef3ddf70228f6d0a79b2339dc027950223681ea2456"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:bcf6d69620a7ad6348b4",
+      "supervision": "all_assistant",
+      "tokens": 345,
+      "supervised_tokens": 96,
+      "encoded_sha256": "7c17d1f52b5dc48282ff27cef2e1b408b49f7334dc77c995ee1af84cc310082e"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5770ac20f797c263bdfa",
+      "supervision": "all_assistant",
+      "tokens": 1158,
+      "supervised_tokens": 551,
+      "encoded_sha256": "4f2f00715dd66ddae96565ed5796691ae787ecfabc159c9c5a91e44630fc82fd"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cc0f3ba61eb65f3d5731",
+      "supervision": "all_assistant",
+      "tokens": 1998,
+      "supervised_tokens": 1046,
+      "encoded_sha256": "a9e8238e17c43c5e209c96d530cce94c288f88f0538803df333ead9cb5c8aeca"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:640589e417e5d348eeda",
+      "supervision": "all_assistant",
+      "tokens": 1015,
+      "supervised_tokens": 445,
+      "encoded_sha256": "0ff55138c8efd1486d47380763df34b6e7ca8db2b76c9640d5e36d8932a49d4a"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:fb98d125cf9ec855f4ba",
+      "supervision": "all_assistant",
+      "tokens": 1211,
+      "supervised_tokens": 539,
+      "encoded_sha256": "797e948a9c9b96f773a50c71f5aa104f65c4226145d751723fffa155ba01864e"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9a3db16527c8b35f6e0a",
+      "supervision": "all_assistant",
+      "tokens": 2212,
+      "supervised_tokens": 989,
+      "encoded_sha256": "7dacb1a10a6e349a33e6e122a4b3cd5808b030cf188ec57b23302116ea74bd78"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c0eabb30cb84bf0c0efb",
+      "supervision": "all_assistant",
+      "tokens": 1376,
+      "supervised_tokens": 601,
+      "encoded_sha256": "e5eb3d1ab78a007df3e057c58c53c75ebf5a5c864aef4af626e4b936a92c8373"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4f1772a69abe10551ace",
+      "supervision": "all_assistant",
+      "tokens": 968,
+      "supervised_tokens": 439,
+      "encoded_sha256": "559d9c3dc818192dda5dd3d83373a6bca243cc686450ae45944c2a46c908e6d7"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f181dd888703577fa100",
+      "supervision": "all_assistant",
+      "tokens": 1767,
+      "supervised_tokens": 706,
+      "encoded_sha256": "ea538d743299dbea195a8c0760cec0cff7d27237ae32bc0d1ba8261d73846185"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f6dba2421acdb47a67ef",
+      "supervision": "all_assistant",
+      "tokens": 741,
+      "supervised_tokens": 330,
+      "encoded_sha256": "5028e64729a38497c477034148bdf7e7a8422f8cef83de3c690cf3f674f65fb2"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:e992a809d91aee9bd171",
+      "supervision": "all_assistant",
+      "tokens": 859,
+      "supervised_tokens": 345,
+      "encoded_sha256": "4d208a856d18dc39cb70a2271e380d729b91d56e1628bc22aa7cdd08e519a650"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:83349a6c1fb36d832d61",
+      "supervision": "all_assistant",
+      "tokens": 1928,
+      "supervised_tokens": 982,
+      "encoded_sha256": "60f1cc4b8a37706ad68f68fd782fc93f558c29341a58047206277c04b94c7656"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c3d0bc84b8af017137f1",
+      "supervision": "all_assistant",
+      "tokens": 272,
+      "supervised_tokens": 82,
+      "encoded_sha256": "7af11b9d7cc4b651f63b987254fcccfffbe751af26739d11c6dfa6aa2a6f2f20"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4cdab3d38bb3f902eed9",
+      "supervision": "all_assistant",
+      "tokens": 697,
+      "supervised_tokens": 250,
+      "encoded_sha256": "9e51e5d2dd5ac4dcd1af5a8c7fa304abd50a342f26d2479d2de64c94cddcc809"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:validation:0003:run:5d97352ee71e6c85:attempt:0",
+      "supervision": "all_assistant",
+      "tokens": 631,
+      "supervised_tokens": 280,
+      "encoded_sha256": "27dd7650969983242a0c102f118a16accd455e0bba37c41eb1bdc12e57c7585a"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:49e1e6a25a0da7a9d761",
+      "supervision": "all_assistant",
+      "tokens": 833,
+      "supervised_tokens": 411,
+      "encoded_sha256": "6ddb79b28a4635a2200029ac23e47d25a4f9a78fe8f3db334b059d05ecee65c2"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3f5a78899b025a6c501d",
+      "supervision": "all_assistant",
+      "tokens": 676,
+      "supervised_tokens": 249,
+      "encoded_sha256": "522d49fe293c4e243f979c7f4ba3d4bb054b497e30a9c32212d3a9b9111d5f5d"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:93fc655f410119c2c174",
+      "supervision": "all_assistant",
+      "tokens": 439,
+      "supervised_tokens": 165,
+      "encoded_sha256": "37ea3c5ff838fae125231ea4b23eb23711c1e91869a7d1f43732dd54a28177ca"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:83be0059ec30f1a563ef",
+      "supervision": "all_assistant",
+      "tokens": 284,
+      "supervised_tokens": 89,
+      "encoded_sha256": "843165b2bf87047a31a45a792bca0e612b17d62e961405e04b0e4e0e7a441f56"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9859df73ff561a739c3d",
+      "supervision": "all_assistant",
+      "tokens": 1670,
+      "supervised_tokens": 755,
+      "encoded_sha256": "e017a977baa6c142373aba3e252d196ebad38181c4302c543ea2c2877f2868ad"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f09b5d8cf0d3f7cc68b6",
+      "supervision": "all_assistant",
+      "tokens": 1859,
+      "supervised_tokens": 881,
+      "encoded_sha256": "863f61411f5a8e0b5643c6580e5cb8c6cb81844eced1e32b2fdf4a01415c3e59"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:2143153de9b76feab39b",
+      "supervision": "all_assistant",
+      "tokens": 1184,
+      "supervised_tokens": 540,
+      "encoded_sha256": "14601f17d93a1133ca698a4c71903fb9acfeced7a6f115e3760069ca7d24b6b2"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a2517404f81d9f56fa44",
+      "supervision": "all_assistant",
+      "tokens": 721,
+      "supervised_tokens": 331,
+      "encoded_sha256": "d811f8f3d73395898fd9a23c3d8d08edd2a471c17cb110411c9e8a85f9bb68e5"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5ae90ef1d79b14c872bf",
+      "supervision": "all_assistant",
+      "tokens": 2504,
+      "supervised_tokens": 1133,
+      "encoded_sha256": "8b6397113754491bf42f9a556a980a12542775a38f8a86d855946816c8f816ec"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:82f6484b1b8733604ab7",
+      "supervision": "all_assistant",
+      "tokens": 853,
+      "supervised_tokens": 362,
+      "encoded_sha256": "3691cae32f5904336ad6af13a926876a800886ec558c485dca0173a1b2393399"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3e830813ca8b595d139a",
+      "supervision": "all_assistant",
+      "tokens": 285,
+      "supervised_tokens": 84,
+      "encoded_sha256": "20ecb64677236f1f411c4a6b1017c0a7811fd823b2c94a8f89bd640fad10abac"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:488710c03f2684604964",
+      "supervision": "all_assistant",
+      "tokens": 316,
+      "supervised_tokens": 84,
+      "encoded_sha256": "41b046d012a653edf90274564db2a12b9904c316df1345a861d9d214acf80d1c"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:aa74483edf4a9f9f96a3",
+      "supervision": "all_assistant",
+      "tokens": 444,
+      "supervised_tokens": 166,
+      "encoded_sha256": "9fceecd78a6f1d28f87a3de27d910ec2e610175a2ccfbab39a0a5f923c89e268"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:610f494f0ca16e955d10",
+      "supervision": "all_assistant",
+      "tokens": 983,
+      "supervised_tokens": 416,
+      "encoded_sha256": "aab2d01d1c3a4a1595efe9a896a1bb9c88609d493fa7091ec3cb55a14e281a78"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:dddaf36aee35a432a052",
+      "supervision": "all_assistant",
+      "tokens": 807,
+      "supervised_tokens": 373,
+      "encoded_sha256": "0c2919b22e70677cb33c3f86b421c7ff5023e59fd892665367ba465a6702341f"
+    },
+    {
+      "id": "custom_strict_v1-pilot-v2-r15-repair-v1:carry:6bd493ab2a6522aa76ae",
+      "supervision": "all_assistant",
+      "tokens": 1288,
+      "supervised_tokens": 623,
+      "encoded_sha256": "43c35290cd33108149b679876b0a5a05d9a87da9b31ce98145bdf8c01b9a7e5f"
+    }
+  ],
+  "no_truncation": true,
+  "template": "qwen3_5",
+  "enable_thinking": false
+}

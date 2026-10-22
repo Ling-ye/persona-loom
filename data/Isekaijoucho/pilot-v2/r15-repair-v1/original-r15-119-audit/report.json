@@ -1,0 +1,365 @@
+{
+  "recorded_at": "2026-10-22T16:31:31.104202+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r15",
+  "target_logical_dialogues": 120,
+  "logical_dialogues": 119,
+  "training_segments": 119,
+  "missing_slots": [
+    "custom_strict_v1-pilot-v2-r15:validation:0003"
+  ],
+  "checkpoint_complete": false,
+  "factory_labels_verified": true,
+  "milestone": true,
+  "ready_to_expand": false,
+  "ready_for_release_checks": false,
+  "dataset_release": false,
+  "training_ready": false,
+  "actual_tokens": {
+    "custom_strict_v1-pilot-v2-r15:train:0024:run:b645161bec6786ba:attempt:1": 2247,
+    "custom_strict_v1-pilot-v2-r15:train:0001:run:b645161bec6786ba:attempt:0": 576,
+    "custom_strict_v1-pilot-v2-r15:train:0004:run:b645161bec6786ba:attempt:0": 638,
+    "custom_strict_v1-pilot-v2-r15:train:0000:run:b645161bec6786ba:attempt:0": 723,
+    "custom_strict_v1-pilot-v2-r15:train:0008:run:b645161bec6786ba:attempt:0": 1082,
+    "custom_strict_v1-pilot-v2-r15:train:0010:run:b645161bec6786ba:attempt:1": 1515,
+    "custom_strict_v1-pilot-v2-r15:train:0002:run:b645161bec6786ba:attempt:0": 240,
+    "custom_strict_v1-pilot-v2-r15:train:0005:run:b645161bec6786ba:attempt:0": 449,
+    "custom_strict_v1-pilot-v2-r15:validation:0000:run:b645161bec6786ba:attempt:0": 1928,
+    "custom_strict_v1-pilot-v2-r15:train:0003:run:b645161bec6786ba:attempt:0": 301,
+    "custom_strict_v1-pilot-v2-r15:train:0006:run:b645161bec6786ba:attempt:0": 924,
+    "custom_strict_v1-pilot-v2-r15:train:0007:run:b645161bec6786ba:attempt:0": 1059,
+    "custom_strict_v1-pilot-v2-r15:train:0009:run:b645161bec6786ba:attempt:0": 801,
+    "custom_strict_v1-pilot-v2-r15:train:0011:run:b645161bec6786ba:attempt:0": 853,
+    "custom_strict_v1-pilot-v2-r15:train:0012:run:b645161bec6786ba:attempt:0": 447,
+    "custom_strict_v1-pilot-v2-r15:train:0013:run:b645161bec6786ba:attempt:0": 450,
+    "custom_strict_v1-pilot-v2-r15:train:0014:run:b645161bec6786ba:attempt:0": 772,
+    "custom_strict_v1-pilot-v2-r15:train:0015:run:b645161bec6786ba:attempt:0": 324,
+    "custom_strict_v1-pilot-v2-r15:train:0016:run:b645161bec6786ba:attempt:0": 439,
+    "custom_strict_v1-pilot-v2-r15:train:0017:run:b645161bec6786ba:attempt:0": 773,
+    "custom_strict_v1-pilot-v2-r15:train:0018:run:b645161bec6786ba:attempt:0": 860,
+    "custom_strict_v1-pilot-v2-r15:train:0019:run:b645161bec6786ba:attempt:0": 302,
+    "custom_strict_v1-pilot-v2-r15:train:0020:run:b645161bec6786ba:attempt:0": 712,
+    "custom_strict_v1-pilot-v2-r15:train:0021:run:b645161bec6786ba:attempt:1": 1649,
+    "custom_strict_v1-pilot-v2-r15:train:0022:run:b645161bec6786ba:attempt:0": 345,
+    "custom_strict_v1-pilot-v2-r15:train:0023:run:b645161bec6786ba:attempt:0": 1269,
+    "custom_strict_v1-pilot-v2-r15:train:0025:run:b645161bec6786ba:attempt:0": 2379,
+    "custom_strict_v1-pilot-v2-r15:train:0026:run:b645161bec6786ba:attempt:0": 306,
+    "custom_strict_v1-pilot-v2-r15:train:0027:run:b645161bec6786ba:attempt:0": 1838,
+    "custom_strict_v1-pilot-v2-r15:train:0028:run:b645161bec6786ba:attempt:0": 282,
+    "custom_strict_v1-pilot-v2-r15:train:0029:run:b645161bec6786ba:attempt:0": 724,
+    "custom_strict_v1-pilot-v2-r15:train:0030:run:b645161bec6786ba:attempt:0": 779,
+    "custom_strict_v1-pilot-v2-r15:train:0031:run:b645161bec6786ba:attempt:1": 1044,
+    "custom_strict_v1-pilot-v2-r15:train:0032:run:b645161bec6786ba:attempt:0": 895,
+    "custom_strict_v1-pilot-v2-r15:train:0033:run:b645161bec6786ba:attempt:0": 1058,
+    "custom_strict_v1-pilot-v2-r15:train:0034:run:b645161bec6786ba:attempt:0": 423,
+    "custom_strict_v1-pilot-v2-r15:train:0035:run:b645161bec6786ba:attempt:0": 323,
+    "custom_strict_v1-pilot-v2-r15:train:0036:run:b645161bec6786ba:attempt:0": 522,
+    "custom_strict_v1-pilot-v2-r15:train:0037:run:b645161bec6786ba:attempt:0": 1103,
+    "custom_strict_v1-pilot-v2-r15:train:0038:run:b645161bec6786ba:attempt:0": 1776,
+    "custom_strict_v1-pilot-v2-r15:train:0039:run:b645161bec6786ba:attempt:0": 2000,
+    "custom_strict_v1-pilot-v2-r15:train:0040:run:b645161bec6786ba:attempt:0": 1181,
+    "custom_strict_v1-pilot-v2-r15:train:0041:run:b645161bec6786ba:attempt:0": 1887,
+    "custom_strict_v1-pilot-v2-r15:train:0042:run:b645161bec6786ba:attempt:0": 263,
+    "custom_strict_v1-pilot-v2-r15:train:0043:run:b645161bec6786ba:attempt:0": 489,
+    "custom_strict_v1-pilot-v2-r15:train:0044:run:b645161bec6786ba:attempt:0": 411,
+    "custom_strict_v1-pilot-v2-r15:train:0045:run:b645161bec6786ba:attempt:0": 312,
+    "custom_strict_v1-pilot-v2-r15:train:0046:run:b645161bec6786ba:attempt:0": 2149,
+    "custom_strict_v1-pilot-v2-r15:train:0047:run:b645161bec6786ba:attempt:0": 2294,
+    "custom_strict_v1-pilot-v2-r15:train:0048:run:b645161bec6786ba:attempt:0": 566,
+    "custom_strict_v1-pilot-v2-r15:train:0049:run:b645161bec6786ba:attempt:0": 681,
+    "custom_strict_v1-pilot-v2-r15:train:0050:run:b645161bec6786ba:attempt:0": 607,
+    "custom_strict_v1-pilot-v2-r15:train:0051:run:b645161bec6786ba:attempt:0": 595,
+    "custom_strict_v1-pilot-v2-r15:train:0052:run:b645161bec6786ba:attempt:0": 663,
+    "custom_strict_v1-pilot-v2-r15:train:0053:run:b645161bec6786ba:attempt:0": 921,
+    "custom_strict_v1-pilot-v2-r15:train:0054:run:b645161bec6786ba:attempt:0": 440,
+    "custom_strict_v1-pilot-v2-r15:train:0055:run:b645161bec6786ba:attempt:0": 1956,
+    "custom_strict_v1-pilot-v2-r15:train:0056:run:b645161bec6786ba:attempt:0": 261,
+    "custom_strict_v1-pilot-v2-r15:train:0057:run:b645161bec6786ba:attempt:0": 1399,
+    "custom_strict_v1-pilot-v2-r15:train:0058:run:b645161bec6786ba:attempt:0": 1209,
+    "custom_strict_v1-pilot-v2-r15:train:0059:run:b645161bec6786ba:attempt:0": 331,
+    "custom_strict_v1-pilot-v2-r15:train:0060:run:b645161bec6786ba:attempt:0": 966,
+    "custom_strict_v1-pilot-v2-r15:train:0061:run:b645161bec6786ba:attempt:0": 1070,
+    "custom_strict_v1-pilot-v2-r15:train:0062:run:b645161bec6786ba:attempt:0": 781,
+    "custom_strict_v1-pilot-v2-r15:train:0063:run:b645161bec6786ba:attempt:0": 860,
+    "custom_strict_v1-pilot-v2-r15:train:0064:run:b645161bec6786ba:attempt:0": 473,
+    "custom_strict_v1-pilot-v2-r15:train:0065:run:b645161bec6786ba:attempt:0": 1137,
+    "custom_strict_v1-pilot-v2-r15:train:0066:run:b645161bec6786ba:attempt:0": 464,
+    "custom_strict_v1-pilot-v2-r15:train:0067:run:b645161bec6786ba:attempt:1": 341,
+    "custom_strict_v1-pilot-v2-r15:train:0068:run:b645161bec6786ba:attempt:0": 1274,
+    "custom_strict_v1-pilot-v2-r15:train:0069:run:b645161bec6786ba:attempt:0": 1052,
+    "custom_strict_v1-pilot-v2-r15:train:0070:run:b645161bec6786ba:attempt:0": 337,
+    "custom_strict_v1-pilot-v2-r15:train:0071:run:b645161bec6786ba:attempt:0": 252,
+    "custom_strict_v1-pilot-v2-r15:train:0072:run:b645161bec6786ba:attempt:0": 312,
+    "custom_strict_v1-pilot-v2-r15:train:0073:run:b645161bec6786ba:attempt:0": 341,
+    "custom_strict_v1-pilot-v2-r15:train:0074:run:b645161bec6786ba:attempt:0": 1302,
+    "custom_strict_v1-pilot-v2-r15:train:0075:run:b645161bec6786ba:attempt:0": 983,
+    "custom_strict_v1-pilot-v2-r15:train:0076:run:b645161bec6786ba:attempt:0": 1412,
+    "custom_strict_v1-pilot-v2-r15:train:0077:run:b645161bec6786ba:attempt:0": 1106,
+    "custom_strict_v1-pilot-v2-r15:train:0078:run:b645161bec6786ba:attempt:0": 639,
+    "custom_strict_v1-pilot-v2-r15:train:0079:run:b645161bec6786ba:attempt:0": 754,
+    "custom_strict_v1-pilot-v2-r15:train:0080:run:b645161bec6786ba:attempt:0": 1449,
+    "custom_strict_v1-pilot-v2-r15:train:0081:run:b645161bec6786ba:attempt:0": 473,
+    "custom_strict_v1-pilot-v2-r15:train:0082:run:b645161bec6786ba:attempt:0": 507,
+    "custom_strict_v1-pilot-v2-r15:train:0083:run:b645161bec6786ba:attempt:0": 1925,
+    "custom_strict_v1-pilot-v2-r15:train:0084:run:b645161bec6786ba:attempt:0": 1212,
+    "custom_strict_v1-pilot-v2-r15:train:0085:run:b645161bec6786ba:attempt:0": 661,
+    "custom_strict_v1-pilot-v2-r15:train:0086:run:b645161bec6786ba:attempt:0": 620,
+    "custom_strict_v1-pilot-v2-r15:train:0087:run:b645161bec6786ba:attempt:0": 372,
+    "custom_strict_v1-pilot-v2-r15:train:0088:run:b645161bec6786ba:attempt:0": 1112,
+    "custom_strict_v1-pilot-v2-r15:train:0089:run:b645161bec6786ba:attempt:0": 345,
+    "custom_strict_v1-pilot-v2-r15:train:0090:run:b645161bec6786ba:attempt:2": 1158,
+    "custom_strict_v1-pilot-v2-r15:train:0091:run:b645161bec6786ba:attempt:0": 1998,
+    "custom_strict_v1-pilot-v2-r15:train:0092:run:b645161bec6786ba:attempt:1": 1015,
+    "custom_strict_v1-pilot-v2-r15:train:0093:run:b645161bec6786ba:attempt:0": 1211,
+    "custom_strict_v1-pilot-v2-r15:train:0094:run:b645161bec6786ba:attempt:0": 2212,
+    "custom_strict_v1-pilot-v2-r15:train:0095:run:b645161bec6786ba:attempt:0": 1376,
+    "custom_strict_v1-pilot-v2-r15:train:0096:run:b645161bec6786ba:attempt:0": 968,
+    "custom_strict_v1-pilot-v2-r15:train:0097:run:b645161bec6786ba:attempt:0": 1767,
+    "custom_strict_v1-pilot-v2-r15:train:0098:run:b645161bec6786ba:attempt:1": 741,
+    "custom_strict_v1-pilot-v2-r15:train:0099:run:b645161bec6786ba:attempt:0": 859,
+    "custom_strict_v1-pilot-v2-r15:validation:0001:run:b645161bec6786ba:attempt:0": 272,
+    "custom_strict_v1-pilot-v2-r15:validation:0002:run:b645161bec6786ba:attempt:0": 697,
+    "custom_strict_v1-pilot-v2-r15:validation:0004:run:b645161bec6786ba:attempt:0": 833,
+    "custom_strict_v1-pilot-v2-r15:validation:0005:run:b645161bec6786ba:attempt:0": 676,
+    "custom_strict_v1-pilot-v2-r15:validation:0006:run:b645161bec6786ba:attempt:0": 439,
+    "custom_strict_v1-pilot-v2-r15:validation:0007:run:b645161bec6786ba:attempt:0": 284,
+    "custom_strict_v1-pilot-v2-r15:validation:0008:run:b645161bec6786ba:attempt:0": 1670,
+    "custom_strict_v1-pilot-v2-r15:validation:0009:run:b645161bec6786ba:attempt:0": 1859,
+    "custom_strict_v1-pilot-v2-r15:validation:0010:run:b645161bec6786ba:attempt:0": 1184,
+    "custom_strict_v1-pilot-v2-r15:validation:0011:run:b645161bec6786ba:attempt:1": 721,
+    "custom_strict_v1-pilot-v2-r15:validation:0012:run:b645161bec6786ba:attempt:0": 2504,
+    "custom_strict_v1-pilot-v2-r15:validation:0013:run:b645161bec6786ba:attempt:0": 853,
+    "custom_strict_v1-pilot-v2-r15:validation:0014:run:b645161bec6786ba:attempt:0": 285,
+    "custom_strict_v1-pilot-v2-r15:validation:0015:run:b645161bec6786ba:attempt:0": 316,
+    "custom_strict_v1-pilot-v2-r15:validation:0016:run:b645161bec6786ba:attempt:0": 444,
+    "custom_strict_v1-pilot-v2-r15:validation:0017:run:b645161bec6786ba:attempt:0": 983,
+    "custom_strict_v1-pilot-v2-r15:validation:0018:run:b645161bec6786ba:attempt:2": 807,
+    "custom_strict_v1-pilot-v2-r15:validation:0019:run:b645161bec6786ba:attempt:0": 1288
+  },
+  "isolation": {
+    "groups": 315,
+    "records": 119,
+    "cross_split_conflicts": 0
+  },
+  "logical_supervision": {
+    "dialogue_records": 119,
+    "turn_buckets": {
+      "1": 24,
+      "2-6": 71,
+      "7-12": 24
+    },
+    "multi_turn_records": 95,
+    "multi_turn_fraction": 0.7983193277310925,
+    "assistant_turns": 538,
+    "supervised_assistant_turns": 538,
+    "supervised_continuations": 419,
+    "history_only_assistant_turns": 0,
+    "exported_sequences": 119,
+    "exported_turn_buckets": {
+      "1": 24,
+      "2-6": 71,
+      "7-12": 24
+    },
+    "by_split": {
+      "train": {
+        "dialogue_records": 100,
+        "turn_buckets": {
+          "1": 20,
+          "2-6": 60,
+          "7-12": 20
+        },
+        "multi_turn_records": 80,
+        "multi_turn_fraction": 0.8,
+        "assistant_turns": 448,
+        "supervised_assistant_turns": 448,
+        "supervised_continuations": 348,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 100,
+        "exported_turn_buckets": {
+          "1": 20,
+          "2-6": 60,
+          "7-12": 20
+        }
+      },
+      "validation": {
+        "dialogue_records": 19,
+        "turn_buckets": {
+          "1": 4,
+          "2-6": 11,
+          "7-12": 4
+        },
+        "multi_turn_records": 15,
+        "multi_turn_fraction": 0.7894736842105263,
+        "assistant_turns": 90,
+        "supervised_assistant_turns": 90,
+        "supervised_continuations": 71,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 19,
+        "exported_turn_buckets": {
+          "1": 4,
+          "2-6": 11,
+          "7-12": 4
+        }
+      }
+    }
+  },
+  "statistics": {
+    "supervision_measure": "token",
+    "token_measure_method": "encode each supervised body/lyric without special tokens; Factory audits full labels separately",
+    "supervised_body": {
+      "memory": 10138,
+      "alignment": 8663,
+      "knowledge": 7027,
+      "reaction": 13492,
+      "general": 4097
+    },
+    "lyrics": {
+      "memory": 710,
+      "alignment": 634,
+      "knowledge": 478,
+      "reaction": 1093,
+      "general": 250
+    },
+    "body_distribution": {
+      "memory": 0.23350300573508073,
+      "alignment": 0.19953013796439184,
+      "knowledge": 0.16184904530483452,
+      "reaction": 0.3107538521777184,
+      "general": 0.09436395881797452
+    },
+    "dialogue_turns": {
+      "12": 4,
+      "3": 14,
+      "4": 15,
+      "5": 14,
+      "8": 3,
+      "1": 24,
+      "2": 14,
+      "11": 4,
+      "6": 14,
+      "9": 4,
+      "10": 5,
+      "7": 4
+    },
+    "multi_turn_supervision": {
+      "dialogue_records": 119,
+      "turn_buckets": {
+        "1": 24,
+        "2-6": 71,
+        "7-12": 24
+      },
+      "multi_turn_records": 95,
+      "multi_turn_fraction": 0.7983193277310925,
+      "assistant_turns": 538,
+      "supervised_assistant_turns": 538,
+      "supervised_continuations": 419,
+      "history_only_assistant_turns": 0,
+      "exported_sequences": 119,
+      "exported_turn_buckets": {
+        "1": 24,
+        "2-6": 71,
+        "7-12": 24
+      },
+      "by_split": {
+        "train": {
+          "dialogue_records": 100,
+          "turn_buckets": {
+            "1": 20,
+            "2-6": 60,
+            "7-12": 20
+          },
+          "multi_turn_records": 80,
+          "multi_turn_fraction": 0.8,
+          "assistant_turns": 448,
+          "supervised_assistant_turns": 448,
+          "supervised_continuations": 348,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 100,
+          "exported_turn_buckets": {
+            "1": 20,
+            "2-6": 60,
+            "7-12": 20
+          }
+        },
+        "validation": {
+          "dialogue_records": 19,
+          "turn_buckets": {
+            "1": 4,
+            "2-6": 11,
+            "7-12": 4
+          },
+          "multi_turn_records": 15,
+          "multi_turn_fraction": 0.7894736842105263,
+          "assistant_turns": 90,
+          "supervised_assistant_turns": 90,
+          "supervised_continuations": 71,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 19,
+          "exported_turn_buckets": {
+            "1": 4,
+            "2-6": 11,
+            "7-12": 4
+          }
+        }
+      }
+    },
+    "categories": {
+      "memory": 24,
+      "alignment": 24,
+      "knowledge": 24,
+      "reaction": 36,
+      "general": 11
+    },
+    "human_reviewed": 0,
+    "same_source_judges": 119
+  },
+  "semantic_rejections": 15,
+  "technical_failures": 0,
+  "planning_technical_failures": 0,
+  "teacher_usage": {
+    "unique_calls": 1356,
+    "prompt_bound_to_run_calls": 1032,
+    "recorded_seconds": 64691.32163920917,
+    "by_purpose": {
+      "character_turn": {
+        "calls": 583,
+        "recorded_seconds": 33540.95218934315,
+        "max_seconds": 283.79045845899964
+      },
+      "pilot_plan_fit": {
+        "calls": 120,
+        "recorded_seconds": 3305.230035476021,
+        "max_seconds": 47.536362679002195
+      },
+      "user_turn": {
+        "calls": 449,
+        "recorded_seconds": 9800.27039113803,
+        "max_seconds": 87.50762761200167
+      },
+      "pilot_plan": {
+        "calls": 41,
+        "recorded_seconds": 5117.739942977987,
+        "max_seconds": 204.14073040400035
+      },
+      "independent_review": {
+        "calls": 131,
+        "recorded_seconds": 11779.417903640995,
+        "max_seconds": 324.24130421599693
+      },
+      "pilot_plan_repair": {
+        "calls": 13,
+        "recorded_seconds": 601.796364011996,
+        "max_seconds": 74.50893241699669
+      },
+      "translate": {
+        "calls": 19,
+        "recorded_seconds": 545.9148126209911,
+        "max_seconds": 51.00307231199986
+      }
+    },
+    "measure": "recorded_unique_call_durations_including_referenced_cached_calls; not batch_wall_time",
+    "failed_transport_duration_included": false
+  },
+  "open_quality_issues": [],
+  "same_source_judge": true,
+  "human_calibrated": false
+}

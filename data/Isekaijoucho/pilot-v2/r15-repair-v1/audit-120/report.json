@@ -1,0 +1,369 @@
+{
+  "recorded_at": "2026-10-22T16:36:05.340893+00:00",
+  "recipe_id": "custom_strict_v1-pilot-v2-r15-repair-v1",
+  "target_logical_dialogues": 120,
+  "logical_dialogues": 120,
+  "training_segments": 120,
+  "missing_slots": [],
+  "checkpoint_complete": true,
+  "factory_labels_verified": true,
+  "milestone": true,
+  "ready_to_expand": false,
+  "ready_for_release_checks": true,
+  "dataset_release": false,
+  "training_ready": false,
+  "actual_tokens": {
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:0c5d2ac5865cf1c6ad4a": 2247,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:87d9a980088a6f965f9a": 576,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4eabd4b58ee52ce7cb64": 638,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8784f274712d7d428edf": 723,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8ddc403cc161836fe7b6": 1082,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:23d2f4b32f0c6d2ca807": 1515,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:650ab819886d7f3a7a44": 240,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:86eb9b7be2f6a06f5985": 449,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:83349a6c1fb36d832d61": 1928,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:217a257ca89dd8513072": 301,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:0c2d384f14fd6959846c": 924,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cd3d0c763b672a713a8d": 1059,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:79ba7983ba3108dabfef": 801,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:62575cc3bf6a29ef114c": 853,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:093a9e84f1cc649f8f38": 447,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:04d692f5a18998390af0": 450,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:165f52376d07d59f3a17": 772,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:ebf9dac4d0b2f2c3da83": 324,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:41655136bac401703056": 439,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:112019e9291907b2a550": 773,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:076e0e3b97becbeac50e": 860,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:d19209ab54b182342dc1": 302,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:748523d217087fed03f9": 712,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:b2d9030b59b468b8cb6a": 1649,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:adf27b4f5cfd9e888bf6": 345,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:97d46a044ed27e1864bf": 1269,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3ce1dae1c7919a6ddd44": 2379,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f97065e907ec3c622332": 306,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:d3f6c7706d6fa8f8ef69": 1838,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:1918d8a12543dbed9432": 282,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4b13da2a741dbf46b7a7": 724,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9580b12d64f77d34d29e": 779,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:80e61447231cca2234f6": 1044,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8a90e4eb10e298b5373d": 895,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9708e0b7d53a1ec9c701": 1058,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:80eac045a3642bdcf4bf": 423,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:91d68d891057adc9d2cc": 323,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:062a24641759d3c2be63": 522,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:ff1504c203f47b86797d": 1103,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a05dbc909bc524c9054f": 1776,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:92567ebece4ecb3e07bb": 2000,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cc5280745da05aaa5afc": 1181,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:22fc2bc8642d3d815862": 1887,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3f5cc591e7157bdb31e5": 263,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9e4d4bed1a5dc3428246": 489,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:943c61bbc78985e72f4f": 411,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8be63c0195076365b37b": 312,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:118b41e8f8d9a47bac55": 2149,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5879416e460ee0325f8a": 2294,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4cfd8e8e9e62f8ff7176": 566,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:0c46b7e9c91d0861d2fb": 681,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:15ae734e36cc99ddf34c": 607,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:6235fe98d3c1a9c24475": 595,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:50ad67def731fce810a1": 663,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:fb72796c0afad2ba59d6": 921,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c3f5766e84cb15c3f2a7": 440,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:7f894c41c643846f0a15": 1956,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f800c703b069088a5636": 261,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3d6f15fa52fca5cdf76c": 1399,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:aa4f7ffe7fa65147801d": 1209,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:34d4a7569fa6143aac50": 331,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:01fbeaac88d07ba9e19b": 966,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cc5f40f96bda429951eb": 1070,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:1b4c609e23924de43240": 781,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a15c60270cc41433f9b4": 860,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:effb1379361dcf4bc940": 473,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:eede27f9f5c3f09f7185": 1137,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:1a08aed5aab7b6290900": 464,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4620b4d182b152ed3056": 341,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:b938af39bf5dfb98500a": 1274,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c8b18133ebeb8692f007": 1052,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f65f76b2b1f4fd66795e": 337,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:947412d54c96eaffa20a": 252,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cb1dc968cdd6a1d838d8": 312,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f32d4ce824dfa14b408b": 341,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f0a85301beef9e657b53": 1302,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:283d1f8b4fc29ce40066": 983,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c86bac563a1f740707f6": 1412,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a4346442521712d06971": 1106,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c974a58e30c663c08497": 639,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cee42082794007ee5fc3": 754,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5c7805d170e453a02dd1": 1449,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9ed31f24b0563ed96cf1": 473,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:00ca9b35f476f7954aad": 507,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8b9b82db771aa7b92699": 1925,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9cac48ecded373bac738": 1212,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:d4f2cb6a7953e32bf436": 661,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:fe77e518a50e7c348d0c": 620,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4509e22667a04413e798": 372,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:e18152d2aefb0c17f26b": 1112,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:bcf6d69620a7ad6348b4": 345,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5770ac20f797c263bdfa": 1158,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cc0f3ba61eb65f3d5731": 1998,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:640589e417e5d348eeda": 1015,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:fb98d125cf9ec855f4ba": 1211,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9a3db16527c8b35f6e0a": 2212,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c0eabb30cb84bf0c0efb": 1376,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4f1772a69abe10551ace": 968,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f181dd888703577fa100": 1767,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f6dba2421acdb47a67ef": 741,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:e992a809d91aee9bd171": 859,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c3d0bc84b8af017137f1": 272,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4cdab3d38bb3f902eed9": 697,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:validation:0003:run:5d97352ee71e6c85:attempt:0": 631,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:49e1e6a25a0da7a9d761": 833,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3f5a78899b025a6c501d": 676,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:93fc655f410119c2c174": 439,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:83be0059ec30f1a563ef": 284,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9859df73ff561a739c3d": 1670,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f09b5d8cf0d3f7cc68b6": 1859,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:2143153de9b76feab39b": 1184,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a2517404f81d9f56fa44": 721,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5ae90ef1d79b14c872bf": 2504,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:82f6484b1b8733604ab7": 853,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3e830813ca8b595d139a": 285,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:488710c03f2684604964": 316,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:aa74483edf4a9f9f96a3": 444,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:610f494f0ca16e955d10": 983,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:dddaf36aee35a432a052": 807,
+    "custom_strict_v1-pilot-v2-r15-repair-v1:carry:6bd493ab2a6522aa76ae": 1288
+  },
+  "isolation": {
+    "groups": 434,
+    "records": 120,
+    "cross_split_conflicts": 0
+  },
+  "logical_supervision": {
+    "dialogue_records": 120,
+    "turn_buckets": {
+      "1": 24,
+      "2-6": 72,
+      "7-12": 24
+    },
+    "multi_turn_records": 96,
+    "multi_turn_fraction": 0.8,
+    "assistant_turns": 541,
+    "supervised_assistant_turns": 541,
+    "supervised_continuations": 421,
+    "history_only_assistant_turns": 0,
+    "exported_sequences": 120,
+    "exported_turn_buckets": {
+      "1": 24,
+      "2-6": 72,
+      "7-12": 24
+    },
+    "by_split": {
+      "train": {
+        "dialogue_records": 100,
+        "turn_buckets": {
+          "1": 20,
+          "2-6": 60,
+          "7-12": 20
+        },
+        "multi_turn_records": 80,
+        "multi_turn_fraction": 0.8,
+        "assistant_turns": 448,
+        "supervised_assistant_turns": 448,
+        "supervised_continuations": 348,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 100,
+        "exported_turn_buckets": {
+          "1": 20,
+          "2-6": 60,
+          "7-12": 20
+        }
+      },
+      "validation": {
+        "dialogue_records": 20,
+        "turn_buckets": {
+          "1": 4,
+          "2-6": 12,
+          "7-12": 4
+        },
+        "multi_turn_records": 16,
+        "multi_turn_fraction": 0.8,
+        "assistant_turns": 93,
+        "supervised_assistant_turns": 93,
+        "supervised_continuations": 73,
+        "history_only_assistant_turns": 0,
+        "exported_sequences": 20,
+        "exported_turn_buckets": {
+          "1": 4,
+          "2-6": 12,
+          "7-12": 4
+        }
+      }
+    }
+  },
+  "statistics": {
+    "supervision_measure": "token",
+    "token_measure_method": "encode each supervised body/lyric without special tokens; Factory audits full labels separately",
+    "supervised_body": {
+      "memory": 10138,
+      "alignment": 8663,
+      "knowledge": 7027,
+      "reaction": 13492,
+      "general": 4347
+    },
+    "lyrics": {
+      "memory": 710,
+      "alignment": 634,
+      "knowledge": 478,
+      "reaction": 1093,
+      "general": 274
+    },
+    "body_distribution": {
+      "memory": 0.23216616667048343,
+      "alignment": 0.19838779856642316,
+      "knowledge": 0.16092243570659767,
+      "reaction": 0.30897474065083474,
+      "general": 0.09954885840566102
+    },
+    "dialogue_turns": {
+      "12": 4,
+      "3": 15,
+      "4": 15,
+      "5": 14,
+      "8": 3,
+      "1": 24,
+      "2": 14,
+      "11": 4,
+      "6": 14,
+      "9": 4,
+      "10": 5,
+      "7": 4
+    },
+    "multi_turn_supervision": {
+      "dialogue_records": 120,
+      "turn_buckets": {
+        "1": 24,
+        "2-6": 72,
+        "7-12": 24
+      },
+      "multi_turn_records": 96,
+      "multi_turn_fraction": 0.8,
+      "assistant_turns": 541,
+      "supervised_assistant_turns": 541,
+      "supervised_continuations": 421,
+      "history_only_assistant_turns": 0,
+      "exported_sequences": 120,
+      "exported_turn_buckets": {
+        "1": 24,
+        "2-6": 72,
+        "7-12": 24
+      },
+      "by_split": {
+        "train": {
+          "dialogue_records": 100,
+          "turn_buckets": {
+            "1": 20,
+            "2-6": 60,
+            "7-12": 20
+          },
+          "multi_turn_records": 80,
+          "multi_turn_fraction": 0.8,
+          "assistant_turns": 448,
+          "supervised_assistant_turns": 448,
+          "supervised_continuations": 348,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 100,
+          "exported_turn_buckets": {
+            "1": 20,
+            "2-6": 60,
+            "7-12": 20
+          }
+        },
+        "validation": {
+          "dialogue_records": 20,
+          "turn_buckets": {
+            "1": 4,
+            "2-6": 12,
+            "7-12": 4
+          },
+          "multi_turn_records": 16,
+          "multi_turn_fraction": 0.8,
+          "assistant_turns": 93,
+          "supervised_assistant_turns": 93,
+          "supervised_continuations": 73,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 20,
+          "exported_turn_buckets": {
+            "1": 4,
+            "2-6": 12,
+            "7-12": 4
+          }
+        }
+      }
+    },
+    "categories": {
+      "memory": 24,
+      "alignment": 24,
+      "knowledge": 24,
+      "reaction": 36,
+      "general": 12
+    },
+    "human_reviewed": 0,
+    "same_source_judges": 120
+  },
+  "semantic_rejections": 0,
+  "technical_failures": 0,
+  "planning_technical_failures": 0,
+  "teacher_usage": {
+    "unique_calls": 1275,
+    "prompt_bound_to_run_calls": 6,
+    "recorded_seconds": 59739.58949336718,
+    "by_purpose": {
+      "character_turn": {
+        "calls": 541,
+        "recorded_seconds": 30967.78153807913,
+        "max_seconds": 283.79045845899964
+      },
+      "pilot_plan_fit": {
+        "calls": 119,
+        "recorded_seconds": 3265.124316640022,
+        "max_seconds": 47.536362679002195
+      },
+      "user_turn": {
+        "calls": 421,
+        "recorded_seconds": 8977.758093745037,
+        "max_seconds": 54.02087623600528
+      },
+      "pilot_plan": {
+        "calls": 41,
+        "recorded_seconds": 5117.739942977987,
+        "max_seconds": 204.14073040400035
+      },
+      "pilot_plan_repair": {
+        "calls": 13,
+        "recorded_seconds": 601.796364011996,
+        "max_seconds": 74.50893241699669
+      },
+      "independent_review": {
+        "calls": 120,
+        "recorded_seconds": 10243.040960349019,
+        "max_seconds": 196.88944492400333
+      },
+      "translate": {
+        "calls": 19,
+        "recorded_seconds": 545.9148126209911,
+        "max_seconds": 51.00307231199986
+      },
+      "approved_scenario_revision_fit": {
+        "calls": 1,
+        "recorded_seconds": 20.433464943002036,
+        "max_seconds": 20.433464943002036
+      }
+    },
+    "measure": "recorded_unique_call_durations_including_referenced_cached_calls; not batch_wall_time",
+    "failed_transport_duration_included": false
+  },
+  "open_quality_issues": [],
+  "same_source_judge": true,
+  "human_calibrated": false
+}

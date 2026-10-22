@@ -7,7 +7,7 @@
 
 120 段新试样的操作见 [pilot v2](tool/docs/loom-pilot-v2.md)。[R14 完整试样](data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14/) 已完成 100/20 划分、逐轮自动审核和真实 Factory 标签检查，包含 96 段多轮对话、541 个监督回复。24 段自然素材来自 6 个官方视频并获人工确认。用户已完成 40 组选择和 8 段抽查，又补充了“具体歌曲作品”“优美、有文学性”两项审美理由；[R15 偏好档案](data/Isekaijoucho/pilot-v2/user-style-artistic-v1/profile.json) 将它们作为独立的软定制要求。
 
-R15 保留[原有 12 段](data/Isekaijoucho/pilot-v2/user-style-delivery-r15-v1.json)，已通过 [24 段](data/Isekaijoucho/pilot-v2/r15-completion-v1/audit-24/report.json)和 [60 段检查点](data/Isekaijoucho/pilot-v2/r15-completion-v1/audit-60/report.json)：60 段中有 48 段多轮、276 个监督回复、216 个后续轮回复，最长 2,379 token，真实 Factory 标签检查通过、无跨划分冲突。教师为 `gpt-6.1-sol / high`、Codex CLI `0.163.0`；[续跑进度](data/Isekaijoucho/pilot-v2/r15-completion-v1/progress.json) 与[全阶段状态](data/Isekaijoucho/pilot-v2/status.json) 分别保存。正在向 120 段推进，当前尚未训练新模型。
+R15 已完成 [120 段修复版发布](data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r15-repair-v1/)：训练 100 段、开发 20 段，含 96 段多轮、541 个监督回复、421 个后续轮回复；最长 2,504 token，真实 Factory 标签检查通过、无跨划分冲突。119 段合格正文及审核原样保留，包括[原有 12 段](data/Isekaijoucho/pilot-v2/user-style-delivery-r15-v1.json)。一个耗尽槽位按用户授权修改日记字数的作用范围，在独立版本重新生成并通过审核；原版全部失败记录保留。教师为 `gpt-6.1-sol / high`、Codex CLI `0.163.0`。详见[质量报告](data/Isekaijoucho/pilot-v2/r15-repair-v1/quality-report.md)、[修复说明](tool/docs/r15-scenario-repair.md)和[交付进度](data/Isekaijoucho/pilot-v2/r15-repair-v1/progress.json)。
 
 已新增 [R15 小规模多轮 SFT 诊断入口](tool/docs/r15-pilot-diagnostic.md)。按[最新交付要求](data/Isekaijoucho/pilot-v2/r15-completion-v1/delivery-boundary.json)，本轮完成 120 段数据检查、保存和远端上传后停止，暂不启动 SFT。两组适配器训练、开发诊断和训练后的集中人工查看留待后续；原 200 个冻结情境继续保留。
 

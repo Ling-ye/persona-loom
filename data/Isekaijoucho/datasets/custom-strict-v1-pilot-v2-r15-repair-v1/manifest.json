@@ -1,0 +1,609 @@
+{
+  "schema_version": "loom/1",
+  "id": "custom-strict-v1-pilot-v2-r15-repair-v1",
+  "behavior_id": "custom_strict_v1-artistic_v1",
+  "behavior_sha256": "e879b6a44f302a18585eff5e4a74e4e42b9b78b00abf02d6808cf7006a98214c",
+  "persona_sha256": "20b148bc56c4c5eb599c2c7ce9119644eabaded66f0d6f2519e1a68c738b5348",
+  "recipe_sha256": "e4f7ef20b2facd919f58ffb67d7e0242b6ee0adb0705079670e21b6e657f34a3",
+  "files": {
+    "factory-labels.json": "2d89b35fd3310d40b992c059facc85290bf92fd84dc2292d0c61b0ccf5e3d971",
+    "source-turn-review.jsonl": "0de05c7c056c4fe28f598e6be2c981cd27ebc4bf011b14047cf87fa7982ff1d9",
+    "source-dialogue-checkpoint.jsonl": "b9aefa709c2dd89198239b5f8f151350e673296a9d84fc93161a4a7096f34828",
+    "source-actor-style.jsonl": "e6338145b3eecb6dbe320598c04a8285aa1bf828256d7ed7bfcf4fafa707cd5c",
+    "source_review.jsonl": "01f94abb490456b9db6a073219a303d8854a46f81c92ad80a3b3dc220f9a6e41",
+    "source-plan-provenance.jsonl": "7ba86595bd8a941c4356a44bc3d6bfb5c8bc4bde8143af5d411afd7c0dd48aa6",
+    "behavior.json": "b56ac0b870e4b4f3c720d58a18d11f81f18dc3d6c3e0fb1482888c5ab0cbbaf2",
+    "review-protocol-failures.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt-candidates.jsonl": "0c8a48ce0f32a7e764ed66a9c23ae84992c1e6628267d8c42d83ff1871499d2b",
+    "retired-cases.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "source-review-provenance.jsonl": "73b1e08e1c2daa1a14079a23abda7ad0bfd6e79d6d9140a6e928e910f613644d",
+    "source-generated.jsonl": "257b8a958097ea83c15ffa3dfa4ee37adbb428178317c53614853590861bbc7c",
+    "dialogues.jsonl": "ebdf67f865ec5fe5bf443e5104d80756131e9539f33f87808a5a3d675bad85da",
+    "plan_rejection.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "records.jsonl": "f2e9853d17ff8f5255c7e20cfd0021854543b92cdd1e0a4934cae863609831a2",
+    "interactions.jsonl": "520e9832350d9070ea566c6bed3a4424f479ca8a63ac1b2683ab4bdbe972f776",
+    "run-binding.json": "13a742ebcc8c3742ab50fa71de2b4913889b809b491748f4767d3df067d058bf",
+    "source-plan.jsonl": "264a6c1ee691dfb49cd8b3c34ca8b1ae58d97d324dfc6e096b53cb84f31ea18f",
+    "conversations.jsonl": "ebdf67f865ec5fe5bf443e5104d80756131e9539f33f87808a5a3d675bad85da",
+    "evidence.jsonl": "75e93cc1229e67e9192a78d80f77d2685c565c68e7bdd8bb073ab882540ebfb1",
+    "source-run-binding.json": "a21d381f3e1b0e5e18a81df8d8cd30a41ae8f9c88f30f06d0cf1ea29df6fe87a",
+    "persona.json": "e4480ca47adbdea33f12109c2440b50ead6ef002e377e60f3eb5276feb78cdab",
+    "suffix-repair.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "calls.jsonl": "19818a590a83ba151022c0cc6bfe7205d5b32d4148f38a491ee09dc353d5b1b4",
+    "plan-fit.jsonl": "6f0df93d61f6f58035ac01308c506269f77990c7d55e895a78b01f63899eb457",
+    "source-attempt-outcome.jsonl": "802bfd408d1a06a1caadd1e94732761f2afb9872a31d0202c15b32ff810b31fd",
+    "turn-reviews.jsonl": "5988ed847bfb2bc9a7fc6213cb2544fc394f4c55a18debd895c227fd934df86b",
+    "natural_evidence.jsonl": "0e7cc364e592288a5db8b8ea09b387ee5e5b231dd9ab274963fe3a95bc4be4eb",
+    "throughput.json": "7991cf01b32154f3fcb94c3c045ec7fd07710cc700dbc8ade06d64e268da4a74",
+    "source-plan-fit.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dialogue-checkpoint.jsonl": "c53fde253376eac65fa76ac1742f1e575400891c9bc227ef51e11a0e5ba08578",
+    "statistics.json": "ed4f86de310e6f468e97b946e5395e9230407cfa7de97aef13b7fea3c559fb31",
+    "actor-style.jsonl": "3e3c8f8f17b6d839151ecf3e347e9b313bb4de8e352d63e200c13b21bca1f1b7",
+    "source_capture.jsonl": "a455318e651e57e4493d648ba7b458a025dfd0ab5bef78047fefc2304836b34f",
+    "plan-revisions.jsonl": "1553f5fc65d257dc6de1290d466b3588a995d4e7f20071f004dbca02ecd1cfeb",
+    "validation.jsonl": "61e43b5b4762283fd034f24a3f001be9e2b485f95380b0ee244f2a40927a9312",
+    "technical_failure.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "train.jsonl": "2a0ad9af7bdc1c90c317e02fe62ad969a8ea6f04c16b187ab066841767aec635",
+    "attempt_outcome.jsonl": "475de3e16da224f9531f51db01843a34c50556fc1a542895c44ea869cca9cfb6",
+    "planning_technical_failure.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data-reuse-binding.jsonl": "991227170911a9faddc232f7cd592ebc0b1a0d4b0859dd42700eaa83e94465ec",
+    "scenario-revision-binding.json": "ec6cd1959f3c3b657a42caccb371673aa50cbb0bfd89d1a6dcfd090e45c29f21",
+    "source-technical-failure.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "recipe.json": "22ab0472b2b62a33acc819d82bb2b8eae32399da5260da1f41326926c548653d",
+    "plan-reuse.jsonl": "474849934025ea5e4874dad4c0e471a7d97d2cd7a38f23ddf88d68132c939b12",
+    "attempt-reviews.jsonl": "07f9c5bded3977a0ab74bf2d3dc880d3b67ef095a3126b838981ed2013e9e431",
+    "source_transcript.jsonl": "a97d26bb84fbf49cddae369009019245b719173fc6ce17ce20a390593f9977ab",
+    "source-quality-issue.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source-review-protocol-failure.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "human-reviews.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source-suffix-repair.jsonl": "40ed6ecbf9deba920813a6caa1726e8ab1337c14d20d658bf6f9e46dc335265d",
+    "source-accepted.jsonl": "f44570e06b37594f8232bcc06566ef26c076db1aff39a3a33b9b64b665ad4880",
+    "source_candidate.jsonl": "c0bab3e25d6bbcb7db0a39051293c94697bb6c974e6a9f70bb87edc68eeeaed9",
+    "dialogue-reuse.jsonl": "215c068c3c03239375c62712fac123e430cef12c01faec9f53ca09680198d16c"
+  },
+  "counts": {
+    "train": 100,
+    "validation": 20
+  },
+  "targets": {
+    "train": 100,
+    "validation": 20
+  },
+  "complete": true,
+  "audit_status": "awaiting_human_calibration",
+  "statistics": {
+    "supervision_measure": "token",
+    "token_measure_method": "encode each supervised body/lyric without special tokens; Factory audits full labels separately",
+    "supervised_body": {
+      "reaction": 13492,
+      "alignment": 8663,
+      "knowledge": 7027,
+      "memory": 10138,
+      "general": 4347
+    },
+    "lyrics": {
+      "reaction": 1093,
+      "alignment": 634,
+      "knowledge": 478,
+      "memory": 710,
+      "general": 274
+    },
+    "body_distribution": {
+      "reaction": 0.30897474065083474,
+      "alignment": 0.19838779856642316,
+      "knowledge": 0.16092243570659767,
+      "memory": 0.23216616667048343,
+      "general": 0.09954885840566102
+    },
+    "dialogue_turns": {
+      "4": 15,
+      "3": 15,
+      "1": 24,
+      "2": 14,
+      "6": 14,
+      "5": 14,
+      "8": 3,
+      "9": 4,
+      "12": 4,
+      "10": 5,
+      "11": 4,
+      "7": 4
+    },
+    "multi_turn_supervision": {
+      "dialogue_records": 120,
+      "turn_buckets": {
+        "1": 24,
+        "2-6": 72,
+        "7-12": 24
+      },
+      "multi_turn_records": 96,
+      "multi_turn_fraction": 0.8,
+      "assistant_turns": 541,
+      "supervised_assistant_turns": 541,
+      "supervised_continuations": 421,
+      "history_only_assistant_turns": 0,
+      "exported_sequences": 120,
+      "exported_turn_buckets": {
+        "1": 24,
+        "2-6": 72,
+        "7-12": 24
+      },
+      "by_split": {
+        "train": {
+          "dialogue_records": 100,
+          "turn_buckets": {
+            "1": 20,
+            "2-6": 60,
+            "7-12": 20
+          },
+          "multi_turn_records": 80,
+          "multi_turn_fraction": 0.8,
+          "assistant_turns": 448,
+          "supervised_assistant_turns": 448,
+          "supervised_continuations": 348,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 100,
+          "exported_turn_buckets": {
+            "1": 20,
+            "2-6": 60,
+            "7-12": 20
+          }
+        },
+        "validation": {
+          "dialogue_records": 20,
+          "turn_buckets": {
+            "1": 4,
+            "2-6": 12,
+            "7-12": 4
+          },
+          "multi_turn_records": 16,
+          "multi_turn_fraction": 0.8,
+          "assistant_turns": 93,
+          "supervised_assistant_turns": 93,
+          "supervised_continuations": 73,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 20,
+          "exported_turn_buckets": {
+            "1": 4,
+            "2-6": 12,
+            "7-12": 4
+          }
+        }
+      }
+    },
+    "categories": {
+      "reaction": 36,
+      "alignment": 24,
+      "knowledge": 24,
+      "memory": 24,
+      "general": 12
+    },
+    "human_reviewed": 0,
+    "same_source_judges": 120,
+    "conversation_tokens": {
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8784f274712d7d428edf": 723,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:87d9a980088a6f965f9a": 576,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:650ab819886d7f3a7a44": 240,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:217a257ca89dd8513072": 301,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4eabd4b58ee52ce7cb64": 638,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:86eb9b7be2f6a06f5985": 449,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:0c2d384f14fd6959846c": 924,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cd3d0c763b672a713a8d": 1059,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8ddc403cc161836fe7b6": 1082,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:79ba7983ba3108dabfef": 801,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:23d2f4b32f0c6d2ca807": 1515,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:62575cc3bf6a29ef114c": 853,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:093a9e84f1cc649f8f38": 447,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:04d692f5a18998390af0": 450,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:165f52376d07d59f3a17": 772,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:ebf9dac4d0b2f2c3da83": 324,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:41655136bac401703056": 439,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:112019e9291907b2a550": 773,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:076e0e3b97becbeac50e": 860,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:d19209ab54b182342dc1": 302,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:748523d217087fed03f9": 712,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:b2d9030b59b468b8cb6a": 1649,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:adf27b4f5cfd9e888bf6": 345,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:97d46a044ed27e1864bf": 1269,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:0c5d2ac5865cf1c6ad4a": 2247,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3ce1dae1c7919a6ddd44": 2379,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f97065e907ec3c622332": 306,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:d3f6c7706d6fa8f8ef69": 1838,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:1918d8a12543dbed9432": 282,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4b13da2a741dbf46b7a7": 724,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9580b12d64f77d34d29e": 779,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:80e61447231cca2234f6": 1044,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8a90e4eb10e298b5373d": 895,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9708e0b7d53a1ec9c701": 1058,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:80eac045a3642bdcf4bf": 423,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:91d68d891057adc9d2cc": 323,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:062a24641759d3c2be63": 522,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:ff1504c203f47b86797d": 1103,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a05dbc909bc524c9054f": 1776,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:92567ebece4ecb3e07bb": 2000,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cc5280745da05aaa5afc": 1181,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:22fc2bc8642d3d815862": 1887,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3f5cc591e7157bdb31e5": 263,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9e4d4bed1a5dc3428246": 489,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:943c61bbc78985e72f4f": 411,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8be63c0195076365b37b": 312,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:118b41e8f8d9a47bac55": 2149,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5879416e460ee0325f8a": 2294,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4cfd8e8e9e62f8ff7176": 566,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:0c46b7e9c91d0861d2fb": 681,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:15ae734e36cc99ddf34c": 607,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:6235fe98d3c1a9c24475": 595,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:50ad67def731fce810a1": 663,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:fb72796c0afad2ba59d6": 921,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c3f5766e84cb15c3f2a7": 440,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:7f894c41c643846f0a15": 1956,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f800c703b069088a5636": 261,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3d6f15fa52fca5cdf76c": 1399,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:aa4f7ffe7fa65147801d": 1209,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:34d4a7569fa6143aac50": 331,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:01fbeaac88d07ba9e19b": 966,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cc5f40f96bda429951eb": 1070,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:1b4c609e23924de43240": 781,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a15c60270cc41433f9b4": 860,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:effb1379361dcf4bc940": 473,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:eede27f9f5c3f09f7185": 1137,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:1a08aed5aab7b6290900": 464,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4620b4d182b152ed3056": 341,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:b938af39bf5dfb98500a": 1274,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c8b18133ebeb8692f007": 1052,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f65f76b2b1f4fd66795e": 337,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:947412d54c96eaffa20a": 252,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cb1dc968cdd6a1d838d8": 312,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f32d4ce824dfa14b408b": 341,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f0a85301beef9e657b53": 1302,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:283d1f8b4fc29ce40066": 983,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c86bac563a1f740707f6": 1412,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a4346442521712d06971": 1106,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c974a58e30c663c08497": 639,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cee42082794007ee5fc3": 754,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5c7805d170e453a02dd1": 1449,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9ed31f24b0563ed96cf1": 473,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:00ca9b35f476f7954aad": 507,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:8b9b82db771aa7b92699": 1925,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9cac48ecded373bac738": 1212,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:d4f2cb6a7953e32bf436": 661,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:fe77e518a50e7c348d0c": 620,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4509e22667a04413e798": 372,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:e18152d2aefb0c17f26b": 1112,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:bcf6d69620a7ad6348b4": 345,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5770ac20f797c263bdfa": 1158,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:cc0f3ba61eb65f3d5731": 1998,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:640589e417e5d348eeda": 1015,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:fb98d125cf9ec855f4ba": 1211,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9a3db16527c8b35f6e0a": 2212,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c0eabb30cb84bf0c0efb": 1376,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4f1772a69abe10551ace": 968,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f181dd888703577fa100": 1767,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f6dba2421acdb47a67ef": 741,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:e992a809d91aee9bd171": 859,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:83349a6c1fb36d832d61": 1928,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:c3d0bc84b8af017137f1": 272,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:4cdab3d38bb3f902eed9": 697,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:validation:0003:run:5d97352ee71e6c85:attempt:0": 631,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:49e1e6a25a0da7a9d761": 833,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3f5a78899b025a6c501d": 676,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:93fc655f410119c2c174": 439,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:83be0059ec30f1a563ef": 284,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:9859df73ff561a739c3d": 1670,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:f09b5d8cf0d3f7cc68b6": 1859,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:2143153de9b76feab39b": 1184,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:a2517404f81d9f56fa44": 721,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:5ae90ef1d79b14c872bf": 2504,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:82f6484b1b8733604ab7": 853,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:3e830813ca8b595d139a": 285,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:488710c03f2684604964": 316,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:aa74483edf4a9f9f96a3": 444,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:610f494f0ca16e955d10": 983,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:dddaf36aee35a432a052": 807,
+      "custom_strict_v1-pilot-v2-r15-repair-v1:carry:6bd493ab2a6522aa76ae": 1288
+    },
+    "training_segments": 120,
+    "over_cutoff": [],
+    "isolation": {
+      "groups": 434,
+      "records": 120,
+      "cross_split_conflicts": 0
+    },
+    "token_target": {
+      "alignment": 0.2,
+      "knowledge": 0.2,
+      "reaction": 0.3,
+      "memory": 0.2,
+      "general": 0.1
+    },
+    "turn_target": {
+      "1": 0.2,
+      "2-6": 0.6,
+      "7-12": 0.2
+    },
+    "token_deviation": {
+      "alignment": -0.0016122014335768486,
+      "knowledge": -0.03907756429340234,
+      "reaction": 0.008974740650834756,
+      "memory": 0.032166166670483415,
+      "general": -0.00045114159433898293
+    },
+    "gaps": {
+      "train": 0,
+      "validation": 0
+    },
+    "training_ready": false,
+    "logical_dialogues": {
+      "dialogue_records": 120,
+      "turn_buckets": {
+        "1": 24,
+        "2-6": 72,
+        "7-12": 24
+      },
+      "multi_turn_records": 96,
+      "multi_turn_fraction": 0.8,
+      "assistant_turns": 541,
+      "supervised_assistant_turns": 541,
+      "supervised_continuations": 421,
+      "history_only_assistant_turns": 0,
+      "exported_sequences": 120,
+      "exported_turn_buckets": {
+        "1": 24,
+        "2-6": 72,
+        "7-12": 24
+      },
+      "by_split": {
+        "train": {
+          "dialogue_records": 100,
+          "turn_buckets": {
+            "1": 20,
+            "2-6": 60,
+            "7-12": 20
+          },
+          "multi_turn_records": 80,
+          "multi_turn_fraction": 0.8,
+          "assistant_turns": 448,
+          "supervised_assistant_turns": 448,
+          "supervised_continuations": 348,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 100,
+          "exported_turn_buckets": {
+            "1": 20,
+            "2-6": 60,
+            "7-12": 20
+          }
+        },
+        "validation": {
+          "dialogue_records": 20,
+          "turn_buckets": {
+            "1": 4,
+            "2-6": 12,
+            "7-12": 4
+          },
+          "multi_turn_records": 16,
+          "multi_turn_fraction": 0.8,
+          "assistant_turns": 93,
+          "supervised_assistant_turns": 93,
+          "supervised_continuations": 73,
+          "history_only_assistant_turns": 0,
+          "exported_sequences": 20,
+          "exported_turn_buckets": {
+            "1": 4,
+            "2-6": 12,
+            "7-12": 4
+          }
+        }
+      }
+    },
+    "pilot": {
+      "source_prerequisites": {
+        "recipe_id": "custom_strict_v1-pilot-v2-r15-repair-v1",
+        "ready": true,
+        "confirmed_interactions": {
+          "train": 20,
+          "validation": 4
+        },
+        "independent_sources": {
+          "train": 4,
+          "validation": 2
+        },
+        "gaps": [],
+        "reserved_suite_sha256": "74e52ce40adb79fab420f3cb03bc48a00afdf813a0cbe908f4a3c178685f9c73",
+        "category_quotas": {
+          "train": {
+            "memory": 20,
+            "alignment": 20,
+            "knowledge": 20,
+            "reaction": 30,
+            "general": 10
+          },
+          "validation": {
+            "reaction": 6,
+            "knowledge": 4,
+            "memory": 4,
+            "general": 2,
+            "alignment": 4
+          }
+        },
+        "turn_quotas": {
+          "train": {
+            "7-12": 20,
+            "2-6": 60,
+            "1": 20
+          },
+          "validation": {
+            "7-12": 4,
+            "1": 4,
+            "2-6": 12
+          }
+        },
+        "warmup": [
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0024",
+            "split": "train",
+            "category": "memory",
+            "turns": 12,
+            "history_skill": "只想分享"
+          },
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0001",
+            "split": "train",
+            "category": "alignment",
+            "turns": 3,
+            "history_skill": "纠正误解"
+          },
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0004",
+            "split": "train",
+            "category": "knowledge",
+            "turns": 3,
+            "history_skill": "话题切换"
+          },
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0000",
+            "split": "train",
+            "category": "reaction",
+            "turns": 4,
+            "history_skill": "补充信息"
+          },
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0008",
+            "split": "train",
+            "category": "memory",
+            "turns": 5,
+            "history_skill": "纠正误解"
+          },
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0010",
+            "split": "train",
+            "category": "general",
+            "turns": 8,
+            "history_skill": "只想分享"
+          },
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0002",
+            "split": "train",
+            "category": "alignment",
+            "turns": 1,
+            "history_skill": "表达分歧"
+          },
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0005",
+            "split": "train",
+            "category": "alignment",
+            "turns": 2,
+            "history_skill": "记忆更新"
+          },
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:validation:0000",
+            "split": "validation",
+            "category": "reaction",
+            "turns": 11,
+            "history_skill": "补充信息"
+          },
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0003",
+            "split": "train",
+            "category": "reaction",
+            "turns": 1,
+            "history_skill": "只想分享"
+          },
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0006",
+            "split": "train",
+            "category": "reaction",
+            "turns": 4,
+            "history_skill": "信息不足"
+          },
+          {
+            "id": "custom_strict_v1-pilot-v2-r15-repair-v1:train:0007",
+            "split": "train",
+            "category": "reaction",
+            "turns": 6,
+            "history_skill": "补充信息"
+          }
+        ],
+        "status": "ready_to_plan"
+      },
+      "interaction_uses": {
+        "interaction-natural-8e54fc28eeea492058e30fc2e1341aa7be8684272c247c3d6576cacf238d76fb": 3,
+        "interaction-natural-2ad8ee31a47985780328e92a78ada30e07f86c644a31a88ddc8308ad1f3a67f4": 2,
+        "interaction-natural-78904ce8d8f0ca7df29165598db060c78f7105b37f58a0d55255db16e1fc04f1": 2,
+        "interaction-natural-35f4583a6a4287b6f5fdcc1995282869d50ccc365a4599777240d5c55baa1ac0": 2,
+        "interaction-natural-67a24450d85fd28aa6aac854ffb66f025f83fe6ed2dd9ab604ea13c82fc2a199": 3,
+        "interaction-natural-79bb2a2a3330ec198b65164e416d78e48dfb0104e50477187d314c1c6f29a104": 2,
+        "interaction-natural-fbd45924bffe8c06f49eda29b7a8b6bb3363c1a7f3413d8956ffac5266c09c68": 2,
+        "interaction-natural-4185d167c05073e2ee35bf049d7d058eaed09e5493b2905fb04fd34574b637f9": 2,
+        "interaction-natural-45d9ddaf5b317e9d04ec3923c73b497c8cf95dcaf1d1eaba24f6e695df910d94": 2,
+        "interaction-natural-5dbebbffda893b352d50a35b396d9f0d0e2046e4fcebbd5d799eb28af400ff31": 2,
+        "interaction-natural-badce460dd51b4258ff837b0ec5fdd8084742e9b9a1caf9681cb217c2846d5d0": 2,
+        "interaction-natural-6fb41455b5d161262644aea3ba292e90a406480feee62b02af6948aa4111e664": 2,
+        "interaction-natural-c147fcf2a4d4d62d9d08b404ca1a743b20c6ecbb1164bc1ee4bea421f5a65bc1": 2,
+        "interaction-natural-d1b0fceaf26bde29d931350c9fe980af3a5a7806644a4ed7c7e7c606944c8ae7": 3,
+        "interaction-natural-f25298c1bec923842acbd94a757b0d4fef1b155d5546553932399fc669e8bea4": 1,
+        "interaction-natural-8856dab6d9574544c71261ea20b2696394c3945c2c1b03a2556bfae7cb4a85fb": 2,
+        "interaction-natural-88f8c7fdcb788d20b6b85ce92729c5bb35cbaf810ca55e3e533c58098f5ba281": 2,
+        "interaction-natural-91ebb39b59b9dcef72b7acb027be2e33bfde843c815154c2f04309ed262236c7": 2,
+        "interaction-366805a9422c67457582aa191907026c4a76309c40dda25277f52883b8477034": 3,
+        "interaction-natural-f2d6afd74e25d17cd8495e971062f93ab945661ea5f3a19808b55c61f781dcc9": 1,
+        "interaction-71afa28ee0873b82f423e33315eefca7a00f739eed81d70ad71c9f99998eb605": 2,
+        "interaction-5c49ae6e48df0441ce987fab325c79e30eb456de01e34eb1ab2db22a0614c452": 3,
+        "interaction-1e90c6ce6f8889b97685e2c65a5686146aaa4babc89a9c43554fd9d0a84b5184": 2,
+        "interaction-natural-f5475e84cf1f5143b3e735b8b26970e123b36b5a270465c7a0a00bf1b311ac74": 1,
+        "interaction-24938f8d84ac583d48c7638f7794f31e9706336fccc0760e2a084bfce25ccfd6": 2,
+        "interaction-08867428c4785a56c3172f2ee82b935d05b499bac0044c5ade20bca264afcf0f": 1,
+        "interaction-f304f282c69f7e1fba1769d81796c53ab935a16349cbd5395c8fd1b65befa68a": 2,
+        "interaction-26ecae1b5e2c17978f7f5e2f0fb526104197ae5cedb8e472436c9775aeffc7b5": 3,
+        "interaction-237952e58f4bbe7f7be0f583734a5df4dd6f92b5fa5dd3a10f54a0c74231ef6e": 2,
+        "interaction-6513afe787467a1ae8ba6314db1cd81578265fb7c403b40f342fffa050b1c563": 1,
+        "interaction-b6ee7775e356b3dfdba72e67a9933afe808df9abe882bc0355dcc3a856b47b81": 3,
+        "interaction-42721e2f356d99ef7545cf7575ec2b9711c1b9ae5524766b63b9562261987548": 2,
+        "interaction-901ba9549985599b1bbca57800319499248b8fabf897a6e49f8a95f82ec632d0": 2,
+        "interaction-3357b3c6351397c3cef2c6fd720ec670b594fba9a0335092755201fb9a695619": 2,
+        "interaction-a99510e62378d398f107c87b504758a0362f432b2f8bf73082a86215f91a6176": 2,
+        "interaction-8af3666200599c08c9e92ec4aec06f0e08de4c716e2aa84e76cc811c4f7327cd": 3,
+        "interaction-749e6fbfbed76b72a0be447a2ac7d28b2121cf59591b0553a7d273ecf42ecf37": 1,
+        "interaction-680526577534e12a14a5229b2ebefc1a7df8f586ef878994a9df1072d60668e8": 1,
+        "interaction-b207e4da2caacc3f07eb9027fbd89c79bb8002caa7d41e6fa7fc08579b1b018d": 2,
+        "interaction-9cc4fd77a6b4350dc85b43ed1112889a2a502a1b868d17beebea5a8bb5e0b3b3": 1,
+        "interaction-bc8f03ec97b48d3e4e92c63486270595d9a0d328479a91ebb3f7da33f4491f8a": 2,
+        "interaction-283b3310d38fcd3a216ecd8e03652d2f645827a8db1dd7ee3fa2415ac007b6ca": 1,
+        "interaction-f23510566e558293032b2c1a06a999a1d47be1bd01d1737ee64152445df2f0d2": 3,
+        "interaction-b8f1f28ebc41c23232b2bde99e7981cb817242686e73a0230951b4e3f20676b9": 1,
+        "interaction-ffac4a0a3dc34b1c604c0d168a5a2819a3fb81b158d1df59e3a5d8f458dc83e1": 1,
+        "interaction-f80162709e88d2f679c97df0ec7f11dde8fc52e5e3a8184aa985849cc7db69a4": 1,
+        "interaction-93ab7ee2cc6dbbad0090e6dde77526271436a5af8884327cf2d037c2ae24cce9": 1,
+        "interaction-0d701cb0ebd8ef35ca2ef1d8067b2ddf20db88c867d7e504e3fc8d09140ad095": 1,
+        "interaction-81bc1f655fafbfc29701ea0bbab995c09e587e5244f2e4ef6dc2d3ce331bc548": 1,
+        "interaction-86144fa2c75b906f5e1a8053368e954b2d9b0486712d79b5af0fa06e97451e48": 1,
+        "interaction-0ee275ab1a5dcea8c4afb96f7d4081cd3f23a6ad64760da1f3ae7e510e2529cf": 1,
+        "interaction-9001cddfa8cd47aa48a74109a8a6bb79ac5f77c14b500f897f0d5577aca002a9": 1,
+        "interaction-9bcc9a9712b5e2fb3583d1f1346d1fafb3d70740a6d1543a4820ef08ec7bff55": 1,
+        "interaction-e4dd27655f54db63ed771ffde25ec2fc1e3c72c4a99638acca9db4e99d4fced6": 1,
+        "interaction-342e53031325f1c7fc685927eaf8df8e69f87d00cd912f052ad2cf7a488b6e20": 1,
+        "interaction-a2743115081b9f6a1b00122b3648cdb446248f524f5183f4710d072d05ac8bfd": 1,
+        "interaction-4abc30202822d87fc9f870399fb44f700f2c0ef5832f9a91618ddf2edfc342f1": 1,
+        "interaction-natural-002dcb3be20253e039cacdf7aee7486116b98eb4cc84aaf268e020084cda7aae": 2,
+        "interaction-natural-6a93d2cdf464f0165c80d3a262634beba0d25541dfa6455081177dc1d6abdeac": 2,
+        "interaction-natural-ef596351f7c4b72beb466c1b23b1288894ebd405dd14402e2a2e1593732b0347": 2,
+        "interaction-18662757b884d1c3011e16bd375a2a09e41a0b42804356beb2c01d59710bd3fd": 1,
+        "interaction-408174975b59cf909d17b3e778047d8ac1f70960d2b8fbe6e91f40501f837c6c": 1,
+        "interaction-77bcb11ffc988416267dd1a26b507f402ef8b73862b7f3edd082080911d5b276": 1,
+        "interaction-2ffe7421fa65a3c822d7cd56cfb4455b173f63b2bf6d7faa9b2e44a7b1ef23ee": 1,
+        "interaction-38d623fae825e5788463e8b38bc4f1cf8ea0dc00e2668f27107cda8397cb933f": 1,
+        "interaction-223d83a5b0c3b08d566f48b06dc3887d797ef3992f376d57e26df96c27e60e4d": 1,
+        "interaction-4a24ce69201ce4d183abd40f17d3f1845c6d8cccb049ce1707f5913e8bd7a6f6": 1,
+        "interaction-864c9efd485a31303f06a0904237f37da945ac9b65e9a468233a102264139b30": 1,
+        "interaction-natural-3ab4d86d6ec19a08c564c1006c552ddb79e0332cdd20430ee0115b1094cc6372": 2,
+        "interaction-74ad8328a5ed9e89835a25634b3563213488ec91614f6e9393f1534db3fe5386": 1,
+        "interaction-952a2094bcd47529723755f98f3f8660d239fec2e27c2244b0fa29bdf530db67": 1,
+        "interaction-8c3891129596bb88413b4af99878385b47220928794a81d410fdff2ff45b6d02": 1,
+        "interaction-ba53c50bd81dee59ae58154e835e87fabace89f20dfc29f89315e8a396e50b27": 1
+      },
+      "logical_dialogues": 120,
+      "run_fingerprint": "5d97352ee71e6c85ea11f3d1fb3509762adc57387a5eef04a99204426c6ebf69",
+      "status": "awaiting_human_calibration"
+    }
+  },
+  "created_at": "2026-10-22T16:36:19.407922+00:00"
+}
