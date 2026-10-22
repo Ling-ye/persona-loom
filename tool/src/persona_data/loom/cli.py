@@ -271,6 +271,43 @@ def experiments(workspace: Path, release: Path, factory_root: Path, model: Path,
         show(write_experiments(store, release, factory_root, model, suite, output, calibration_id))
 
 
+@app.command("pilot-development")
+def pilot_development(workspace: Path, release: Path, output: Path, regression: Path, teacher_config: Path):
+    """独立构造开发用例；不读取冻结评测正文和参考角色回答。"""
+    from .pilot_development import build_development
+    with writer_lock(workspace), Store(workspace) as store:
+        show(build_development(store, teacher_at(store, teacher_config), release, output, regression))
+
+
+@app.command("pilot-experiments")
+def pilot_experiments(workspace: Path, release: Path, factory_root: Path, model: Path, suite: Path,
+                      output: Path, feedback: Path = typer.Option(...)):
+    """完整 120 段的诊断 SFT 准入；不授予正式扩量或模型验收通过。"""
+    from .pilot_diagnostic import write_pilot_experiments
+    with writer_lock(workspace), Store(workspace) as store:
+        show(write_pilot_experiments(store, release, factory_root, model, suite, output, feedback))
+
+
+@app.command("score-pilot")
+def score_pilot(workspace: Path, release: Path, suite: Path, run: Path, output: Path, version: str,
+                teacher_config: Path):
+    from .diagnostic_evaluation import score_development
+    with writer_lock(workspace), Store(workspace) as store:
+        show(score_development(store, teacher_at(store, teacher_config), release, suite, run, output, version))
+
+
+@app.command("pilot-model-review")
+def pilot_model_review(suite: Path, selected_run: Path, baseline_run: Path, output: Path):
+    from .diagnostic_review import prepare_review
+    show(prepare_review(suite, selected_run, baseline_run, output))
+
+
+@app.command("import-pilot-model-review")
+def import_pilot_model_review(bundle: Path, draft: Path, output: Path):
+    from .diagnostic_review import import_review
+    show(import_review(bundle, draft, output))
+
+
 @app.command("preferences")
 def preferences(workspace: Path, pairs: Path, parent_sha256: str, output: Path,
                 responses: list[Path] = typer.Option(...)):

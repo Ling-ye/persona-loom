@@ -5,13 +5,15 @@ from pathlib import Path
 from ..models import digest
 
 
-def write_review_page(path, title, sections, binding):
+def write_review_page(path, title, sections, binding, *, require_reason=True):
     """sections = [{key, title, mode: source|pair|dialogue, rows}].
 
     Labels are stored separately from original rows. Only exports merge them;
     import checks immutable fields before accepting any draft.
     """
     payload = {"title": title, "sections": sections, "binding": binding}
+    if not require_reason:
+        payload["require_reason"] = False
     encoded = json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c").replace("&", r"\u0026")
     html = """<!doctype html><html lang="zh"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>PersonaLoom 审核</title>
@@ -45,12 +47,12 @@ const fields=mode=>mode==="pair"?["winner","reason"]:mode==="dialogue"?["accepte
  ["decision","reason","corrected_reply","corrected_question","corrected_speaker","corrected_translation"];
 const key=(s,r)=>s.key+":"+r.id;
 function notice(text,error=false){const n=document.getElementById("notice");n.textContent=text;n.className=error?"error":"muted";}
-function valid(s,a){return !!a&&!!(a.reason||"").trim()&&(s.mode==="pair"?["A","B","tie","neither"].includes(a.winner):
+function valid(s,a){return !!a&&(data.require_reason===false||!!(a.reason||"").trim())&&(s.mode==="pair"?["A","B","tie","neither"].includes(a.winner):
  s.mode==="dialogue"?typeof a.accepted==="boolean":["accept","reject","revise"].includes(a.decision));}
 function persist(){try{localStorage.setItem(storageKey,stable({binding:data.binding,labels}));notice("草稿已在本机保存");}
  catch{notice("浏览器未开放本地存储，请下载草稿文件",true);}progress();}
 function progress(){let n=0,total=0;for(const s of data.sections)for(const r of s.rows){total++;n+=valid(s,labels[key(s,r)])?1:0;}
- document.getElementById("progress").textContent=n+" / "+total+" 已填写判断和理由";}
+ document.getElementById("progress").textContent=n+" / "+total+(data.require_reason===false?" 已填写判断":" 已填写判断和理由");}
 function download(name,value){const blob=new Blob([value],{type:"application/json;charset=utf-8"});
  const a=el("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 function installDraft(value){if(stable(value.binding)!==stable(data.binding))throw Error("草稿属于不同审核包");
@@ -85,7 +87,7 @@ function choice(parent,s,r,field,options){const bar=el("div",undefined,"choice")
 function edit(parent,s,r,field,title,initial=""){const label=el("label",title);const input=el("textarea");
  input.setAttribute("aria-label",title+" "+r.id);input.value=labels[key(s,r)]?.[field]??initial;
  input.oninput=()=>{labels[key(s,r)]={...labels[key(s,r)],[field]:input.value};persist();};label.append(input);parent.append(label);}
-function exportSection(s){if(s.rows.some(r=>!valid(s,labels[key(s,r)]))){notice("请先完成此部分所有判断和理由；未完成时可保存草稿",true);return;}
+function exportSection(s){if(s.rows.some(r=>!valid(s,labels[key(s,r)]))){notice(data.require_reason===false?"请先完成此部分所有判断；未完成时可保存草稿":"请先完成此部分所有判断和理由；未完成时可保存草稿",true);return;}
  const rows=s.rows.map(r=>({...r,...labels[key(s,r)]}));download(s.key+"-labels.jsonl",rows.map(r=>JSON.stringify(r)).join("\\n")+"\\n");}
 function render(){const s=data.sections[current],root=document.getElementById("content");root.replaceChildren();
  const tabs=document.getElementById("tabs");tabs.replaceChildren();data.sections.forEach((v,i)=>{const b=el("button",v.title);b.onclick=()=>{current=i;render();};tabs.append(b);});
@@ -107,7 +109,7 @@ function render(){const s=data.sections[current],root=document.getElementById("c
  if(labels[key(s,r)]?.decision==="revise"){edit(card,s,r,"corrected_reply","修订后的日文回复",r.reply);
  edit(card,s,r,"corrected_question","修订后的前置发言；没有则留空",r.question||"");
  edit(card,s,r,"corrected_speaker","确认说话人",r.speaker||"");edit(card,s,r,"corrected_translation","中文译文修订",r.translation_zh||"");}}
- edit(card,s,r,"reason","判断理由");root.append(card);});progress();}
+ edit(card,s,r,"reason",data.require_reason===false?"判断理由（可选）":"判断理由");root.append(card);});progress();}
 document.getElementById("title").textContent=data.title;
 try{const saved=localStorage.getItem(storageKey);if(saved)installDraft(JSON.parse(saved));}catch(err){notice(err.message,true);}
 render();
