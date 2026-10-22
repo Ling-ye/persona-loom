@@ -9,7 +9,7 @@
 
 R15 保留[原有 12 段](data/Isekaijoucho/pilot-v2/user-style-delivery-r15-v1.json)，已通过 [24 段](data/Isekaijoucho/pilot-v2/r15-completion-v1/audit-24/report.json)和 [60 段检查点](data/Isekaijoucho/pilot-v2/r15-completion-v1/audit-60/report.json)：60 段中有 48 段多轮、276 个监督回复、216 个后续轮回复，最长 2,379 token，真实 Factory 标签检查通过、无跨划分冲突。教师为 `gpt-6.1-sol / high`、Codex CLI `0.163.0`；[续跑进度](data/Isekaijoucho/pilot-v2/r15-completion-v1/progress.json) 与[全阶段状态](data/Isekaijoucho/pilot-v2/status.json) 分别保存。正在向 120 段推进，当前尚未训练新模型。
 
-已新增 [R15 小规模多轮 SFT 诊断入口](tool/docs/r15-pilot-diagnostic.md)：完整发布后运行两组干净基座适配器和独立开发协议，原 200 个冻结情境留待正式验收。训练后集中查看 12 组匿名模型比较与 4 段实际多轮记录；本轮诊断不授予正式扩量或默认模型切换批准。
+已新增 [R15 小规模多轮 SFT 诊断入口](tool/docs/r15-pilot-diagnostic.md)。按[最新交付要求](data/Isekaijoucho/pilot-v2/r15-completion-v1/delivery-boundary.json)，本轮完成 120 段数据检查、保存和远端上传后停止，暂不启动 SFT。两组适配器训练、开发诊断和训练后的集中人工查看留待后续；原 200 个冻结情境继续保留。
 
 
 源码工作区包含本仓库、LLaMA-Factory 和 `llm-training-assets/`；共享模型、产物和归档位于资产目录中。双工程目录、离线快照导出和训练桥接见 [工作区说明](tool/docs/workspace-layout.md)。
