@@ -164,7 +164,16 @@ def test_existing_suite_cannot_be_reused_for_another_purpose(store, tmp_path):
                      behavior_id=pack().id)
 
 
-def test_suite_construction_retries_bad_script_without_weakening_checks(store, tmp_path):
+@pytest.mark.parametrize("concurrency", [1, 2])
+def test_suite_construction_retries_bad_script_without_weakening_checks(store, tmp_path, monkeypatch, concurrency):
+    from concurrent.futures import ThreadPoolExecutor
+
+    def parallel_fixture(store, teacher, binding, items, operation):
+        assert binding["purpose"] == "development" and len(items) == 100
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            return list(pool.map(lambda item: operation(store, teacher, item), items)), "fixture-execution"
+
+    monkeypatch.setattr("persona_data.loom.pilot_development.parallel_diagnostic", parallel_fixture)
     setup(store)
     for i in range(20):
         store.put("evidence", f"fixture-fact-{i}", {"id": f"fixture-fact-{i}", "status": "eligible",
@@ -188,7 +197,8 @@ def test_suite_construction_retries_bad_script_without_weakening_checks(store, t
             return schema.model_validate(value), factory_digest([purpose, data]), "fixture"
     teacher = Author()
     output = tmp_path / "new-suite"
-    manifest = freeze_suite(store, teacher, output, base / "regression.jsonl", behavior_id=pack().id)
+    manifest = freeze_suite(store, teacher, output, base / "regression.jsonl", behavior_id=pack().id,
+                            concurrency=concurrency)
     assert teacher.calls == 201
     receipts = read_rows(output / "construction-reviews.jsonl")
     assert len(receipts[0]["rejected_attempts"]) == 1

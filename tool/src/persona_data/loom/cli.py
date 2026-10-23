@@ -468,12 +468,13 @@ def carry_reviewed_data(workspace: Path, source_recipe: Path, recipe: Path, teac
 @app.command("freeze-no-identity-eval")
 def freeze_no_identity_eval(workspace: Path, output: Path, regression: Path, teacher_config: Path,
                             purpose: str = "development", counterpart: Path | None = None,
-                            behavior_id: str = "custom_strict_v1-artistic_v1"):
+                            behavior_id: str = "custom_strict_v1-artistic_v1", concurrency: int = 1):
     """教师构建独立用户测试；主集 100 段无提示，附加 20 段纯情境和 100 项通用回归。"""
     from .identity_evaluation import freeze_suite
     with writer_lock(workspace), Store(workspace) as store:
         show(freeze_suite(store, teacher_at(store, teacher_config), output, regression,
-                          purpose=purpose, behavior_id=behavior_id, counterpart=counterpart))
+                          purpose=purpose, behavior_id=behavior_id, counterpart=counterpart,
+                          concurrency=concurrency))
 
 
 @app.command("project-student-inputs")

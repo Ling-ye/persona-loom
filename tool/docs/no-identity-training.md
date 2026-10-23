@@ -113,6 +113,10 @@ $PL freeze-no-identity-eval "$WORKSPACE" "$HELDOUT" "$REGRESSION" "$TEACHER" \
 
 2. **补足材料，预检，再逐批生成。** 新配方预留两套评测场景与回归题。首次只生成 12 段作诊断，后续使用同一版本恢复；素材不足时先补来源及人工确认。教师资料和消息投影改变会产生新运行绑定，不能在同一版本中偷偷改提示。
 
+完整配方的预检按全部 360 个槽位检查。若当前只具备 R15 已确认的 20/4 段自然互动，不能用 `--target-total 12` 绕过完整配方的素材门槛。可以使用独立的 [`loom-no-identity-diagnostic-v1.yaml`](../configs/loom-no-identity-diagnostic-v1.yaml) 做本次 12 段数据诊断：10/2 分区、8 段无 system / 4 段纯情境，seed 48 确保完全无 system 的 12 轮对话、身份确认和身份干扰均被覆盖。它沿用已确认来源与完整逐轮审核/编码要求，单独保存；它不是 300/60 训练发布，也不继承或授予正式训练准入。补齐素材后须为完整配方另建工作区和运行版本，不能修改这个诊断版本的目标数或证据快照。
+
+两套评测的构建可以增加 `--concurrency 2`；每个案例的创作、独立审核和失败重试仍按原标准执行，并保留恢复缓存。
+
 ```bash
 $PL pilot-preflight "$WORKSPACE" "$RECIPE"
 $PL plan "$WORKSPACE" "$RECIPE" "$TEACHER" --persona-id "$PERSONA_ID" --target-total 12

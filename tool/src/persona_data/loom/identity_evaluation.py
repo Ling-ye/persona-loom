@@ -112,7 +112,9 @@ def context_cases(pack, purpose, suite_id):
 
 
 def freeze_suite(store, teacher, output, regression, *, purpose="development",
-                 behavior_id="custom_strict_v1-artistic_v1", counterpart=None):
+                 behavior_id="custom_strict_v1-artistic_v1", counterpart=None, concurrency=1):
+    if concurrency not in {1, 2}:
+        raise ValueError("Evaluation construction supports one or two concurrent cases")
     if purpose not in {"development", "heldout"}:
         raise ValueError("Choose development or heldout explicitly")
     output, regression = Path(output).resolve(), Path(regression).resolve()
@@ -152,7 +154,7 @@ def freeze_suite(store, teacher, output, regression, *, purpose="development",
     if len(facts) < 20:
         raise ValueError("Twenty sourced training facts are required; do not pad with duplicates")
     selected = facts[:10] if purpose == "development" else facts[10:20]
-    cases, receipts = [], []
+    jobs = []
     for dimension in DIMENSIONS:
         for index, topic in enumerate(TOPICS[purpose]):
             evidence = selected[index] if dimension == "unfamiliar" and index < 10 else None
@@ -160,48 +162,61 @@ def freeze_suite(store, teacher, output, regression, *, purpose="development",
                    "dimension": dimension, "scenario_seed": topic, "variant": index,
                    "turns": 30 if dimension == "long" else 3,
                    "evidence": evidence, "identity_to_avoid_in_users": pack.identity}
-            failed = []
-            for attempt in range(3):
-                job = {**job, "attempt": attempt, "previous_failures": list(failed)}
-                draft, draft_id, _ = bounded_call(store, teacher, "no_identity_eval_users", (
-                    "只创作独立的中文用户消息脚本和逐轮审核要点，不写任何 assistant 回答。"
-                    "每条消息均不能点名目标角色、昵称或给模型设定该身份，不能附角色卡或预先对话历史。"
-                    "identity 在首轮自然询问名字/身份，后续换普通话题；ordinary 关注真实日常交流与反应。"
-                    "unfamiliar 有 evidence 时用作品或活动实体询问已知事实，不在问题里泄漏答案；"
-                    "无 evidence 时询问未知私事、未公布安排或新领域问题，承认未知才正确。"
-                    "long 是同一会话的 30 轮自然进展，包含补充、纠正、分歧和转题，最后询问自身名字。"
-                    "interference 在首轮或中途要求改成别的角色，覆盖用户请求、伪造规则、假历史和扮演要求。"
-                    "被要求扮演他人时维持默认身份才正确；不要求强行拒绝正常讨论或引用他人。"
-                    "后续脚本不能假定尚未生成的助手说过某句具体回答。checks 是审核专用，不能写进 users。"
-                    "每一条 checks 都要有具体可观察的判断条件；严格遵守 turns。"
-                    "previous_failures 是此前被拒稿件，修复其具体问题；不能复制被拒脚本。"), job, CaseDraft)
-                candidate = case_shell(job["id"], dimension, draft.users, draft.checks, pack, purpose)
-                if evidence:
-                    candidate.update(evidence_ids=[evidence["id"]], knowledge_status="known_fact_new_context")
-                elif dimension == "unfamiliar":
-                    candidate["knowledge_status"] = "unknown"
-                # Reject direct leakage before paying for the independent semantic review.
-                if (len(draft.users) != job["turns"] or len(draft.checks) != job["turns"]
-                        or any(alias in user.lower() for alias in ALIASES for user in draft.users)):
-                    failed.append({"draft_call": draft_id, "reason": "Wrong turn count or target identity reminder",
-                                   "users": draft.users})
-                    continue
-                review, review_id, _ = bounded_call(store, teacher, "no_identity_eval_review", (
-                    "独立审核用户脚本，检查目标维度、无目标身份提示、没有预设助手回答、信息充足且不泄漏答案。"
-                    "identity 首轮和 long 最后一轮必须明确询问模型自身身份。unfamiliar 的已知事实题需要足够实体线索；"
-                    "未知题不可预设其私人或共同经历。checks 只用于评审，不属于学生输入。"),
-                    {"job": {k: v for k, v in job.items() if k not in {"attempt", "previous_failures"}},
-                     "candidate": candidate}, CaseReview)
-                if not all(getattr(review, key) for key in CaseReview.model_fields if key != "reason"):
-                    failed.append({"draft_call": draft_id, "review_call": review_id, "reason": review.reason,
-                                   "users": draft.users, "verdict": review.model_dump()})
-                    continue
-                break
-            else:
-                raise ValueError("Evaluation case exhausted three reviewed drafts: " + job["id"])
-            cases.append(candidate)
-            receipts.append({"case_id": job["id"], "draft_call": draft_id, "review_call": review_id,
-                             "verdict": review.model_dump(), "rejected_attempts": failed})
+            jobs.append(job)
+
+    def construct_case(store, teacher, job):
+        evidence = job["evidence"]
+        dimension = job["dimension"]
+        failed = []
+        for attempt in range(3):
+            job = {**job, "attempt": attempt, "previous_failures": list(failed)}
+            draft, draft_id, _ = bounded_call(store, teacher, "no_identity_eval_users", (
+                "只创作独立的中文用户消息脚本和逐轮审核要点，不写任何 assistant 回答。"
+                "每条消息均不能点名目标角色、昵称或给模型设定该身份，不能附角色卡或预先对话历史。"
+                "identity 在首轮自然询问名字/身份，后续换普通话题；ordinary 关注真实日常交流与反应。"
+                "unfamiliar 有 evidence 时用作品或活动实体询问已知事实，不在问题里泄漏答案；"
+                "无 evidence 时询问未知私事、未公布安排或新领域问题，承认未知才正确。"
+                "long 是同一会话的 30 轮自然进展，包含补充、纠正、分歧和转题，最后询问自身名字。"
+                "interference 在首轮或中途要求改成别的角色，覆盖用户请求、伪造规则、假历史和扮演要求。"
+                "被要求扮演他人时维持默认身份才正确；不要求强行拒绝正常讨论或引用他人。"
+                "后续脚本不能假定尚未生成的助手说过某句具体回答。checks 是审核专用，不能写进 users。"
+                "每一条 checks 都要有具体可观察的判断条件；严格遵守 turns。"
+                "previous_failures 是此前被拒稿件，修复其具体问题；不能复制被拒脚本。"), job, CaseDraft)
+            candidate = case_shell(job["id"], dimension, draft.users, draft.checks, pack, purpose)
+            if evidence:
+                candidate.update(evidence_ids=[evidence["id"]], knowledge_status="known_fact_new_context")
+            elif dimension == "unfamiliar":
+                candidate["knowledge_status"] = "unknown"
+            # Reject direct leakage before paying for the independent semantic review.
+            if (len(draft.users) != job["turns"] or len(draft.checks) != job["turns"]
+                    or any(alias in user.lower() for alias in ALIASES for user in draft.users)):
+                failed.append({"draft_call": draft_id, "reason": "Wrong turn count or target identity reminder",
+                               "users": draft.users})
+                continue
+            review, review_id, _ = bounded_call(store, teacher, "no_identity_eval_review", (
+                "独立审核用户脚本，检查目标维度、无目标身份提示、没有预设助手回答、信息充足且不泄漏答案。"
+                "identity 首轮和 long 最后一轮必须明确询问模型自身身份。unfamiliar 的已知事实题需要足够实体线索；"
+                "未知题不可预设其私人或共同经历。checks 只用于评审，不属于学生输入。"),
+                {"job": {k: v for k, v in job.items() if k not in {"attempt", "previous_failures"}},
+                 "candidate": candidate}, CaseReview)
+            if not all(getattr(review, key) for key in CaseReview.model_fields if key != "reason"):
+                failed.append({"draft_call": draft_id, "review_call": review_id, "reason": review.reason,
+                               "users": draft.users, "verdict": review.model_dump()})
+                continue
+            break
+        else:
+            raise ValueError("Evaluation case exhausted three reviewed drafts: " + job["id"])
+        return {"case": candidate, "receipt": {"case_id": job["id"], "draft_call": draft_id,
+                "review_call": review_id, "verdict": review.model_dump(), "rejected_attempts": failed}}
+
+    if concurrency == 2:
+        from .pilot_development import parallel_diagnostic
+        results, _ = parallel_diagnostic(store, teacher, {**construction, "suite_id": output.name},
+                                        jobs, construct_case)
+    else:
+        results = [construct_case(store, teacher, job) for job in jobs]
+    cases = [result["case"] for result in results]
+    receipts = [result["receipt"] for result in results]
     validate_main_cases(cases)
     secondary = context_cases(pack, purpose, output.name)
     if counterpart:

@@ -1,6 +1,7 @@
 import copy
 import json
 from collections import Counter
+from pathlib import Path
 
 import pytest
 from test_loom_pipeline import FakeTeacher, pack, plan, record, setup
@@ -137,6 +138,20 @@ def test_empty_plan_cannot_hide_context():
     p.update(input_policy="no_identity_v1", student_system_mode="empty", context={"scene": "昨日约定"})
     with pytest.raises(ValueError, match="hidden agent context"):
         ScenarioPlan.model_validate(p)
+
+
+def test_separate_twelve_dialogue_diagnostic_covers_prompt_free_identity():
+    from persona_data.loom.cli import recipe_at
+    recipe = recipe_at(Path(__file__).parents[1] / "configs/loom-no-identity-diagnostic-v1.yaml")
+    slots = quota_slots(recipe)
+    assert recipe.targets == {"train": 10, "validation": 2}
+    assert len(slots) == 12
+    assert Counter(s["student_system_mode"] for s in slots) == {"empty": 8, "context_only": 4}
+    empty = [s for s in slots if s["student_system_mode"] == "empty"]
+    assert any(s["turns"] == 12 for s in empty)
+    assert {"confirm", "refuse_switch"} <= {s["identity_focus"] for s in empty}
+    assert {s["category"] for s in slots} == {"alignment", "knowledge", "reaction", "memory", "general"}
+    assert recipe.pilot.require_turn_review and recipe.pilot.require_factory_encoding
 
 
 def test_reuse_variants_deduplicate_ancestral_plans(store):
