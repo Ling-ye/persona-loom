@@ -6,7 +6,7 @@ metadata rewrite, and every carried conversation gets a fresh independent review
 from pathlib import Path
 
 from ..models import digest
-from .context import render
+from .context import student_prefix
 from .contracts import BehaviorPack, DialogueRecord, PersonaSpec, ScenarioPlan, Transform
 from .generation import deterministic_checks, review_dialogue
 from .pilot import quota_slots, run_binding
@@ -175,7 +175,7 @@ def carry_reviewed_data(store, source_recipe, recipe, teacher, persona_id, revie
             "lineage": [*old.lineage, Transform(operation="rewrite", parent_ids=[old.id],
                 actor="pipeline:verified_metadata_rebind_no_text_change", prompt_hash=digest(proof))]})
         if (candidate.messages != old.messages or candidate.annotations != old.annotations
-                or candidate.messages[0] != render(plan.context)):
+                or [m for m in candidate.messages if m.role == "system"] != student_prefix(plan)):
             raise ValueError("Carried messages, memory rendering or annotations changed")
         for style in styles:
             updated = {**style, "plan_id": plan.id, "run_fingerprint": target["id"],

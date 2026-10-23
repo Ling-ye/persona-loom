@@ -60,7 +60,11 @@ def plan(workspace: Path, recipe: Path, teacher_config: Path, batch_size: int = 
                       "target_planned": target_total,
                       "complete": existing == sum(config.targets.values())})
                 return
-        if sum(config.targets.values()) > 120 and not approved_calibration(store, behavior_id=config.behavior_id):
+        if config.input_policy:
+            if (set(config.targets) - {"train", "validation"} or config.targets.get("train", 0) > 300
+                    or config.targets.get("validation", 0) > 60):
+                raise typer.BadParameter("no_identity_v1 首轮上限为 300/60；后续扩量需另立校准方案")
+        elif sum(config.targets.values()) > 120 and not approved_calibration(store, behavior_id=config.behavior_id):
             raise typer.BadParameter("先完成 120 段试样与人工校准，再扩量")
         result = run(store, teacher_at(store, teacher_config), config, batch_size, limit, persona_id=persona_id)
         if target_total is not None:
@@ -459,6 +463,76 @@ def carry_reviewed_data(workspace: Path, source_recipe: Path, recipe: Path, teac
     with writer_lock(workspace), Store(workspace) as store:
         show(run(store, recipe_at(source_recipe), recipe_at(recipe), teacher_at(store, teacher_config),
                  persona_id, review_limit))
+
+
+@app.command("freeze-no-identity-eval")
+def freeze_no_identity_eval(workspace: Path, output: Path, regression: Path, teacher_config: Path,
+                            purpose: str = "development", counterpart: Path | None = None,
+                            behavior_id: str = "custom_strict_v1-artistic_v1"):
+    """教师构建独立用户测试；主集 100 段无提示，附加 20 段纯情境和 100 项通用回归。"""
+    from .identity_evaluation import freeze_suite
+    with writer_lock(workspace), Store(workspace) as store:
+        show(freeze_suite(store, teacher_at(store, teacher_config), output, regression,
+                          purpose=purpose, behavior_id=behavior_id, counterpart=counterpart))
+
+
+@app.command("project-student-inputs")
+def project_student_inputs(workspace: Path, output: Path, releases: list[Path] = typer.Option(..., "--release")):
+    """按来源谱系去重旧数据并生成未审核学生候选；优先传 R15，不继承旧审核。"""
+    from .input_migration import prepare_candidates
+    with Store(workspace, read_only=True) as store:
+        show(prepare_candidates(store, releases, output))
+
+
+@app.command("no-identity-experiments")
+def no_identity_experiments(workspace: Path, release: Path, factory_root: Path, model: Path, suite: Path,
+                            output: Path, calibration_id: str, parent: Path,
+                            heldout_suite: Path = typer.Option(..., "--heldout-suite")):
+    """生成底座新训/v9 续训两路匹配 SFT 配置；不会启动训练。"""
+    from .identity_training import write_experiments
+    with Store(workspace, read_only=True) as store:
+        show(write_experiments(store, release, factory_root, model, suite, output, calibration_id, parent,
+                               heldout_suite=heldout_suite))
+
+
+@app.command("score-no-identity")
+def score_no_identity(workspace: Path, suite: Path, run: Path, output: Path, version: str,
+                      teacher_config: Path, section: str = "primary"):
+    """审核真实无提示输入与逐轮输出；section 为 primary/context/regression。"""
+    from .identity_scoring import CASE_FILES, score_run
+    if section not in CASE_FILES:
+        raise typer.BadParameter("--section 必须是 primary、context 或 regression")
+    with writer_lock(workspace), Store(workspace) as store:
+        show(score_run(store, teacher_at(store, teacher_config), suite, run, output, version, section))
+
+
+@app.command("identity-blind-review")
+def identity_blind_review(suite: Path, candidate: Path, baseline: Path, output: Path, v9_adapter_sha256: str):
+    """导出真实候选与 v9 的 40 对回复、8 段长对话，供人工盲评。"""
+    from .identity_comparison import prepare_blind
+    show(prepare_blind(suite, candidate, baseline, output, v9_adapter_sha256))
+
+
+@app.command("select-no-identity-checkpoint")
+def select_no_identity_checkpoint(experiments: Path, candidates: Path, output: Path):
+    """仅用开发评测及该检查点真实验证损失选择两路 SFT 候选，不晋升模型。"""
+    from .identity_selection import select_checkpoint
+    show(select_checkpoint(experiments, candidates, output))
+
+
+@app.command("import-identity-blind")
+def import_identity_blind(bundle: Path, labels: Path, output: Path):
+    """导入真实人工选择和理由；缺失项不能自动补全。"""
+    from .identity_comparison import import_blind
+    show(import_blind(bundle, labels, output))
+
+
+@app.command("compare-no-identity")
+def compare_no_identity(primary: Path, context: Path, regression: Path, baseline_regression: Path,
+                        output: Path, human: Path | None = None):
+    """用独立无提示测试验收；缺失人工或基线证据不能判通过，不切换当前模型。"""
+    from .identity_comparison import comparison
+    show(comparison(primary, context, regression, baseline_regression, output, human))
 
 
 if __name__ == "__main__":

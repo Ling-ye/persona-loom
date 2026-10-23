@@ -3,6 +3,8 @@
 从所选公开渠道或本地资料建立证据数据库，再生成可追溯的角色 SFT 数据集。独立 Python 工具，采用 CLI、YAML 配置、SQLite 和原文缓存。
 新入口 `persona-loom` 将证据、情境、逐轮生成、独立审核、发布和训练评测接入统一起来。训练由相邻 LLaMA-Factory 工程执行；旧 `persona-data` 入口保留兼容。
 
+新增 [无身份提示训练方案与流程](tool/docs/no-identity-training.md)：教师生成保留完整角色资料，学生训练输入不包含角色身份指令；无情境时完全没有 system，必要记忆使用纯情境 system。首轮 300/60 数据，两路比较底座新训与 v9 续训，并以全新无身份提示会话作为主要验收条件。当前交付是管线实现与工程验证，尚未生成该批数据或训练、验收新模型。
+
 安装、分阶段命令、数据契约和交付边界见 [新流水线操作说明](tool/docs/loom-v1.md)。首版配方为 `custom_strict_v1`；自然版单独生成和训练。当前模型指针仍为 v9。
 
 120 段新试样的操作见 [pilot v2](tool/docs/loom-pilot-v2.md)。[R14 完整试样](data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14/) 已完成 100/20 划分、逐轮自动审核和真实 Factory 标签检查，包含 96 段多轮对话、541 个监督回复。24 段自然素材来自 6 个官方视频并获人工确认。用户已完成 40 组选择和 8 段抽查，又补充了“具体歌曲作品”“优美、有文学性”两项审美理由；[R15 偏好档案](data/Isekaijoucho/pilot-v2/user-style-artistic-v1/profile.json) 将它们作为独立的软定制要求。

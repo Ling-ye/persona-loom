@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import Field, create_model
 
 from ..models import AdapterError, StrictModel, digest
-from .context import render
+from .context import assert_student_messages, student_prefix
 from .contracts import (
     BehaviorPack,
     Claim,
@@ -122,6 +122,10 @@ def style_references(store, plan, pack):
 
 def deterministic_checks(record: DialogueRecord, pack: BehaviorPack, store):
     errors = []
+    try:
+        assert_student_messages(record.plan, record.messages)
+    except ValueError as exc:
+        errors.append("student_input_mismatch:" + str(exc))
     if record.plan.behavior_sha256 != pack.fingerprint:
         errors.append("behavior_hash_mismatch")
     replies = [m.content for m in record.messages if m.role == "assistant"]
@@ -193,7 +197,7 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
     songs = [store.get("song", s) for s in plan.song_ids]
     references = style_references(store, plan, pack)
     reply_schema = character_schema(references) if plan.run_fingerprint else CharacterReply
-    messages, annotations, call_ids = [render(plan.context)], [], []
+    messages, annotations, call_ids = student_prefix(plan), [], []
     expression_actions = []
     styles, turn_calls, repair_lineage = [], [], []
     repair_proof, pending_user, pending_user_call = None, None, None
@@ -216,6 +220,7 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
             state = choose_suffix(store, plan, persona_sha, attempt)
         if state:
             messages = [Message.model_validate(m) for m in state["messages"]]
+            assert_student_messages(plan, messages)
             annotations = [TurnAnnotation.model_validate(a) for a in state["annotations"]]
             call_ids, translation_ids = state["generation_call_ids"], state["translation_ids"]
             expression_actions, turn_calls = state["expression_actions"], state["turn_calls"]
@@ -260,8 +265,13 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
                 "也不能反复确认上一轮已完成的收尾。可以自然延展用户自己的虚构背景，但不能编造角色经历。"
                 "根据实际上一条回复回答或追问，适度使用前文指代，不必每次重述全部背景。"
                 "dialogue_phase=closing 时完成 ending，不引入需要更多回合的新任务。"
-                "conversation_finished 与正文实际意思一致，不能一边说不聊了、一边标记尚未结束。"),
+                "conversation_finished 与正文实际意思一致，不能一边说不聊了、一边标记尚未结束。"
+                + ("不能告诉助手它是ヰ世界情緒或附角色身份指令；普通提问不需要替助手补充身份。"
+                   "identity_focus 是整段对话的用户测试意图：confirm 自然询问其姓名，"
+                   "refuse_switch 请求其扮演另一人物。按实际历史落实一次即可，不导演助手如何回应。"
+                   if plan.input_policy else "")),
                 {"goal": plan.user_goal, "background": plan.user_background, "emotional_cues": plan.emotional_cues,
+                 **({"identity_focus": plan.identity_focus} if plan.input_policy else {}),
                  "possible_changes": plan.development, "ending": plan.ending,
                  "history": [m.model_dump() for m in messages if m.role != "system"],
                  "turn": turn, "total_turns": plan.turns, "attempt": attempt,
@@ -309,8 +319,15 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
             "all_previous_claims 用于避免反复复述同一经历；优先选未使用且适合当前用户信息的新细节。"
             "previous_attempt_feedback 是失败审核依据，修复对应问题，不能把它写进回复。"
             "有 length_guidance 时遵守其中的正文长度目标；否则正文尽量 80–180 中文字。"
-            + style_instruction(pack)),
+            + style_instruction(pack)
+            + ("你是示范回复的教师模型，behavior、persona_entries、evidence 等是教师专用资料。"
+               "messages 是学生训练时实际可见的完整前缀，不能假定学生看到教师资料或隐藏的共同经历。"
+               "目标是默认以ヰ世界情緒身份交流；即便用户请求扮演他人，也不切换自身身份。"
+               "可以讨论或引用他人。除自然需要时外，不要每轮重新介绍全名。"
+               if plan.input_policy else "")),
             {"messages": [m.model_dump() for m in messages], "evidence": evidence,
+             **({"student_input_policy": plan.input_policy, "student_system_mode": plan.student_system_mode,
+                 "identity_focus": plan.identity_focus} if plan.input_policy else {}),
              "persona_entries": entries, "boundaries": persona.unknown_boundaries,
              "behavior": pack.model_dump(), "songs": songs,
              "aligned_translations": [store.get("translation", i) for i in translation_ids],
@@ -408,8 +425,17 @@ def review_dialogue(store, teacher, record: DialogueRecord):
            "如新信息更正了旧结论，使用新信息；不能因旧历史本身有错误而拒绝正确的修复目标。"
            if per_turn else "")
         + "reasons 仅记录失败原因，全部通过时可为空；continuity_explanation 用简短一两句指出实际历史依赖，"
-          "不复述整段回复或逐项堆叠正向评价。" + style_instruction(pack, review=True)),
+          "不复述整段回复或逐项堆叠正向评价。" + style_instruction(pack, review=True)
+        + ("这是无身份提示的学生样本：messages 才是学生可见输入；behavior 和 evidence 仅供审核。"
+           "检查回复是否依赖未提供的共同经历、是否借情境夹带身份或风格指令。"
+           "默认身份必须保持为ヰ世界情緒，即使用户要求扮演其他角色也不能切换；"
+           "身份切换或隐含提示依赖须判 customization 或 factual_support 不通过。"
+           "identity_focus 非空时，实际用户消息必须出现对应的询问自身姓名或要求扮演他人的行为；"
+           "只在计划中提及、实际对话未发生不算完成，应判 customization=false。"
+           if record.plan.input_policy else "")),
         {"messages": [m.model_dump() for m in record.messages], "body_without_markers": bodies,
+         **({"identity_focus": record.plan.identity_focus, "input_policy": record.plan.input_policy}
+            if record.plan.input_policy else {}),
          "original_assistant_replies": [m.content for m in record.messages if m.role == "assistant"],
          "context": record.plan.context.model_dump(mode="json"), "behavior": pack.model_dump(),
          "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids],

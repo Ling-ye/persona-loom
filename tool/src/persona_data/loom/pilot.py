@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import random
 from collections import Counter
 from pathlib import Path
@@ -48,10 +49,22 @@ def reservations(store, recipe):
         if not path.is_relative_to(root.resolve()) or file_hash(path) != expected:
             raise ValueError("Frozen evaluation suite changed")
     cases = read_rows(root / "cases.jsonl")
+    if recipe.input_policy:
+        from .identity_evaluation import verify_suite
+        manifest = verify_suite(root)
+        if manifest["purpose"] != "heldout" or not manifest.get("counterpart"):
+            raise ValueError("No-identity training reserves both independent evaluation partitions")
+        counterpart = Path(manifest["counterpart"])
+        other = verify_suite(counterpart)
+        if (other["purpose"] != "development"
+                or file_hash(counterpart / "manifest.json") != manifest["counterpart_sha256"]):
+            raise ValueError("Reserved development counterpart changed")
+        cases += read_rows(root / "context-cases.jsonl") + read_rows(root / "regression.jsonl")
+        cases += read_rows(counterpart / "cases.jsonl") + read_rows(counterpart / "context-cases.jsonl")
     # Known training facts are intentionally allowed; held-out evidence is not.
     refs = sorted({e for c in cases if c.get("knowledge_status") == "unseen_fact"
                    for e in c.get("evidence_ids", [])})
-    groups = {c["group_id"] for c in cases}
+    groups = {c.get("group_id", c["id"]) for c in cases}
     for ref in refs:
         e = store.get("evidence", ref)
         groups.update(e["group_ids"])
@@ -102,6 +115,28 @@ def quota_slots(recipe):
                 raise ValueError("Impossible natural-dialogue quota")
             for s in others[:remaining]:
                 s["natural"] = True
+        if recipe.input_policy:
+            policy = recipe.input_policy
+            # Assign before diagnostic reordering, without changing topic/turn quotas.
+            context_count = count - round(count * policy.empty_fraction)
+            candidates = sorted(subset, key=lambda s: (s["category"] != "memory", s["id"]))
+            contextual = {s["id"] for s in candidates[:context_count]}
+            for s in subset:
+                s.update(input_policy=policy.version,
+                         student_system_mode="context_only" if s["id"] in contextual else "empty",
+                         identity_focus=None)
+            focus_slots = list(subset)
+            random.Random(recipe.seed + (1 if split == "validation" else 0)).shuffle(focus_slots)
+            # Preserve the original question goal in alignment scenes where possible.
+            focus_slots.sort(key=lambda s: s["category"] == "alignment")
+            n_probe = math.ceil(count * policy.identity_probe_fraction)
+            n_refuse = math.ceil(count * policy.identity_refusal_fraction)
+            if n_probe + n_refuse > count:
+                raise ValueError("Rounded identity quotas exceed available slots")
+            for s in focus_slots[:n_probe]:
+                s["identity_focus"] = "confirm"
+            for s in focus_slots[n_probe:n_probe + n_refuse]:
+                s["identity_focus"] = "refuse_switch"
         slots.extend(subset)
     # The first twelve are a diagnostic curriculum, not merely the first source group.
     selected = []
@@ -204,6 +239,8 @@ def run_binding(store, recipe, persona, teacher):
         teacher.prompt_profile = recipe.optimization.prompt_profile
     if pack.user_style:
         names += ("user_style.py",)
+    if recipe.input_policy:
+        names += ("input_policy.py",)
     binding = {"recipe": recipe.model_dump(mode="json"), "persona_sha256": digest(persona.model_dump(mode="json")),
                "evidence_snapshot": digest(store.objects("evidence")),
                "interactions_snapshot": digest(store.objects("interaction")),

@@ -193,14 +193,28 @@ class ScenarioPlan(StrictModel):
     seed: int = 42
     history_skill: str | None = None
     run_fingerprint: str | None = None
+    input_policy: Literal["no_identity_v1"] | None = None
+    student_system_mode: Literal["empty", "context_only"] | None = None
+    identity_focus: Literal["confirm", "refuse_switch"] | None = None
 
     @model_serializer(mode="wrap")
     def canonical_optional_fields(self, handler):
         data = handler(self)
-        for key in ("history_skill", "run_fingerprint"):
+        for key in ("history_skill", "run_fingerprint", "input_policy", "student_system_mode", "identity_focus"):
             if getattr(self, key) is None:
                 data.pop(key, None)
         return data
+
+    @model_validator(mode="after")
+    def student_input_contract(self):
+        if self.input_policy is None:
+            if self.student_system_mode is not None or self.identity_focus is not None:
+                raise ValueError("Student input metadata requires a versioned input policy")
+        elif self.student_system_mode is None:
+            raise ValueError("No-identity plans require an explicit student_system_mode")
+        elif self.student_system_mode == "empty" and self.context != AgentContext():
+            raise ValueError("Empty-input plans cannot depend on hidden agent context")
+        return self
 
 
 class Claim(StrictModel):
@@ -318,6 +332,20 @@ class OptimizationPolicy(StrictModel):
     early_checks: bool = True
 
 
+class StudentInputPolicy(StrictModel):
+    """Teacher-only role instructions are never part of the student input."""
+    version: Literal["no_identity_v1"] = "no_identity_v1"
+    empty_fraction: float = Field(default=.7, ge=0, le=1)
+    identity_probe_fraction: float = Field(default=.1, ge=0, le=1)
+    identity_refusal_fraction: float = Field(default=.1, ge=0, le=1)
+
+    @model_validator(mode="after")
+    def non_overlapping_focus(self):
+        if self.identity_probe_fraction + self.identity_refusal_fraction > 1:
+            raise ValueError("Identity focus quotas cannot exceed the conversation count")
+        return self
+
+
 class Recipe(StrictModel):
     id: str = "custom_strict_v1-pilot"
     behavior_id: str = "custom_strict_v1"
@@ -333,6 +361,7 @@ class Recipe(StrictModel):
     calibration_dialogues: int = 8
     pilot: PilotPolicy | None = None
     optimization: OptimizationPolicy | None = None
+    input_policy: StudentInputPolicy | None = None
 
     @model_serializer(mode="wrap")
     def canonical_optional_fields(self, handler):
@@ -343,10 +372,14 @@ class Recipe(StrictModel):
             data.pop("pilot", None)
         if self.optimization is None:
             data.pop("optimization", None)
+        if self.input_policy is None:
+            data.pop("input_policy", None)
         return data
 
     @model_validator(mode="after")
     def proportions(self):
+        if self.input_policy and not self.pilot:
+            raise ValueError("No-identity generation requires the audited pilot pipeline")
         if self.optimization and not self.pilot:
             raise ValueError("Optimization requires an explicit pilot recipe")
         if self.max_attempts_per_slot < 1 or self.cutoff_len < 128:

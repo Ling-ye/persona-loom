@@ -23,6 +23,9 @@ def validate_pilot_release(store, recipe, logical, records, lengths):
         s = slots[r.plan.id]
         if any(getattr(r.plan, k) != s[k] for k in ("split", "category", "turns", "history_skill")):
             raise ValueError("Pilot category/turn quota changed")
+        if recipe.input_policy and any(getattr(r.plan, k) != s[k] for k in (
+                "input_policy", "student_system_mode", "identity_focus")):
+            raise ValueError("Student input/identity focus quota changed")
         if r.plan.run_fingerprint != binding["id"]:
             raise ValueError("Mixed generation runs cannot be published")
         usage.update(r.plan.interaction_ids)
@@ -56,6 +59,13 @@ def validate_pilot_release(store, recipe, logical, records, lengths):
     for split in recipe.targets:
         if not supervision["by_split"].get(split, {}).get("exported_turn_buckets", {}).get("7-12"):
             raise ValueError("Segmentation removed all long training sequences from " + split)
+    inputs = {split: {
+        "logical_modes": dict(Counter(r.plan.student_system_mode for r in logical if r.plan.split == split)),
+        "logical_identity_focus": dict(Counter(r.plan.identity_focus or "ordinary" for r in logical
+                                               if r.plan.split == split)),
+        "exported_modes": dict(Counter(r.plan.student_system_mode for r in records if r.plan.split == split)),
+    } for split in recipe.targets} if recipe.input_policy else None
     return {"source_prerequisites": report, "interaction_uses": dict(usage),
+            **({"student_inputs_by_split": inputs} if inputs else {}),
             "logical_dialogues": len(logical), "run_fingerprint": binding["id"],
             "status": "awaiting_human_calibration"}

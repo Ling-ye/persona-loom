@@ -263,6 +263,9 @@ def freeze_suite(store, output, behavior_id="custom_strict_v1"):
 
 
 def session_system(case, session, previous_pairs, mode, pack):
+    # Empty really means empty, including every later session and resume.
+    if mode == "empty":
+        return ""
     context = AgentContext.model_validate(session["context"])
     start = session["start_turn"]
     for turn in session.get("memory_from_turns", []):
@@ -271,7 +274,8 @@ def session_system(case, session, previous_pairs, mode, pack):
         pair = previous_pairs[turn]
         context.memories.append(Memory(
             id=f"actual-turn-{turn}", text="用户：" + pair[0]["content"] + "\n角色：" + pair[1]["content"]))
-    return render(context, turn=start, pack=pack, mode=mode).content
+    system = render(context, turn=start, pack=pack, mode=mode)
+    return system.content if system else ""
 
 
 def wilson(success, total):

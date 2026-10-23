@@ -312,7 +312,7 @@ def test_training_recipe_is_fresh_and_dpo_reference_fixed(tmp_path):
     assert (cfg["lora_rank"], cfg["lora_alpha"], cfg["gradient_accumulation_steps"]) == (16, 32, 16)
     assert cfg["cutoff_len"] == 4096 and cfg["quantization_bit"] == 4
     assert cfg["mask_history"] is False and cfg["train_on_prompt"] is False
-    dpo = native_recipe(tmp_path / "model", tmp_path / "dpo", 5e-6, tmp_path / "sft")
+    dpo = native_recipe(tmp_path / "model", tmp_path / "dpo", 5e-6, tmp_path / "sft", stage="dpo")
     assert dpo["adapter_name_or_path"] == dpo["ref_model_adapters"]
     assert dpo["pref_beta"] == .1
 

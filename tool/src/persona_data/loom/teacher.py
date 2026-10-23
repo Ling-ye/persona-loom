@@ -8,6 +8,12 @@ from .store import payload
 
 
 class Teacher:
+    """Produces evidence-grounded demonstrations and independent review calls.
+
+    The teacher sees the complete role pack. The student is the local model
+    optimized on exported messages and assistant targets; it never receives
+    this class's instructions, rubrics or reference material as chat input.
+    """
     def __init__(self, store, backend):
         self.store, self.backend = store, backend
 

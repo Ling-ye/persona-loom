@@ -19,6 +19,15 @@ def import_repair(store, teacher, record_path, actual_responses, response_id):
     history = response.get("messages", response.get("prompt"))
     body = [m.model_dump() for m in record.messages if m.role != "system"]
     original_body = [m for m in history if m["role"] != "system"]
+    if record.plan.input_policy:
+        from .context import assert_student_messages
+        assert_student_messages(record.plan, record.messages)
+        actual_system = response.get("agent_system", response.get("system"))
+        if actual_system is None:
+            actual_system = next((m["content"] for m in history if m["role"] == "system"), "")
+        target_system = next((m.content for m in record.messages if m.role == "system"), "")
+        if actual_system != target_system or response.get("template_default_system"):
+            raise ValueError("No-identity failure repair must preserve the actual student input")
     if body[:-1] != original_body or record.messages[-1].content == response["text"]:
         raise ValueError("Repair must keep the actual failed prefix and change only its target")
     if record.supervised_assistant_indices != [record.plan.turns - 1]:

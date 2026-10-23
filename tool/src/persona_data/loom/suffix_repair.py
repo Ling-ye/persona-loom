@@ -43,10 +43,14 @@ def latest_checkpoint(store, plan, persona_sha, attempt):
             or value["persona_sha256"] != persona_sha or value["run_fingerprint"] != plan.run_fingerprint):
         raise ValueError("Checkpoint provenance changed")
     n = value["completed_assistant_turns"]
-    if (not 0 < n <= plan.turns or len(value["messages"]) != 1 + 2 * n
+    from .context import student_prefix
+    prefix = [m.model_dump() for m in student_prefix(plan)]
+    offset = len(prefix)
+    if (not 0 < n <= plan.turns or len(value["messages"]) != offset + 2 * n
             or len(value["annotations"]) != n or len(value["turn_calls"]) != n
             or [a["assistant_index"] for a in value["annotations"]] != list(range(n))
-            or [m["role"] for m in value["messages"]] != ["system"] + ["user", "assistant"] * n):
+            or value["messages"][:offset] != prefix
+            or [m["role"] for m in value["messages"]] != ["system"] * offset + ["user", "assistant"] * n):
         raise ValueError("Invalid causal checkpoint")
     for style in value["styles"]:
         evidence = store.get("evidence", style["evidence_id"])
@@ -99,10 +103,11 @@ def choose_suffix(store, plan, persona_sha, attempt):
         return None
     # Repair at zero is a full rewrite with causal feedback, not a saved prefix.
     prefix = deepcopy(state)
-    pending_user = prefix["messages"][1 + 2 * first]
-    failed_reply = prefix["messages"][2 + 2 * first]["content"]
+    offset = int(prefix["messages"][0]["role"] == "system")
+    pending_user = prefix["messages"][offset + 2 * first]
+    failed_reply = prefix["messages"][offset + 1 + 2 * first]["content"]
     pending_user_call = prefix["turn_calls"][first]["user"]
-    prefix["messages"] = prefix["messages"][:1 + 2 * first]
+    prefix["messages"] = prefix["messages"][:offset + 2 * first]
     prefix["annotations"] = prefix["annotations"][:first]
     prefix["styles"] = prefix["styles"][:first]
     prefix["expression_actions"] = prefix["expression_actions"][:first]

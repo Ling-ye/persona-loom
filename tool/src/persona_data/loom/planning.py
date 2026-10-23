@@ -7,6 +7,7 @@ from pydantic import Field
 
 from ..models import StrictModel, digest
 from .contracts import AgentContext, BehaviorPack, EvidenceItem, Recipe, ScenarioPlan
+from .input_policy import PLAN_INSTRUCTION, plan_errors, slot_metadata
 from .pilot import minimum_fact_count
 from .store import write_json, write_rows
 
@@ -250,7 +251,8 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
             "context 仅含开始前已知的模拟关系与记忆；available_after_turn=0。"
             "模拟日期与场景中的星期、周末、工作日必须一致；不确定就不添加星期描述。"
             "多轮记忆更新放在 development，由用户实际说出新信息。用户设定不包含昵称、歌词或特征任务。"
-            "关系覆盖陌生、熟悉与亲近。避免只换名字重写其他 slot。" + PILOT_PLAN_CONTRACT + PILOT_USER_CONTRACT,
+            "关系覆盖陌生、熟悉与亲近。避免只换名字重写其他 slot。" + PILOT_PLAN_CONTRACT + PILOT_USER_CONTRACT
+            + (PLAN_INSTRUCTION if recipe.input_policy else ""),
             {"slots": [pilot_plan_input(s) for s in batch], "behavior": pack.model_dump(),
              "previous": {s["id"]: previous_interaction_plans(store, recipe, s) for s in batch},
              "run_fingerprint": binding["id"]}, PlanBatch)
@@ -275,6 +277,7 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                 if any(m.available_after_turn for m in p.context.memories):
                     reasons.append("future_memory")
                 reasons.extend(calendar_errors(p.context))
+                reasons.extend(plan_errors(slot, p))
                 if slot["turns"] > 1 and not any(change.strip() for change in p.development):
                     reasons.append("missing_multi_turn_development")
                 user_setup = "\n".join([p.opening, p.user_goal, p.user_background, p.emotional_cues,
@@ -297,8 +300,11 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                         "memory 要使用既有关系/记忆，general 要有可验证通用任务。history_skill_fit 检查用户后续变化"
                         "能否检验指定能力，不接受仅贴标签。按给定 turns 判断实际可用轮次："
                         "单轮只检查当前发言对已知场景或记忆的整合，不要求不存在的后续发言或 development；"
-                        "多轮则必须有实际可用的后续变化，不能把所有补充都放在 opening。" + PILOT_USER_CONTRACT,
+                        "多轮则必须有实际可用的后续变化，不能把所有补充都放在 opening。" + PILOT_USER_CONTRACT
+                        + (PLAN_INSTRUCTION + "identity_focus 对应的用户行为缺失时 user_role_integrity=false。"
+                           if recipe.input_policy else ""),
                         {"candidate": p.model_dump(mode="json", exclude={"evidence_fit"}), "category": slot["category"],
+                         **({"student_input": slot_metadata(slot)} if recipe.input_policy else {}),
                          "history_skill": slot["history_skill"], "turns": slot["turns"],
                          "interaction": slot["interaction"], "facts": [{**available[k], "id": k} for k in p.fact_ids],
                          "previous": previous, "run_fingerprint": binding["id"]}, PlanFit)
@@ -321,7 +327,8 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                     "修复这一个计划的指定错误；只能使用提供的原文，不得伪装未来记忆。保持 slot_id。"
                     "所有原约束仍然有效：公开事实数量必须达到 slot.fact_selection.minimum；"
                     "fact_ids 必须用本槽位 fact_pool 的 F01、F02 等短编号，不能复制哈希或引用其他槽位。"
-                    + PILOT_PLAN_CONTRACT + PILOT_USER_CONTRACT,
+                    + PILOT_PLAN_CONTRACT + PILOT_USER_CONTRACT
+                    + (PLAN_INSTRUCTION if recipe.input_policy else ""),
                     {"slot": pilot_plan_input(slot), "rejected": p.model_dump(mode="json"), "reasons": reasons,
                      "previous": previous_interaction_plans(store, recipe, slot),
                      "attempt": attempt + 1, "run_fingerprint": binding["id"]}, Planned)
@@ -338,7 +345,8 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                 interaction_ids=[slot["interaction"]["id"]],
                 group_ids=sorted({g for e in chosen for g in e["group_ids"]} | {"family:" + slot["family"]}),
                 behavior_id=pack.id, behavior_sha256=pack.fingerprint, song_ids=slot["song_ids"],
-                seed=recipe.seed, history_skill=slot["history_skill"], run_fingerprint=binding["id"])
+                seed=recipe.seed, history_skill=slot["history_skill"], run_fingerprint=binding["id"],
+                **slot_metadata(slot))
             store.put("plan", item.id, item)
             store.put("plan_provenance", item.id, {"call_id": slot_call_id, "run_fingerprint": binding["id"],
                                                   "evidence_fit": p.evidence_fit, "natural": slot["natural"]})

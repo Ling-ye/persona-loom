@@ -1,6 +1,6 @@
 """Causal conversation boundaries; never truncate tokens or copy future responses."""
 from ..models import digest
-from .context import render
+from .context import student_prefix
 from .contracts import DialogueRecord, Memory, Transform
 
 
@@ -23,10 +23,16 @@ def segment(record: DialogueRecord, count_messages, cutoff_len, summarize_prefix
                 if memory.available_after_turn > start:
                     raise ValueError("Summary contains future memory")
                 context.memories.append(memory.model_copy(update={"available_after_turn": 0}))
-        system = render(context)
+        # A causal summary is context-only data, never a new identity instruction.
+        # Identity-focus coverage is reviewed on the complete logical conversation.
+        # A later segment need not repeat a probe that already occurred earlier.
+        segment_plan = record.plan.model_copy(update={
+            "student_system_mode": "context_only" if prefix else record.plan.student_system_mode,
+            "identity_focus": None}) if record.plan.input_policy else record.plan
+        system = student_prefix(segment_plan, context=context)
         end = start
         while end < record.plan.turns:
-            messages = [system, *body[start * 2:(end + 1) * 2]]
+            messages = [*system, *body[start * 2:(end + 1) * 2]]
             if count_messages([m.model_dump() for m in messages]) > cutoff_len:
                 break
             end += 1
@@ -35,11 +41,11 @@ def segment(record: DialogueRecord, count_messages, cutoff_len, summarize_prefix
         targets = [i - start for i in record.supervised_assistant_indices if start <= i < end]
         if targets:
             key = record.id + f":segment:{start}:{end}"
-            plan = record.plan.model_copy(update={"id": key, "turns": end - start, "context": context})
+            plan = segment_plan.model_copy(update={"id": key, "turns": end - start, "context": context})
             raw = record.model_dump(mode="json")
             raw.update(id=key, conversation_id=record.conversation_id or record.plan.id,
                        plan=plan.model_dump(mode="json"),
-                       messages=[m.model_dump() for m in [system, *body[start * 2:end * 2]]],
+                       messages=[m.model_dump() for m in [*system, *body[start * 2:end * 2]]],
                        supervised_assistant_indices=targets,
                        annotations=[a.model_copy(update={"assistant_index": a.assistant_index - start}).model_dump()
                                     for a in record.annotations[start:end]],

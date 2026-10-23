@@ -6,7 +6,7 @@ new teacher request and never calls an earlier judgement a new opinion.
 from pathlib import Path
 
 from ..models import AdapterError, digest
-from .context import render
+from .context import student_prefix
 from .contracts import BehaviorPack, DialogueRecord, PersonaSpec, Transform
 from .data_versions import _optional, _source_dialogue, _source_plan
 from .generation import review_dialogue
@@ -91,7 +91,7 @@ def carry_unchanged(store, source_recipe, recipe, teacher, persona_id):
                         Transform(operation="rewrite", parent_ids=[old.id],
                                   actor="pipeline:metadata_rebind_cached_review",
                                   prompt_hash=digest(proof)).model_dump()]})
-        if candidate.messages[0] != render(candidate.plan.context):
+        if [m for m in candidate.messages if m.role == "system"] != student_prefix(candidate.plan):
             raise ValueError("Context rendering changed")
         source_call = store.get("teacher_call", source_audit["call_id"])
         cached_teacher.prompt_profile = source_call.get("prompt_profile", "legacy_v1")

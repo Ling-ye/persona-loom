@@ -3,6 +3,8 @@
 从用户选择的公开渠道采集角色资料，建立本地证据库，生成可追溯的角色 SFT 对话，输出语言由 `character.output_language` 配置。
 独立 Python 包，不依赖 LLaMA-Factory 才能采集；训练格式导出和加载验证是可选集成。
 
+无身份提示需求使用 [`no_identity_v1` 流程](docs/no-identity-training.md)及[专用配方](configs/loom-no-identity-v1.yaml)。教师是生成示范和审核时调用的模型，完整角色资料只给教师；本地学生通过 SFT 学习默认身份。训练与主评测不注入“你是ヰ世界情緒”。以下通用及历史配方的提示策略保持原样，不能代替新方案的无提示验收。
+
 ## 安装与运行
 
 Python 3.11+，推荐 WSL/Linux。下面在本目录执行：

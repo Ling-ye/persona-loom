@@ -62,9 +62,15 @@ def carried_history(store, recipe_id):
 
 def factory_rows(record: DialogueRecord):
     """Factory supports all/last; arbitrary target sets become masked prefixes."""
+    from .context import assert_student_messages
+    assert_student_messages(record.plan, record.messages)
     n = record.plan.turns
     targets = record.supervised_assistant_indices
     base = {
+        **({"input_policy": record.plan.input_policy,
+            "student_system_mode": record.plan.student_system_mode,
+            "student_context": record.plan.context.model_dump(mode="json")}
+           if record.plan.input_policy else {}),
         "sample_id": record.id, "split": record.plan.split, "kind": "rewritten" if record.plan.category == "alignment"
         else "synthetic", "category": record.plan.category, "group_id": record.plan.family,
         "group_ids": record.plan.group_ids, "evidence_ids": record.plan.evidence_ids,
@@ -216,7 +222,7 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
         if not factory_python or not model:
             raise ValueError("Pilot release requires the real Factory encoder and model")
         pilot_report = validate_pilot_release(store, recipe, logical, records, lengths)
-        actual_rows = [{"id": row["sample_id"], "messages": row["messages"], "supervision": row["supervision"]}
+        actual_rows = [{**row, "id": row["sample_id"]}
                        for r in records for row in factory_rows(r)]
         factory_audit = encode_counts(factory_python, model, records=actual_rows)
         if (not factory_audit["labels_verified"] or len(factory_audit["records"]) != len(actual_rows)

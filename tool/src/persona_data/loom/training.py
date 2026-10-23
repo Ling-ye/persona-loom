@@ -13,9 +13,11 @@ from .release import supervision_statistics, verify_release
 from .store import factory_digest, file_hash, read_rows, write_json, write_rows
 
 
-def native_recipe(model, output, learning_rate=5e-5, parent=None):
+def native_recipe(model, output, learning_rate=5e-5, parent=None, *, stage="sft"):
+    if stage not in {"sft", "dpo"} or (stage == "dpo" and not parent):
+        raise ValueError("Training stage must be explicit; DPO requires a parent adapter")
     result = {
-        "model_name_or_path": str(Path(model).resolve()), "stage": "dpo" if parent else "sft", "do_train": True,
+        "model_name_or_path": str(Path(model).resolve()), "stage": stage, "do_train": True,
         "finetuning_type": "lora", "lora_target": "all", "lora_rank": 16, "lora_alpha": 32, "lora_dropout": .05,
         "quantization_bit": 4, "quantization_method": "bnb", "bf16": True,
         "freeze_vision_tower": True, "freeze_multi_modal_projector": True,
@@ -23,7 +25,7 @@ def native_recipe(model, output, learning_rate=5e-5, parent=None):
         "train_on_prompt": False, "mask_history": False, "packing": False,
         "flash_attn": "sdpa", "gradient_checkpointing": True,
         "per_device_train_batch_size": 1, "per_device_eval_batch_size": 1, "gradient_accumulation_steps": 16,
-        "learning_rate": learning_rate, "num_train_epochs": 1 if parent else 2,
+        "learning_rate": learning_rate, "num_train_epochs": 1 if stage == "dpo" else 2,
         "lr_scheduler_type": "cosine", "warmup_ratio": .05, "optim": "adamw_torch",
         "seed": 42, "data_seed": 42, "logging_steps": 1, "logging_nan_inf_filter": False,
         "save_strategy": "epoch", "save_total_limit": 2, "eval_strategy": "epoch",
@@ -32,7 +34,9 @@ def native_recipe(model, output, learning_rate=5e-5, parent=None):
         "output_dir": str(Path(output).resolve() / "adapter"),
     }
     if parent:
-        result.update(adapter_name_or_path=str(Path(parent).resolve()), ref_model=str(Path(model).resolve()),
+        result.update(adapter_name_or_path=str(Path(parent).resolve()), create_new_adapter=False)
+    if stage == "dpo":
+        result.update(ref_model=str(Path(model).resolve()),
                       ref_model_adapters=str(Path(parent).resolve()), ref_model_quantization_bit=4,
                       create_new_adapter=False, pref_beta=.1, pref_loss="sigmoid")
     return result
@@ -235,7 +239,7 @@ def write_dpo_experiment(preferences, parent, model, factory_root, suite, output
                       "sources": [{"path": str(preferences / "records.jsonl"), "format": "preferences",
                                    "kind": "synthetic"}], "targets": manifest["counts"], "seed": 42})
     save("native.yaml", native_recipe(model, factory_root.parent / "llm-training-assets/artifacts/runs" /
-                                     (preferences.name + "-dpo"), 5e-6, parent))
+                                     (preferences.name + "-dpo"), 5e-6, parent, stage="dpo"))
     from .context import IDENTITY
     save("character.yaml", {"id": "isekaijoucho", "identity": "ヰ世界情緒",
                             "short_prompt": IDENTITY, "full_prompt": IDENTITY})
