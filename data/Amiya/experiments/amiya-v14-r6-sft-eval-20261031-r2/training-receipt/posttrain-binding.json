@@ -1,0 +1,6 @@
+{
+  "base_sha256": "0c3129c0a669beca441f07bfa7bb9e11c7d9ee626419e40195a95de7461feee7",
+  "training_binding": "4292cf901e647d9dae9b2eaa7f39ae5e59046f878ce4c185ca5a70ecfbbfcc82",
+  "template": "qwen3_5",
+  "enable_thinking": false
+}

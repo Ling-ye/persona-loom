@@ -1,0 +1,10 @@
+{
+  "prepared": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-prepare-01",
+  "preparation_sha256": "fb4e226955026489b15c0bd13a3298993d1970e5cad89c47123611b9ece789e8",
+  "preflight": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-preflight-01",
+  "official_command": [
+    "llamafactory-cli",
+    "train",
+    "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-prepare-01/train.yaml"
+  ]
+}

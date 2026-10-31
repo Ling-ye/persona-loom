@@ -1,0 +1,5 @@
+{
+  "optimizer_steps": 14,
+  "native_cli": true,
+  "preflight": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-preflight-01"
+}

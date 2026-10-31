@@ -1,0 +1,28 @@
+{
+  "kind": "formal_amiya_training_complete_v1",
+  "completed_at": "2026-10-31T14:02:04.756655+00:00",
+  "run": "/home/lingye/projects/llm-training/llm-training-assets/artifacts/runs/amiya-ep08-prod-v14-r6",
+  "run_manifest_sha256": "19869192c227f625aab752b0d5e38f46aedbc7eb17ba6f8c30f7d5a6ddebadaf",
+  "epochs": 2,
+  "optimizer_steps": 14,
+  "train_loss": 2.7494185311453685,
+  "base": "Qwen3.5-4B",
+  "formal_adapter": "/home/lingye/projects/llm-training/llm-training-assets/artifacts/runs/amiya-ep08-prod-v14-r6/adapter",
+  "preflight_adapter_not_used": true,
+  "model_weights_uploaded": false,
+  "evaluation": "running",
+  "model_accepted": false,
+  "human_review_pending": true,
+  "files": {
+    "train_results.json": "f4d9ebcab1f1506695fa5e9880cb6321446751ac04cbda765f588d42a0516b5f",
+    "binding.json": "7544771b512214cf64af89212e1edb0779b3c808b33fba5f8b87c83e1667fb94",
+    "manifest.json": "19869192c227f625aab752b0d5e38f46aedbc7eb17ba6f8c30f7d5a6ddebadaf",
+    "request.json": "da3ad0fb899f929b908f803e78b3ef7289f190946fd097fc094522630fe4960c",
+    "training-result.json": "c6a50482930fab86571a1f6907072bf254b2bcef91ad6561703d073bf573efb9",
+    "started.json": "84f4c3d47ec27326ae5e133746217de1e6c8396a8a8cda8c8f3ba2019d6c2752",
+    "adapter_config.json": "db8af3e1792891ff9bc9de1b3d49851715bf159dda95b04f3861fa81bed586a0",
+    "native-receipt.json": "306cf16a6d17b1ebf1053eb7f756d5dd4eb4fd12b3dabff962fe25bf5d0e02de",
+    "trainer_state.json": "970f67a2dba35a4f8695f9c97593fe0c948027ed479041fcba620e559a285930",
+    "posttrain-binding.json": "0d636e23751e46946abd46c5d5f014a5a0abee5e37143c5d653d79ca0b7cec02"
+  }
+}
