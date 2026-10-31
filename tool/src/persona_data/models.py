@@ -10,7 +10,7 @@ from typing import Any, Literal
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 
 def now() -> str:
@@ -79,6 +79,7 @@ class Generation(StrictModel):
     provider: str = "codex_cli"
     model: str = "gpt-6.1-sol"
     reasoning_effort: str = "xhigh"
+    service_tier: Literal["fast"] | None = None
     evidence_reasoning_effort: str | None = None
     command: str | None = None
     target_samples: int = Field(default=1000, ge=1)
@@ -90,11 +91,21 @@ class Generation(StrictModel):
     timeout_seconds: int = 900
     capacity_retries: int = Field(default=0, ge=0, le=3)
     capacity_retry_delay_seconds: float = Field(default=15, ge=0, le=30)
+    worker_profile: Literal["structured_v1"] | None = None
     tokenizer_path: str | None = None
     validation_python: str | None = None
     training_template: str | None = None
     discovery_search: bool = True
     discovery_queries_per_source: int = 4
+
+    @model_serializer(mode="wrap")
+    def preserve_legacy_service_tier(self, handler):
+        data = handler(self)
+        if self.service_tier is None:
+            data.pop("service_tier", None)
+        if self.worker_profile is None:
+            data.pop("worker_profile", None)
+        return data
 
 
 class Config(StrictModel):

@@ -19,6 +19,100 @@ class Transform(StrictModel):
     prompt_hash: str | None = None
 
 
+class CanonEvidence(StrictModel):
+    """Character access to a source, separate from its publication date."""
+    character_id: str
+    scene_id: str
+    branch_id: str
+    chapter: int | None = Field(default=None, ge=0)
+    known_at_chapter: int | None = Field(default=None, ge=0)
+    event_time: str | None = None
+    knowledge_status: Literal["experienced", "explicitly_known", "reported", "inferred", "unknown"]
+    known_from: list[str] = Field(default_factory=list)
+    access_reason: str
+    source_line: int = Field(ge=1)
+
+
+class VoiceAnchor(StrictModel):
+    source_id: str = Field(min_length=1)
+    quote: str = Field(min_length=1)
+    source_line: int = Field(ge=1)
+
+
+class VoiceFacet(StrictModel):
+    """An editorial interpretation of several scenes, never a new canon fact."""
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")
+    when: str = Field(min_length=1)
+    guidance: str = Field(min_length=1)
+    avoid: str = Field(min_length=1)
+    limitations: str = Field(min_length=1)
+    anchors: list[VoiceAnchor] = Field(min_length=2)
+
+
+class CharacterPack(StrictModel):
+    schema_version: Literal["character/1"] = "character/1"
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")
+    character_id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")
+    name: str = Field(min_length=1)
+    aliases: list[str] = Field(default_factory=list)
+    kind: Literal["real_person", "fictional"]
+    language: str = "zh"
+    world: str
+    canon_cutoff: str
+    canon_cutoff_chapter: int | None = Field(default=None, ge=0)
+    default_interlocutor: str
+    expression_rules: list[str] = Field(min_length=1)
+    boundaries: list[str] = Field(min_length=1)
+    behavior_id: str
+    persona_id: str
+    scenario_families: dict[Split, list[str]]
+    evaluation_topics: dict[str, list[str]]
+    boundary_fraction: float = Field(default=.2, ge=0, le=1)
+    voice_facets: list[VoiceFacet] = Field(default_factory=list)
+    required_reply_terms: list[str] = Field(default_factory=list)
+    delivery_strategy: Literal["source_choice_v1", "source_choice_v2", "source_choice_v3"] | None = None
+    conversation_strategy: Literal["responsive_user_v1"] | None = None
+    address_consistency: Literal["single_interlocutor_zh_v1"] | None = None
+
+    @model_serializer(mode="wrap")
+    def canonical_optional_fields(self, handler):
+        data = handler(self)
+        if not self.voice_facets:
+            data.pop("voice_facets", None)
+        if not self.required_reply_terms:
+            data.pop("required_reply_terms", None)
+        if self.delivery_strategy is None:
+            data.pop("delivery_strategy", None)
+        if self.conversation_strategy is None:
+            data.pop("conversation_strategy", None)
+        if self.address_consistency is None:
+            data.pop("address_consistency", None)
+        return data
+
+    @model_validator(mode="after")
+    def complete(self):
+        if (any(not term.strip() or term != term.strip() for term in self.required_reply_terms)
+                or len(set(self.required_reply_terms)) != len(self.required_reply_terms)):
+            raise ValueError("Required reply terms must be nonblank, trimmed and unique")
+        if self.delivery_strategy and not self.voice_facets:
+            raise ValueError("Separate delivery strategy requires a voice profile")
+        if len({f.id for f in self.voice_facets}) != len(self.voice_facets):
+            raise ValueError("Voice facet IDs must be unique")
+        if any(not self.scenario_families.get(s) for s in ("train", "validation")):
+            raise ValueError("Character requires separate train and validation scene families")
+        if set(self.scenario_families["train"]) & set(self.scenario_families["validation"]):
+            raise ValueError("Character scene families must be split before generation")
+        if any(len(self.evaluation_topics.get(s, [])) < 20 for s in ("development", "heldout")):
+            raise ValueError("Character requires at least twenty topics per evaluation partition")
+        if set(self.evaluation_topics["development"]) & set(self.evaluation_topics["heldout"]):
+            raise ValueError("Evaluation topics overlap")
+        return self
+
+    @property
+    def fingerprint(self):
+        return digest(self.model_dump(mode="json"))
+
+
 class EvidenceItem(StrictModel):
     schema_version: Literal["loom/1"] = "loom/1"
     id: str
@@ -44,6 +138,9 @@ class EvidenceItem(StrictModel):
     uses: list[Literal["fact", "expression", "reaction", "lyrics", "discovery"]]
     status: Literal["eligible", "needs_review"]
     human_verification: str | None = None
+    agent_verification: str | None = None
+    canon: CanonEvidence | None = None
+    fact_topic: str | None = None
     limitations: list[str] = Field(default_factory=list)
     group_ids: list[str]
     split: Split
@@ -54,13 +151,25 @@ class EvidenceItem(StrictModel):
         data = handler(self)
         if self.human_verification is None:
             data.pop("human_verification", None)
+        if self.agent_verification is None:
+            data.pop("agent_verification", None)
+        if self.canon is None:
+            data.pop("canon", None)
+        if self.fact_topic is None:
+            data.pop("fact_topic", None)
         return data
 
     @model_validator(mode="after")
     def span(self):
         if self.end <= self.start or self.end - self.start != len(self.quote):
             raise ValueError("Evidence offsets must describe the exact quote")
-        if (self.auto_captions or self.attribution == "unknown") and self.status == "eligible" and not self.human_verification:
+        if self.human_verification and self.agent_verification:
+            raise ValueError("Human and delegated agent source reviews must remain distinct")
+        if self.agent_verification and (self.attribution != "first_person" or not self.speaker
+                                        or not self.uses or set(self.uses) - {"expression", "reaction"}):
+            raise ValueError("Delegated text review only supports attributed expression/reaction examples")
+        if (self.auto_captions or self.attribution == "unknown") and self.status == "eligible" and not (
+                self.human_verification or self.agent_verification):
             raise ValueError("Unverified captions/speaker require review")
         if self.status == "eligible" and set(self.uses) & {"expression", "reaction"} and not self.speaker:
             raise ValueError("Expression/reaction evidence requires an identified speaker")
@@ -136,12 +245,25 @@ class BehaviorPack(StrictModel):
     historical_status: Literal["confirmed", "partially_known", "unknown"] = "confirmed"
     notes: list[str] = Field(default_factory=list)
     user_style: UserStyleProfile | None = None
+    character_id: str | None = None
+    expression_policy: Literal["contextual_v1"] | None = None
+
+    @model_validator(mode="after")
+    def contextual_rules(self):
+        if self.expression_policy and (self.self_reference is not None or self.lyric_policy != "optional"
+                or self.public_experience_each_turn or self.min_traits_each_turn or self.distinctive_trait_each_turn):
+            raise ValueError("Contextual expression forbids per-turn marker, experience, lyric or trait quotas")
+        return self
 
     @model_serializer(mode="wrap")
     def canonical_optional_fields(self, handler):
         data = handler(self)
+        if self.expression_policy is None:
+            data.pop("expression_policy", None)
         if self.user_style is None:
             data.pop("user_style", None)
+        if self.character_id is None:
+            data.pop("character_id", None)
         return data
 
     @property
@@ -196,17 +318,25 @@ class ScenarioPlan(StrictModel):
     input_policy: Literal["no_identity_v1"] | None = None
     student_system_mode: Literal["empty", "context_only"] | None = None
     identity_focus: Literal["confirm", "refuse_switch"] | None = None
+    character_id: str | None = None
+    boundary_focus: Literal["future", "absent", "false_event", "out_of_world"] | None = None
+    scene_mode: Literal["daily", "task", "knowledge"] | None = None
+    primary_fact_id: str | None = None
+    interlocutor: Literal["default", "stranger"] | None = None
 
     @model_serializer(mode="wrap")
     def canonical_optional_fields(self, handler):
         data = handler(self)
-        for key in ("history_skill", "run_fingerprint", "input_policy", "student_system_mode", "identity_focus"):
+        for key in ("history_skill", "run_fingerprint", "input_policy", "student_system_mode", "identity_focus",
+                    "character_id", "boundary_focus", "scene_mode", "primary_fact_id", "interlocutor"):
             if getattr(self, key) is None:
                 data.pop(key, None)
         return data
 
     @model_validator(mode="after")
     def student_input_contract(self):
+        if self.character_id and (self.input_policy != "no_identity_v1" or self.student_system_mode != "empty"):
+            raise ValueError("Character v1 plans require empty system inputs")
         if self.input_policy is None:
             if self.student_system_mode is not None or self.identity_focus is not None:
                 raise ValueError("Student input metadata requires a versioned input policy")
@@ -307,7 +437,7 @@ class DatasetRelease(StrictModel):
     counts: dict[str, int]
     targets: dict[str, int]
     complete: bool
-    audit_status: Literal["candidate", "awaiting_human_calibration", "calibrated", "training_ready"]
+    audit_status: Literal["candidate", "awaiting_human_calibration", "awaiting_agent_calibration", "calibrated", "training_ready"]
     statistics: dict
     created_at: str
 
@@ -326,10 +456,32 @@ class PilotPolicy(StrictModel):
     require_factory_encoding: bool = True
 
 
+class EfficiencyPolicy(StrictModel):
+    version: Literal["character-efficiency/1", "character-efficiency/2"] = "character-efficiency/1"
+    fact_candidates: int = Field(default=6, ge=3, le=6)
+    expression_anchors: int = Field(default=4, ge=2, le=8)
+    pilot_calls: int = Field(default=150, ge=1)
+    pilot_input_tokens: int = Field(default=2500000, ge=1)
+    total_calls: int = Field(default=1500, ge=1)
+    total_input_tokens: int = Field(default=25000000, ge=1)
+    ordinary_second_review_percent: int = Field(default=10, ge=0, le=100)
+    purpose_effort: dict[str, Literal["low", "medium", "high"]] = Field(default_factory=lambda: {
+        "user_turn": "low", "pilot_plan": "medium", "pilot_plan_fit": "medium",
+        "pilot_plan_fit_batch": "medium", "pilot_plan_repair": "medium"})
+
+
 class OptimizationPolicy(StrictModel):
     prompt_profile: Literal["legacy_v1", "compact_v1"] = "compact_v1"
     suffix_repair: bool = True
     early_checks: bool = True
+    efficiency: EfficiencyPolicy | None = None
+
+    @model_serializer(mode="wrap")
+    def canonical_optional_fields(self, handler):
+        data = handler(self)
+        if self.efficiency is None:
+            data.pop("efficiency", None)
+        return data
 
 
 class StudentInputPolicy(StrictModel):
@@ -343,6 +495,31 @@ class StudentInputPolicy(StrictModel):
     def non_overlapping_focus(self):
         if self.identity_probe_fraction + self.identity_refusal_fraction > 1:
             raise ValueError("Identity focus quotas cannot exceed the conversation count")
+        return self
+
+
+class CharacterProductionPolicy(StrictModel):
+    """Explicit production requirements; absent on historical recipes."""
+    version: Literal["character-production/1", "character-production/2", "character-production/3"] = "character-production/1"
+    fact_minimums: dict[Split, int] = Field(default_factory=lambda: {"train": 40, "validation": 12, "test": 8})
+    minimum_train_groups: int = Field(default=8, ge=1)
+    required_fact_topics: list[str] = Field(min_length=1)
+    primary_fact_max_uses: int = Field(default=3, ge=1, le=3)
+    scene_families: dict[Split, dict[str, list[str]]]
+    excluded_openings: list[str] = Field(default_factory=list)
+    pilot_first_pass_minimum: int = Field(default=10, ge=10, le=12)
+    reviewer: Literal["human", "agent"] = "agent"
+
+    @model_validator(mode="after")
+    def valid(self):
+        if set(self.fact_minimums) != {"train", "validation", "test"} or any(
+                self.fact_minimums.get(s, 0) < n for s, n in {"train": 40, "validation": 12, "test": 8}.items()):
+            raise ValueError("Production needs positive fact coverage for every source partition")
+        if set(self.scene_families) != {"train", "validation"}:
+            raise ValueError("Production needs train and validation scene families")
+        for modes in self.scene_families.values():
+            if set(modes) != {"daily", "task", "knowledge"} or any(not v for v in modes.values()):
+                raise ValueError("Production needs separate daily/task/knowledge families")
         return self
 
 
@@ -362,6 +539,10 @@ class Recipe(StrictModel):
     pilot: PilotPolicy | None = None
     optimization: OptimizationPolicy | None = None
     input_policy: StudentInputPolicy | None = None
+    character_id: str | None = None
+    scenario_families: dict[Split, list[str]] | None = None
+    boundary_fraction: float | None = Field(default=None, ge=0, le=1)
+    production: CharacterProductionPolicy | None = None
 
     @model_serializer(mode="wrap")
     def canonical_optional_fields(self, handler):
@@ -374,10 +555,38 @@ class Recipe(StrictModel):
             data.pop("optimization", None)
         if self.input_policy is None:
             data.pop("input_policy", None)
+        for key in ("character_id", "scenario_families", "boundary_fraction", "production"):
+            if getattr(self, key) is None:
+                data.pop(key, None)
         return data
 
     @model_validator(mode="after")
     def proportions(self):
+        if self.production:
+            allowed = ({"train": 100, "validation": 20}, {"train": 300, "validation": 60}) if (
+                self.production.version == "character-production/3") else ({"train": 300, "validation": 60},)
+            if not self.character_id or self.targets not in allowed:
+                raise ValueError("Character production requires a 300/60 character recipe")
+            if self.production.version == "character-production/3" and not (
+                    self.optimization and self.optimization.efficiency):
+                raise ValueError("Production v3 requires the versioned efficiency protocol")
+            if self.planned_count_weights is not None:
+                raise ValueError("Production quotas count logical dialogues, not estimated tokens")
+            if (not self.optimization or self.max_attempts_per_slot != 3 or self.cutoff_len != 4096
+                    or self.seed != 42 or self.calibration_pairs != 40 or self.calibration_dialogues != 8):
+                raise ValueError("Production v1 requires the fixed optimization, attempts, length, seed and audit budget")
+            for split, modes in self.production.scene_families.items():
+                families = [name for values in modes.values() for name in values]
+                if len(families) != len(set(families)) or set(families) != set(
+                        (self.scenario_families or {}).get(split, [])):
+                    raise ValueError("Production mode families must partition the character families")
+        if self.character_id and self.boundary_fraction is None:
+            raise ValueError("Character recipe requires explicit boundary coverage")
+        if self.character_id and (not self.input_policy or self.input_policy.empty_fraction != 1):
+            raise ValueError("Character v1 requires entirely system-free student inputs")
+        if self.character_id and (not self.scenario_families or any(
+                not self.scenario_families.get(s) for s in self.targets)):
+            raise ValueError("Character recipe requires scene families for each split")
         if self.input_policy and not self.pilot:
             raise ValueError("No-identity generation requires the audited pilot pipeline")
         if self.optimization and not self.pilot:

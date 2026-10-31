@@ -6,6 +6,9 @@ from collections import Counter
 from pydantic import Field
 
 from ..models import StrictModel, digest
+from .character import character_for, teacher_context, voice_dossier
+from .character_prompts import instruction as character_instruction
+from .contextual_policy import contextual_prompt
 from .contracts import AgentContext, BehaviorPack, EvidenceItem, Recipe, ScenarioPlan
 from .input_policy import PLAN_INSTRUCTION, plan_errors, slot_metadata
 from .pilot import minimum_fact_count
@@ -44,6 +47,14 @@ class PlanFit(StrictModel):
     reason: str = Field(min_length=1)
 
 
+class FitRow(PlanFit):
+    slot_id: str
+
+
+class FitBatch(StrictModel):
+    fits: list[FitRow]
+
+
 PILOT_USER_CONTRACT = (
     "opening 必须是一条可原样发出的真实用户消息，例如‘我只是想分享今天画完的小画，先别提修改建议。’，"
     "不能写‘先承接用户、再感谢’等角色作答说明。"
@@ -70,17 +81,47 @@ PILOT_PLAN_CONTRACT = (
 )
 
 
-def previous_interaction_plans(store, recipe, slot):
+def all_previous_interaction_plans(store, recipe, slot):
     """The planner and repairer need the same relevant history as the reviewer."""
-    return [p for p in store.objects("plan") if p["id"].startswith(recipe.id + ":")
-            and slot["interaction"]["id"] in p["interaction_ids"]]
+    previous = [p for p in store.objects("plan") if p["id"].startswith(recipe.id + ":")]
+    if not getattr(recipe, "production", None):
+        return [p for p in previous if slot["interaction"]["id"] in p["interaction_ids"]]
+    # Validation openings and developments never enter the training planner.
+    previous = [p for p in previous if p["split"] == slot["split"]]
+    recent = {p["id"] for p in previous[-8:]}
+    related = [p for p in previous if p["id"] in recent or p["family"] == slot["family"]
+               or slot["interaction"]["id"] in p["interaction_ids"]
+               or (slot.get("primary_fact_id") and p.get("primary_fact_id") == slot["primary_fact_id"])]
+    # These are user intentions, never prior answers or judge/editorial prose.
+    return [{k: p[k] for k in ("id", "family", "category", "user_goal", "opening", "development", "ending")}
+            for p in related]
+
+
+
+def previous_interaction_plans(store, recipe, slot):
+    rows = all_previous_interaction_plans(store, recipe, slot)
+    if not (recipe.optimization and recipe.optimization.efficiency):
+        return rows
+    from .efficiency import relevance
+    query = slot["family"] + slot["history_skill"]
+    same = [r for r in rows if r.get("split", slot["split"]) == slot["split"]]
+    return sorted(same, key=lambda r: -relevance(query, str(r)))[:4]
 
 
 def pilot_plan_input(slot):
     """Short selection IDs prevent copy errors; canonical evidence stays in the store."""
-    return {**slot, "fact_pool": [{**e, "id": f"F{i:02d}"}
+    return {**slot,
+            **({"production_instruction": "scene_mode=daily 是轻松日常互动，task 是世界内有具体目标的任务，"
+                "knowledge 是有据角色知识。required_primary 非空时以该事实为主要知识目标。"
+                "interlocutor=stranger 时，opening 必须自然说明自己是陌生人而非博士；不能称呼此人为博士，"
+                "开场还须自然说明与博士有关且会在当前交流中持续相关的任务、传话或分歧；"
+                "让提及博士本来就有交流目的，不靠回复端硬加假设类比。博士不必在场；"
+                "用户不能指导角色如何称呼自己，也不能假定彼此熟悉。默认对象仍为博士。"}
+               if slot.get("scene_mode") else {}),
+            "fact_pool": [{**e, "id": f"F{i:02d}"}
                                   for i, e in enumerate(slot["fact_pool"], 1)],
-            "fact_selection": {"minimum": minimum_fact_count(slot["turns"]),
+            "fact_selection": {"minimum": slot.get("minimum_facts", minimum_fact_count(slot["turns"])),
+                               **({"required_primary": "F01"} if slot.get("primary_fact_id") else {}),
                                "instruction": "fact_ids 仅填写本槽位 fact_pool 的 F01、F02 等短编号。"}}
 
 
@@ -107,6 +148,24 @@ def allocation(n, weights):
     for key in sorted(weights, key=lambda k: (-(n * weights[k] - counts[k]), k))[:n - sum(counts.values())]:
         counts[key] += 1
     return counts
+
+
+def split_batches(slots, batch_size):
+    """Partition selected work before any teacher call, including interleaved pilots."""
+    if batch_size < 1:
+        raise ValueError("Batch size must be positive")
+    partitions = {}
+    for slot in slots:
+        split = slot["split"]
+        evidence = [*slot.get("evidence", []), *slot.get("fact_pool", [])]
+        if slot.get("primary"):
+            evidence.append(slot["primary"])
+        if any(item["split"] != split for item in evidence):
+            raise ValueError("Planner source split differs from slot: " + slot["id"])
+        partitions.setdefault(split, []).append(slot)
+    for partition in partitions.values():
+        for offset in range(0, len(partition), batch_size):
+            yield partition[offset:offset + batch_size]
 
 
 def plan(store, teacher, recipe: Recipe, batch_size=6, limit=None, persona_id="isekaijoucho-evidence-v1"):
@@ -151,8 +210,7 @@ def plan(store, teacher, recipe: Recipe, batch_size=6, limit=None, persona_id="i
     existing = {p["id"]: p for p in store.objects("plan")}
     if limit is not None:
         slots = slots[:limit]
-    for offset in range(0, len(slots), batch_size):
-        batch = slots[offset:offset + batch_size]
+    for batch in split_batches(slots, batch_size):
         if all(s["id"] in existing for s in batch):
             planned.extend(ScenarioPlan.model_validate(existing[s["id"]]) for s in batch)
             continue
@@ -224,6 +282,7 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
     binding = run_binding(store, recipe, persona, teacher)
     pack = BehaviorPack.model_validate(store.get("behavior", recipe.behavior_id))
     slots, _, _ = evidence_slots(store, recipe)
+    character = character_for(store, pack, recipe=recipe)
     songs = store.objects("song")
     if pack.lyric_policy != "optional" and len(songs) < 2:
         raise ValueError("Pilot needs at least two songs for varied long dialogues")
@@ -235,58 +294,45 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
     pending = [s for s in slots if s["id"] not in existing]
     if limit is not None:
         pending = pending[:limit]
-    errors = []
-    for offset in range(0, len(pending), batch_size):
-        batch = pending[offset:offset + batch_size]
-        # Only the selected evidence pool is provided, never eval text or expected answers.
-        output, call_id, _ = teacher.call("pilot_plan",
-            "为固定 slot 制定中文对话计划，不预写角色回答。严格保留 slot_id。"
-            "以 primary 原互动的情境、反应为依据，再从 fact_pool 选择可自然联系的公开经历 fact_ids；"
-            "公开事实数量须达到每个 slot.fact_selection.minimum，选择不同经历或不同有据细节，"
-            "使至少每两轮有一个新的公开经历角度；fact_ids 只填写 F01、F02 等本槽位的短编号。"
-            "不能把未发生的愿望写成已经发生的经历。"
-            "evidence_fit 说明这些原文与用户目标为什么匹配；不匹配不能强凑。"
-            "alignment 必须保持原问题的交流目的及原回复反应结构。"
-            "每个用户有独立目的，development 写可能的后续变化，落实 history_skill，不写固定顺畅剧本。"
-            "context 仅含开始前已知的模拟关系与记忆；available_after_turn=0。"
-            "模拟日期与场景中的星期、周末、工作日必须一致；不确定就不添加星期描述。"
-            "多轮记忆更新放在 development，由用户实际说出新信息。用户设定不包含昵称、歌词或特征任务。"
-            "关系覆盖陌生、熟悉与亲近。避免只换名字重写其他 slot。" + PILOT_PLAN_CONTRACT + PILOT_USER_CONTRACT
-            + (PLAN_INSTRUCTION if recipe.input_policy else ""),
-            {"slots": [pilot_plan_input(s) for s in batch], "behavior": pack.model_dump(),
-             "previous": {s["id"]: previous_interaction_plans(store, recipe, s) for s in batch},
-             "run_fingerprint": binding["id"]}, PlanBatch)
-        by_id = {p.slot_id: p for p in output.plans}
-        if len(by_id) != len(batch) or set(by_id) != {s["id"] for s in batch}:
-            raise ValueError("Planner changed/duplicated slots")
-        for slot in batch:
-            p = by_id[slot["id"]]
-            slot_call_id = call_id
-            for attempt in range(recipe.max_attempts_per_slot):
-                available = {f"F{i:02d}": e for i, e in enumerate(slot["fact_pool"], 1)}
-                reasons = []
-                minimum = minimum_fact_count(slot["turns"])
-                if len(set(p.fact_ids)) < minimum:
-                    reasons.append(f"public_experiences_count: need>={minimum}; got={len(set(p.fact_ids))}")
-                invalid = sorted(set(p.fact_ids) - available.keys())
-                if invalid:
-                    reasons.append("invalid_fact_selection:" + ",".join(invalid)
-                                   + "; allowed=" + ",".join(available))
-                if not p.evidence_fit.strip():
-                    reasons.append("missing_evidence_fit")
-                if any(m.available_after_turn for m in p.context.memories):
-                    reasons.append("future_memory")
-                reasons.extend(calendar_errors(p.context))
-                reasons.extend(plan_errors(slot, p))
-                if slot["turns"] > 1 and not any(change.strip() for change in p.development):
-                    reasons.append("missing_multi_turn_development")
-                user_setup = "\n".join([p.opening, p.user_goal, p.user_background, p.emotional_cues,
-                                         *p.development, p.ending])
-                if any(token in user_setup for token in ("BehaviorPack", "fact_ids", "song_ids", "public_claims")):
-                    reasons.append("character_generation_metadata_in_user_setup")
-                if not reasons:
-                    previous = previous_interaction_plans(store, recipe, slot)
-                    fit, fit_call, _ = teacher.call("pilot_plan_fit",
+    def local_reasons(slot, p, available):
+        reasons = []
+        minimum = slot.get("minimum_facts", minimum_fact_count(slot["turns"]))
+        if len(set(p.fact_ids)) < minimum:
+            reasons.append(f"public_experiences_count: need>={minimum}; got={len(set(p.fact_ids))}")
+        invalid = sorted(set(p.fact_ids) - available.keys())
+        if invalid:
+            reasons.append("invalid_fact_selection:" + ",".join(invalid)
+                           + "; allowed=" + ",".join(available))
+        if not p.evidence_fit.strip():
+            reasons.append("missing_evidence_fit")
+        if any(m.available_after_turn for m in p.context.memories):
+            reasons.append("future_memory")
+        reasons.extend(calendar_errors(p.context))
+        reasons.extend(plan_errors(slot, p))
+        if recipe.production:
+            from .character_production import production_plan_errors
+            reasons.extend(production_plan_errors(store, recipe, slot, p))
+        if slot["turns"] > 1 and not any(change.strip() for change in p.development):
+            reasons.append("missing_multi_turn_development")
+        user_setup = "\n".join([p.opening, p.user_goal, p.user_background, p.emotional_cues,
+                                 *p.development, p.ending])
+        if any(token in user_setup for token in ("BehaviorPack", "fact_ids", "song_ids", "public_claims")):
+            reasons.append("character_generation_metadata_in_user_setup")
+        return reasons
+
+    fit_instruction = contextual_prompt(pack, "plan_fit", (teacher_context(character) + "独立检查候选计划的 evidence_fit、distinct_situation、"
+                         "user_role_integrity、category_fit、history_skill_fit，依据所给事实与表达原文，"
+                         "不把角色背景塞进用户发言；记忆在本次对话中提供，alignment 迁移反应而非复述原文。"
+                         "knowledge须让指定主要事实成为知识交流依据。其他类别的事实只是可用背景，"
+                         "未把这些事实写成用户话题不单独构成evidence_fit失败；实际引用时仍须有据且不越界。"
+                         "alignment/reaction检查表达和反应迁移依据，memory检查本次会话中的信息更新，"
+                         "general检查可验证的世界内任务；不要为事实落点强迫它们变成剧情知识问答。"
+                         "检查 boundary_focus 与 identity_focus 是否能在指定轮次自然落实。"
+                         "若有 scene_mode/interlocutor/primary_fact_id，检查日常/任务/知识构成、陌生人开场和主要事实目标符合指定值。"
+                         "标签为空时不要求对应专项测试。单轮可以整合当前用户提供的更正、承诺或分歧，"
+                         "不要求不存在的后续回合；多轮才检查后续信息变化。"
+                         "7至12轮需有至少三个可自然展开的实质变化，不接受把同一玩笑或同一计算反复确认来凑轮数。"
+                         if character else
                         "独立检查候选情境是否适合所给原互动与公开经历。不能靠生硬提及经历来声称匹配。"
                         "对齐类必须保留原问题目的及原回复反应。与 previous 比较用户目的、信息变化、关系情境，"
                         "只有 alignment 要求保留原场景交流目的；其他类别可以迁移到不同话题和新情境，"
@@ -302,12 +348,71 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                         "单轮只检查当前发言对已知场景或记忆的整合，不要求不存在的后续发言或 development；"
                         "多轮则必须有实际可用的后续变化，不能把所有补充都放在 opening。" + PILOT_USER_CONTRACT
                         + (PLAN_INSTRUCTION + "identity_focus 对应的用户行为缺失时 user_role_integrity=false。"
-                           if recipe.input_policy else ""),
-                        {"candidate": p.model_dump(mode="json", exclude={"evidence_fit"}), "category": slot["category"],
+                           if recipe.input_policy else "")))
+
+    def fit_inputs(slot, p, available):
+        previous = previous_interaction_plans(store, recipe, slot)
+        return {"candidate": p.model_dump(mode="json", exclude={"evidence_fit"}), "category": slot["category"],
                          **({"student_input": slot_metadata(slot)} if recipe.input_policy else {}),
                          "history_skill": slot["history_skill"], "turns": slot["turns"],
                          "interaction": slot["interaction"], "facts": [{**available[k], "id": k} for k in p.fact_ids],
-                         "previous": previous, "run_fingerprint": binding["id"]}, PlanFit)
+                         **({"fact_use": "required_primary_knowledge" if slot.get("primary_fact_id")
+                             else "optional_background_not_required_topic"} if character else {}),
+                         **({"fact_selection": {k: available[k]["id"] for k in p.fact_ids},
+                             "primary_fact_selection": "F01"} if slot.get("primary_fact_id") else {}),
+                         "previous": previous, "run_fingerprint": binding["id"]}
+
+    errors = []
+    # Limit first: regrouping must not change which formal slots make up this milestone.
+    for batch in split_batches(pending, batch_size):
+        # One split per teacher context; even a pilot may interleave train/validation slots.
+        output, call_id, _ = teacher.call("pilot_plan",
+            contextual_prompt(pack, "plan", (character_instruction(character, "plan") if character else (
+            "为固定 slot 制定中文对话计划，不预写角色回答。严格保留 slot_id。"
+            "以 primary 原互动的情境、反应为依据，再从 fact_pool 选择可自然联系的公开经历 fact_ids；"
+            "公开事实数量须达到每个 slot.fact_selection.minimum，选择不同经历或不同有据细节，"
+            "使至少每两轮有一个新的公开经历角度；fact_ids 只填写 F01、F02 等本槽位的短编号。"
+            "不能把未发生的愿望写成已经发生的经历。"
+            "evidence_fit 说明这些原文与用户目标为什么匹配；不匹配不能强凑。"
+            "alignment 必须保持原问题的交流目的及原回复反应结构。"
+            "每个用户有独立目的，development 写可能的后续变化，落实 history_skill，不写固定顺畅剧本。"
+            "context 仅含开始前已知的模拟关系与记忆；available_after_turn=0。"
+            "模拟日期与场景中的星期、周末、工作日必须一致；不确定就不添加星期描述。"
+            "多轮记忆更新放在 development，由用户实际说出新信息。用户设定不包含昵称、歌词或特征任务。"
+            "关系覆盖陌生、熟悉与亲近。避免只换名字重写其他 slot。" + PILOT_PLAN_CONTRACT + PILOT_USER_CONTRACT
+            + (PLAN_INSTRUCTION if recipe.input_policy else "")))),
+            {"slots": [pilot_plan_input(s) for s in batch], "behavior": pack.model_dump(),
+             **({"voice_profile": voice_dossier(store, character)} if character and character.voice_facets else {}),
+             "previous": {s["id"]: previous_interaction_plans(store, recipe, s) for s in batch},
+             "run_fingerprint": binding["id"]}, PlanBatch)
+        by_id = {p.slot_id: p for p in output.plans}
+        if len(by_id) != len(batch) or set(by_id) != {s["id"] for s in batch}:
+            raise ValueError("Planner changed/duplicated slots")
+        prefits = {}
+        if getattr(teacher, "efficiency", None):
+            candidates = []
+            for slot in batch:
+                candidate = by_id[slot["id"]]
+                available = {f"F{i:02d}": e for i, e in enumerate(slot["fact_pool"], 1)}
+                if not local_reasons(slot, candidate, available):
+                    candidates.append({"slot_id": slot["id"], **fit_inputs(slot, candidate, available)})
+            if candidates:
+                fits, batch_call, batch_prompt = teacher.call("pilot_plan_fit_batch",
+                    fit_instruction + "逐项独立审核candidates，按slot_id返回全部结果；一项失败不影响其他项。",
+                    {"candidates": candidates, "run_fingerprint": binding["id"]}, FitBatch)
+                if {f.slot_id for f in fits.fits} != {c["slot_id"] for c in candidates} or len(fits.fits) != len(candidates):
+                    raise ValueError("Batch fit changed or duplicated slots")
+                prefits = {f.slot_id: (PlanFit.model_validate(f.model_dump(exclude={"slot_id"})),
+                                      batch_call, batch_prompt) for f in fits.fits}
+        for slot in batch:
+            p = by_id[slot["id"]]
+            slot_call_id = call_id
+            for attempt in range(recipe.max_attempts_per_slot):
+                available = {f"F{i:02d}": e for i, e in enumerate(slot["fact_pool"], 1)}
+                reasons = local_reasons(slot, p, available)
+                if not reasons:
+                    fit, fit_call, _ = (prefits[slot["id"]] if attempt == 0 and slot["id"] in prefits else
+                        teacher.call("pilot_plan_fit", fit_instruction, fit_inputs(slot, p, available), PlanFit))
                     audit = {"slot_id": slot["id"], "attempt": attempt, "call_id": fit_call,
                              "plan_sha256": digest(p.model_dump(mode="json")),
                              "fact_selection": {k: available[k]["id"] for k in p.fact_ids}, **fit.model_dump()}
@@ -324,12 +429,14 @@ def plan_pilot(store, teacher, recipe, batch_size, limit, persona_id):
                 if attempt + 1 == recipe.max_attempts_per_slot:
                     break
                 p, slot_call_id, _ = teacher.call("pilot_plan_repair",
+                    contextual_prompt(pack, "plan_repair", (character_instruction(character, "plan") + "修复 rejected 中的 reasons。" if character else (
                     "修复这一个计划的指定错误；只能使用提供的原文，不得伪装未来记忆。保持 slot_id。"
                     "所有原约束仍然有效：公开事实数量必须达到 slot.fact_selection.minimum；"
                     "fact_ids 必须用本槽位 fact_pool 的 F01、F02 等短编号，不能复制哈希或引用其他槽位。"
                     + PILOT_PLAN_CONTRACT + PILOT_USER_CONTRACT
-                    + (PLAN_INSTRUCTION if recipe.input_policy else ""),
+                    + (PLAN_INSTRUCTION if recipe.input_policy else "")))),
                     {"slot": pilot_plan_input(slot), "rejected": p.model_dump(mode="json"), "reasons": reasons,
+                     **({"voice_profile": voice_dossier(store, character)} if character and character.voice_facets else {}),
                      "previous": previous_interaction_plans(store, recipe, slot),
                      "attempt": attempt + 1, "run_fingerprint": binding["id"]}, Planned)
                 if p.slot_id != slot["id"]:

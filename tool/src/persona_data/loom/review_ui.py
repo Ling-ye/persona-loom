@@ -20,7 +20,7 @@ def write_review_page(path, title, sections, binding, *, require_reason=True):
 <style>
 :root{font:16px/1.7 system-ui,sans-serif;color:#22303b;background:#f4f6f8}
 body{margin:auto;max-width:1150px;padding:24px}header{position:sticky;top:0;background:#f4f6f8;z-index:2;padding:12px 0}
-h1{font-size:26px;margin:0}h2{font-size:21px}button,select,textarea,input{font:inherit}
+h1{font-size:26px;margin:0}h2{font-size:21px}h3{overflow-wrap:anywhere}button,select,textarea,input{font:inherit}
 button,select{padding:7px 12px;margin:4px;border:1px solid #b8c7d4;border-radius:6px;background:white}
 button{cursor:pointer}textarea{display:block;box-sizing:border-box;width:100%;min-height:80px;border:1px solid #b8c7d4;border-radius:6px;padding:10px}
 article{background:white;border:1px solid #dce3e9;border-radius:12px;padding:22px;margin:18px 0}
@@ -81,6 +81,12 @@ document.getElementById("import-paste").onclick=()=>{try{const raw=document.getE
  document.getElementById("import-text").value="";notice("已导入并校验");}catch(err){notice(err.message,true);}};
 function text(parent,label,value){parent.append(el("strong",label),el("div",value||"未提供","text"));}
 function messages(parent,rows){for(const m of rows){const div=el("div",undefined,"message");div.append(el("b",m.role),el("div",m.content,"text"));parent.append(div);}}
+function sources(parent,rows){const evidence=el("details");evidence.append(el("summary","原文、说话人与知情依据"));
+ for(const v of rows){text(evidence,v.time_locator||v.id,(v.speaker||"旁白/编辑")+"："+v.quote);
+ text(evidence,"证据用途",(v.uses||[]).join(" / ")+"："+(v.meaning||""));
+ text(evidence,"上下文",v.context_before+"\\n"+v.context_after);text(evidence,"知情与限制",JSON.stringify(v.canon||{})+"\\n"+(v.limitations||[]).join("；"));
+ try{const u=new URL(v.url);if(["https:","http:"].includes(u.protocol)){const a=el("a","原始来源");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";evidence.append(a);}}catch{}}
+ parent.append(evidence);}
 function choice(parent,s,r,field,options){const bar=el("div",undefined,"choice");for(const [value,title] of options){
  const b=el("button",title);if(labels[key(s,r)]?.[field]===value)b.className="selected";
  b.onclick=()=>{labels[key(s,r)]={...labels[key(s,r)],[field]:value};persist();render();};bar.append(b);}parent.append(bar);}
@@ -95,10 +101,19 @@ function render(){const s=data.sections[current],root=document.getElementById("c
  const out=el("button","导出此部分审核结果");out.onclick=()=>exportSection(s);root.append(out);
  if(!s.rows.length)root.append(el("p","暂无可核查的原文片段。请查看素材缺口报告；没有把空白或推测内容作为候选。"));
  s.rows.forEach((r,i)=>{const card=el("article");card.append(el("h3",(i+1)+". "+r.id));
- if(s.mode==="pair"){const history=el("details");history.append(el("summary","查看此前对话"));messages(history,r.history);card.append(history);
+ if(r.editorial_note)text(card,"本轮修改说明（编辑判断）",r.editorial_note);
+ if(s.mode==="pair"){if(r.prompt)text(card,"同一条用户开场",r.prompt);
+ const history=el("details");history.append(el("summary","查看此前对话"));messages(history,r.history);card.append(history);
  const columns=el("div",undefined,"columns");for(const side of ["A","B"]){const c=el("section");text(c,side,r[side]);columns.append(c);}card.append(columns);
+ if(r.masked_A!==undefined){const masked=el("details");masked.append(el("summary","查看去掉姓名和称呼的版本"));text(masked,"A",r.masked_A);text(masked,"B",r.masked_B);card.append(masked);}
+ else if(r.raw_A!==undefined){const raw=el("details");raw.append(el("summary","查看未去标记的原始回复"));text(raw,"A",r.raw_A);text(raw,"B",r.raw_B);card.append(raw);}
+ if(r.evidence)sources(card,r.evidence);
  choice(card,s,r,"winner",[["A","A 更像"],["B","B 更像"],["tie","相当"],["neither","都不合格"]]);}
- else if(s.mode==="dialogue"){messages(card,r.messages);choice(card,s,r,"accepted",[[true,"通过"],[false,"需要修改"]]);}
+ else if(s.mode==="dialogue"){
+ if(r.category){const names={alignment:"原作反应迁移",knowledge:"角色知识",reaction:"情境反应",memory:"多轮记忆",general:"世界内任务"};
+ card.append(el("p",[names[r.category]||r.category,r.split,r.turns?r.turns+" 轮":"",r.identity_focus,r.boundary_focus].filter(Boolean).join(" · "),"muted"));}
+ messages(card,r.messages);
+ if(r.evidence)sources(card,r.evidence);choice(card,s,r,"accepted",[[true,"通过"],[false,"需要修改"]]);}
  else {text(card,"节目 / 时间",r.title+" · "+r.start_seconds+"–"+r.end_seconds+" 秒");
  text(card,"核查状态",r.auto_captions?"自动字幕：说话人和原意均待人工核查":"原文及说话人待人工核查");
  if(r.situation)text(card,"情境参考（机器整理）",r.situation);

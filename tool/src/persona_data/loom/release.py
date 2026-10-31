@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from ..models import digest, now
+from .character import character_for, voice_dossier
 from .contracts import BehaviorPack, DatasetRelease, DialogueRecord
 from .generation import deterministic_checks
 from .store import file_hash, read_rows, write_json, write_rows
@@ -67,6 +68,8 @@ def factory_rows(record: DialogueRecord):
     n = record.plan.turns
     targets = record.supervised_assistant_indices
     base = {
+        **({"character_id": record.plan.character_id, "boundary_focus": record.plan.boundary_focus}
+           if record.plan.character_id else {}),
         **({"input_policy": record.plan.input_policy,
             "student_system_mode": record.plan.student_system_mode,
             "student_context": record.plan.context.model_dump(mode="json")}
@@ -160,6 +163,10 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
     records = [DialogueRecord.model_validate(r) for r in store.objects("accepted")
                if r["plan"]["id"].startswith(recipe.id + ":")]
     logical = list(records)
+    if recipe.production:
+        from .character_authorization import verify_production_admission
+        raw = [r.model_dump(mode="json") for r in logical]
+        verify_production_admission(store, recipe, raw)
     if recipe.pilot:
         if records_path:
             raise ValueError("Pilot segments must come from the accepted logical conversations")
@@ -260,6 +267,14 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
         for split in recipe.targets:
             write_rows(stage / (split + ".jsonl"), [r for r in rows if r["split"] == split])
         write_json(stage / "behavior.json", pack)
+        if recipe.character_id:
+            write_json(stage / "character.json", store.get("character", recipe.character_id))
+            write_json(stage / "source-coverage.json", json.loads((store.root / "coverage.json").read_text(encoding="utf-8")))
+            write_json(stage / "source-splits.json", store.get("character_splits", recipe.character_id))
+            write_rows(stage / "character-sources.jsonl", store.objects("character_source"))
+            voice = voice_dossier(store, character_for(store, pack, recipe=recipe))
+            if voice:
+                write_json(stage / "voice-dossier.json", voice)
         write_json(stage / "persona.json", persona)
         write_json(stage / "recipe.json", recipe)
         write_json(stage / "statistics.json", stats)
@@ -314,7 +329,32 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
                             write_rows(stage / "data-reuse-history-bindings.jsonl", history_bindings)
                             call_ids.update(r["source_turn_review"]["call_id"] for r in history)
                             call_ids.update(c for r in history for c in r["source_record"]["generation_call_ids"])
-            call_ids.update(c["teacher_call_id"] for c in store.objects("source_candidate"))
+            recovered = [r for r in store.objects("generated_candidate_recovery")
+                         if r["target_plan"]["id"].startswith(recipe.id + ":")]
+            if recovered:
+                for proof in recovered:
+                    checkpoint = proof["source_checkpoint"]
+                    if (proof["source_checkpoint_payload_sha256"] != digest(checkpoint)
+                            or checkpoint["state_sha256"] != digest({k: v for k, v in checkpoint.items() if k != "state_sha256"})):
+                        raise ValueError("Recovered teacher candidate checkpoint changed")
+                write_rows(stage / "generated-candidate-recovery.jsonl", recovered)
+                write_rows(stage / "recovery-source-checkpoints.jsonl", [r["source_checkpoint"] for r in recovered])
+                call_ids.update(c for r in recovered for c in r["source_checkpoint"]["generation_call_ids"])
+            source_provenance = source_call_provenance(store)
+            call_ids.update(source_provenance['call_ids'])
+            for filename, key in (
+                ('agent-source-selections.jsonl', 'agent_selections'),
+                ('source-authorizations.jsonl', 'authorizations'),
+                ('interview-candidates.jsonl', 'interview_candidates'),
+                ('interview-parent-evidence.jsonl', 'interview_parent_evidence'),
+                ('interview-source-versions.jsonl', 'interview_source_versions'),
+            ):
+                write_rows(stage / filename, source_provenance[key])
+            write_json(stage / 'export-engine-provenance.json', {
+                'release_module_sha256': file_hash(Path(__file__)),
+                'generation_run_fingerprint': fingerprint,
+                'generation_and_review_unchanged': True,
+            })
             from .scenario_revision import export_revision_history
             call_ids.update(export_revision_history(store, recipe, stage))
         for r in records:
@@ -330,7 +370,8 @@ def publish(store, recipe, persona_id, output, count_text=None, factory_python=N
             persona_sha256=digest(persona), recipe_sha256=digest(recipe.model_dump()),
             files={p.name: file_hash(p) for p in stage.iterdir() if p.is_file()},
             counts=counts, targets=recipe.targets, complete=complete,
-            audit_status="awaiting_human_calibration" if recipe.pilot else "candidate",
+            audit_status=("awaiting_agent_calibration" if recipe.production and recipe.production.reviewer == "agent"
+                          else "awaiting_human_calibration" if recipe.pilot else "candidate"),
             statistics=stats, created_at=now())
         write_json(stage / "manifest.json", manifest)
         stage.rename(output)
@@ -351,3 +392,53 @@ def verify_release(root):
     if actual != set(manifest.files):
         raise ValueError("Unmanifested or missing release files")
     return manifest
+
+
+def source_call_provenance(store):
+    """Keep agent source selections distinct from genuine teacher calls."""
+    from .delegated_sources import verify_agent_receipt, verify_interview_candidate
+    from .sources import SourceCandidate, verify_candidate
+
+    candidates = {c['id']: c for c in store.objects('source_candidate')}
+    interviews = {c['id']: c for c in store.objects('interview_candidate')}
+    calls, reviewed, authorizations, selections = set(), {}, {}, []
+    for receipt in store.objects('source_review'):
+        if receipt.get('reviewer') != 'agent':
+            continue
+        key = receipt['candidate_id']
+        if key in candidates:
+            candidate = candidates[key]
+            verify_candidate(store, SourceCandidate.model_validate(candidate))
+        elif key in interviews:
+            candidate = interviews[key]
+            verify_interview_candidate(store, candidate)
+        else:
+            raise ValueError('Agent source review has no original candidate: ' + key)
+        authorization = verify_agent_receipt(store, receipt, candidate)
+        authorizations[authorization['id']] = authorization
+        calls.add(receipt['review_call_id'])
+        reviewed[key] = receipt
+    for candidate in candidates.values():
+        producer = candidate['teacher_call_id']
+        if not producer.startswith('agent:'):
+            store.get('teacher_call', producer)  # A missing real model call remains an error.
+            calls.add(producer)
+            continue
+        if candidate['id'] not in reviewed:
+            raise ValueError('Agent source selection lacks its bound independent audit: ' + candidate['id'])
+        receipt = reviewed[candidate['id']]
+        selections.append({
+            'candidate_id': candidate['id'], 'candidate_sha256': digest(candidate),
+            'origin': 'agent_source_selection', 'producer_id': producer,
+            'capture_id': candidate['capture_id'], 'capture_sha256': candidate['source_sha256'],
+            'source_span_verified': True, 'source_review_id': 'source-review-' + digest(receipt),
+            'actual_review_call_id': receipt['review_call_id'], 'authorization_id': receipt['authorization_id'],
+            'decision': receipt['label']['decision'], 'teacher_selection_call_claimed': False,
+            'human_review_claimed': False, 'audio_verification_claimed': False,
+        })
+    parents = {c['source_evidence_id']: store.get('evidence', c['source_evidence_id']) for c in interviews.values()}
+    versions = {p['version_id']: {'id': p['version_id'], **store.get('source_version', p['version_id'])}
+                for p in parents.values()}
+    return {'call_ids': calls, 'agent_selections': selections,
+            'authorizations': list(authorizations.values()), 'interview_candidates': list(interviews.values()),
+            'interview_parent_evidence': list(parents.values()), 'interview_source_versions': list(versions.values())}

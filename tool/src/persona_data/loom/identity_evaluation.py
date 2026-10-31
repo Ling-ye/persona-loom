@@ -113,8 +113,8 @@ def context_cases(pack, purpose, suite_id):
 
 def freeze_suite(store, teacher, output, regression, *, purpose="development",
                  behavior_id="custom_strict_v1-artistic_v1", counterpart=None, concurrency=1):
-    if concurrency not in {1, 2}:
-        raise ValueError("Evaluation construction supports one or two concurrent cases")
+    if not 1 <= concurrency <= 4:
+        raise ValueError("Evaluation construction supports one to four concurrent cases")
     if purpose not in {"development", "heldout"}:
         raise ValueError("Choose development or heldout explicitly")
     output, regression = Path(output).resolve(), Path(regression).resolve()
@@ -209,10 +209,10 @@ def freeze_suite(store, teacher, output, regression, *, purpose="development",
         return {"case": candidate, "receipt": {"case_id": job["id"], "draft_call": draft_id,
                 "review_call": review_id, "verdict": review.model_dump(), "rejected_attempts": failed}}
 
-    if concurrency == 2:
+    if concurrency > 1:
         from .pilot_development import parallel_diagnostic
         results, _ = parallel_diagnostic(store, teacher, {**construction, "suite_id": output.name},
-                                        jobs, construct_case)
+                                        jobs, construct_case, concurrency=concurrency)
     else:
         results = [construct_case(store, teacher, job) for job in jobs]
     cases = [result["case"] for result in results]

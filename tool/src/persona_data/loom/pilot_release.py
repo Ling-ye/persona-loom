@@ -6,6 +6,22 @@ from .pilot import SKILLS, natural_evidence, preflight, quota_slots, reservation
 from .release import supervision_statistics
 
 
+def validate_source_reuse(recipe, logical):
+    """Production facts and legacy pilot interactions are different units."""
+    usage = Counter(i for r in logical for i in r.plan.interaction_ids)
+    if recipe.production:
+        facts = Counter(r.plan.primary_fact_id for r in logical if r.plan.category == "knowledge")
+        if None in facts or "" in facts:
+            raise ValueError("Production knowledge needs a primary fact")
+        if any(n > recipe.production.primary_fact_max_uses for n in facts.values()):
+            raise ValueError("One primary fact supports too many knowledge scenarios")
+        return {"interaction_uses": dict(usage), "primary_fact_uses": dict(facts),
+                "source_reuse_policy": "production_primary_fact"}
+    if any(n > recipe.pilot.max_interaction_uses for n in usage.values()):
+        raise ValueError("One interaction supports too many logical scenarios")
+    return {"interaction_uses": dict(usage)}
+
+
 def validate_pilot_release(store, recipe, logical, records, lengths):
     if any(r["recipe_id"] == recipe.id and r.get("release_blocking") and r.get("status") == "open"
            for r in store.objects("quality_issue")):
@@ -18,7 +34,6 @@ def validate_pilot_release(store, recipe, logical, records, lengths):
         raise ValueError("Pilot publication needs every distinct logical slot; partial runs stay in workspace")
     binding = store.get("run_binding", recipe.id)
     natural = natural_evidence(store)
-    usage = Counter()
     for r in logical:
         s = slots[r.plan.id]
         if any(getattr(r.plan, k) != s[k] for k in ("split", "category", "turns", "history_skill")):
@@ -26,11 +41,11 @@ def validate_pilot_release(store, recipe, logical, records, lengths):
         if recipe.input_policy and any(getattr(r.plan, k) != s[k] for k in (
                 "input_policy", "student_system_mode", "identity_focus")):
             raise ValueError("Student input/identity focus quota changed")
+        if recipe.character_id and any(getattr(r.plan, k) != s[k] for k in ("character_id", "boundary_focus")):
+            raise ValueError("Character identity/boundary quota changed")
         if r.plan.run_fingerprint != binding["id"]:
             raise ValueError("Mixed generation runs cannot be published")
-        usage.update(r.plan.interaction_ids)
-    if any(n > recipe.pilot.max_interaction_uses for n in usage.values()):
-        raise ValueError("One interaction supports too many logical scenarios")
+    source_reuse = validate_source_reuse(recipe, logical)
     if set(SKILLS) - {r.plan.history_skill for r in logical}:
         raise ValueError("Required conversation changes are missing")
     for split in recipe.targets:
@@ -65,7 +80,8 @@ def validate_pilot_release(store, recipe, logical, records, lengths):
                                                if r.plan.split == split)),
         "exported_modes": dict(Counter(r.plan.student_system_mode for r in records if r.plan.split == split)),
     } for split in recipe.targets} if recipe.input_policy else None
-    return {"source_prerequisites": report, "interaction_uses": dict(usage),
+    return {"source_prerequisites": report, **source_reuse,
             **({"student_inputs_by_split": inputs} if inputs else {}),
             "logical_dialogues": len(logical), "run_fingerprint": binding["id"],
-            "status": "awaiting_human_calibration"}
+            "status": "awaiting_agent_calibration" if recipe.production and recipe.production.reviewer == "agent"
+                      else "awaiting_human_calibration"}

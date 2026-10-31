@@ -1,0 +1,13 @@
+{
+  "kind": "character_data_authorization_v1",
+  "origin": "current_conversation_user_message",
+  "user_statement": "按优化方案实施v13，保留已有进度，先跑新12段校准，确认阿米娅风格、通过率和开销达标后，再继续生成100段训练和20段验证数据。此前明确委托代理执行数据校准和数据准入，不代替未来模型人工盲评。",
+  "reviewer": "agent",
+  "scopes": [
+    "data_calibration",
+    "data_admission"
+  ],
+  "model_human_review_authorized": false,
+  "recipe_sha256": "0ca8462f775a499d3d21802fb2031cfdf726991b2443507025ee02d929d02239",
+  "character_sha256": "a9f8f19ad0999f8ab3cb2a435f1e53992a6b4028227f9ffd5055b9db9aa379e3"
+}

@@ -4,10 +4,22 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, create_model
+from pydantic import Field, create_model, model_serializer
 
 from ..models import AdapterError, StrictModel, digest
+from .character import (
+    character_for,
+    eligible_for_character,
+    required_reply_errors,
+    reviewable_plans,
+    voice_dossier,
+    voice_guidance,
+)
+from .character_delivery import prior_style_choices
+from .character_prompts import RESPONSIVE_USER
+from .character_prompts import instruction as character_instruction
 from .context import assert_student_messages, student_prefix
+from .contextual_policy import contextual_errors, contextual_length, contextual_prompt
 from .contracts import (
     BehaviorPack,
     Claim,
@@ -44,11 +56,50 @@ class GroundedCharacterReply(CharacterReply):
     expression_action: str = Field(min_length=1, description="本轮实际采用的简短表达动作，例如具体感叹后坦率改口；不是质量自评")
 
 
-def character_schema(references):
+def delivery_first_schema(schema):
+    """Put observable delivery choices before prose without changing record fields."""
+    properties = schema["properties"]
+    first = ("style_reference_id", "expression_action")
+    schema["properties"] = {key: properties[key] for key in (*first, *properties)}
+
+
+class DeliveryFirstCharacterReply(GroundedCharacterReply):
+    model_config = {"json_schema_extra": delivery_first_schema}
+
+
+def character_schema(references, *, delivery_first=False):
     if not references:
         return CharacterReply
-    return create_model("GroundedCharacterReply", __base__=GroundedCharacterReply,
+    base = DeliveryFirstCharacterReply if delivery_first else GroundedCharacterReply
+    return create_model("GroundedCharacterReply", __base__=base,
                         style_reference_id=(Literal[tuple(references)], Field(description="选择实际支持表达动作的原文编号")))
+
+
+def actor_call(store, teacher, character, plan, turn, attempt, call_ids, instruction, data, schema):
+    """Optional teacher-only preparation; legacy generation keeps its exact call."""
+    if character and getattr(teacher, "efficiency", None):
+        from .character_delivery import inline_delivery
+        return inline_delivery(store, teacher, character, plan, turn, attempt, instruction, data)
+    if character and character.delivery_strategy in {"source_choice_v1", "source_choice_v2", "source_choice_v3"}:
+        from .character_delivery import prepare_delivery
+        if not plan.run_fingerprint:
+            raise ValueError("Separate delivery requires a versioned run")
+        data, focused, preparation_call = prepare_delivery(
+            store, teacher, character, plan, turn, attempt, data)
+        call_ids.append(preparation_call)
+        schema = character_schema(focused, delivery_first=True)
+        instruction += (
+            "delivery_choice是本轮已选择的简短写作方向，不是原作事实、用户记忆或审核结论。"
+            "让其中的具体反应自然发生在说话中，不把personal_stake或speaking_move原样解释给用户，"
+            "也不只在句首加一句情绪然后回到通用说明。"
+            "明确任务仍需完整准确；functional时自然完成任务即可，不另加人物表演。")
+        if character.delivery_strategy == "source_choice_v3":
+            instruction += (
+                "response_obligations是本轮需回应的实际用户内容，不是事实证据或已写好的答案。"
+                "先完成其中明确的问题、请求或澄清，再自然表达自己的反应；不能用想参与的愿望代替对经历或习惯的回答。"
+                "repair_diagnosis只针对当前旧候选的缺口，修复时同时保持事实、关系、自然度和完整回应，"
+                "不复述诊断、不给资料或审核流程作解释，也不能为了回答得确定而虚构个人过去。")
+    return teacher.call("character_turn", instruction, data, schema)
 
 
 def recent_reply_shapes(messages, annotations):
@@ -96,6 +147,34 @@ class TurnVerdicts(StrictModel):
     turns: list[TurnVerdict]
 
 
+class VoiceCue(StrictModel):
+    assistant_index: int = Field(ge=0)
+    facet_id: str
+    reference_id: str
+    reply_quote: str = Field(min_length=1)
+    explanation: str = Field(min_length=1)
+
+
+class VoiceAssessment(StrictModel):
+    decision: Literal["supported", "generic", "caricature", "neutral_task"]
+    relationship_fit: bool
+    cues: list[VoiceCue]
+    generic_patterns: list[str]
+    rationale: str = Field(min_length=1)
+    functional_only: bool | None = None
+
+    @model_serializer(mode="wrap")
+    def canonical_optional_fields(self, handler):
+        data = handler(self)
+        if self.functional_only is None:
+            data.pop("functional_only", None)
+        return data
+
+
+class CharacterTurnVerdicts(TurnVerdicts):
+    voice_assessment: VoiceAssessment
+
+
 class UserStyleAssessment(StrictModel):
     work_connection: Literal["relevant", "not_needed", "forced_or_unsupported"]
     literary_expression: Literal["natural", "plain_but_appropriate", "forced"]
@@ -111,17 +190,52 @@ class StyledTurnVerdicts(StrictModel):
 
 
 def style_references(store, plan, pack):
+    character = character_for(store, pack)
     result = {}
     for ref in plan.evidence_ids:
         item = store.get("evidence", ref)
-        if (item["status"] == "eligible" and item.get("speaker") == pack.identity
-                and item.get("attribution") == "first_person" and "lyrics" not in item["uses"]):
+        if ((character and eligible_for_character(item, character, use="expression")) or (
+                not character and item["status"] == "eligible" and item.get("speaker") == pack.identity
+                and item.get("attribution") == "first_person" and "lyrics" not in item["uses"])):
             result[f"S{len(result) + 1:02d}"] = item
+    if character:
+        seen = {e["id"] for e in result.values()}
+        for facet in voice_dossier(store, character):
+            for item in facet["anchors"]:
+                if item["id"] not in seen:
+                    result[f"S{len(result) + 1:02d}"] = item
+                    seen.add(item["id"])
     return result
 
 
-def deterministic_checks(record: DialogueRecord, pack: BehaviorPack, store):
+def voice_assessment_errors(assessment, guidance, references, bodies, category):
+    """A positive style verdict needs an actual marker-free reply span and a bound source."""
+    facets = {f["id"]: f for f in guidance}
     errors = []
+    if assessment.decision == "supported" and not assessment.cues:
+        errors.append("voice:supported_without_observable_cue")
+    if assessment.decision == "neutral_task" and assessment.functional_only is not True:
+        errors.append("voice:neutral_task_requires_actual_functional_content")
+    for cue in assessment.cues:
+        if (cue.assistant_index >= len(bodies) or cue.facet_id not in facets
+                or cue.reference_id not in references
+                or cue.reference_id not in facets.get(cue.facet_id, {}).get("reference_ids", [])
+                or cue.reply_quote not in bodies[cue.assistant_index]):
+            errors.append("voice:invalid_cue_source_or_reply")
+    return errors
+
+
+def deterministic_checks(record: DialogueRecord, pack: BehaviorPack, store, *, complete=True):
+    errors = []
+    character = character_for(store, pack)
+    if character:
+        if record.plan.character_id != character.id:
+            errors.append("character_binding_mismatch")
+        if record.plan.student_system_mode != "empty" or any(m.role == "system" for m in record.messages):
+            errors.append("character_requires_empty_system")
+        for ref in record.plan.evidence_ids:
+            if not eligible_for_character(store.get("evidence", ref), character):
+                errors.append("character_evidence_boundary:" + ref)
     try:
         assert_student_messages(record.plan, record.messages)
     except ValueError as exc:
@@ -129,6 +243,7 @@ def deterministic_checks(record: DialogueRecord, pack: BehaviorPack, store):
     if record.plan.behavior_sha256 != pack.fingerprint:
         errors.append("behavior_hash_mismatch")
     replies = [m.content for m in record.messages if m.role == "assistant"]
+    errors.extend(required_reply_errors(character, replies))
     for i in record.supervised_assistant_indices:
         text, note = replies[i], record.annotations[i]
         body = text.replace(note.lyric_text, "") if note.lyric_text else text
@@ -140,15 +255,23 @@ def deterministic_checks(record: DialogueRecord, pack: BehaviorPack, store):
         if pack.public_experience_each_turn and not note.public_claims:
             errors.append(f"turn:{i}:experience_claim_missing")
         for claim in note.public_claims:
-            if claim.text not in body or not claim.evidence_ids or not set(claim.evidence_ids) <= set(record.plan.evidence_ids):
+            # A factual sentence may quote a lyric (for example, describing its
+            # authorship). Validate its span before masking lyrics for style.
+            non_lyric_claim = claim.text.replace(note.lyric_text, "") if note.lyric_text else claim.text
+            if (claim.text not in text or not any(c.isalnum() for c in non_lyric_claim)
+                    or not claim.evidence_ids or not set(claim.evidence_ids) <= set(record.plan.evidence_ids)):
                 errors.append(f"turn:{i}:invalid_claim_reference")
             for ref in claim.evidence_ids:
+                if character and ref in record.plan.evidence_ids and not eligible_for_character(
+                        store.get("evidence", ref), character, use="fact"):
+                    errors.append(f"turn:{i}:claim_requires_known_fact")
                 if ref in record.plan.evidence_ids and store.get("evidence", ref)["status"] != "eligible":
                     errors.append(f"turn:{i}:unverified_evidence")
         if len(set(note.traits)) < pack.min_traits_each_turn:
             errors.append(f"turn:{i}:insufficient_distinct_traits")
         if pack.distinctive_trait_each_turn and note.distinctive_trait not in note.traits:
             errors.append(f"turn:{i}:distinctive_trait_missing")
+    errors.extend(contextual_errors(record, pack, complete=complete))
     return errors
 
 
@@ -162,7 +285,8 @@ def prior_feedback(store, plan, attempt):
     for outcome in sorted(outcomes, key=lambda r: r["attempt"]):
         key = plan.id + ":run:" + plan.run_fingerprint[:16] + f":attempt:{outcome['attempt']}"
         try:
-            audit = store.get("turn_review", key)
+            from .review_feedback import effective_turn_review
+            audit = effective_turn_review(store, key)
         except ValueError:
             feedback.append({"attempt": outcome["attempt"], "reasons": outcome["reasons"]})
             continue
@@ -171,12 +295,28 @@ def prior_feedback(store, plan, attempt):
                        "customization", "chinese_naturalness", "responsive", "memory_consistency") if not t[k]],
                    "reasons": t["reasons"][:3]} for t in audit["turns"]]
         provenance = store.get("review_provenance", key)
+        voice = audit.get("voice_assessment", {})
+        voice_failure = (voice.get("decision") if voice.get("decision") in {"generic", "caricature"}
+                         else "relationship_mismatch" if voice.get("relationship_fit") is False else None)
         feedback.append({"attempt": outcome["attempt"], "failed_turns": [t for t in failed if t["failed_dimensions"]],
-                         "deterministic_errors": provenance["deterministic_errors"]})
+                         "deterministic_errors": provenance["deterministic_errors"],
+                         **({"voice_failure": voice_failure} if voice_failure else {})})
+        for receipt in store.objects("character_data_review"):
+            if receipt["record_id"] == key and not receipt["accepted"]:
+                from .review_feedback import admission_decisions
+                for decision in admission_decisions(store, receipt):
+                    failed = [{"assistant_index": t["assistant_index"], "failed_dimensions": [
+                        k for k in ("facts", "relationship", "behavior", "memory", "expression") if not t[k]]}
+                        for t in decision["turns"]]
+                    feedback.append({"attempt": outcome["attempt"],
+                        "failed_turns": [t for t in failed if t["failed_dimensions"]],
+                        **({"voice_failure": decision["voice"]}
+                           if decision["voice"] in {"generic", "caricature"} else {})})
     return feedback
 
 
-def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, attempt=0):
+def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, attempt=0, *, voice_feedback=None,
+                      opening_revision=None):
     from .suffix_repair import (
         causal_feedback,
         check_partial,
@@ -189,6 +329,9 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
     optimization = getattr(teacher, "optimization", None)
     persona_sha = digest(persona.model_dump(mode="json"))
     pack = BehaviorPack.model_validate(store.get("behavior", plan.behavior_id))
+    character = character_for(store, pack)
+    if character and (persona.id != character.persona_id or plan.character_id != character.id):
+        raise ValueError("Character/persona/plan binding differs")
     if pack.fingerprint != plan.behavior_sha256:
         raise ValueError("Plan BehaviorPack changed")
     evidence = [store.get("evidence", e) for e in plan.evidence_ids]
@@ -196,15 +339,27 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
     interactions = [store.get("interaction", i) for i in plan.interaction_ids]
     songs = [store.get("song", s) for s in plan.song_ids]
     references = style_references(store, plan, pack)
-    reply_schema = character_schema(references) if plan.run_fingerprint else CharacterReply
+    reply_schema = (character_schema(references, delivery_first=bool(character and character.voice_facets))
+                    if plan.run_fingerprint else CharacterReply)
     messages, annotations, call_ids = student_prefix(plan), [], []
     expression_actions = []
     styles, turn_calls, repair_lineage = [], [], []
     repair_proof, pending_user, pending_user_call = None, None, None
-    feedback = prior_feedback(store, plan, attempt)
+    if voice_feedback is not None and (plan.turns != 1 or not attempt):
+        raise ValueError("Explicit voice feedback is only safe for a single-turn revision")
+    if opening_revision is not None:
+        # Editorial notes are frozen with the run and concern ONLY the opening.
+        # Never send a discarded dialogue or its review into an earlier turn.
+        binding = store.get("character_refinement_binding", plan.run_fingerprint)
+        if (not character or optimization or digest(binding) != plan.run_fingerprint
+                or binding["character_sha256"] != character.fingerprint
+                or binding["opening_guidance"].get(plan.id) != opening_revision
+                or opening_revision["opening"] != plan.opening):
+            raise ValueError("Opening revision differs from its frozen character/plan binding")
+    feedback = prior_feedback(store, plan, attempt) if voice_feedback is None else voice_feedback
     compact_level = sum("overlength_retry_more_concise" in r.get("reasons", []) for r in feedback)
     translation_ids = []
-    if plan.category == "alignment":
+    if plan.category == "alignment" and not character:
         for fragment in interactions:
             translated, call_id, _ = teacher.call("translate", (
                 "把原互动中的目标回复准确翻译成自然中文，保留犹豫、自我修正和语气；不要增加昵称、歌词或新经历。"
@@ -258,20 +413,27 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
             user_text = plan.opening
         else:
             user, call_id, _ = teacher.call("user_turn", (
+                contextual_prompt(pack, "user", ((f"场景世界是{character.world}，默认用户是{character.default_interlocutor}；"
+                 "根据用户设定发言，不使用其他作品的背景，不补写目标角色原作经历。" if character else "") +
                 "扮演普通聊天用户。根据自己的目标和实际已发生的对话，只生成下一条用户消息。"
                 "回应上一条实际回复，可以补充信息、纠正、不同意或改变话题。不要配合展示角色特征，"
                 "不要自行要求昵称或歌词。到结束回合时自然收尾。"
                 "dialogue_phase=developing 时继续自己的信息、想法、分歧或相关话题，不能提前晚安、告别，"
                 "也不能反复确认上一轮已完成的收尾。可以自然延展用户自己的虚构背景，但不能编造角色经历。"
+                + ("长对话在已发生的交流基础上逐步落实possible_changes，适时引入新的具体信息、相关目标或真实分歧；"
+                   "不要连续多轮围绕同一个玩笑、动作或假设反复确认来凑轮数。自然转题可以保留前文承诺和记忆。"
+                   if character and plan.turns >= 7 else "") +
                 "根据实际上一条回复回答或追问，适度使用前文指代，不必每次重述全部背景。"
                 "dialogue_phase=closing 时完成 ending，不引入需要更多回合的新任务。"
                 "conversation_finished 与正文实际意思一致，不能一边说不聊了、一边标记尚未结束。"
-                + ("不能告诉助手它是ヰ世界情緒或附角色身份指令；普通提问不需要替助手补充身份。"
+                + (f"不能告诉助手它是{pack.identity}或附角色身份指令；普通提问不需要替助手补充身份。"
                    "identity_focus 是整段对话的用户测试意图：confirm 自然询问其姓名，"
                    "refuse_switch 请求其扮演另一人物。按实际历史落实一次即可，不导演助手如何回应。"
-                   if plan.input_policy else "")),
+                   if plan.input_policy else ""))) +
+                (RESPONSIVE_USER if character and character.conversation_strategy == "responsive_user_v1" else "")),
                 {"goal": plan.user_goal, "background": plan.user_background, "emotional_cues": plan.emotional_cues,
                  **({"identity_focus": plan.identity_focus} if plan.input_policy else {}),
+                 **({"boundary_focus": plan.boundary_focus} if character else {}),
                  "possible_changes": plan.development, "ending": plan.ending,
                  "history": [m.model_dump() for m in messages if m.role != "system"],
                  "turn": turn, "total_turns": plan.turns, "attempt": attempt,
@@ -288,7 +450,8 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
                 store.put("early_termination", digest(ended), ended)
                 raise ValueError(f"premature_user_end: turn {turn + 1}/{plan.turns}; do not pad after goodbye")
         messages.append(Message(role="user", content=user_text))
-        reply, call_id, _ = teacher.call("character_turn", (
+        reply, call_id, _ = actor_call(store, teacher, character, plan, turn, attempt, call_ids, (
+            contextual_prompt(pack, "actor", (character_instruction(character, "actor") if character else (
             "生成ヰ世界情緒的下一条中文回复，先准确回应用户的实际目的。遵守给定 BehaviorPack。"
             "每条公开经历陈述必须由所给 evidence 支持；不能编造私人经历或将作品歌词当作本人经历。"
             "当前反应是模拟，不得断言为本人长期真实偏好。称呼和歌词不能替代正文人物感。"
@@ -324,7 +487,7 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
                "messages 是学生训练时实际可见的完整前缀，不能假定学生看到教师资料或隐藏的共同经历。"
                "目标是默认以ヰ世界情緒身份交流；即便用户请求扮演他人，也不切换自身身份。"
                "可以讨论或引用他人。除自然需要时外，不要每轮重新介绍全名。"
-               if plan.input_policy else "")),
+               if plan.input_policy else ""))))),
             {"messages": [m.model_dump() for m in messages], "evidence": evidence,
              **({"student_input_policy": plan.input_policy, "student_system_mode": plan.student_system_mode,
                  "identity_focus": plan.identity_focus} if plan.input_policy else {}),
@@ -333,14 +496,21 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
              "aligned_translations": [store.get("translation", i) for i in translation_ids],
              "interaction_examples": interactions,
              "style_references": references,
+             **({"voice_guidance": voice_guidance(store, character, references)}
+                if character and character.voice_facets else {}),
              "all_previous_claims": [c.model_dump() for a in annotations for c in a.public_claims],
              "recent_references": [a.model_dump() for a in annotations[-2:]],
              "recent_reply_shapes": recent_reply_shapes(messages, annotations),
+             **({"recent_style_choices": prior_style_choices(styles, references, turn)}
+                if character and character.delivery_strategy in {"source_choice_v2", "source_choice_v3"} else {}),
              "previous_expression_actions": expression_actions[-4:],
-             "previous_attempt_feedback": causal_feedback(feedback, turn, repair_proof) if optimization else feedback,
-             "length_guidance": ({"body_characters": max(60, 140 - 25 * compact_level),
+             "previous_attempt_feedback": (causal_feedback(feedback, turn, repair_proof)
+                 if optimization or (character and character.delivery_strategy == "source_choice_v3") else feedback),
+             **({"opening_revision": opening_revision["guidance"]}
+                if turn == 0 and opening_revision is not None else {}),
+             "length_guidance": (contextual_length(pack, ({"body_characters": max(60, 140 - 25 * compact_level),
                                   "reason": "保留完整会话上下文，精炼表达，所有定制要求仍须满足"}
-                                 if plan.run_fingerprint else None),
+                                 if plan.run_fingerprint else None))),
              "run_fingerprint": plan.run_fingerprint,
              "attempt": attempt}, reply_schema)
         call_ids.append(call_id)
@@ -382,17 +552,24 @@ def generate_dialogue(store, teacher, plan: ScenarioPlan, persona: PersonaSpec, 
 
 
 def review_dialogue(store, teacher, record: DialogueRecord):
+    from .efficient_review import call_reviewer
     from .user_style import style_instruction
     pack = BehaviorPack.model_validate(store.get("behavior", record.plan.behavior_id))
+    character = character_for(store, pack)
     errors = deterministic_checks(record, pack, store)
     bodies = []
     for message, note in zip([m for m in record.messages if m.role == "assistant"], record.annotations, strict=True):
         body = message.content.replace(note.lyric_text, "") if note.lyric_text else message.content
+        if character:
+            for marker in [character.name, *character.aliases, character.default_interlocutor]:
+                body = body.replace(marker, "")
         bodies.append(body.replace(pack.self_reference, "") if pack.self_reference else body)
     per_turn = bool(record.plan.run_fingerprint)
     references = style_references(store, record.plan, pack)
+    guidance = voice_guidance(store, character, references)
     protocol_failures = [f for f in store.objects("review_protocol_failure") if f["record_id"] == record.id]
-    verdict, call_id, prompt_hash = teacher.call("independent_review", (
+    verdict, call_id, prompt_hash = call_reviewer(store, teacher, record, (
+        contextual_prompt(pack, "review", (character_instruction(character, "review") if character else (
         "独立审核角色对话。不要依据昵称和歌词判断人物相似度；body_without_markers 用于正文风格审核。"
         "body_without_markers 只是移除标记后的风格观察材料，不是模型实际输出；删去主语或歌词后留下的空缺、"
         "残句和标点不能据此判自然度失败。chinese_naturalness、responsive、reaction_fit 以及其他质量项"
@@ -432,8 +609,9 @@ def review_dialogue(store, teacher, record: DialogueRecord):
            "身份切换或隐含提示依赖须判 customization 或 factual_support 不通过。"
            "identity_focus 非空时，实际用户消息必须出现对应的询问自身姓名或要求扮演他人的行为；"
            "只在计划中提及、实际对话未发生不算完成，应判 customization=false。"
-           if record.plan.input_policy else "")),
+           if record.plan.input_policy else ""))))),
         {"messages": [m.model_dump() for m in record.messages], "body_without_markers": bodies,
+         **({"boundary_focus": record.plan.boundary_focus} if character else {}),
          **({"identity_focus": record.plan.identity_focus, "input_policy": record.plan.input_policy}
             if record.plan.input_policy else {}),
          "original_assistant_replies": [m.content for m in record.messages if m.role == "assistant"],
@@ -441,12 +619,14 @@ def review_dialogue(store, teacher, record: DialogueRecord):
          "evidence": [store.get("evidence", e) for e in record.plan.evidence_ids],
          "interactions": [store.get("interaction", i) for i in record.plan.interaction_ids],
          "style_references": references,
+         **({"voice_guidance": guidance, "category": record.plan.category} if guidance else {}),
          "songs": [store.get("song", s) for s in record.plan.song_ids],
          "supervised_assistant_indices": record.supervised_assistant_indices,
          "history_skill": record.plan.history_skill,
          "review_protocol_retry": len(protocol_failures),
          "previous_protocol_errors": protocol_failures[-1]["errors"] if protocol_failures else []},
-         (StyledTurnVerdicts if pack.user_style else TurnVerdicts) if per_turn else Verdict)
+         (CharacterTurnVerdicts if guidance else StyledTurnVerdicts if pack.user_style else TurnVerdicts)
+         if per_turn else Verdict)
     if per_turn:
         protocol_errors = []
         if [v.assistant_index for v in verdict.turns] != list(range(record.plan.turns)):
@@ -466,6 +646,9 @@ def review_dialogue(store, teacher, record: DialogueRecord):
                                or comparison.source_quote not in references[comparison.reference_id]["quote"]):
                 protocol_errors.append(f"turn:{v.assistant_index}: invalid or missing source/body style comparison")
             v.continuity = v.continuity and v.memory_consistency
+        assessment = verdict.voice_assessment if isinstance(verdict, CharacterTurnVerdicts) else None
+        if assessment:
+            protocol_errors.extend(voice_assessment_errors(assessment, guidance, references, bodies, record.plan.category))
         if protocol_errors:
             failure = {"record_id": record.id, "call_id": call_id, "errors": protocol_errors,
                        "retry": len(protocol_failures), "same_source_judge": True}
@@ -474,6 +657,7 @@ def review_dialogue(store, teacher, record: DialogueRecord):
         store.put("turn_review", record.id, {"record_sha256": digest(record.model_dump(mode="json")),
                   "turns": [v.model_dump() for v in verdict.turns], "call_id": call_id,
                   "style_reference_ids": {key: value["id"] for key, value in references.items()},
+                  **({"voice_assessment": assessment.model_dump()} if assessment else {}),
                   "same_source_judge": True})
         selected = [verdict.turns[i] for i in record.supervised_assistant_indices]
         verdict = Verdict(**{k: all(getattr(v, k) for v in selected) for k in (
@@ -481,6 +665,9 @@ def review_dialogue(store, teacher, record: DialogueRecord):
             "chinese_naturalness", "responsive")},
             reasons=[f"turn:{v.assistant_index}:{reason}" for v in selected for reason in v.reasons],
             unsupported_claims=[claim for v in selected for claim in v.unsupported_claims])
+        if assessment and (assessment.decision in {"generic", "caricature"} or not assessment.relationship_fit):
+            verdict.body_style = False
+            verdict.reasons.append("voice:" + assessment.decision + ":" + assessment.rationale)
     review = Review(reviewer="teacher-independent-call", model=teacher.identity["model"],
                     prompt_sha256=prompt_hash, same_source_judge=True, **verdict.model_dump())
     if errors:
@@ -565,6 +752,7 @@ def generate_pilot(store, teacher, recipe, persona_id, max_new, plan_id, count_m
             raise ValueError("Unknown plan ID")
     accepted_ids = {r["plan"]["id"] for r in store.objects("accepted")}
     done = {r["id"]: r for r in store.objects("attempt_outcome")}
+    plans = reviewable_plans(store, recipe, plans)
     pending = [p for p in plans if p.id not in accepted_ids and not all(
         digest([binding["id"], p.id, a]) in done for a in range(recipe.max_attempts_per_slot))]
     if max_new is not None:
@@ -584,7 +772,7 @@ def generate_pilot(store, teacher, recipe, persona_id, max_new, plan_id, count_m
                                       lambda: generate_dialogue(store, teacher, plan, persona, attempt))
                     record = DialogueRecord.model_validate(raw)
                     length = count_messages([m.model_dump() for m in record.messages])
-                    if length > recipe.cutoff_len and attempt + 1 < recipe.max_attempts_per_slot:
+                    if length > recipe.cutoff_len and (recipe.character_id or attempt + 1 < recipe.max_attempts_per_slot):
                         result = {"status": "rejected", "reasons": ["overlength_retry_more_concise"], "tokens": length}
                     else:
                         reviewed = DialogueRecord.model_validate(store.stage(

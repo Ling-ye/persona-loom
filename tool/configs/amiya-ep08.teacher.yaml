@@ -1,0 +1,21 @@
+character:
+  id: amiya
+  name: 阿米娅
+  aliases: [Amiya]
+  output_language: zh-CN
+workspace: ../../workspace/amiya-ep08-v1
+sources: []
+generation:
+  provider: codex_cli
+  model: gpt-6.1-sol
+  command: ../../workspace/runtime/0.163.0/bin/codex.exe
+  reasoning_effort: high
+  service_tier: fast
+  discovery_search: false
+  target_samples: 360
+  batch_size: 3
+  parallel_batches: 3
+  seed: 42
+  max_tokens: 4096
+  tokenizer_path: ../../../llm-training-assets/models/Qwen3.5-4B
+  validation_python: ../../../llama-factory/.venv/bin/python

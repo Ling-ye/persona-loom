@@ -79,7 +79,13 @@ class CodexCLI:
                 for item in node:
                     strict(item)
         strict(schema_json)
-        request_hash = digest([self.config.model, self.config.reasoning_effort, prompt, schema_json, search])
+        request_identity = [self.config.model, self.config.reasoning_effort, prompt, schema_json, search]
+        if self.config.service_tier:
+            request_identity.append({"service_tier": self.config.service_tier})
+        from .worker_profile import profile_binding
+        if profile_binding(self.config):
+            request_identity.append(profile_binding(self.config))
+        request_hash = digest(request_identity)
         with self._guard:
             lock = self._requests.setdefault(request_hash, threading.Lock())
         with lock:
@@ -87,12 +93,17 @@ class CodexCLI:
             return self._generate(prompt, schema, schema_json, request_hash, search=search)
 
     def _generate(self, prompt, schema, schema_json, request_hash, *, search):
+        if getattr(self.config, "worker_profile", None):
+            from .structured_transport import generate
+            return generate(self, prompt, schema, schema_json, request_hash, search=search)
+        tier_receipt = ({"requested_service_tier": self.config.service_tier,
+                         "effective_service_tier": None} if self.config.service_tier else {})
         cache = self.workspace / "teacher" / (request_hash + ".json")
         if cache.exists():
-            self._local.receipt = {"request": request_hash, "cache_hit": True, "usage": None}
+            self._local.receipt = {"request": request_hash, "cache_hit": True, "usage": None, **tier_receipt}
             return schema.model_validate_json(cache.read_text(encoding="utf-8"))
         print(json.dumps({"event": "teacher_request", "schema": schema.__name__,
-                          "model": self.config.model, "search": search, "at": now()}), flush=True)
+                          "model": self.config.model, "search": search, "at": now(), **tier_receipt}), flush=True)
         with self._staging() as folder:
             stage = Path(folder)
             schema_path, output = stage / "schema.json", stage / "output.json"
@@ -101,6 +112,8 @@ class CodexCLI:
                 self.command, "exec", "--ignore-user-config", "--ephemeral", "--skip-git-repo-check",
                 "--sandbox", "read-only", "--color", "never", "--json",
                 "-m", self.config.model, "-c", f'model_reasoning_effort="{self.config.reasoning_effort}"',
+                *(["-c", f'service_tier="{self.config.service_tier}"', "-c", "features.fast_mode=true"]
+                  if self.config.service_tier else []),
                 "-c", 'web_search="live"' if search else 'web_search="disabled"',
                 "-c", "features.shell_tool=false", "-c", "features.unified_exec=false",
                 "-c", "features.apps=false", "-c", "features.multi_agent=false",
@@ -155,11 +168,11 @@ class CodexCLI:
         temp = cache.with_suffix(".tmp")
         temp.write_text(response.model_dump_json(), encoding="utf-8")
         temp.replace(cache)
-        self._local.receipt = {"request": request_hash, "cache_hit": False, "usage": usage}
+        self._local.receipt = {"request": request_hash, "cache_hit": False, "usage": usage, **tier_receipt}
         with self._guard, (self.workspace / "teacher_calls.jsonl").open("a", encoding="utf-8") as log:
             log.write(json.dumps({"request": request_hash, "model": self.config.model,
                                   "effort": self.config.reasoning_effort, "search": search,
-                                  "usage": usage, "at": now()}) + "\n")
+                                  "usage": usage, "at": now(), **tier_receipt}) + "\n")
         return response
 
 

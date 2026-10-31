@@ -1,0 +1,151 @@
+{
+  "kind": "character_ready_delivery_summary_v1",
+  "generated_at": "2026-10-31T12:33:50.539681+00:00",
+  "generation_version": "amiya-ep08-prod-v14-r6",
+  "delivery_version": "amiya-ep08-prod-v14-r6-delivery-v5",
+  "status": "ready_for_training",
+  "ready_for_training": true,
+  "model_validated": false,
+  "formal_training_started": false,
+  "external_upload": false,
+  "counts": {
+    "train": 100,
+    "validation": 20
+  },
+  "assistant_replies": 535,
+  "all_replies_contain_doctor": true,
+  "system_messages": 0,
+  "supervision": "all_assistant",
+  "first_pass": 116,
+  "semantic_attempts": 124,
+  "voice_results": {
+    "supported": 78,
+    "neutral_task": 42
+  },
+  "calibration": {
+    "reviewer": "agent",
+    "same_model_independent_calls": true,
+    "human_blind_review": false,
+    "originals_qualified": 40,
+    "full_multiturn_accepted": 8,
+    "pair_diagnostic": {
+      "tie": 19,
+      "original_win": 2,
+      "alternative_win": 19
+    },
+    "judge_agreement": 0.675,
+    "neutral_tasks_not_style_wins": true
+  },
+  "actual_factory": {
+    "import_passed": true,
+    "prepare_passed": true,
+    "rows": 120,
+    "encoded_tokens": 55227,
+    "longest_tokens": 1261,
+    "template_default_system": "",
+    "no_truncation": true
+  },
+  "archive_qa": {
+    "kind": "character_archive_independent_qa_v1",
+    "version": "amiya-ep08-prod-v14-r6-delivery-v5",
+    "formal_training_started": false,
+    "training": {
+      "zip_sha256": "5406bc835ed0f109b37825c6eed6d132cbb74a9bd254435f62e78e561b0e4ff4",
+      "manifest_sha256": "0f6913595b0da0b7c93f31bad3ec3a3cc78a67d800d551407282fc184447730b",
+      "files": 54
+    },
+    "audit": {
+      "zip_sha256": "fa5ba3b295c1889a1dfbe890c8b6a7220c69167dd4c5e116eebdb16c1e8b1f12",
+      "manifest_sha256": "7683cb969ed8c4ff8c591879a0512164564e1f7eeb8410d976bf3fe4bb35d0af",
+      "files": 1906
+    },
+    "counts": {
+      "train": 100,
+      "validation": 20
+    },
+    "assistant_targets": 535,
+    "all_portable_messages_no_system": true,
+    "factory_manifest_verification_passed": true,
+    "reimport_manifest_sha256": "d6006606639c15fb46b05a8c95dd6c2337f54e381799be05359d5a8c3b861c56",
+    "real_import_message_content_identical": true,
+    "real_import_only_uses_extracted_source": true,
+    "passed": true
+  },
+  "current_generation_and_delivery_teacher_usage": {
+    "physical_requests": 1410,
+    "states": {
+      "completed": 1410
+    },
+    "measured_input_tokens": 24696285,
+    "cached_input_tokens_subset": 4307200,
+    "measured_output_tokens": 1342677,
+    "unknown_closed_requests": 0,
+    "unknown_reserved_input_tokens": 0,
+    "pending_requests": 0,
+    "pending_reserved_input_tokens": 0,
+    "requests_with_timing": 1410,
+    "median_seconds": 21.773104809501092,
+    "p95_seconds": 54.68074264199822,
+    "median_staging_seconds": 0.26230226150073577
+  },
+  "remaining": [],
+  "notes": [
+    "Synthetic teacher data, not model evaluation.",
+    "All unchanged original generation records. Old versions retained.",
+    "V5 finalization reused all completed reviews; no new teacher calls.",
+    "Diagnostic alternatives do not replace accepted records.",
+    "Current runtime is ready for training; this is not evidence of trained persona performance.",
+    "Preflight used the longest1261-token sample for exactly1optimizer step; isolated adapter is not a formal training checkpoint."
+  ],
+  "gpu": {
+    "optimizer_steps": 1,
+    "peak_memory_allocated_bytes": 7633445376,
+    "peak_memory_reserved_bytes": 9206497280,
+    "loss": 2.785515785217285,
+    "device_memory_bytes": 17066033152,
+    "actual_quantization_bit": 4,
+    "within_memory_budget": true
+  },
+  "gpu_proof": {
+    "kind": "character_gpu_preflight_independent_proof_v1",
+    "passed": true,
+    "actual_preflight_source_matches_longest_prepared_sample": true,
+    "encoded_tokens": 1261,
+    "supervised_tokens": 515,
+    "source_counts": {
+      "train": 100,
+      "validation": 20
+    },
+    "optimizer_steps": 1,
+    "compute_dtype": "bfloat16",
+    "actual_quantization_bit": 4,
+    "lora_tensor_count": 496,
+    "language_only_lora_weights": true,
+    "vision_weights_in_adapter": false,
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "loss": 2.785515785217285,
+    "peak_allocated_gib": 7.1092000007629395,
+    "peak_reserved_gib": 8.57421875,
+    "physical_memory_gib": 15.89398193359375,
+    "within_memory_budget": true,
+    "formal_training_output_exists": false,
+    "preflight_adapter_isolated": true,
+    "base_has_no_parent_adapter": true
+  },
+  "requirement_audit": {
+    "proven": 27,
+    "pending": 0
+  },
+  "engineering_tests": {
+    "passed": 1147,
+    "skipped": 13,
+    "legacy_integrations_additionally_passed": 2
+  },
+  "ready_receipt": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/ready/receipt.json",
+  "ready_receipt_sha256": "804cbe9318abc9b4abf0e510aab07507881ae08aed26bfbe2a4c1169fa5cc172",
+  "training_archive": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/archives/training.zip",
+  "audit_archive": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/archives/audit.zip",
+  "training_config": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/experiments/sft.yaml"
+}

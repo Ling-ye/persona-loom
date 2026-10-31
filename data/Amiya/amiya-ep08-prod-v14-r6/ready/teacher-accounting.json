@@ -1,0 +1,1144 @@
+{
+  "kind": "v14_complete_exploration_accounting_v1",
+  "generated_at": "2026-10-31T12:32:05.618409+00:00",
+  "token_prices_not_assumed": true,
+  "cached_input_is_subset_not_additional": true,
+  "offline_fault_injection_excluded": true,
+  "includes_rejected_candidates_and_semantic_retries": true,
+  "all_v14": {
+    "physical_requests": 2100,
+    "states": {
+      "completed": 2100
+    },
+    "measured_input_tokens": 35869859,
+    "cached_input_tokens_subset": 5934080,
+    "measured_output_tokens": 2036493,
+    "unknown_closed_requests": 0,
+    "unknown_reserved_input_tokens": 0,
+    "pending_requests": 0,
+    "pending_reserved_input_tokens": 0,
+    "requests_with_timing": 2100,
+    "median_seconds": 21.789215847999913,
+    "p95_seconds": 53.45317770700058,
+    "median_staging_seconds": 0.25321260550026636
+  },
+  "candidates": [
+    {
+      "version": "amiya-ep08-prod-v14",
+      "ledger": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-store/efficiency-usage.json",
+      "ledger_sha256": "2bf9aab70624b30ee2a8470f343599c531b7748d04e60165fecfd88be8bb8834",
+      "summary": {
+        "physical_requests": 6,
+        "states": {
+          "completed": 6
+        },
+        "measured_input_tokens": 116943,
+        "cached_input_tokens_subset": 5632,
+        "measured_output_tokens": 8929,
+        "unknown_closed_requests": 0,
+        "unknown_reserved_input_tokens": 0,
+        "pending_requests": 0,
+        "pending_reserved_input_tokens": 0,
+        "requests_with_timing": 6,
+        "median_seconds": 25.860618848500053,
+        "p95_seconds": 58.05463095799951,
+        "median_staging_seconds": 0.2581984315002046
+      },
+      "phases": {
+        "regression": {
+          "physical_requests": 6,
+          "states": {
+            "completed": 6
+          },
+          "measured_input_tokens": 116943,
+          "cached_input_tokens_subset": 5632,
+          "measured_output_tokens": 8929,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 6,
+          "median_seconds": 25.860618848500053,
+          "p95_seconds": 58.05463095799951,
+          "median_staging_seconds": 0.2581984315002046
+        }
+      },
+      "purposes": {
+        "character_compact_audit_v2": {
+          "physical_requests": 6,
+          "states": {
+            "completed": 6
+          },
+          "measured_input_tokens": 116943,
+          "cached_input_tokens_subset": 5632,
+          "measured_output_tokens": 8929,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 6,
+          "median_seconds": 25.860618848500053,
+          "p95_seconds": 58.05463095799951,
+          "median_staging_seconds": 0.2581984315002046
+        }
+      },
+      "active_phase_seconds": {
+        "regression": 186.84321477299818
+      }
+    },
+    {
+      "version": "amiya-ep08-prod-v14-r2",
+      "ledger": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r2-store/efficiency-usage.json",
+      "ledger_sha256": "7dafb9a2ed5abd823e240b67c199acc464aa7285fae4e23195aee1cb0d2b03fe",
+      "summary": {
+        "physical_requests": 119,
+        "states": {
+          "completed": 119
+        },
+        "measured_input_tokens": 1835372,
+        "cached_input_tokens_subset": 95616,
+        "measured_output_tokens": 122123,
+        "unknown_closed_requests": 0,
+        "unknown_reserved_input_tokens": 0,
+        "pending_requests": 0,
+        "pending_reserved_input_tokens": 0,
+        "requests_with_timing": 119,
+        "median_seconds": 20.29204590900008,
+        "p95_seconds": 56.285219866999796,
+        "median_staging_seconds": 0.25009819899969443
+      },
+      "phases": {
+        "pilot": {
+          "physical_requests": 113,
+          "states": {
+            "completed": 113
+          },
+          "measured_input_tokens": 1716899,
+          "cached_input_tokens_subset": 95616,
+          "measured_output_tokens": 113534,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 113,
+          "median_seconds": 19.36593088599966,
+          "p95_seconds": 56.285219866999796,
+          "median_staging_seconds": 0.249989031000041
+        },
+        "regression": {
+          "physical_requests": 6,
+          "states": {
+            "completed": 6
+          },
+          "measured_input_tokens": 118473,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 8589,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 6,
+          "median_seconds": 25.666212772499875,
+          "p95_seconds": 41.351844671000435,
+          "median_staging_seconds": 0.263849137500074
+        }
+      },
+      "purposes": {
+        "character_full_audit_v2": {
+          "physical_requests": 20,
+          "states": {
+            "completed": 20
+          },
+          "measured_input_tokens": 418032,
+          "cached_input_tokens_subset": 30720,
+          "measured_output_tokens": 56528,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 20,
+          "median_seconds": 42.458559804500055,
+          "p95_seconds": 65.43380275300024,
+          "median_staging_seconds": 0.24844359549979345
+        },
+        "character_inline_v1": {
+          "physical_requests": 47,
+          "states": {
+            "completed": 47
+          },
+          "measured_input_tokens": 853325,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 50338,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 47,
+          "median_seconds": 26.463525865999145,
+          "p95_seconds": 34.96348503399986,
+          "median_staging_seconds": 0.25009819899969443
+        },
+        "pilot_plan": {
+          "physical_requests": 5,
+          "states": {
+            "completed": 5
+          },
+          "measured_input_tokens": 115070,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 7727,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 5,
+          "median_seconds": 37.47738375299923,
+          "p95_seconds": 51.27555636800025,
+          "median_staging_seconds": 0.249989031000041
+        },
+        "pilot_plan_fit": {
+          "physical_requests": 2,
+          "states": {
+            "completed": 2
+          },
+          "measured_input_tokens": 21753,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 441,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 2,
+          "median_seconds": 11.945516229000077,
+          "p95_seconds": 12.54579387800004,
+          "median_staging_seconds": 0.24885265100010656
+        },
+        "pilot_plan_fit_batch": {
+          "physical_requests": 5,
+          "states": {
+            "completed": 5
+          },
+          "measured_input_tokens": 63515,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 2022,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 5,
+          "median_seconds": 12.393980928000019,
+          "p95_seconds": 15.749464219999936,
+          "median_staging_seconds": 0.2516472609995617
+        },
+        "pilot_plan_repair": {
+          "physical_requests": 2,
+          "states": {
+            "completed": 2
+          },
+          "measured_input_tokens": 36224,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 1705,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 2,
+          "median_seconds": 29.33131899099999,
+          "p95_seconds": 31.92982153199955,
+          "median_staging_seconds": 0.2462528519999978
+        },
+        "user_turn": {
+          "physical_requests": 38,
+          "states": {
+            "completed": 38
+          },
+          "measured_input_tokens": 327453,
+          "cached_input_tokens_subset": 64896,
+          "measured_output_tokens": 3362,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 38,
+          "median_seconds": 8.70819020799945,
+          "p95_seconds": 15.436083776000487,
+          "median_staging_seconds": 0.25069479000012507
+        }
+      },
+      "active_phase_seconds": {
+        "regression": 170.23882371600212,
+        "pilot": 926.8149543699974
+      }
+    },
+    {
+      "version": "amiya-ep08-prod-v14-r3",
+      "ledger": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r3-store/efficiency-usage.json",
+      "ledger_sha256": "509424b5e057189ae20d63babda959ea944878fec0a4b308121b580a9bdd5169",
+      "summary": {
+        "physical_requests": 291,
+        "states": {
+          "completed": 291
+        },
+        "measured_input_tokens": 4621224,
+        "cached_input_tokens_subset": 667776,
+        "measured_output_tokens": 278817,
+        "unknown_closed_requests": 0,
+        "unknown_reserved_input_tokens": 0,
+        "pending_requests": 0,
+        "pending_reserved_input_tokens": 0,
+        "requests_with_timing": 291,
+        "median_seconds": 20.055730568999934,
+        "p95_seconds": 47.14808180599903,
+        "median_staging_seconds": 0.24601361500026542
+      },
+      "phases": {
+        "expansion": {
+          "physical_requests": 165,
+          "states": {
+            "completed": 165
+          },
+          "measured_input_tokens": 2585693,
+          "cached_input_tokens_subset": 413056,
+          "measured_output_tokens": 142969,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 165,
+          "median_seconds": 18.468884899999466,
+          "p95_seconds": 45.8606191509989,
+          "median_staging_seconds": 0.24239243299962254
+        },
+        "pilot": {
+          "physical_requests": 120,
+          "states": {
+            "completed": 120
+          },
+          "measured_input_tokens": 1914086,
+          "cached_input_tokens_subset": 236288,
+          "measured_output_tokens": 126890,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 120,
+          "median_seconds": 21.643117680999694,
+          "p95_seconds": 54.83113955199951,
+          "median_staging_seconds": 0.2521840344998054
+        },
+        "regression": {
+          "physical_requests": 6,
+          "states": {
+            "completed": 6
+          },
+          "measured_input_tokens": 121445,
+          "cached_input_tokens_subset": 18432,
+          "measured_output_tokens": 8958,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 6,
+          "median_seconds": 28.51955224899939,
+          "p95_seconds": 40.3916859560004,
+          "median_staging_seconds": 0.24925777899989043
+        }
+      },
+      "purposes": {
+        "character_full_audit_v2": {
+          "physical_requests": 50,
+          "states": {
+            "completed": 50
+          },
+          "measured_input_tokens": 1057648,
+          "cached_input_tokens_subset": 223360,
+          "measured_output_tokens": 121658,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 50,
+          "median_seconds": 35.80090190650026,
+          "p95_seconds": 62.96976604199972,
+          "median_staging_seconds": 0.24880630600000586
+        },
+        "character_inline_v1": {
+          "physical_requests": 119,
+          "states": {
+            "completed": 119
+          },
+          "measured_input_tokens": 2173799,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 117120,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 119,
+          "median_seconds": 24.015446612000233,
+          "p95_seconds": 31.68085431200052,
+          "median_staging_seconds": 0.24630612599867163
+        },
+        "pilot_plan": {
+          "physical_requests": 13,
+          "states": {
+            "completed": 13
+          },
+          "measured_input_tokens": 329444,
+          "cached_input_tokens_subset": 23040,
+          "measured_output_tokens": 22012,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 13,
+          "median_seconds": 42.10572166400016,
+          "p95_seconds": 55.329672586000015,
+          "median_staging_seconds": 0.2480598040001496
+        },
+        "pilot_plan_fit": {
+          "physical_requests": 4,
+          "states": {
+            "completed": 4
+          },
+          "measured_input_tokens": 42621,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 921,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 4,
+          "median_seconds": 10.61179346749941,
+          "p95_seconds": 11.704820586001006,
+          "median_staging_seconds": 0.23765374599952338
+        },
+        "pilot_plan_fit_batch": {
+          "physical_requests": 13,
+          "states": {
+            "completed": 13
+          },
+          "measured_input_tokens": 189558,
+          "cached_input_tokens_subset": 4992,
+          "measured_output_tokens": 6238,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 13,
+          "median_seconds": 16.577296544999626,
+          "p95_seconds": 18.79203223100012,
+          "median_staging_seconds": 0.24279622100038978
+        },
+        "pilot_plan_repair": {
+          "physical_requests": 4,
+          "states": {
+            "completed": 4
+          },
+          "measured_input_tokens": 76501,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 3620,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 4,
+          "median_seconds": 25.134538086999783,
+          "p95_seconds": 32.59201528599988,
+          "median_staging_seconds": 0.23779831499996362
+        },
+        "user_turn": {
+          "physical_requests": 88,
+          "states": {
+            "completed": 88
+          },
+          "measured_input_tokens": 751653,
+          "cached_input_tokens_subset": 416384,
+          "measured_output_tokens": 7248,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 88,
+          "median_seconds": 8.598265002500284,
+          "p95_seconds": 15.660764316000495,
+          "median_staging_seconds": 0.24540257100034069
+        }
+      },
+      "active_phase_seconds": {
+        "regression": 180.8810115640008,
+        "pilot": 1082.205862018005,
+        "expansion": 1192.1751980830122
+      }
+    },
+    {
+      "version": "amiya-ep08-prod-v14-r4",
+      "ledger": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r4-store/efficiency-usage.json",
+      "ledger_sha256": "1475d0c32dfaaa876c528c1f98e15836841bac4b85a4e7f4f6577ed2c7f3d65b",
+      "summary": {
+        "physical_requests": 146,
+        "states": {
+          "completed": 146
+        },
+        "measured_input_tokens": 2312373,
+        "cached_input_tokens_subset": 430976,
+        "measured_output_tokens": 143356,
+        "unknown_closed_requests": 0,
+        "unknown_reserved_input_tokens": 0,
+        "pending_requests": 0,
+        "pending_reserved_input_tokens": 0,
+        "requests_with_timing": 146,
+        "median_seconds": 21.700963386000694,
+        "p95_seconds": 46.08816797500003,
+        "median_staging_seconds": 0.2409459655000319
+      },
+      "phases": {
+        "pilot": {
+          "physical_requests": 139,
+          "states": {
+            "completed": 139
+          },
+          "measured_input_tokens": 2165278,
+          "cached_input_tokens_subset": 383616,
+          "measured_output_tokens": 131258,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 139,
+          "median_seconds": 21.101920466000593,
+          "p95_seconds": 46.08816797500003,
+          "median_staging_seconds": 0.2408711560001393
+        },
+        "regression": {
+          "physical_requests": 7,
+          "states": {
+            "completed": 7
+          },
+          "measured_input_tokens": 147095,
+          "cached_input_tokens_subset": 47360,
+          "measured_output_tokens": 12098,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 7,
+          "median_seconds": 27.770650304999435,
+          "p95_seconds": 49.25081608999972,
+          "median_staging_seconds": 0.24139458900026511
+        }
+      },
+      "purposes": {
+        "character_full_audit_v2": {
+          "physical_requests": 26,
+          "states": {
+            "completed": 26
+          },
+          "measured_input_tokens": 557429,
+          "cached_input_tokens_subset": 153984,
+          "measured_output_tokens": 65111,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 26,
+          "median_seconds": 39.88529414000095,
+          "p95_seconds": 83.54106811999918,
+          "median_staging_seconds": 0.24117215550086257
+        },
+        "character_inline_v1": {
+          "physical_requests": 60,
+          "states": {
+            "completed": 60
+          },
+          "measured_input_tokens": 1115748,
+          "cached_input_tokens_subset": 5504,
+          "measured_output_tokens": 62359,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 60,
+          "median_seconds": 25.371859082499213,
+          "p95_seconds": 35.211924055000054,
+          "median_staging_seconds": 0.24066053299975465
+        },
+        "pilot_plan": {
+          "physical_requests": 5,
+          "states": {
+            "completed": 5
+          },
+          "measured_input_tokens": 116976,
+          "cached_input_tokens_subset": 7936,
+          "measured_output_tokens": 7450,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 5,
+          "median_seconds": 37.5018890299998,
+          "p95_seconds": 55.42647396800021,
+          "median_staging_seconds": 0.24809203799850366
+        },
+        "pilot_plan_fit": {
+          "physical_requests": 2,
+          "states": {
+            "completed": 2
+          },
+          "measured_input_tokens": 20696,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 451,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 2,
+          "median_seconds": 10.977910328500002,
+          "p95_seconds": 11.628772946000026,
+          "median_staging_seconds": 0.23925337500077148
+        },
+        "pilot_plan_fit_batch": {
+          "physical_requests": 5,
+          "states": {
+            "completed": 5
+          },
+          "measured_input_tokens": 65869,
+          "cached_input_tokens_subset": 14976,
+          "measured_output_tokens": 2242,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 5,
+          "median_seconds": 17.119328647999282,
+          "p95_seconds": 18.1037918309994,
+          "median_staging_seconds": 0.2398117379998439
+        },
+        "pilot_plan_repair": {
+          "physical_requests": 2,
+          "states": {
+            "completed": 2
+          },
+          "measured_input_tokens": 38219,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 1746,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 2,
+          "median_seconds": 26.635720737000156,
+          "p95_seconds": 31.16208330200061,
+          "median_staging_seconds": 0.23588593650038092
+        },
+        "user_turn": {
+          "physical_requests": 46,
+          "states": {
+            "completed": 46
+          },
+          "measured_input_tokens": 397436,
+          "cached_input_tokens_subset": 248576,
+          "measured_output_tokens": 3997,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 46,
+          "median_seconds": 9.701541063500372,
+          "p95_seconds": 12.879740651000247,
+          "median_staging_seconds": 0.24100681050003914
+        }
+      },
+      "active_phase_seconds": {
+        "regression": 241.2662137380048,
+        "pilot": 1447.4233452569988
+      }
+    },
+    {
+      "version": "amiya-ep08-prod-v14-r5",
+      "ledger": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r5-store/efficiency-usage.json",
+      "ledger_sha256": "c8b69fd2683dd11302e469b3308a656bd0e35b50dbd3cf33a8daea63727f3a42",
+      "summary": {
+        "physical_requests": 128,
+        "states": {
+          "completed": 128
+        },
+        "measured_input_tokens": 2287662,
+        "cached_input_tokens_subset": 426880,
+        "measured_output_tokens": 140591,
+        "unknown_closed_requests": 0,
+        "unknown_reserved_input_tokens": 0,
+        "pending_requests": 0,
+        "pending_reserved_input_tokens": 0,
+        "requests_with_timing": 128,
+        "median_seconds": 25.032277295999847,
+        "p95_seconds": 52.50385639900014,
+        "median_staging_seconds": 0.24152162299924385
+      },
+      "phases": {
+        "pilot": {
+          "physical_requests": 120,
+          "states": {
+            "completed": 120
+          },
+          "measured_input_tokens": 2099717,
+          "cached_input_tokens_subset": 377344,
+          "measured_output_tokens": 121719,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 120,
+          "median_seconds": 24.795755290499983,
+          "p95_seconds": 52.15454963299999,
+          "median_staging_seconds": 0.24152162299924385
+        },
+        "regression": {
+          "physical_requests": 8,
+          "states": {
+            "completed": 8
+          },
+          "measured_input_tokens": 187945,
+          "cached_input_tokens_subset": 49536,
+          "measured_output_tokens": 18872,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 8,
+          "median_seconds": 39.671242268499554,
+          "p95_seconds": 74.27046303899988,
+          "median_staging_seconds": 0.24183692150018032
+        }
+      },
+      "purposes": {
+        "character_full_audit_v2": {
+          "physical_requests": 31,
+          "states": {
+            "completed": 31
+          },
+          "measured_input_tokens": 727527,
+          "cached_input_tokens_subset": 187264,
+          "measured_output_tokens": 74677,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 31,
+          "median_seconds": 40.49859933299922,
+          "p95_seconds": 66.34646397799952,
+          "median_staging_seconds": 0.24343437100105803
+        },
+        "character_inline_v1": {
+          "physical_requests": 50,
+          "states": {
+            "completed": 50
+          },
+          "measured_input_tokens": 1024282,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 52141,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 50,
+          "median_seconds": 27.89014096200026,
+          "p95_seconds": 39.96103928199955,
+          "median_staging_seconds": 0.24082338300013362
+        },
+        "pilot_plan": {
+          "physical_requests": 5,
+          "states": {
+            "completed": 5
+          },
+          "measured_input_tokens": 131599,
+          "cached_input_tokens_subset": 17280,
+          "measured_output_tokens": 7601,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 5,
+          "median_seconds": 41.53413508899939,
+          "p95_seconds": 48.85693478699977,
+          "median_staging_seconds": 0.2425556329999381
+        },
+        "pilot_plan_fit": {
+          "physical_requests": 1,
+          "states": {
+            "completed": 1
+          },
+          "measured_input_tokens": 10294,
+          "cached_input_tokens_subset": 4864,
+          "measured_output_tokens": 199,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 1,
+          "median_seconds": 11.239061189000495,
+          "p95_seconds": 11.239061189000495,
+          "median_staging_seconds": 0.26407102499979374
+        },
+        "pilot_plan_fit_batch": {
+          "physical_requests": 5,
+          "states": {
+            "completed": 5
+          },
+          "measured_input_tokens": 63197,
+          "cached_input_tokens_subset": 14976,
+          "measured_output_tokens": 2149,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 5,
+          "median_seconds": 15.180051082999853,
+          "p95_seconds": 25.464195861999542,
+          "median_staging_seconds": 0.24223868899935042
+        },
+        "pilot_plan_repair": {
+          "physical_requests": 1,
+          "states": {
+            "completed": 1
+          },
+          "measured_input_tokens": 22044,
+          "cached_input_tokens_subset": 5760,
+          "measured_output_tokens": 897,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 1,
+          "median_seconds": 31.16875302599874,
+          "p95_seconds": 31.16875302599874,
+          "median_staging_seconds": 0.24320227499993052
+        },
+        "user_turn": {
+          "physical_requests": 35,
+          "states": {
+            "completed": 35
+          },
+          "measured_input_tokens": 308719,
+          "cached_input_tokens_subset": 196736,
+          "measured_output_tokens": 2927,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 35,
+          "median_seconds": 10.775465798000369,
+          "p95_seconds": 21.57667130200025,
+          "median_staging_seconds": 0.24103727900001104
+        }
+      },
+      "active_phase_seconds": {
+        "regression": 339.3589610059971,
+        "pilot": 1213.4420837730104
+      }
+    },
+    {
+      "version": "amiya-ep08-prod-v14-r6",
+      "ledger": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-store/efficiency-usage.json",
+      "ledger_sha256": "7998d17d785817ff8438a1e3de8550bccfbd9308d061f7d81d357d900a3daf36",
+      "summary": {
+        "physical_requests": 1410,
+        "states": {
+          "completed": 1410
+        },
+        "measured_input_tokens": 24696285,
+        "cached_input_tokens_subset": 4307200,
+        "measured_output_tokens": 1342677,
+        "unknown_closed_requests": 0,
+        "unknown_reserved_input_tokens": 0,
+        "pending_requests": 0,
+        "pending_reserved_input_tokens": 0,
+        "requests_with_timing": 1410,
+        "median_seconds": 21.773104809501092,
+        "p95_seconds": 54.68074264199822,
+        "median_staging_seconds": 0.26230226150073577
+      },
+      "phases": {
+        "expansion": {
+          "physical_requests": 1290,
+          "states": {
+            "completed": 1290
+          },
+          "measured_input_tokens": 22571765,
+          "cached_input_tokens_subset": 3982336,
+          "measured_output_tokens": 1219429,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 1290,
+          "median_seconds": 21.483301838501575,
+          "p95_seconds": 54.68074264199822,
+          "median_staging_seconds": 0.26175362250069156
+        },
+        "pilot": {
+          "physical_requests": 112,
+          "states": {
+            "completed": 112
+          },
+          "measured_input_tokens": 1939503,
+          "cached_input_tokens_subset": 279680,
+          "measured_output_tokens": 105115,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 112,
+          "median_seconds": 21.96439921649835,
+          "p95_seconds": 53.30630730700068,
+          "median_staging_seconds": 0.270570606999172
+        },
+        "regression": {
+          "physical_requests": 8,
+          "states": {
+            "completed": 8
+          },
+          "measured_input_tokens": 185017,
+          "cached_input_tokens_subset": 45184,
+          "measured_output_tokens": 18133,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 8,
+          "median_seconds": 41.46721093249835,
+          "p95_seconds": 75.02802835600232,
+          "median_staging_seconds": 0.3291754875008337
+        }
+      },
+      "purposes": {
+        "calibration_alternative": {
+          "physical_requests": 42,
+          "states": {
+            "completed": 42
+          },
+          "measured_input_tokens": 788516,
+          "cached_input_tokens_subset": 86272,
+          "measured_output_tokens": 22858,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 42,
+          "median_seconds": 18.1250224814994,
+          "p95_seconds": 27.690612391001196,
+          "median_staging_seconds": 0.2752903109994804
+        },
+        "calibration_history_coverage_v1": {
+          "physical_requests": 1,
+          "states": {
+            "completed": 1
+          },
+          "measured_input_tokens": 8457,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 999,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 1,
+          "median_seconds": 18.817910641002527,
+          "p95_seconds": 18.817910641002527,
+          "median_staging_seconds": 0.2605327609999222
+        },
+        "calibration_judge_context_v2": {
+          "physical_requests": 40,
+          "states": {
+            "completed": 40
+          },
+          "measured_input_tokens": 680290,
+          "cached_input_tokens_subset": 96256,
+          "measured_output_tokens": 11302,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 40,
+          "median_seconds": 14.273924491999423,
+          "p95_seconds": 20.03366111700234,
+          "median_staging_seconds": 0.28854035350013874
+        },
+        "character_delegated_admission_v1": {
+          "physical_requests": 8,
+          "states": {
+            "completed": 8
+          },
+          "measured_input_tokens": 144472,
+          "cached_input_tokens_subset": 9984,
+          "measured_output_tokens": 8016,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 8,
+          "median_seconds": 23.88857934450425,
+          "p95_seconds": 37.24736922499869,
+          "median_staging_seconds": 0.27338534199952846
+        },
+        "character_delegated_blind_batch_v1": {
+          "physical_requests": 11,
+          "states": {
+            "completed": 11
+          },
+          "measured_input_tokens": 226683,
+          "cached_input_tokens_subset": 0,
+          "measured_output_tokens": 10920,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 11,
+          "median_seconds": 26.91177317799884,
+          "p95_seconds": 37.43709376199695,
+          "median_staging_seconds": 0.2840735149948159
+        },
+        "character_full_audit_v2": {
+          "physical_requests": 230,
+          "states": {
+            "completed": 230
+          },
+          "measured_input_tokens": 5485773,
+          "cached_input_tokens_subset": 1454976,
+          "measured_output_tokens": 621110,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 230,
+          "median_seconds": 41.2152488310021,
+          "p95_seconds": 69.4209735709992,
+          "median_staging_seconds": 0.2630746429986175
+        },
+        "character_inline_v1": {
+          "physical_requests": 541,
+          "states": {
+            "completed": 541
+          },
+          "measured_input_tokens": 11263661,
+          "cached_input_tokens_subset": 5504,
+          "measured_output_tokens": 510342,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 541,
+          "median_seconds": 25.47101413100245,
+          "p95_seconds": 37.696513789000164,
+          "median_staging_seconds": 0.26294107400099165
+        },
+        "pilot_plan": {
+          "physical_requests": 42,
+          "states": {
+            "completed": 42
+          },
+          "measured_input_tokens": 1215525,
+          "cached_input_tokens_subset": 166400,
+          "measured_output_tokens": 78446,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 42,
+          "median_seconds": 48.5111016034989,
+          "p95_seconds": 61.97810214299898,
+          "median_staging_seconds": 0.26339234900115116
+        },
+        "pilot_plan_fit": {
+          "physical_requests": 18,
+          "states": {
+            "completed": 18
+          },
+          "measured_input_tokens": 199124,
+          "cached_input_tokens_subset": 24320,
+          "measured_output_tokens": 4448,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 18,
+          "median_seconds": 14.259804520501348,
+          "p95_seconds": 24.041591326000344,
+          "median_staging_seconds": 0.26195611150069453
+        },
+        "pilot_plan_fit_batch": {
+          "physical_requests": 42,
+          "states": {
+            "completed": 42
+          },
+          "measured_input_tokens": 667264,
+          "cached_input_tokens_subset": 138496,
+          "measured_output_tokens": 21847,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 42,
+          "median_seconds": 19.492469872498987,
+          "p95_seconds": 27.62679420800123,
+          "median_staging_seconds": 0.2589285115009261
+        },
+        "pilot_plan_repair": {
+          "physical_requests": 18,
+          "states": {
+            "completed": 18
+          },
+          "measured_input_tokens": 389912,
+          "cached_input_tokens_subset": 48256,
+          "measured_output_tokens": 15591,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 18,
+          "median_seconds": 29.553625848500815,
+          "p95_seconds": 128.7396502619995,
+          "median_staging_seconds": 0.2487592430006771
+        },
+        "user_turn": {
+          "physical_requests": 417,
+          "states": {
+            "completed": 417
+          },
+          "measured_input_tokens": 3626608,
+          "cached_input_tokens_subset": 2276736,
+          "measured_output_tokens": 36798,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 417,
+          "median_seconds": 10.559925241999736,
+          "p95_seconds": 19.22250542799884,
+          "median_staging_seconds": 0.2588851500004239
+        }
+      },
+      "active_phase_seconds": {
+        "regression": 347.48163151199697,
+        "pilot": 1077.6032407789644,
+        "expansion": 11425.814948292955
+      }
+    }
+  ],
+  "prior_v13_separate": {
+    "physical_requests": 114,
+    "states": {
+      "completed": 113,
+      "usage_unknown": 1
+    },
+    "measured_input_tokens": 2302686,
+    "cached_input_tokens_subset": 348288,
+    "measured_output_tokens": 116470,
+    "unknown_closed_requests": 1,
+    "unknown_reserved_input_tokens": 53874,
+    "pending_requests": 0,
+    "pending_reserved_input_tokens": 0,
+    "requests_with_timing": 113,
+    "median_seconds": 59.73239060299966,
+    "p95_seconds": 160.8479312110003,
+    "median_staging_seconds": null
+  }
+}

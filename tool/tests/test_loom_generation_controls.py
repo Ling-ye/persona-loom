@@ -107,3 +107,19 @@ def test_only_length_failures_trigger_compaction_and_feedback_stays_on_character
     characters = [data for purpose, data in teacher.calls if purpose == "character_turn"]
     assert all(d["length_guidance"]["body_characters"] == expected for d in characters)
     assert characters[0]["previous_attempt_feedback"][0]["reasons"] == [reason]
+
+
+def test_delivery_first_schema_preserves_payload_and_legacy_order():
+    from persona_data.models import digest
+    old = character_schema({"S01": {}, "S02": {}})
+    new = character_schema({"S01": {}, "S02": {}}, delivery_first=True)
+    assert list(old.model_json_schema()["properties"])[0] == "content"
+    assert list(new.model_json_schema()["properties"])[:3] == [
+        "style_reference_id", "expression_action", "content"]
+    assert issubclass(new, GroundedCharacterReply)
+    assert new.model_json_schema()["properties"]["style_reference_id"]["enum"] == ["S01", "S02"]
+    annotation = record(1).annotations[0].model_dump(exclude={"assistant_index", "simulated_reaction"})
+    value = dict(content="TEST", style_reference_id="S01", expression_action="TEST 认真追问", **annotation)
+    assert digest(old(**value).model_dump(mode="json")) == digest(new(**value).model_dump(mode="json"))
+    assert set(old.model_json_schema()["properties"]) == set(new.model_json_schema()["properties"])
+    assert character_schema({}, delivery_first=True) is CharacterReply

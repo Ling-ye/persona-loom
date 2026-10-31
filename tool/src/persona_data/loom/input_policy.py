@@ -26,11 +26,13 @@ def plan_errors(slot, planned):
             errors.append("context_only_slot_requires_useful_context")
     except ValueError:
         errors.append("context_contains_role_or_style_instruction")
-    if any(name in planned.opening for name in ("ヰ世界情緒", "ヰヰ")):
+    if any(name.lower() in planned.opening.lower() for name in slot.get("identity_aliases", ("ヰ世界情緒", "ヰヰ"))):
         errors.append("opening_reminds_target_identity")
     return errors
 
 
 def slot_metadata(slot):
-    return {k: slot[k] for k in ("input_policy", "student_system_mode", "identity_focus")} if (
+    return {k: slot[k] for k in ("input_policy", "student_system_mode", "identity_focus", "character_id", "boundary_focus",
+                                "scene_mode", "primary_fact_id", "interlocutor")
+            if k in slot} if (
         slot.get("input_policy")) else {}

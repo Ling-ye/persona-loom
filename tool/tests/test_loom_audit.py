@@ -73,6 +73,22 @@ def test_partial_audit_does_not_claim_complete_release(checkpoint):
     assert not result["dataset_release"] and not result["training_ready"]
 
 
+def test_audit_preserves_input_contract_at_factory_boundary(checkpoint, monkeypatch):
+    from persona_data.loom.release import factory_rows
+    store, recipe, _ = checkpoint
+    contract = {"input_policy": "no_identity_v1", "student_system_mode": "empty", "student_context": {}}
+    monkeypatch.setattr("persona_data.loom.audit.factory_rows",
+                        lambda r: [{**row, **contract} for row in factory_rows(r)])
+
+    def counts(python, model, *, records):
+        assert records and all(all(row.get(k) == v for k, v in contract.items()) for row in records)
+        return {"labels_verified": True, "records": [
+            {"id": row["id"], "tokens": 100, "supervised_tokens": 20} for row in records]}
+
+    monkeypatch.setattr("persona_data.loom.tokenization.counts", counts)
+    assert audit_pilot(store, recipe, 1, "TEST-python", "TEST-model")["factory_labels_verified"]
+
+
 def test_completed_checkpoint_still_needs_factory_and_remains_immutable(checkpoint, tmp_path):
     store, recipe, _ = checkpoint
     assert not audit_pilot(store, recipe, 1)["ready_to_expand"]

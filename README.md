@@ -1,5 +1,7 @@
 # PersonaLoom · 织语
 
+最新阿米娅成果：[v14训练就绪数据100／20](data/Amiya/amiya-ep08-prod-v14-r6/README.md)。包括私有训练包、审计包、对应生产源码与实际GPU预检回执；正式训练与空提示对照评测另行保存。
+
 从所选公开渠道或本地资料建立证据数据库，再生成可追溯的角色 SFT 数据集。独立 Python 工具，采用 CLI、YAML 配置、SQLite 和原文缓存。
 新入口 `persona-loom` 将证据、情境、逐轮生成、独立审核、发布和训练评测接入统一起来。训练由相邻 LLaMA-Factory 工程执行；旧 `persona-data` 入口保留兼容。
 

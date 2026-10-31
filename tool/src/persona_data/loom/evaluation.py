@@ -266,6 +266,12 @@ def session_system(case, session, previous_pairs, mode, pack):
     # Empty really means empty, including every later session and resume.
     if mode == "empty":
         return ""
+    if pack.character_id and mode in {"short", "full"}:
+        if case.get("character_id") != pack.character_id or not case.get("character_full_prompt"):
+            raise ValueError("Character evaluation requires its own bound role card")
+        if session["context"] != AgentContext().model_dump(mode="json") or session.get("memory_from_turns"):
+            raise ValueError("Character v1 evaluates fresh sessions without hidden memory")
+        return case["character_full_prompt"] if mode == "full" else f"你是{pack.identity}。"
     context = AgentContext.model_validate(session["context"])
     start = session["start_turn"]
     for turn in session.get("memory_from_turns", []):

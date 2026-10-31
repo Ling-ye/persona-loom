@@ -1,0 +1,26 @@
+{
+  "kind": "character_archive_independent_qa_v1",
+  "version": "amiya-ep08-prod-v14-r6-delivery-v5",
+  "formal_training_started": false,
+  "training": {
+    "zip_sha256": "5406bc835ed0f109b37825c6eed6d132cbb74a9bd254435f62e78e561b0e4ff4",
+    "manifest_sha256": "0f6913595b0da0b7c93f31bad3ec3a3cc78a67d800d551407282fc184447730b",
+    "files": 54
+  },
+  "audit": {
+    "zip_sha256": "fa5ba3b295c1889a1dfbe890c8b6a7220c69167dd4c5e116eebdb16c1e8b1f12",
+    "manifest_sha256": "7683cb969ed8c4ff8c591879a0512164564e1f7eeb8410d976bf3fe4bb35d0af",
+    "files": 1906
+  },
+  "counts": {
+    "train": 100,
+    "validation": 20
+  },
+  "assistant_targets": 535,
+  "all_portable_messages_no_system": true,
+  "factory_manifest_verification_passed": true,
+  "reimport_manifest_sha256": "d6006606639c15fb46b05a8c95dd6c2337f54e381799be05359d5a8c3b861c56",
+  "real_import_message_content_identical": true,
+  "real_import_only_uses_extracted_source": true,
+  "passed": true
+}

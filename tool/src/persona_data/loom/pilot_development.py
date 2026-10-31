@@ -39,7 +39,7 @@ def bounded_call(store, teacher, purpose, instruction, data, schema):
     raise AssertionError("Unreachable")
 
 
-def parallel_diagnostic(store, teacher, binding, items, operation):
+def parallel_diagnostic(store, teacher, binding, items, operation, *, concurrency=2):
     """Reuse the tested SQLite owner and request circuit for independent cases."""
     from .execution import ExecutionStopped, run_workers
     identity = digest(binding)
@@ -53,7 +53,7 @@ def parallel_diagnostic(store, teacher, binding, items, operation):
         return {"value": operation(proxy, worker_teacher, plan.item)}
 
     receipt = run_workers(store, local_teacher, recipe, plans, None, invoke,
-                          concurrency=2, max_inflight=2, resume=True)
+                          concurrency=concurrency, max_inflight=concurrency, resume=True)
     if not receipt["selection_complete"]:
         raise ExecutionStopped(receipt["stop_reason"] or "Incomplete development operation")
     completed = {row["plan_id"]: row["value"] for row in receipt["completed"]}

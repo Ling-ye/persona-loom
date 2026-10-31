@@ -164,13 +164,13 @@ def test_existing_suite_cannot_be_reused_for_another_purpose(store, tmp_path):
                      behavior_id=pack().id)
 
 
-@pytest.mark.parametrize("concurrency", [1, 2])
+@pytest.mark.parametrize("concurrency", [1, 2, 4])
 def test_suite_construction_retries_bad_script_without_weakening_checks(store, tmp_path, monkeypatch, concurrency):
     from concurrent.futures import ThreadPoolExecutor
 
-    def parallel_fixture(store, teacher, binding, items, operation):
+    def parallel_fixture(store, teacher, binding, items, operation, *, concurrency=2):
         assert binding["purpose"] == "development" and len(items) == 100
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        with ThreadPoolExecutor(max_workers=concurrency) as pool:
             return list(pool.map(lambda item: operation(store, teacher, item), items)), "fixture-execution"
 
     monkeypatch.setattr("persona_data.loom.pilot_development.parallel_diagnostic", parallel_fixture)

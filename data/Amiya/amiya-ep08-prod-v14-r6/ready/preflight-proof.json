@@ -1,0 +1,37 @@
+{
+  "kind": "character_gpu_preflight_independent_proof_v1",
+  "passed": true,
+  "actual_preflight_source_matches_longest_prepared_sample": true,
+  "encoded_tokens": 1261,
+  "supervised_tokens": 515,
+  "source_counts": {
+    "train": 100,
+    "validation": 20
+  },
+  "optimizer_steps": 1,
+  "compute_dtype": "bfloat16",
+  "actual_quantization_bit": 4,
+  "lora_tensor_count": 496,
+  "language_only_lora_weights": true,
+  "vision_weights_in_adapter": false,
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "loss": 2.785515785217285,
+  "peak_allocated_gib": 7.1092000007629395,
+  "peak_reserved_gib": 8.57421875,
+  "physical_memory_gib": 15.89398193359375,
+  "within_memory_budget": true,
+  "formal_training_output_exists": false,
+  "preflight_adapter_isolated": true,
+  "base_has_no_parent_adapter": true,
+  "proof_source_hashes": {
+    "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-preflight-01/manifest.json": "febffdf1aa5f3ca4f9fe25077fc91250220c4e0b3086b53dafc41f6555ce3973",
+    "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-prepare-01/manifest.json": "baf635d3bf019c0399aa2649706ef486e7dc574d3a2104f463f150c599f99e88",
+    "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-preflight-01/preflight-result.json": "bf52b9f1288832026d69a5dfbe8f7362ef2ff38c79b4810a6e01508f2bac44fc",
+    "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-preflight-01/preflight-adapter/trainer_state.json": "f64335936524c85b165624dadf99e1deb590c71e59f486431be4eed7893e237d",
+    "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-preflight-01/preflight-adapter/adapter_config.json": "d1d3e228ce2b15f7b55eecd8405b73a53134be1c665d5d761576316209b8a04a",
+    "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-preflight-01/preflight-adapter/adapter_model.safetensors": "299a1789c92c895ae69c9d2749b707c98dc068f096f3972a886fe840e5a639bd",
+    "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-preflight-01/preflight.log": "9a4437f78d22edfb5401b301459489b8c699fd06406a1ea7a22ac17de3b9b9b5"
+  }
+}

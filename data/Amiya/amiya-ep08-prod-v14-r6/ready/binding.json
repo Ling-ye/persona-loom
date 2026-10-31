@@ -1,0 +1,8 @@
+{
+  "kind": "character_final_dataset_view_v1",
+  "records_sha256": "0c1d01bb40c1315477df7dae327a2149c6e989a5ee8a7b0e9d0dcbc756d3706e",
+  "release_manifest_sha256": "27d61b63f1db1ac98039fa07352a05e85dc20f631b37b0fe8bce5dc11ce62874",
+  "archive_manifest_sha256": "eb23d9fece9c966ecde1ce8c3ea891f1bd9b59790c51c67d41da496a64bda2ab",
+  "source_generation_manifest_sha256": "f2d596d06fbbe99d078caa982c024df760572a460c05f098955bff86f2eb8c9d",
+  "not_an_admission_receipt": true
+}

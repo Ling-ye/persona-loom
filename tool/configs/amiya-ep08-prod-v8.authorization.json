@@ -1,0 +1,13 @@
+{
+  "kind": "character_data_authorization_v1",
+  "origin": "current_conversation_user_message",
+  "user_statement": "PLEASE IMPLEMENT THIS PLAN: PersonaLoom 阿米娅生产管线定版与300／60数据交付。代理审核正式接入；本次委托允许数据校准和数据准入，不代替未来的模型人工盲评。",
+  "reviewer": "agent",
+  "scopes": [
+    "data_calibration",
+    "data_admission"
+  ],
+  "model_human_review_authorized": false,
+  "recipe_sha256": "a9c5bde2b1389be88bd1d4ca43e072e5a4285a6f3c8da7224ca74dcb1d12fa10",
+  "character_sha256": "9e3438254dec4c33629882d54fe9b12c53c61f8295e0ff584b699f0267e62452"
+}

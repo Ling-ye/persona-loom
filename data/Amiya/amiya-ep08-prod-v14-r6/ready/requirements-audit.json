@@ -1,0 +1,825 @@
+{
+  "kind": "character_completed_requirement_audit_v1",
+  "created_at": "2026-10-31T12:33:50.539452+00:00",
+  "scope": "Latest v14 scope100train20validation; original360superseded by user. No formalSFT/upload/modelability claim.",
+  "generation_version": "amiya-ep08-prod-v14-r6",
+  "delivery_version": "amiya-ep08-prod-v14-r6-delivery-v5",
+  "goal_complete": true,
+  "counts": {
+    "proven": 27,
+    "pending": 0
+  },
+  "checks": [
+    {
+      "id": "E01",
+      "requirement": "Versioned CharacterPack, generic roles and source/time/knowledge attribution",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-tests.json",
+          "sha256": "faebb925729d1e3802430b963d2c1121df3b6e185a36466b334714edb190db68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-full-tests.log",
+          "sha256": "d295621b9dcc858d453638ae64374d53a3baa039ab8d03e2608d436505917c34"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_pipeline.py",
+          "sha256": "aa103ddac87162e356a4faae46b8cd00a196a666bf9cae28759d45dfeed579a0"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_review.py",
+          "sha256": "feabefa4e9ed447eb6145a3419c81bededd4d18b21cb1cd5712f14d91035bd48"
+        }
+      ],
+      "detail": "Role isolation and unknown speaker/perspective/time fail-closed tests; real source coverage verified below."
+    },
+    {
+      "id": "E02",
+      "requirement": "PRTS /w/ revisions and branch-aware story parser including preserved source offsets",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-tests.json",
+          "sha256": "faebb925729d1e3802430b963d2c1121df3b6e185a36466b334714edb190db68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-full-tests.log",
+          "sha256": "d295621b9dcc858d453638ae64374d53a3baa039ab8d03e2608d436505917c34"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_pipeline.py",
+          "sha256": "aa103ddac87162e356a4faae46b8cd00a196a666bf9cae28759d45dfeed579a0"
+        }
+      ],
+      "detail": "Pinned GitHub input, revision mismatch, no-JS body, branch separation and malformed-branch quarantine are tested."
+    },
+    {
+      "id": "E03",
+      "requirement": "Unified character-build/resume/until, immutable generation and versioned finalization",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-tests.json",
+          "sha256": "faebb925729d1e3802430b963d2c1121df3b6e185a36466b334714edb190db68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-full-tests.log",
+          "sha256": "d295621b9dcc858d453638ae64374d53a3baa039ab8d03e2608d436505917c34"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_production.py",
+          "sha256": "3f8b70d20723a11c003f7123384aeb89a5e2ba23d304cbd4e31eb04246c8a3db"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_finalize.py",
+          "sha256": "6732d4e715320b7ac62bdd8aba58cec1f11fd6af7c078caedfb0b35ff15ee755"
+        }
+      ],
+      "detail": "Actual v5 finalization resumes sealed r6 without generation; legacy failure events retained, completion is in new receipts."
+    },
+    {
+      "id": "E04",
+      "requirement": "Preview new probes and parent expansions preserve hashes, split, evidence, source groups",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-tests.json",
+          "sha256": "faebb925729d1e3802430b963d2c1121df3b6e185a36466b334714edb190db68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-full-tests.log",
+          "sha256": "d295621b9dcc858d453638ae64374d53a3baa039ab8d03e2608d436505917c34"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_refinement.py",
+          "sha256": "3bfcc68a369e95e9faec1befa7502da9ac0eed0d4ab61a66872d835a87e5996e"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_production.py",
+          "sha256": "3f8b70d20723a11c003f7123384aeb89a5e2ba23d304cbd4e31eb04246c8a3db"
+        }
+      ],
+      "detail": "Unselected validation openings cannot become train probes; stale parent hashes rejected; later replies regenerated."
+    },
+    {
+      "id": "E05",
+      "requirement": "Agent and human receipts distinguished; authorization/hash/rejection/version checks",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-tests.json",
+          "sha256": "faebb925729d1e3802430b963d2c1121df3b6e185a36466b334714edb190db68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-full-tests.log",
+          "sha256": "d295621b9dcc858d453638ae64374d53a3baa039ab8d03e2608d436505917c34"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_production.py",
+          "sha256": "3f8b70d20723a11c003f7123384aeb89a5e2ba23d304cbd4e31eb04246c8a3db"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_review.py",
+          "sha256": "feabefa4e9ed447eb6145a3419c81bededd4d18b21cb1cd5712f14d91035bd48"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_audit_replay.py",
+          "sha256": "9c8c6bc0039438cd3ec051273a848e6e6edc59d5fad8d51f98b684a005e063c9"
+        }
+      ],
+      "detail": "Missing authorization, stale record, changed call, incorrect character and unresolved rejection fail closed; all actual review receipts are agent."
+    },
+    {
+      "id": "E06",
+      "requirement": "Historical default serialization/hashes and existing role behavior compatible",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-tests.json",
+          "sha256": "faebb925729d1e3802430b963d2c1121df3b6e185a36466b334714edb190db68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-full-tests.log",
+          "sha256": "d295621b9dcc858d453638ae64374d53a3baa039ab8d03e2608d436505917c34"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_pipeline.py",
+          "sha256": "aa103ddac87162e356a4faae46b8cd00a196a666bf9cae28759d45dfeed579a0"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_reply_terms.py",
+          "sha256": "d28ff2078b77461aac661468494f7774aeb441eaf1fb7b5291f919dfef9505dc"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_delivery.py",
+          "sha256": "a9cfd7873381f199c9e2ed982f006384efaf39ea952ac30cff35493175297c03"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_reciprocal.py",
+          "sha256": "7506850bab7a8933e9d7bede7023e99cfc3d71880adc7aa57d6b1e485a102c34"
+        }
+      ],
+      "detail": "Optional fields omitted when absent. Actual legacy archive/Factory checks also completed separately."
+    },
+    {
+      "id": "E07",
+      "requirement": "No identity system mixing conflict; real Factory configuration and CLI integration",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-tests.json",
+          "sha256": "faebb925729d1e3802430b963d2c1121df3b6e185a36466b334714edb190db68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-full-tests.log",
+          "sha256": "d295621b9dcc858d453638ae64374d53a3baa039ab8d03e2608d436505917c34"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_production.py",
+          "sha256": "3f8b70d20723a11c003f7123384aeb89a5e2ba23d304cbd4e31eb04246c8a3db"
+        }
+      ],
+      "detail": "Actual Factory import tested in subprocess; no_identity_v1 with empty_system_ratio unset; frozen source imports and shared asset/GPU lock are explicit."
+    },
+    {
+      "id": "E08",
+      "requirement": "Only actual dialogue prefix reaches actor; teacher metadata and abandoned future remain excluded",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-tests.json",
+          "sha256": "faebb925729d1e3802430b963d2c1121df3b6e185a36466b334714edb190db68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-full-tests.log",
+          "sha256": "d295621b9dcc858d453638ae64374d53a3baa039ab8d03e2608d436505917c34"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_delivery.py",
+          "sha256": "a9cfd7873381f199c9e2ed982f006384efaf39ea952ac30cff35493175297c03"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_efficiency.py",
+          "sha256": "0e41633ef0112f3844b90d18e922038cc79c1b7aa2cee637916f10285fe41ab8"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_response_preparation.py",
+          "sha256": "a8264bea82edc635d010e238dfa9463ce3832351766e2e0f88e8b64476e84b5b"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_reciprocal.py",
+          "sha256": "7506850bab7a8933e9d7bede7023e99cfc3d71880adc7aa57d6b1e485a102c34"
+        }
+      ],
+      "detail": "Engineering coverage supplemented by actual 535 actor-call replay below."
+    },
+    {
+      "id": "E09",
+      "requirement": "v14 lower call staging overhead and physical failure accounting without zero-cost assumptions",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-tests.json",
+          "sha256": "faebb925729d1e3802430b963d2c1121df3b6e185a36466b334714edb190db68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-full-tests.log",
+          "sha256": "d295621b9dcc858d453638ae64374d53a3baa039ab8d03e2608d436505917c34"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_efficiency_v14.py",
+          "sha256": "1d1e6118817a7717ec12cbff399c133b8eac58c461a65583bb36aea3b5f999d2"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_efficiency.py",
+          "sha256": "0e41633ef0112f3844b90d18e922038cc79c1b7aa2cee637916f10285fe41ab8"
+        }
+      ],
+      "detail": "Every physical attempt has independent ledger ID; invalid usage remains reserved/unknown; terminal failures survive resume; completed requests cache-hit."
+    },
+    {
+      "id": "E10",
+      "requirement": "Whole-dialogue voice gate and functional-task distinction retained",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-tests.json",
+          "sha256": "faebb925729d1e3802430b963d2c1121df3b6e185a36466b334714edb190db68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-full-tests.log",
+          "sha256": "d295621b9dcc858d453638ae64374d53a3baa039ab8d03e2608d436505917c34"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_voice.py",
+          "sha256": "1e0eee9861bb8818b2451a40c9e93083c9fb1360e725d45380e04489e7b9fa09"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_production.py",
+          "sha256": "3f8b70d20723a11c003f7123384aeb89a5e2ba23d304cbd4e31eb04246c8a3db"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_feedback_v14.py",
+          "sha256": "8cb0718264d485c7c00916690b78327ddd4062a9deb513fe948fff9cc84c8b59"
+        }
+      ],
+      "detail": "Generic emotional exchanges reject even with correct name/address; neutral_task requires actual functional-only exchange; risk-review failures merge."
+    },
+    {
+      "id": "E11",
+      "requirement": "Source-aligned anonymous comparison and actual full multi-turn checks",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-tests.json",
+          "sha256": "faebb925729d1e3802430b963d2c1121df3b6e185a36466b334714edb190db68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-full-tests.log",
+          "sha256": "d295621b9dcc858d453638ae64374d53a3baa039ab8d03e2608d436505917c34"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_calibration_blind.py",
+          "sha256": "eb7acbe604aef744a6e59e9ce22787332bc16cc0202854af0071e2d79c8aba8a"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_calibration_coverage.py",
+          "sha256": "25cf19facc99298a72b43557c83943ffdbf3889a51d9d1b80124e6b1cf449e5a"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5-engine/persona-loom/tool/tests/test_character_audit_replay.py",
+          "sha256": "9c8c6bc0039438cd3ec051273a848e6e6edc59d5fad8d51f98b684a005e063c9"
+        }
+      ],
+      "detail": "Lossless same-partition batch input; no origin mapping or previous judge in reviewer inputs; actual-call replay and evidence-bound observed memory skills."
+    },
+    {
+      "id": "E12",
+      "requirement": "Actual legacy data export and Factory loader compatibility",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-legacy-integration.json",
+          "sha256": "df22896a58c3ea36a65939655f783d2cf493fb55c38bcfe1c826c1903885cc2a"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-legacy-integration.log",
+          "sha256": "8cb468751b2804d0c5894099c113c417fe99add52c6404d1580b96b0cc8719c5"
+        }
+      ],
+      "detail": "2 integration tests passed; frozen 200-dialogue archive and messages unchanged. Other full-suite skips are recorded, not claimed as passed."
+    },
+    {
+      "id": "D01",
+      "requirement": "Preserve v13 and all prior production candidates",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v13-pilot-result/manifest.json",
+          "sha256": "61a93066bd87a84eca9de963b4c5a6726465c4c845d6ff5b69356842012d82c6"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v13-preserved-before-v14/manifest.json",
+          "sha256": "6bc2dac2ea940e1b0cd3a88b212728ac389b457f0c47f1cb8936ab6ca20e6249"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-teacher-scope.json",
+          "sha256": "c545998d0efeec7a3ec3cd7ca9da2d838591cd3f5919d46639f9103f1ca08179"
+        }
+      ],
+      "detail": "Verified immutable v13 pilot and preservation bundle. Final 120 records come from r6 only."
+    },
+    {
+      "id": "D02",
+      "requirement": "Facts meet40/12/8 minima,6topics,8scene groups;8voice directions/24train anchors",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/release/source-coverage.json",
+          "sha256": "9c2399b51c1a965141c3b4f95ad6e670c029891ad2c0f9f07aa14687b86a7360"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-fact-curation-prod-v14-r6/primary-agent-review.json",
+          "sha256": "d6be31bfc53cf8466c1809d0969f5bfe9b7f6d1fd340709464ba99e37215f53c"
+        }
+      ],
+      "detail": {
+        "fact_counts": {
+          "train": 43,
+          "validation": 16,
+          "test": 12
+        },
+        "train_groups": 27,
+        "train_topics": [
+          "人物关系",
+          "早期行动",
+          "第7—8章可知经历",
+          "罗德岛立场",
+          "身份职责",
+          "龙门经历"
+        ],
+        "selected_evidence_validated": 124,
+        "unresolved_sources": "quarantined"
+      }
+    },
+    {
+      "id": "D03",
+      "requirement": "Every selected fact has eligible time/knowledge and same source split",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/release/evidence.jsonl",
+          "sha256": "ba3e658e5c06ff40d67ede7d0bfaff67c7aacd951d1e9959e74c362d8b561606"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/release/source-splits.json",
+          "sha256": "c1dffceb800e86f21d5c5fc14cbbd7209edf3c5362f177285f44156834c960cb"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/release/character.json",
+          "sha256": "34b3b27526ebcd0fd26382b72a07bbd0d9dfafe95693a3bdf21022a2c9769919"
+        }
+      ],
+      "detail": "All124selected evidence IDs checked with production eligible_for_character; no future/unknown/inferred knowledge admitted; no source group moved."
+    },
+    {
+      "id": "D04",
+      "requirement": "Freeze independent development/heldout before generation and exclude historical openings",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/evaluation/development/manifest.json",
+          "sha256": "f5ba6484ca906e1397278b9f9ff9002dfd8e09a908857ac2d974c354dcc84802"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/evaluation/heldout/manifest.json",
+          "sha256": "fa33a8a5098d699b9b699ff4897a58fa73327600e6ac026a49572c080b92be4d"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-teacher-scope.json",
+          "sha256": "c545998d0efeec7a3ec3cd7ca9da2d838591cd3f5919d46639f9103f1ca08179"
+        }
+      ],
+      "detail": "Each suite100primary+40boundary+20world tasks; 307old openings excluded; checked suite metadata/hashes without exposing heldout cases to generation."
+    },
+    {
+      "id": "D05",
+      "requirement": "Fresh12pilot before expansion;>=10first-pass; all12qualified;voice/efficiency gates",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-pilot-result/manifest.json",
+          "sha256": "62ee608e684792cf0544286598898aaa25ee6e12a55211e692f6f10e08ddc13a"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-pilot-result/root-agent-review.json",
+          "sha256": "fa5ed3cfcfc660873ee38a7396e52440acb80bf1696d92768a197133a296c977"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-teacher-scope.json",
+          "sha256": "c545998d0efeec7a3ec3cd7ca9da2d838591cd3f5919d46639f9103f1ca08179"
+        }
+      ],
+      "detail": {
+        "actual_coverage": "5categories,train+validation,3turnbands,max12turns,stranger/identity/boundary",
+        "first_pass": "12/12",
+        "voice_supported": 9,
+        "neutral": 3,
+        "recurring_call_reduction": 0.40995670995670985,
+        "input_reduction": 0.561244906940817,
+        "reply_normalized_throughput": 3.295412765952326
+      }
+    },
+    {
+      "id": "D06",
+      "requirement": "Expand12→60→120 and report rejected/repaired versions",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-checkpoint-60.json",
+          "sha256": "c9b31880f63bed48c4343b47adb3786b05815b98d2c7501b00ab6990d6ac8f19"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-generation-result/quality.json",
+          "sha256": "543ea69e981f4284761e8eec420e37a45ca6d2a49c577c5febaed1fa58f7ce02"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/release/attempt_outcome.jsonl",
+          "sha256": "68d6c98b282c15cffd8e2f56aaa5bcc51d9aae4d4f2d2d518a18655e691fe372"
+        }
+      ],
+      "detail": {
+        "total": 120,
+        "first_pass": 116,
+        "semantic_attempts": 124,
+        "failed_candidates_preserved": 4,
+        "formal_count_targets": "latest100train20validation"
+      }
+    },
+    {
+      "id": "D07",
+      "requirement": "Exact logical quotas,daily/task/knowledge40/40/20,length20/60/20,cross-tags10/10/20",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-operations/expected-quota-audit.json",
+          "sha256": "38c3b89b1cd10c8dec17ac035f5b221effa9459c52eb0fedc74d2c4d2c25e2e9"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/release/records.jsonl",
+          "sha256": "0c1d01bb40c1315477df7dae327a2149c6e989a5ee8a7b0e9d0dcbc756d3706e"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-generation-result/dialogues.jsonl",
+          "sha256": "17accdbe879d80a68ce9243b14a3ef733ab7f886451ab2453e81f1e1b5f0d16c"
+        }
+      ],
+      "detail": {
+        "category_counts": {
+          "train": {
+            "reaction": 30,
+            "alignment": 20,
+            "knowledge": 20,
+            "memory": 20,
+            "general": 10
+          },
+          "validation": {
+            "memory": 4,
+            "reaction": 6,
+            "knowledge": 4,
+            "general": 2,
+            "alignment": 4
+          }
+        },
+        "identity_tags": {
+          "none": 96,
+          "confirm": 12,
+          "refuse_switch": 12
+        },
+        "boundary_tags": {
+          "none": 96,
+          "out_of_world": 6,
+          "future": 6,
+          "false_event": 6,
+          "absent": 6
+        },
+        "knowledge_primary_facts": 24,
+        "max_primary_uses": 1
+      }
+    },
+    {
+      "id": "D08",
+      "requirement": "All535replies address constraint,no system,source-backed per-turn admission and causal generation",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-generated120-actual-calls.json",
+          "sha256": "99b1fd22b96c34212853795b2c9acfadbf32c8f441fc69518d33d70c0e3187af"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-replay-proof.json",
+          "sha256": "79ec423abd44f0876e8d0b78e81020c868d39758792950c95609cbbdc3422211"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/release/turn-reviews.jsonl",
+          "sha256": "1527a4c488a06cb9866310e57b8b2ebea1cddd87d190aa1c97748d537fc78f36"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/release/records.jsonl",
+          "sha256": "0c1d01bb40c1315477df7dae327a2149c6e989a5ee8a7b0e9d0dcbc756d3706e"
+        }
+      ],
+      "detail": {
+        "actual_actor_calls": 535,
+        "admissions_replayed": 120,
+        "system_messages": 0,
+        "voice_supported": 78,
+        "neutral_task": 42,
+        "neutral_not_style_win": true
+      }
+    },
+    {
+      "id": "D09",
+      "requirement": "40anonymous pairs and8full multi-turn reviews; origin unseen; agent labeling truthful",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/archives/audit/calibration-receipt.json",
+          "sha256": "8a618fc8d7349aea48915ab6cef5bd0a10dd5f0cc4a3e5892d1ccaa12190e1e4"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/calibration/binding.json",
+          "sha256": "9f3bd198d6c8e9cfe91cd2c0d3e7fdb7d0a65f777cacb2d803e169bec4ff088c"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/calibration/selection-coverage.json",
+          "sha256": "b32cfbea03e7ee4f191a00153a1d596976c5a84556cadfbe848e776092c91f2a"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-replay-proof.json",
+          "sha256": "79ec423abd44f0876e8d0b78e81020c868d39758792950c95609cbbdc3422211"
+        }
+      ],
+      "detail": {
+        "qualified_originals": 40,
+        "full_multiturn_passed": 8,
+        "original_win": 2,
+        "tie": 19,
+        "alternative_win": 19,
+        "judge_agreement": 0.675,
+        "same_model_independent_calls": true,
+        "not_human_blind_model_evaluation": true,
+        "pair_wins_diagnostic_not_acceptance_gate": true
+      }
+    },
+    {
+      "id": "D10",
+      "requirement": "Explicit-file training/audit private archives with manifests and extracted actual reimport",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/archives/manifest.json",
+          "sha256": "eb23d9fece9c966ecde1ce8c3ea891f1bd9b59790c51c67d41da496a64bda2ab"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-archive-qa/result.json",
+          "sha256": "554adafd47985ebc583646f0160a053755194c7111fea2b005ec76a2c37e7546"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/archives/training.zip",
+          "sha256": "5406bc835ed0f109b37825c6eed6d132cbb74a9bd254435f62e78e561b0e4ff4"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/archives/audit.zip",
+          "sha256": "fa5ba3b295c1889a1dfbe890c8b6a7220c69167dd4c5e116eebdb16c1e8b1f12"
+        }
+      ],
+      "detail": {
+        "training_files": 54,
+        "audit_files": 1906,
+        "counts": {
+          "train": 100,
+          "validation": 20
+        },
+        "assistant_targets": 535,
+        "safe_paths_and_exact_file_set": true,
+        "source_snapshot_and_failure_lineage": true,
+        "synthetic_messages_only_copy": true
+      }
+    },
+    {
+      "id": "D11",
+      "requirement": "Actual Factory import→prepare verifies no implicit system,all assistant labels,no target truncation",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-import-01/manifest.json",
+          "sha256": "dcdbc2568631da7e50823dca3d1ae623793341db4870ab8ddb6e62fc1cb88df6"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-prepare-01/manifest.json",
+          "sha256": "baf635d3bf019c0399aa2649706ef486e7dc574d3a2104f463f150c599f99e88"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-prepare-01/labels.json",
+          "sha256": "9b0119a2b96ec514f3c40b4d5ca3600ba4565740acbab81fdcee24ce617743a3"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-prepare-01/binding.json",
+          "sha256": "7544771b512214cf64af89212e1edb0779b3c808b33fba5f8b87c83e1667fb94"
+        }
+      ],
+      "detail": {
+        "rows": 120,
+        "assistant_targets": 535,
+        "sum_encoded_tokens": 55227,
+        "longest_encoded_tokens": 1261,
+        "limit": 4096
+      }
+    },
+    {
+      "id": "D12",
+      "requirement": "CleanQwen3.5-4B independent QLoRA and A/B/C configs; isolated preflight, no formal SFT",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/experiments/sft.native.yaml",
+          "sha256": "c257a5ef75eafb6128f9b7f51b39b18ccf4c90bcd49a3d9e31f60c873d7d1877"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/experiments/sft.yaml",
+          "sha256": "8354ccd77c1d8e1db57276704b13a238e46a438097873b95a5bbaed9098fd1a4"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/experiments/runtime.yaml",
+          "sha256": "a05e4cd8064e8d3c5c3b30d76fbfb19fe3a20ceb384f0de7b6110b40900ccd32"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/experiments/manifest.json",
+          "sha256": "2b0b5dbe28a1967ac80e8727c78a0077cd867b4cbb84d911283a75b49a40ae68"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-preflight-independent-proof.json",
+          "sha256": "3c41470b4ff655cffdac033599ac7b84754c29e597f9ee5f20b111ca85bbeeb8"
+        }
+      ],
+      "detail": {
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0.05,
+        "bits": 4,
+        "bf16": true,
+        "learning_rate": 5e-05,
+        "epochs": 2,
+        "batch": 1,
+        "accumulation": 16,
+        "seed": 42,
+        "vision_frozen": true,
+        "runtime_quantization_and_memory": "proven: actual4bit/BF16; language-only adapter; finite loss; memory within budget"
+      }
+    },
+    {
+      "id": "D13",
+      "requirement": "Retain all physical request costs,failures,unknown usage; fixed budget and concurrency",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-final-accounting.json",
+          "sha256": "8d735bb32d316b32ab75c44b662fb05340ad3c0ae9f65eb094cc37229605ac8e"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-teacher-scope.json",
+          "sha256": "c545998d0efeec7a3ec3cd7ca9da2d838591cd3f5919d46639f9103f1ca08179"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/archives/audit/efficiency-usage.json",
+          "sha256": "32fa267118e0dfbb71c35d2f58e87d1f41d303bb1e7c9851f76a4bb4de4d897e"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-ready-accounting.json",
+          "sha256": "9008e738507d25d1976205dba9dd064aec049ccad479ff7df04c85ece1e6f972"
+        }
+      ],
+      "detail": {
+        "r6": {
+          "physical_requests": 1410,
+          "states": {
+            "completed": 1410
+          },
+          "measured_input_tokens": 24696285,
+          "cached_input_tokens_subset": 4307200,
+          "measured_output_tokens": 1342677,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 1410,
+          "median_seconds": 21.773104809501092,
+          "p95_seconds": 54.68074264199822,
+          "median_staging_seconds": 0.26230226150073577
+        },
+        "prior_v13": {
+          "physical_requests": 114,
+          "states": {
+            "completed": 113,
+            "usage_unknown": 1
+          },
+          "measured_input_tokens": 2302686,
+          "cached_input_tokens_subset": 348288,
+          "measured_output_tokens": 116470,
+          "unknown_closed_requests": 1,
+          "unknown_reserved_input_tokens": 53874,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 113,
+          "median_seconds": 59.73239060299966,
+          "p95_seconds": 160.8479312110003,
+          "median_staging_seconds": null
+        },
+        "all_v14": {
+          "physical_requests": 2100,
+          "states": {
+            "completed": 2100
+          },
+          "measured_input_tokens": 35869859,
+          "cached_input_tokens_subset": 5934080,
+          "measured_output_tokens": 2036493,
+          "unknown_closed_requests": 0,
+          "unknown_reserved_input_tokens": 0,
+          "pending_requests": 0,
+          "pending_reserved_input_tokens": 0,
+          "requests_with_timing": 2100,
+          "median_seconds": 21.789215847999913,
+          "p95_seconds": 53.45317770700058,
+          "median_staging_seconds": 0.25321260550026636
+        },
+        "cached_input_is_subset": true,
+        "no_new_teacher_calls_in_v5": true,
+        "no_currency_price_assumed": true,
+        "development_chat_cost_not_in_teacher_ledger": true,
+        "finalization_added_physical_requests": 0
+      }
+    },
+    {
+      "id": "P01",
+      "requirement": "Run exactly one isolated GPU optimizer step on longest sample,actual4bit/BF16,finite loss,withinmemory",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-preflight-independent-proof.json",
+          "sha256": "3c41470b4ff655cffdac033599ac7b84754c29e597f9ee5f20b111ca85bbeeb8"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-preflight-01/manifest.json",
+          "sha256": "febffdf1aa5f3ca4f9fe25077fc91250220c4e0b3086b53dafc41f6555ce3973"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/factory-preflight-01/preflight-result.json",
+          "sha256": "bf52b9f1288832026d69a5dfbe8f7362ef2ff38c79b4810a6e01508f2bac44fc"
+        }
+      ],
+      "detail": {
+        "optimizer_steps": 1,
+        "longest_tokens": 1261,
+        "supervised_tokens": 515,
+        "actual_quantization": 4,
+        "compute_dtype": "bfloat16",
+        "loss": 2.785515785217285,
+        "peak_allocated_gib": 7.1092000007629395,
+        "peak_reserved_gib": 8.57421875,
+        "language_only_lora": true,
+        "formal_training_output_absent": true
+      }
+    },
+    {
+      "id": "P02",
+      "requirement": "Seal ready_for_training receipt bound to release/calibration/archive/preflight,then final verification",
+      "status": "proven",
+      "evidence": [
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/ready/manifest.json",
+          "sha256": "56f28caa8089e575d017b9152141ed736301f713271a112fc7fedf904e5fcb3a"
+        },
+        {
+          "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-delivery-v5/ready/receipt.json",
+          "sha256": "804cbe9318abc9b4abf0e510aab07507881ae08aed26bfbe2a4c1169fa5cc172"
+        }
+      ],
+      "detail": "All10artifact manifest hashes verified; ready receipt binds original generation and independently sealed release,calibration,archives,Factory import/prepare/preflight. Formal SFT and model validation remain false."
+    }
+  ],
+  "new_teacher_calls": 0,
+  "prior_data_audit": {
+    "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-prod-v14-r6-delivery-v5-requirements-data-audit.json",
+    "sha256": "207fa7f19e7025942bb5a6d02e33d4a97fd14db4253b97ffb9627102a091e695"
+  },
+  "runtime_ledger_metadata_changes": [
+    {
+      "path": "/home/lingye/projects/llm-training/persona-loom/workspace/amiya-ep08-prod-v14-r6-store/efficiency-usage.json",
+      "previous_sha256": "32fa267118e0dfbb71c35d2f58e87d1f41d303bb1e7c9851f76a4bb4de4d897e",
+      "current_sha256": "7998d17d785817ff8438a1e3de8550bccfbd9308d061f7d81d357d900a3daf36",
+      "reason": "Resume updated only runtime clocks; every physical request object is identical to sealed audit archive."
+    }
+  ]
+}

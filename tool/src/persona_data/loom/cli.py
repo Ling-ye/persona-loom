@@ -28,6 +28,64 @@ def teacher_at(store, config):
     return Teacher(store, CodexCLI(load_config(config).generation, store.root / "teacher-runtime"))
 
 
+def character_persona(store, recipe, persona_id):
+    from .character import character_for
+    character = character_for(store, recipe=recipe)
+    return persona_id or (character.persona_id if character else "isekaijoucho-evidence-v1")
+
+
+@app.command("prepare-character")
+def prepare_character(workspace: Path, config: Path, evaluation_output: Path | None = None,
+                      evaluation_probes: Path | None = None):
+    """采集版本化剧情/Wiki/本地资料，隔离说话人、分支、时间及知情边界。"""
+    from .character_prepare import prepare_character as run
+    with writer_lock(workspace), Store(workspace) as store:
+        report = run(store, config)
+        if evaluation_output and report["ready"]:
+            from .character_evaluation import freeze_character_suites
+            if not evaluation_probes:
+                raise typer.BadParameter("冻结角色评测需要 --evaluation-probes 指定独立题目配置")
+            report["evaluation"] = freeze_character_suites(store, report["character_id"], evaluation_output, evaluation_probes)
+        show(report)
+        if not report["ready"]:
+            raise typer.Exit(1)
+
+
+@app.command("character-experiments")
+def character_experiments(workspace: Path, recipe: Path, factory_root: Path, model: Path, output: Path,
+                          release: Path | None = None, calibration_id: str | None = None):
+    """导出独立角色的干净底座 SFT 和 A/B/C 评测配置；无发布包时仅导出预览。"""
+    from .character_training import write_experiments
+    with writer_lock(workspace), Store(workspace) as store:
+        show(write_experiments(store, recipe_at(recipe), factory_root, model, output,
+                               release=release, calibration_id=calibration_id))
+
+
+@app.command("character-build")
+def character_build(workspace: Path = typer.Option(...), config: Path = typer.Option(...),
+                    recipe: Path = typer.Option(...), teacher_config: Path = typer.Option(...),
+                    factory_root: Path = typer.Option(...), model: Path = typer.Option(...),
+                    output: Path = typer.Option(...), authorization: Path = typer.Option(...),
+                    evaluation_probes: Path = typer.Option(...), source_cache: Path | None = None, fact_review: Path | None = None,
+                    resume: bool = False, until: str = "ready", finalize_from: Path | None = None,
+                    reuse_finalization: Path | None = None):
+    """固定输入与代码，按配额交付；finalize-from 仅续接已完成生成的独立发布版本。"""
+    from .character_build import build_character
+    show(build_character(workspace, config, recipe, teacher_config, factory_root, model, output,
+                         authorization, evaluation_probes, source_cache=source_cache, fact_review=fact_review,
+                         resume=resume, until=until, finalize_from=finalize_from,
+                         reuse_finalization=reuse_finalization))
+
+
+@app.command("character-archive")
+def character_archive(workspace: Path, recipe: Path, release: Path, experiments: Path,
+                      production: Path, output: Path, calibration_id: str):
+    """导出白名单文件组成的本地私有训练包与审计包。"""
+    from .character_archive import archive_character
+    with Store(workspace, read_only=True) as store:
+        show(archive_character(store, recipe_at(recipe), release, experiments, production, output, calibration_id))
+
+
 @app.command("import-legacy")
 def import_legacy(workspace: Path, source: Path):
     """只读登记旧资产、恢复原始互动上下文、创建版本化规则。"""
@@ -36,9 +94,124 @@ def import_legacy(workspace: Path, source: Path):
         show(run(store, source))
 
 
+@app.command("character-samples")
+def character_samples(workspace: Path, recipe: Path, output: Path):
+    from .character_review import sample_bundle
+    with writer_lock(workspace), Store(workspace) as store:
+        show(sample_bundle(store, recipe_at(recipe), output))
+
+
+@app.command("character-voice-preview")
+def character_voice_preview(workspace: Path, character_id: str, teacher_config: Path,
+                            baseline: Path, output: Path, limit: int = 12, concurrency: int = 3,
+                            probes: Path | None = None, probes_only: bool = False, parents: Path | None = None):
+    """相同用户开场的新旧语气对照；不写入训练合格集，不批准扩量。"""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from .character_voice_preview import preview_one, preview_plans, write_preview
+    if not 1 <= concurrency <= 3:
+        raise typer.BadParameter("concurrency must be between 1 and 3")
+    if output.exists():
+        raise typer.BadParameter("Completed preview is immutable; choose a new output")
+    with writer_lock(workspace), Store(workspace) as store:
+        binding, plans = preview_plans(store, character_id, baseline, teacher_at(store, teacher_config).identity,
+                                       limit, probes, probes_only=probes_only, parents=parents)
+
+        def worker(plan):
+            with Store(workspace) as local:
+                teacher = teacher_at(local, teacher_config)
+                teacher.prompt_profile = "compact_v1"
+                return preview_one(local, teacher, plan)
+
+        records = []
+        with ThreadPoolExecutor(max_workers=concurrency) as executor:
+            futures = {executor.submit(worker, plan): plan.id for plan, _ in plans}
+            for future in as_completed(futures):
+                record = future.result()
+                records.append(record)
+                typer.echo(f"Voice preview {len(records)}/{len(plans)}: {record.plan.id}; automatic_pass={record.reviews[-1].accepted}")
+        show(write_preview(store, binding, plans, records, output))
+
+
+@app.command("character-review-collection")
+def character_review_collection(workspace: Path, character_id: str, selections: Path, output: Path):
+    """按哈希筛选同版本试样并生成证据对照页面，不授予训练准入。"""
+    from .character_preview_collection import collect_previews
+    with Store(workspace, read_only=True) as store:
+        show(collect_previews(store, character_id, selections, output))
+
+
+@app.command("character-refine-preview")
+def character_refine_preview(workspace: Path, character_id: str, teacher_config: Path,
+                             baseline: Path, review: Path, notes: Path, output: Path,
+                             source_workspace: Path | None = None, concurrency: int = 3):
+    """依照绑定的编辑判断只重写薄弱试样；保留原版记录，不自动入训。"""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    from contextlib import nullcontext
+
+    from .character_refinement import refine_one, refinement_plans, write_refinement
+    if not 1 <= concurrency <= 3:
+        raise typer.BadParameter("concurrency must be between 1 and 3")
+    if output.exists():
+        raise typer.BadParameter("Completed preview is immutable; choose a new output")
+    with writer_lock(workspace), Store(workspace) as store:
+        with Store(source_workspace, read_only=True) if source_workspace else nullcontext() as source:
+            binding, plans, originals, evidence, characters = refinement_plans(
+                store, character_id, baseline, review, notes, teacher_at(store, teacher_config).identity, source)
+
+        def worker(plan):
+            with Store(workspace) as local:
+                teacher = teacher_at(local, teacher_config)
+                teacher.prompt_profile = "compact_v1"
+                return refine_one(local, teacher, plan)
+
+        records = []
+        with ThreadPoolExecutor(max_workers=concurrency) as executor:
+            futures = {executor.submit(worker, plan): plan.id for plan in plans}
+            for future in as_completed(futures):
+                record = future.result()
+                records.append(record)
+                typer.echo(f"Refined {len(records)}/{len(plans)}: {record.plan.id}; automatic_pass={record.reviews[-1].accepted}")
+        show(write_refinement(store, binding, plans, originals, evidence, characters, records, output))
+
+
+@app.command("import-character-samples")
+def import_character_samples(workspace: Path, recipe: Path, bundle: Path, draft: Path,
+                             reviewer: str = "human", authorization_id: str | None = None):
+    from .character_review import import_samples
+    with writer_lock(workspace), Store(workspace) as store:
+        show(import_samples(store, recipe_at(recipe), bundle, draft, reviewer=reviewer, authorization_id=authorization_id))
+
+
+@app.command("character-score")
+def character_score(workspace: Path, teacher_config: Path, suite: Path, run: Path, output: Path,
+                    group: str = "C", section: str = "primary"):
+    from .character_scoring import score_run
+    with writer_lock(workspace), Store(workspace) as store:
+        show(score_run(store, teacher_at(store, teacher_config), suite, run, output, group=group, section=section))
+
+
+@app.command("character-model-review")
+def character_model_review(suite: Path, candidate: Path, baseline: Path, output: Path):
+    from .character_comparison import prepare_model_review
+    show(prepare_model_review(suite, candidate, baseline, output))
+
+
+@app.command("import-character-model-review")
+def import_character_model_review(bundle: Path, draft: Path, output: Path):
+    from .character_comparison import import_model_review
+    show(import_model_review(bundle, draft, output))
+
+
+@app.command("character-compare")
+def character_compare(scores: list[Path], output: Path = typer.Option(...), human: Path | None = None):
+    from .character_comparison import compare_groups
+    show(compare_groups(scores, output, human=human))
+
+
 @app.command("plan")
 def plan(workspace: Path, recipe: Path, teacher_config: Path, batch_size: int = 6, limit: int | None = None,
-         persona_id: str = "isekaijoucho-evidence-v1", target_total: int | None = None):
+         persona_id: str | None = None, target_total: int | None = None):
     from .planning_runner import run_planning as run
     from .training import approved_calibration
     config = recipe_at(recipe)
@@ -66,7 +239,8 @@ def plan(workspace: Path, recipe: Path, teacher_config: Path, batch_size: int = 
                 raise typer.BadParameter("no_identity_v1 首轮上限为 300/60；后续扩量需另立校准方案")
         elif sum(config.targets.values()) > 120 and not approved_calibration(store, behavior_id=config.behavior_id):
             raise typer.BadParameter("先完成 120 段试样与人工校准，再扩量")
-        result = run(store, teacher_at(store, teacher_config), config, batch_size, limit, persona_id=persona_id)
+        result = run(store, teacher_at(store, teacher_config), config, batch_size, limit,
+                     persona_id=character_persona(store, config, persona_id))
         if target_total is not None:
             prefix_planned = (sum(p["id"] in requested_ids for p in store.objects("plan"))
                               if requested_ids is not None else result["planned"])
@@ -105,7 +279,7 @@ def register(workspace: Path, kind: str, document: Path):
 
 @app.command("generate")
 def generate(workspace: Path, recipe: Path, teacher_config: Path,
-             persona_id: str = "isekaijoucho-evidence-v1", limit: int | None = None,
+             persona_id: str | None = None, limit: int | None = None,
              plan_id: str | None = None, max_new: int | None = None,
              factory_python: Path | None = None, model: Path | None = None,
              concurrency: int = 1, max_inflight: int | None = None, resume: bool = False):
@@ -113,6 +287,7 @@ def generate(workspace: Path, recipe: Path, teacher_config: Path,
     from .tokenization import FactoryCounter
     config = recipe_at(recipe)
     with writer_lock(workspace), Store(workspace) as store:
+        persona_id = character_persona(store, config, persona_id)
         if config.pilot:
             if not factory_python or not model:
                 raise typer.BadParameter("试样生成需要 --factory-python 和 --model，用实际编码检查长度")
@@ -173,11 +348,12 @@ def repair_scenario_version(workspace: Path, source_recipe: Path, recipe: Path, 
 
 
 @app.command("publish")
-def publish(workspace: Path, recipe: Path, output: Path, persona_id: str = "isekaijoucho-evidence-v1",
+def publish(workspace: Path, recipe: Path, output: Path, persona_id: str | None = None,
             factory_python: Path | None = None, model: Path | None = None, records: Path | None = None):
     from .release import publish as run
     with writer_lock(workspace), Store(workspace) as store:
-        show(run(store, recipe_at(recipe), persona_id, output, factory_python=factory_python, model=model,
+        config = recipe_at(recipe)
+        show(run(store, config, character_persona(store, config, persona_id), output, factory_python=factory_python, model=model,
                  records_path=records))
 
 
@@ -233,10 +409,11 @@ def calibration(workspace: Path, recipe: Path, teacher_config: Path, output: Pat
 
 
 @app.command("import-calibration")
-def import_calibration(workspace: Path, bundle: Path, pairs: Path, multi: Path, approve_expansion: bool = False):
+def import_calibration(workspace: Path, bundle: Path, pairs: Path, multi: Path, approve_expansion: bool = False,
+                       reviewer: str = "human", authorization_id: str | None = None):
     from .calibration import import_calibration as run
     with writer_lock(workspace), Store(workspace) as store:
-        show(run(store, bundle, pairs, multi, approve_expansion))
+        show(run(store, bundle, pairs, multi, approve_expansion, reviewer=reviewer, authorization_id=authorization_id))
 
 
 @app.command("analyze-calibration-draft")
@@ -411,7 +588,10 @@ def status(workspace: Path, recipe: Path | None = None):
         if recipe:
             from .audit import teacher_statistics
             config = recipe_at(recipe)
-            show({**progress(store, config, persist=False), "teacher_usage": teacher_statistics(store, config.id),
+            from .character_build import production_status
+            show({**progress(store, config, persist=False),
+                  **(production_status(store, config) if config.production else {}),
+                  "teacher_usage": teacher_statistics(store, config.id),
                   "planning_technical_failures": sum(r["recipe_id"] == config.id
                                                      for r in store.objects("planning_technical_failure")),
                   "open_quality_issues": [r for r in store.objects("quality_issue") if r["recipe_id"] == config.id

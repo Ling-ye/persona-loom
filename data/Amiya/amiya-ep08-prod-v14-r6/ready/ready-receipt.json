@@ -1,0 +1,28 @@
+{
+  "kind": "character_ready_for_training_v1",
+  "recipe_sha256": "7041001b31f89caaaed14fabb7af5fe706cbcfc4a89617e92788ec7fc55caa88",
+  "status": "ready_for_training",
+  "formal_training_started": false,
+  "model_validated": false,
+  "artifacts": {
+    "snapshot": "d6198b94c40d019e1775bc8a56ce75d6c30d79cc6ebf0622da3cf155d3ef8857",
+    "pilot": "874effea7f2ff3e9261a97d28f3d34195f0616f4f20d3dbe0a7d0076aa266fcc",
+    "release": "27d61b63f1db1ac98039fa07352a05e85dc20f631b37b0fe8bce5dc11ce62874",
+    "calibration": "21ceceee3e3c4227d119479eadce841236e08e7164483f293f62cbd5517d475f",
+    "experiments": "2b0b5dbe28a1967ac80e8727c78a0077cd867b4cbb84d911283a75b49a40ae68",
+    "archives": "eb23d9fece9c966ecde1ce8c3ea891f1bd9b59790c51c67d41da496a64bda2ab",
+    "factory-import-01": "dcdbc2568631da7e50823dca3d1ae623793341db4870ab8ddb6e62fc1cb88df6",
+    "factory-prepare-01": "baf635d3bf019c0399aa2649706ef486e7dc574d3a2104f463f150c599f99e88",
+    "factory-preflight-01": "febffdf1aa5f3ca4f9fe25077fc91250220c4e0b3086b53dafc41f6555ce3973",
+    "generation-origin": "fbd10a73862b285ec2f5e867b5a5eaaab9e8a9390ddc7a31caa7a47e5917dfae"
+  },
+  "gpu": {
+    "optimizer_steps": 1,
+    "peak_memory_allocated_bytes": 7633445376,
+    "peak_memory_reserved_bytes": 9206497280,
+    "loss": 2.785515785217285,
+    "device_memory_bytes": 17066033152,
+    "actual_quantization_bit": 4,
+    "within_memory_budget": true
+  }
+}

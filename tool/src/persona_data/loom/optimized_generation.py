@@ -4,6 +4,7 @@ import subprocess
 from pydantic import ValidationError
 
 from ..models import AdapterError, digest
+from .character import reviewable_plans
 from .contracts import DialogueRecord, Memory, PersonaSpec, ScenarioPlan
 from .execution import run_workers
 from .store import write_rows
@@ -29,7 +30,7 @@ def generate_slot(store, teacher, recipe, persona, binding, plan, counter):
                                   lambda: generate_dialogue(store, teacher, plan, persona, attempt))
                 record = DialogueRecord.model_validate(raw)
                 length = counter([m.model_dump() for m in record.messages])
-                if length > recipe.cutoff_len and attempt + 1 < recipe.max_attempts_per_slot:
+                if length > recipe.cutoff_len and (recipe.character_id or attempt + 1 < recipe.max_attempts_per_slot):
                     result = {"status": "rejected", "reasons": ["overlength_retry_more_concise"], "tokens": length}
                 else:
                     reviewed = DialogueRecord.model_validate(store.stage(
@@ -38,6 +39,20 @@ def generate_slot(store, teacher, recipe, persona, binding, plan, counter):
                     if not reviewed.reviews[-1].accepted:
                         result = {"status": "rejected", "reasons": reviewed.reviews[-1].reasons, "tokens": length}
                     else:
+                        if recipe.production:
+                            from .character_authorization import authorization_at
+                            from .character_data_review import audit_record
+                            authorizations = [a for a in store.objects("character_authorization")
+                                              if a["recipe_sha256"] == digest(recipe.model_dump(mode="json"))]
+                            if len(authorizations) != 1:
+                                raise ValueError("Production candidate requires one bound data authorization")
+                            authorization_id = "character-authorization-" + digest(authorizations[0])
+                            authorization_at(store, recipe, authorization_id, "data_admission")
+                            admission = audit_record(store, teacher, recipe, reviewed.model_dump(mode="json"), authorization_id)
+                            if not admission["accepted"]:
+                                result = {"status": "rejected", "record_id": reviewed.id,
+                                          "reasons": ["delegated_admission:" + admission["reason"]], "tokens": length}
+                                break
                         parts = []
                         if length > recipe.cutoff_len:
                             def memories(prefix):
@@ -89,6 +104,8 @@ def generate_optimized(store, teacher, recipe, persona_id, max_new, plan_id, cou
         raise ValueError("max-new must be positive")
     if counter is None:
         raise ValueError("Pilot generation requires the actual Factory encoder")
+    if recipe.production and (concurrency > 3 or (max_inflight is not None and max_inflight > 3)):
+        raise ValueError("Character production teacher concurrency must not exceed three")
     if not preflight(store, recipe)["ready"]:
         raise ValueError("Confirmed natural interaction quota has not been met")
     teacher.optimization = recipe.optimization
@@ -105,6 +122,7 @@ def generate_optimized(store, teacher, recipe, persona_id, max_new, plan_id, cou
         if not plans:
             raise ValueError("Unknown plan ID")
     accepted = {r["plan"]["id"] for r in store.objects("accepted")}
+    plans = reviewable_plans(store, recipe, plans)
     done = {r["id"] for r in store.objects("attempt_outcome")}
     pending = [p for p in plans if p.id not in accepted and not all(
         digest([binding["id"], p.id, a]) in done for a in range(recipe.max_attempts_per_slot))]

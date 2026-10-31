@@ -104,7 +104,7 @@ def audit_pilot(store, recipe, target_count=12, factory_python=None, model=None,
         from .tokenization import counts, record_counts
         text_counts, lengths = record_counts(factory_python, model, records)
         count_text = text_counts.__getitem__
-        actual_rows = [{"id": row["sample_id"], "messages": row["messages"], "supervision": row["supervision"]}
+        actual_rows = [{**row, "id": row["sample_id"]}
                        for r in records for row in factory_rows(r)]
         encoded = counts(factory_python, model, records=actual_rows)
         audits = encoded.get("records", [])

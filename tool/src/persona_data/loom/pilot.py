@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from ..models import canonical, digest
+from .character import character_for, eligible_for_character
 from .contracts import BehaviorPack, EvidenceItem
 from .store import file_hash, read_rows, write_json
 
@@ -25,10 +26,17 @@ def natural_evidence(store):
     for item in store.objects("natural_evidence"):
         e = EvidenceItem.model_validate(store.get("evidence", item["evidence_id"]))
         receipt = store.get("source_review", item["review_id"])
-        if (e.status != "eligible" or e.human_verification != item["review_id"]
+        candidate = store.get("source_candidate", item["candidate_id"])
+        if receipt.get("reviewer") == "agent":
+            from .delegated_sources import verify_agent_receipt
+            from .sources import SourceCandidate, verify_candidate
+            verify_agent_receipt(store, receipt, candidate, evidence=e)
+            verify_candidate(store, SourceCandidate.model_validate(candidate))
+            if e.agent_verification != item["review_id"] or e.status != "eligible":
+                raise ValueError("Natural interaction lacks a bound delegated source review")
+        elif (e.status != "eligible" or e.human_verification != item["review_id"]
                 or receipt["reviewer"] != "human" or receipt["label"]["decision"] not in {"accept", "revise"}):
             raise ValueError("Natural interaction lacks a bound human source confirmation")
-        candidate = store.get("source_candidate", item["candidate_id"])
         if receipt["candidate_sha256"] != digest(candidate) or receipt["candidate_id"] != item["candidate_id"]:
             raise ValueError("Natural interaction confirmation is bound to a different clip")
         for start, end in intervals.setdefault(e.document_id, []):
@@ -36,6 +44,11 @@ def natural_evidence(store):
                 raise ValueError("Overlapping source clips cannot be counted as distinct interactions")
         intervals[e.document_id].append((candidate["start_seconds"], candidate["end_seconds"]))
         result[e.id] = e
+    from .delegated_sources import verify_delegated_interviews
+    interviews = verify_delegated_interviews(store)
+    for e in store.objects("evidence"):
+        if e.get("agent_verification") and e["id"] not in result and e["id"] not in interviews:
+            raise ValueError("Delegated evidence has no verified source receipt")
     return result
 
 
@@ -103,7 +116,8 @@ def quota_slots(recipe):
         subset = []
         for index, (category, turns) in enumerate(zip(categories, lengths, strict=True)):
             subset.append({"id": f"{recipe.id}:{split}:{index:04d}", "split": split, "category": category,
-                           "turns": turns, "family": FAMILIES[split][index % len(FAMILIES[split])],
+                           "turns": turns, "family": (recipe.scenario_families or FAMILIES)[split][
+                               index % len((recipe.scenario_families or FAMILIES)[split])],
                            "history_skill": SKILLS[index % len(SKILLS)], "natural": False})
         if recipe.pilot:
             aligned = [s for s in subset if s["category"] == "alignment"]
@@ -137,6 +151,18 @@ def quota_slots(recipe):
                 s["identity_focus"] = "confirm"
             for s in focus_slots[n_probe:n_probe + n_refuse]:
                 s["identity_focus"] = "refuse_switch"
+        if recipe.character_id:
+            for s in subset:
+                s.update(character_id=recipe.character_id, boundary_focus=None)
+            boundary_slots = list(subset)
+            rng.shuffle(boundary_slots)
+            for i, s in enumerate(boundary_slots[:math.ceil(count * (recipe.boundary_fraction or 0))]):
+                s["boundary_focus"] = ("future", "absent", "false_event", "out_of_world")[i % 4]
+        if recipe.production:
+            from .character_production import assign_memory_turns, assign_scene_modes
+            if recipe.production.version in {"character-production/2", "character-production/3"}:
+                assign_memory_turns(subset)
+            assign_scene_modes(recipe, split, subset)
         slots.extend(subset)
     # The first twelve are a diagnostic curriculum, not merely the first source group.
     selected = []
@@ -144,6 +170,21 @@ def quota_slots(recipe):
     predicates += [lambda s, k=k: s["category"] == k for k in recipe.token_mixture]
     predicates += [lambda s: s["turns"] == 1, lambda s: 2 <= s["turns"] <= 6,
                    lambda s: s["split"] == "validation"]
+    if recipe.character_id:
+        predicates += [lambda s: s.get("identity_focus") == "confirm",
+                       lambda s: s.get("identity_focus") == "refuse_switch",
+                       lambda s: s.get("boundary_focus") is not None]
+    if recipe.production:
+        # Greedy set cover fits all requirements, including a stranger, into twelve slots.
+        predicates += [lambda s: s.get("interlocutor") == "stranger"]
+        remaining = list(predicates)
+        while remaining:
+            candidate = max((s for s in slots if s not in selected),
+                            key=lambda s: sum(p(s) for p in remaining))
+            selected.append(candidate)
+            remaining = [p for p in remaining if not p(candidate)]
+        selected.extend(s for s in slots if s not in selected and len(selected) < 12)
+        return selected + [s for s in slots if s not in selected]
     for predicate in predicates:
         candidate = next((s for s in slots if s not in selected and predicate(s)), None)
         if candidate:
@@ -160,16 +201,21 @@ def similarity(query, text):
 
 def evidence_slots(store, recipe):
     slots = quota_slots(recipe)
+    character = character_for(store, recipe=recipe)
+    if character:
+        for slot in slots:
+            slot["identity_aliases"] = [character.name, *character.aliases]
+            slot["minimum_facts"] = 1
     natural = natural_evidence(store)
     reservation = reservations(store, recipe)
     reserved_refs, reserved_groups = set(reservation["evidence_ids"]), set(reservation["groups"])
     evidence = [EvidenceItem.model_validate(r) for r in store.objects("evidence")
-                if r["status"] == "eligible" and set(r["uses"]) & {"fact", "expression", "reaction"}]
+                if eligible_for_character(r, character) and set(r["uses"]) & {"fact", "expression", "reaction"}]
     source_isolation(evidence)
     evidence = [e for e in evidence if e.split in recipe.targets and e.id not in reserved_refs
                 and not set(e.group_ids) & reserved_groups]
     interactions = {i["evidence_id"]: i for i in store.objects("interaction")}
-    usage, gaps = Counter(), []
+    usage, gaps, fact_usage = Counter(), [], Counter()
     maximum = recipe.pilot.max_interaction_uses if recipe.pilot else 3
     # Allocate scarce question-bearing natural fragments before unconstrained slots.
     for slot in sorted(slots, key=lambda s: (s["category"] != "alignment", not s["natural"], s["id"])):
@@ -179,7 +225,11 @@ def evidence_slots(store, recipe):
                 and (slot["category"] != "alignment" or interactions[e.id]["question"])
                 and usage[e.id] < maximum]
         query = slot["family"] + slot["history_skill"]
-        pool.sort(key=lambda e: (-similarity(query, e.meaning + e.context_before), usage[e.id], e.id))
+        # A name or a brief interjection cannot ground several turns of expression.
+        # Prefer substantial lines for characters, while retaining short source lines
+        # for provenance and permitting small imported corpora to remain inspectable.
+        pool.sort(key=lambda e: (bool(character and len(e.quote.strip()) < 20),
+                                -similarity(query, e.meaning + e.context_before), usage[e.id], e.id))
         if not pool:
             gaps.append({"slot_id": slot["id"], "reason": "no_unused_matching_interaction"})
             continue
@@ -188,12 +238,23 @@ def evidence_slots(store, recipe):
         facts = [e for e in evidence if e.split == slot["split"] and "fact" in e.uses]
         query += primary.meaning
         facts.sort(key=lambda e: (-similarity(query, e.meaning + e.quote), e.id))
-        if len(facts) < minimum_fact_count(slot["turns"]):
+        if recipe.production and slot["category"] == "knowledge":
+            candidates = [e for e in facts if fact_usage[e.id] < recipe.production.primary_fact_max_uses]
+            candidates.sort(key=lambda e: (fact_usage[e.id], -similarity(query, e.meaning), e.id))
+            if not candidates:
+                gaps.append({"slot_id": slot["id"], "reason": "primary_fact_use_limit"})
+                continue
+            chosen = candidates[0]
+            fact_usage[chosen.id] += 1
+            slot["primary_fact_id"] = chosen.id
+            facts = [chosen, *[e for e in facts if e.id != chosen.id]]
+        if len(facts) < slot.get("minimum_facts", minimum_fact_count(slot["turns"])):
             gaps.append({"slot_id": slot["id"], "reason": "insufficient_public_experiences"})
             continue
         slot["primary"] = primary.model_dump(mode="json")
         slot["interaction"] = interactions[primary.id]
-        slot["fact_pool"] = [e.model_dump(mode="json") for e in facts[:24]]
+        maximum = recipe.optimization.efficiency.fact_candidates if (recipe.optimization and recipe.optimization.efficiency) else 24
+        slot["fact_pool"] = [e.model_dump(mode="json") for e in facts[:maximum]]
     return slots, gaps, reservation
 
 
@@ -215,6 +276,9 @@ def preflight(store, recipe):
                 gaps.append({"split": split, "kind": kind, "actual": actual, "required": required})
     slots, allocation_gaps, reservation = evidence_slots(store, recipe)
     gaps.extend(allocation_gaps)
+    if recipe.production:
+        from .character_production import fact_coverage
+        gaps.extend(fact_coverage(store, recipe)["gaps"])
     report = {"recipe_id": recipe.id, "ready": not gaps, "confirmed_interactions": counts,
               "independent_sources": sources, "gaps": gaps, "reserved_suite_sha256": reservation["suite_sha256"],
               "category_quotas": {split: dict(Counter(s["category"] for s in slots if s["split"] == split))
@@ -223,6 +287,9 @@ def preflight(store, recipe):
                                                 for s in slots if s["split"] == split)) for split in recipe.targets},
               "warmup": [{k: s[k] for k in ("id", "split", "category", "turns", "history_skill")} for s in slots[:12]],
               "status": "ready_to_plan" if not gaps else "waiting_for_source_material"}
+    report["source_review_provenance"] = {
+        split: dict(Counter("agent_text_review" if e.agent_verification else "human"
+                            for e in natural.values() if e.split == split)) for split in recipe.targets}
     write_json(store.root / (recipe.id + "-preflight.json"), report)
     return report
 
@@ -237,10 +304,28 @@ def run_binding(store, recipe, persona, teacher):
                   "tokenization.py", "optimization_versions.py", "../generator.py")
         teacher.optimization = recipe.optimization
         teacher.prompt_profile = recipe.optimization.prompt_profile
+        if recipe.optimization.efficiency:
+            from .efficiency import configure
+            configure(teacher, recipe, phase=getattr(getattr(teacher, "budget", None), "phase", "pilot"))
+            names += ("efficiency.py", "efficient_review.py", "efficient_execution.py", "character_delivery.py")
+            if recipe.optimization.efficiency.version == "character-efficiency/2":
+                names += ("compact_review.py", "request_accounting.py", "review_feedback.py", "../structured_transport.py", "../worker_profile.py")
+    if pack.expression_policy:
+        names += ("contextual_policy.py",)
     if pack.user_style:
         names += ("user_style.py",)
     if recipe.input_policy:
         names += ("input_policy.py",)
+    if any(e.get("agent_verification") for e in store.objects("evidence")):
+        names += ("delegated_sources.py", "sources.py")
+    character = character_for(store, pack, recipe=recipe)
+    if character:
+        if persona.id != character.persona_id or persona.name != character.name:
+            raise ValueError("Character/persona binding differs")
+        names += ("character.py", "character_prompts.py", "character_prepare.py", "story.py", "vendor/astr.py")
+    if recipe.production:
+        names += ("character_production.py", "character_authorization.py", "character_data_review.py",
+                  "character_review.py", "character_build.py", "character_archive.py")
     binding = {"recipe": recipe.model_dump(mode="json"), "persona_sha256": digest(persona.model_dump(mode="json")),
                "evidence_snapshot": digest(store.objects("evidence")),
                "interactions_snapshot": digest(store.objects("interaction")),
@@ -248,6 +333,8 @@ def run_binding(store, recipe, persona, teacher):
                "behavior_sha256": pack.fingerprint,
                "teacher": teacher.identity, "engine": {n: file_hash(directory / n) for n in names},
                "evaluation_reservation": reservations(store, recipe)}
+    if character:
+        binding["character_sha256"] = character.fingerprint
     if hasattr(teacher, "backend"):
         binding["teacher_config_sha256"] = digest(teacher.backend.config.model_dump(mode="json"))
     binding["id"] = digest(binding)

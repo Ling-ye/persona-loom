@@ -77,7 +77,8 @@ def choose_suffix(store, plan, persona_sha, attempt):
     audits = [a for a in store.objects("turn_review") if a.get("record_id") == source_id]
     # turn_review keys are record IDs, while older payloads omit record_id.
     try:
-        audit = store.get("turn_review", source_id)
+        from .review_feedback import effective_turn_review
+        audit = effective_turn_review(store, source_id)
     except ValueError:
         audit = audits[0] if audits else None
     first, dimensions, prefix_basis = None, [], "deterministic_only_candidate"
@@ -122,6 +123,12 @@ def choose_suffix(store, plan, persona_sha, attempt):
              "pending_user_call_id": pending_user_call, "prefix_basis": prefix_basis,
              "full_dialogue_review_required": True, "failed_dimensions": dimensions,
              "rejected_reply_at_repair_point": failed_reply}
+    if audit and audit.get("secondary_review_sources"):
+        proof["secondary_review_sources"] = audit["secondary_review_sources"]
+    from .character import mixed_address_errors
+    local = mixed_address_errors(failed_reply)
+    if local:
+        proof["local_reply_errors"] = local
     store.put("suffix_repair", proof["target_record_id"], proof)
     prefix.update(completed_assistant_turns=first, pending_user=pending_user,
                   pending_user_call_id=pending_user_call, repair_proof=proof)
@@ -134,7 +141,7 @@ def check_partial(store, plan, persona_sha, messages, annotations, pack):
                              messages=messages, annotations=annotations,
                              supervised_assistant_indices=list(range(len(annotations))),
                              persona_sha256=persona_sha, generation_call_ids=[], lineage=[])
-    errors = deterministic_checks(partial, pack, store)
+    errors = deterministic_checks(partial, pack, store, complete=False)
     if errors:
         first = min(int(e.split(":")[1]) for e in errors if e.startswith("turn:")) if all(
             e.startswith("turn:") for e in errors) else 0
@@ -150,8 +157,18 @@ def causal_feedback(feedback, turn, repair_proof=None):
         codes = [r for r in item.get("reasons", []) if r == "overlength_retry_more_concise"]
         if failed or codes:
             result.append({"attempt": item["attempt"], "failed_turns": failed, "reasons": codes})
+        # Whole-dialogue style failure can coexist with successful turn checks.
+        # Only carry the category, never abandoned future dialogue or reviewer prose.
+        if item.get("voice_failure") in {"generic", "caricature", "relationship_mismatch"}:
+            result.append({"attempt": item["attempt"], "voice_failure": item["voice_failure"]})
     if repair_proof and turn == repair_proof["first_failed_assistant_index"]:
         result.append({"repair_this_reply": True, "failed_dimensions": repair_proof["failed_dimensions"],
                        "rejected_reply": repair_proof["rejected_reply_at_repair_point"],
-                       "instruction": "这是一条未通过的旧候选，不是对话历史；根据实际用户消息和原证据重写。"})
+                       "instruction": "这是一条未通过的旧候选，不是对话历史；根据实际用户消息和原证据重写。",
+                       **({"local_reply_errors": repair_proof["local_reply_errors"]}
+                          if repair_proof.get("local_reply_errors") else {}),
+                       **({"fact_repair_checks": [
+                           "逐个检查当前回复的断言及其适用对象；原作事实真实，不等于它属于用户当前描述的那次事件。",
+                           "只有实际用户历史明确建立对应关系，才能补写具体来源、人物、原因或结果；否则保留条件、说明只是记得的旧事，或先询问。"
+                       ]} if "factual_support" in repair_proof["failed_dimensions"] else {})})
     return result
