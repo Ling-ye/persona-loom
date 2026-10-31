@@ -1,0 +1,11 @@
+{
+  "kind": "amiya_training_execution_upload_v1",
+  "files": {
+    "upload-receipt-before-training.json": "f1e1ba0e2ac540bc0f1c021ea17102d9131fcded6650b37048b4b6377085444e",
+    "README.md": "c34a7d478985cd652150fb2164dcc06735539be88ff7660bc6a93d1492558854",
+    "prepare-evaluation.py": "f577c1d30e3fb67e876729b1699c85fee0e638b7da341803430f8fcbd8116270",
+    "frozen-protocols.zip": "24720e258aa05a6791ae748b58f33d2c300db1a3734aaf20fee562583eb24586",
+    "plan.json": "096b53db693ab121490ff4b14b1d96bdf4145f221b6b231fea18f5c3bbe5485f",
+    "exposure-binding.json": "8c10bd4fcc9c5a55f7bd5f849a7f73c95d7fe43b02de703a356d2147976a7ee6"
+  }
+}

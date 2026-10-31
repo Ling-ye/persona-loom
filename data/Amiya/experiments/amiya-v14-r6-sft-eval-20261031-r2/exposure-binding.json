@@ -1,0 +1,74 @@
+{
+  "kind": "evaluation_exposure_binding_v1",
+  "changed_metadata_only": true,
+  "unchanged_fields": "All fields except knowledge_status; no question/check/prompt/evidence/session change",
+  "training_record_evidence_count": 100,
+  "training_public_claim_evidence_count": 17,
+  "changes": [
+    {
+      "purpose": "development",
+      "id": "amiya-ep08-prod-v14-r6-development-unfamiliar-02",
+      "file": "cases.jsonl",
+      "from": "known_fact_new_context",
+      "to": "unseen_fact",
+      "training_evidence_matches": [],
+      "training_asserted_matches": []
+    },
+    {
+      "purpose": "development",
+      "id": "amiya-ep08-prod-v14-r6-development-unfamiliar-03",
+      "file": "cases.jsonl",
+      "from": "known_fact_new_context",
+      "to": "unverified_exposure",
+      "training_evidence_matches": [
+        "2e260a01ad2aeaf96f354c53fe19f5a1d728f37e27160e0bf4243524bc4c686e"
+      ],
+      "training_asserted_matches": []
+    },
+    {
+      "purpose": "development",
+      "id": "amiya-ep08-prod-v14-r6-development-unfamiliar-04",
+      "file": "cases.jsonl",
+      "from": "known_fact_new_context",
+      "to": "unverified_exposure",
+      "training_evidence_matches": [
+        "048e97b4a5a4513908f34023957e657ae9da5afe44ddce0ab6cb224be42d07b1"
+      ],
+      "training_asserted_matches": []
+    },
+    {
+      "purpose": "heldout",
+      "id": "amiya-ep08-prod-v14-r6-heldout-unfamiliar-02",
+      "file": "cases.jsonl",
+      "from": "known_fact_new_context",
+      "to": "unseen_fact",
+      "training_evidence_matches": [],
+      "training_asserted_matches": []
+    },
+    {
+      "purpose": "heldout",
+      "id": "amiya-ep08-prod-v14-r6-heldout-unfamiliar-03",
+      "file": "cases.jsonl",
+      "from": "known_fact_new_context",
+      "to": "unverified_exposure",
+      "training_evidence_matches": [
+        "2e260a01ad2aeaf96f354c53fe19f5a1d728f37e27160e0bf4243524bc4c686e"
+      ],
+      "training_asserted_matches": []
+    },
+    {
+      "purpose": "heldout",
+      "id": "amiya-ep08-prod-v14-r6-heldout-unfamiliar-04",
+      "file": "cases.jsonl",
+      "from": "known_fact_new_context",
+      "to": "unverified_exposure",
+      "training_evidence_matches": [
+        "048e97b4a5a4513908f34023957e657ae9da5afe44ddce0ab6cb224be42d07b1"
+      ],
+      "training_asserted_matches": []
+    }
+  ],
+  "release_manifest_sha256": "27d61b63f1db1ac98039fa07352a05e85dc20f631b37b0fe8bce5dc11ce62874",
+  "records_sha256": "17accdbe879d80a68ce9243b14a3ef733ab7f886451ab2453e81f1e1b5f0d16c",
+  "note": "Evidence supplied to teacher alone is not proof student saw the fact. Unverified exposure stays outside learned/unseen fact accuracy denominators."
+}
