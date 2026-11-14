@@ -230,13 +230,15 @@ def test_parent_extension_preserves_validation_and_regenerates_history(voice_sto
 
 
 def test_build_has_named_required_options_and_no_formal_train_entry(tmp_path):
+    from click import unstyle
     from typer.testing import CliRunner
 
     from persona_data.loom.character_build import factory_check
     from persona_data.loom.cli import app
     result = CliRunner().invoke(app, ["character-build", "--help"])
     assert result.exit_code == 0
-    assert "--workspace" in result.stdout and "--until" in result.stdout
+    help_text = unstyle(result.stdout)
+    assert "--workspace" in help_text and "--until" in help_text
     with pytest.raises(ValueError, match="Unsupported"):
         factory_check(tmp_path, tmp_path / "config.yaml", tmp_path, "train")
 

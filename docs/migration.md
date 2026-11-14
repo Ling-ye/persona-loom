@@ -10,6 +10,7 @@ workspace/migration-unified-v1/source-before.tar.gz 与 inventory.json（本机�
 157 个 persona_data 源码文件迁到 src，原 tool/src 路径用相对符号链接兼容。
 未提交的角色包、生成优化、审核代码与测试一起保留。
 Teacher 仅新增可插拔后端身份和 OpenAI 回执，旧 Codex CLI 路径继续可用。
+两处旧 CLI 测试改为去除 ANSI 样式后检查选项，兼容 GitHub 的彩色终端输出。
 
 lf_tools、自有测试、依赖锁、配方和状态快照从训练仓库复制到主项目。
 训练仓库原始代码和共享资产不删除。迁移检查核对了 3734 个历史报告／元数据文件，
