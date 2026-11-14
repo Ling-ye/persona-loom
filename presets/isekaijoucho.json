@@ -1,0 +1,11 @@
+{
+  "name": "ヰ世界情緒",
+  "aliases": ["异世界情绪", "ヰヰ"],
+  "world": "KAMITSUBAKI / 公开艺术活动",
+  "language": "zh",
+  "default_behavior": "empty_system_no_marker_quota",
+  "reference_data": "data/Isekaijoucho",
+  "existing_model_registry": "presets/legacy-factory/state/current-model.json",
+  "historical_assets": "${LLM_TRAINING_ASSETS}/artifacts/releases",
+  "acceptance": "Retain each historical report's original conclusion; do not promote automatically."
+}

@@ -1,0 +1,183 @@
+"""Durable approval gates and process leases, independent of browser lifetime."""
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import uuid
+from contextlib import contextmanager
+from pathlib import Path
+
+from persona_data.models import digest, now
+from persona_data.loom.store import file_hash, write_json
+
+from .contracts import ApprovalRecord, RunSpec, STAGES, StageResult
+
+
+def process_identity(pid):
+    try:
+        # starttime prevents killing/reusing an unrelated process with a recycled PID.
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19]
+    except (OSError, IndexError):
+        return None
+
+
+class RunStore:
+    def __init__(self, home):
+        self.home = Path(home).resolve()
+        self.home.mkdir(parents=True, exist_ok=True)
+        with self.db() as db:
+            db.executescript("""
+                PRAGMA journal_mode=WAL;
+                CREATE TABLE IF NOT EXISTS runs (
+                  id TEXT PRIMARY KEY, spec TEXT NOT NULL, stage INTEGER NOT NULL DEFAULT 0,
+                  status TEXT NOT NULL, lease TEXT, pid INTEGER, process_start TEXT,
+                  error TEXT, created TEXT NOT NULL, parent_id TEXT);
+                CREATE TABLE IF NOT EXISTS results (
+                  run_id TEXT, stage TEXT, result TEXT NOT NULL, fingerprint TEXT NOT NULL,
+                  PRIMARY KEY(run_id,stage));
+                CREATE TABLE IF NOT EXISTS approvals (
+                  run_id TEXT, stage TEXT, payload TEXT NOT NULL, PRIMARY KEY(run_id,stage));
+                CREATE TABLE IF NOT EXISTS events (
+                  seq INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, at TEXT, kind TEXT, payload TEXT);
+            """)
+
+    @contextmanager
+    def db(self):
+        db = sqlite3.connect(self.home / "runs.sqlite", timeout=30)
+        db.row_factory = sqlite3.Row
+        try:
+            with db:
+                yield db
+        finally:
+            db.close()
+
+    def directory(self, run_id):
+        if not run_id or any(c not in "0123456789abcdef" for c in run_id):
+            raise ValueError("Invalid run ID")
+        return self.home / "runs" / run_id
+
+    def create(self, spec: RunSpec, parent_id=None):
+        run_id = uuid.uuid4().hex
+        with self.db() as db:
+            db.execute("INSERT INTO runs(id,spec,status,created,parent_id) VALUES(?,?,?,?,?)",
+                       (run_id, spec.model_dump_json(), "pending", now(), parent_id))
+        write_json(self.directory(run_id) / "spec.json", spec)
+        return run_id
+
+    def get(self, run_id):
+        with self.db() as db:
+            row = db.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
+            if row is None:
+                raise ValueError("Unknown run")
+            result = dict(row)
+            result["spec"] = json.loads(result["spec"])
+            result["stage_name"] = STAGES[result["stage"]]
+            result["results"] = {r["stage"]: {"result": json.loads(r["result"]), "fingerprint": r["fingerprint"]}
+                for r in db.execute("SELECT * FROM results WHERE run_id=?", (run_id,))}
+            result["approvals"] = {r["stage"]: json.loads(r["payload"])
+                for r in db.execute("SELECT * FROM approvals WHERE run_id=?", (run_id,))}
+        return result
+
+    def list(self):
+        with self.db() as db:
+            return [dict(r) for r in db.execute("SELECT id,status,stage,created,parent_id FROM runs ORDER BY created DESC")]
+
+    def event(self, run_id, kind, payload):
+        with self.db() as db:
+            db.execute("INSERT INTO events(run_id,at,kind,payload) VALUES(?,?,?,?)",
+                       (run_id, now(), kind, json.dumps(payload, ensure_ascii=False)))
+
+    def fingerprint(self, run_id, result):
+        root = self.directory(run_id)
+        hashes = {}
+        for name, relative in result.artifacts.items():
+            path = (root / relative).resolve()
+            if not path.is_relative_to(root) or not path.is_file():
+                raise ValueError(f"Missing or invalid artifact: {name}")
+            hashes[name] = file_hash(path)
+            if path.name == "manifest.json":
+                # The manifest itself alone does not prove its referenced bytes still exist.
+                from lf_tools.artifacts import verify
+                verify(path.parent)
+        return digest({"spec": self.get(run_id)["spec"], "result": result.model_dump(mode="json"), "files": hashes})
+
+    def verify(self, run_id):
+        row = self.get(run_id)
+        for stage, approval in row["approvals"].items():
+            result = row["results"][stage]
+            actual = self.fingerprint(run_id, StageResult.model_validate(result["result"]))
+            if actual != approval["fingerprint"]:
+                raise ValueError(f"已确认的 {stage} 产物发生改变，请创建新版本。")
+        return row
+
+    def claim(self, run_id):
+        self.verify(run_id)
+        lease = uuid.uuid4().hex
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
+            if row["status"] not in {"pending", "failed", "interrupted", "cancelled"}:
+                raise ValueError("任务已运行或正在等待确认。")
+            db.execute("UPDATE runs SET status='running',lease=?,pid=NULL,process_start=NULL,error=NULL WHERE id=?",
+                       (lease, run_id))
+        self.event(run_id, "stage_started", {"stage": STAGES[row["stage"]], "lease": lease})
+        return lease
+
+    def attach(self, run_id, lease):
+        with self.db() as db:
+            updated = db.execute("UPDATE runs SET pid=?,process_start=? WHERE id=? AND lease=? AND status='running'",
+                (os.getpid(), process_identity(os.getpid()), run_id, lease)).rowcount
+        if not updated:
+            raise RuntimeError("Worker lease is no longer valid")
+
+    def finish(self, run_id, lease, result: StageResult):
+        fingerprint = self.fingerprint(run_id, result)
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
+            if row["lease"] != lease or row["status"] != "running":
+                raise RuntimeError("Lost worker lease")
+            if STAGES[row["stage"]] != result.stage:
+                raise RuntimeError("Worker returned the wrong stage")
+            db.execute("INSERT OR REPLACE INTO results VALUES(?,?,?,?)",
+                       (run_id, result.stage, result.model_dump_json(), fingerprint))
+            status = "completed" if result.stage == "publish" else "awaiting_approval"
+            db.execute("UPDATE runs SET status=?,pid=NULL,process_start=NULL WHERE id=?", (status, run_id))
+        self.event(run_id, "stage_finished", {"stage": result.stage, "fingerprint": fingerprint})
+
+    def fail(self, run_id, lease, error, status="failed"):
+        with self.db() as db:
+            db.execute("UPDATE runs SET status=?,error=?,pid=NULL,process_start=NULL WHERE id=? AND lease=?",
+                       (status, error, run_id, lease))
+        self.event(run_id, status, {"error": error})
+
+    def approve(self, run_id, fingerprint):
+        row = self.verify(run_id)
+        stage = row["stage_name"]
+        result = row["results"].get(stage)
+        if not result or self.fingerprint(run_id, StageResult.model_validate(result["result"])) != fingerprint:
+            raise ValueError("确认页面已过期，请刷新并查看当前产物。")
+        approval = ApprovalRecord(run_id=run_id, stage=stage, fingerprint=fingerprint, accepted_at=now())
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            status = db.execute("SELECT status,stage FROM runs WHERE id=?", (run_id,)).fetchone()
+            if status["status"] != "awaiting_approval" or status["stage"] != row["stage"]:
+                raise ValueError("此阶段已确认或状态已改变。")
+            db.execute("INSERT INTO approvals VALUES(?,?,?)", (run_id, stage, approval.model_dump_json()))
+            db.execute("UPDATE runs SET stage=stage+1,status='pending' WHERE id=?", (run_id,))
+        self.event(run_id, "approved", approval.model_dump())
+        return approval
+
+    def recover(self):
+        with self.db() as db:
+            for row in db.execute("SELECT * FROM runs WHERE status='running'").fetchall():
+                if row["pid"] and process_identity(row["pid"]) == row["process_start"]:
+                    continue
+                # A process is attached immediately after spawning. Do not reclaim a fresh lease.
+                from datetime import datetime, timezone
+                marker = self.directory(row["id"]) / "launch.json"
+                if marker.exists() and datetime.now(timezone.utc).timestamp() - marker.stat().st_mtime < 30:
+                    continue
+                db.execute("UPDATE runs SET status='interrupted',error='Worker exited; explicit resume required' WHERE id=?",
+                           (row["id"],))

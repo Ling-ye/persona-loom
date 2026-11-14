@@ -3,7 +3,9 @@
 从用户选择的公开渠道采集角色资料，建立本地证据库，生成可追溯的角色 SFT 对话，输出语言由 `character.output_language` 配置。
 独立 Python 包，不依赖 LLaMA-Factory 才能采集；训练格式导出和加载验证是可选集成。
 
-无身份提示需求使用 [`no_identity_v1` 流程](docs/no-identity-training.md)及[专用配方](configs/loom-no-identity-v1.yaml)。教师是生成示范和审核时调用的模型，完整角色资料只给教师；本地学生通过 SFT 学习默认身份。训练与主评测不注入“你是ヰ世界情緒”。以下通用及历史配方的提示策略保持原样，不能代替新方案的无提示验收。
+新增角色请看 [CharacterPack 与阿米娅流程](docs/character-packs.md)，提供剧情分支/说话人导入、时间与知情边界、角色专属生成审核、独立 LoRA 配置和空提示模型验收。
+
+无身份提示需求使用 [`no_identity_v1` 流程](docs/no-identity-training.md)及[专用配方](configs/loom-no-identity-v1.yaml)。教师是生成示范和审核时调用的模型，完整角色资料只给教师；本地学生通过 SFT 学习默认身份。训练与主评测不注入“你是ヰ世界情緒”。以下通用及历史配方的提示策略保持原样，不能代替新方案的无提示验收。 当前优化入口为 [`contextual_v1` 配方](configs/loom-no-identity-contextual-v3.yaml)，取消逐轮标记配额，全部学生输入无 system；教师使用 [gpt-6.1-sol 普通模式](configs/isekaijoucho-no-identity-teacher-standard-v1.yaml)，生成与独立审核按同一新规则执行。
 
 ## 安装与运行
 
@@ -391,3 +393,59 @@ persona-data benchmark compare --left BASELINE_SCORE_DIR --right CANDIDATE_SCORE
 ## 针对性 SFT 与 DPO 数据
 
 新增可选的混合监督数据准备、真实失败案例修复及 `preferences build/validate/export`。完整接口、监督边界与复现流程见 [SFT 与偏好数据](docs/sft-preferences.md)。`prepare-factory` 仅在现有训练环境中编码和检查数据，不启动训练。
+
+## 角色生产版本
+
+`persona-loom character-build` 使用已有资料导入、规划、生成、逐轮审核、发布及 Factory 接口。
+生产配方的 `production` 字段固定事实覆盖、场景比例、主事实复用上限和首批通过门槛。
+默认执行到 `ready`；`--until pilot` 停在新12段校准，`--until release` 停在完整数据、校准和本地归档。
+`--resume` 只恢复缺失阶段，输入、源码或依赖变化必须换生产版本；失败候选及已封存产物不覆盖。
+
+```bash
+persona-loom character-build --workspace workspace/amiya-ep08-prod-v9-store \
+  --config tool/configs/amiya-ep08-prod-v9.character.yaml \
+  --recipe tool/configs/amiya-ep08-prod-v9.recipe.yaml \
+  --teacher-config tool/configs/amiya-ep08.teacher.yaml \
+  --authorization tool/configs/amiya-ep08-prod-v9.authorization.json \
+  --evaluation-probes tool/configs/amiya-ep08.evaluation.yaml \
+  --source-cache workspace/amiya-ep08-voice-v5 \
+  --fact-review workspace/amiya-fact-curation-prod-v9/primary-agent-review.json \
+  --factory-root ../llama-factory --model ../llm-training-assets/models/Qwen3.5-4B \
+  --output workspace/amiya-ep08-prod-v9
+```
+
+代理审核必须绑定已有明确用户委托及本次配置、样本哈希。`import-character-samples` 和
+`import-calibration` 支持 `--reviewer agent --authorization-id ID`，默认仍按历史人工回执处理。
+代理判断不会写入人工字段，也不代替模型人工盲评。每条完整回复含“博士”是确定性要求；
+明确陌生人不能被这样称呼，关系正确性另作审核。纯功能任务的中性表现不计作风格通过。
+纯功能任务按实际对话目的判定，不以任务类别代替；例如记忆类的清点更新也可能只有功能性目标。
+逐轮审核及代理准入均通过后才写入 accepted；拒绝候选保留，重试使用新候选 ID，并计入最多3次语义尝试。
+代理回执与完整实际审核输入、全部回合判断、教师调用及版本交叉验证，不能只更换样本哈希复用回执。
+
+`character-voice-preview --probes-only --probes FILE` 只生成新探针；
+`--parents FILE` 从封存的 `records.jsonl` 扩写，文件逐项指定 `record_id`、`record_sha256`、
+`turns`、`development`，继承原分区、证据和分组，从原开场重新生成所有后续回合。
+
+`character-archive` 从合格发布包导出训练与审计两份本地 ZIP，附文件哈希。
+`status --recipe FILE` 分别显示可规划、数据合格、可训练和模型已验证状态。
+只有真实 `lf-tools data import → prepare → preflight` 全部通过才封存 `ready/receipt.json`。
+预检仅做最长样本的一次隔离优化器步，不启动正式 SFT，不上传，不复用预检适配器。
+已开始但未成功封存的 GPU 预检不会在恢复时自动再做一次优化器步；此时保留候选包并报告失败。
+v1 在规划别名映射处失败；v2 的校准只通过10/12段且首次通过不足10，均保留为失败版本，不扩量。
+
+生产v3最终10/12段合格、8段首次通过，未准入或扩量；全部候选与原审核结论在workspace/amiya-ep08-prod-v3-diagnostic保留。
+v4将附带寒暄的功能任务按主要目标判定，仍单独报告中性任务；陌生人场景自然包含与博士持续相关的背景。
+生产规划只接收同分区的已有用户目标、开场与发展，不接收旧回答、裁判意见或验证分区的用户计划。
+
+生产校准记录：v4最终12段合格、9段首次通过，未达到10/12门槛，因此没有扩量；完整候选与原文见workspace/amiya-ep08-prod-v4-diagnostic。v5保留审核标准和事实分区，在结构化教师输出中先选择原文及本轮简短表达动作，再生成正文。此顺序只影响教师接口，不新增学生消息或训练字段；效果须通过新的12段校准验证。
+
+v5最终11/12合格、10段首次通过；单轮陌生人记忆题三次用尽，版本未准入。隔离写法诊断在workspace/amiya-style-stress-v1，未向训练集准入任何记录。v6使用character-production/2：每个分区内交换记忆单轮槽位与其他类别的中短轮数，使记忆类至少2轮；精确轮数直方图、类别、场景、身份和边界标签配额不变。旧production/1仍保持原规则。审核与10/12首次通过门槛未变。
+
+
+v6有3个槽位首次生成被拒绝，首次通过最高只能到9/12，因此提前停止后续调用；已保存5段合格对话及全部候选和中间状态，未扩量。诊断包为workspace/amiya-ep08-prod-v6-diagnostic。v7新增可选CharacterPack.delivery_strategy=source_choice_v1：单独选择有原文依据的简短说话方向，再由既有生成器写正文；纯功能任务不强制人物表演。准备内容只进入教师与审计记录，审核输入和学生消息不包含它。审核标准与配额不变，需通过全新12段校准后才能扩量。
+
+
+v7的必需排程槽位用尽三次尝试，提前停止后保存2段合格对话（1段首次通过），原始结论见workspace/amiya-ep08-prod-v7-diagnostic。v8让生成与审核共用更明确的功能任务边界：任务所需的时间、容量和安全条件核对不自动算人物冲突；分享感受、小事、信任、歧视及互相关心仍按人物场景检查。neutral_task仍不计为人物风格通过。非knowledge类别的附带事实可供需要时使用，不强迫把日常交流改为剧情复盘；knowledge主要事实目标不变。旧批次不重判、不混入新批次，仍须全新12段达到10次首次通过和最终全部合格。
+
+
+v8发现规划批次混合训练和验证原文，已经停止并整体隔离，记录在workspace/amiya-ep08-prod-v8-diagnostic。v9在选定本阶段槽位后按分区分别调用教师，普通批量入口同样修复；实际序列化教师输入和中断恢复均有回归测试。保留旧配置、证据分区和所有失败记录，旧批次12个开场加入排除表，v9仍从全新12段校准开始，不复用旧样本准入。
