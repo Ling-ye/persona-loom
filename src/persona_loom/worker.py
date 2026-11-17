@@ -54,10 +54,12 @@ def execute(registry, run_id):
         return StageResult(stage=stage, summary=value, artifacts={"preparation":"preparation.json",
             "native_yaml":str(Path(value["native_yaml"]).relative_to(root)), "dataset":"dataset/manifest.json",
             "development_protocol":"protocol-development/manifest.json", "heldout_protocol":"protocol-heldout/manifest.json",
-            "labels":str((Path(value["prepared"])/"labels.json").relative_to(root))})
+            "labels": str((Path(value["prepared"]) / "labels.json").relative_to(root)),
+            "prepared": str((Path(value["prepared"]) / "manifest.json").relative_to(root)),
+            "preflight": str((Path(value["checked"]) / "manifest.json").relative_to(root))})
     if stage == "train":
         from .training import train
-        value = train(root, spec)
+        value = train(root, spec, prepared_root=registry.artifact_directory(row, "prepare"))
         return StageResult(stage=stage, summary=value, artifacts={"model":"selected-model.json", "training":"training/manifest.json"})
     if stage == "evaluate":
         from .evaluation import evaluate
@@ -65,7 +67,8 @@ def execute(registry, run_id):
         return StageResult(stage=stage, summary=value, artifacts={"evaluation":"evaluation-report.json"}, quality_passed=value["quality_passed"])
     if stage == "package":
         from .publishing import package
-        value = package(root)
+        value = package(root, prepared_root=registry.artifact_directory(row, "prepare"),
+                        trained_root=registry.artifact_directory(row, "train"))
         return StageResult(stage=stage, summary={"files":value["files"], "quality_passed":value["quality_passed"],
             "publication":"请填写目标仓库、版本与可见性，然后生成发布预览。"}, artifacts={"manifest":"release/manifest.json"})
     if stage == "publish":

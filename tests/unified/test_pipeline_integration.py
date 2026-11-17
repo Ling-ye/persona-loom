@@ -1,12 +1,15 @@
 """Offline contract test through the real evidence, generation, audit and export code."""
 import json
 from types import SimpleNamespace
+import pytest
 
 from persona_data.loom.prompt_packing import MARKER
-from persona_data.loom.store import read_rows, write_json
+from persona_data.loom.store import Store, read_rows, write_json
+from persona_data.models import AdapterError
 from persona_loom.contracts import RunSpec
 from persona_loom.dataflow import RoleDraft, EvalSuite, ScenarioDraft, generate_dataset, verify_corpus
 from persona_loom.research import collect
+from persona_loom.review_summary import review_summary
 from tests.unified.test_research import Extractor, NoSearch
 
 
@@ -50,7 +53,62 @@ class TeacherFixture(Extractor):
             lyric_text=None,traits=[],distinctive_trait=None,style_reference_id="S01",expression_action="温和建议"))
 
 
-def test_source_to_pilot_expansion_resume_and_no_identity(tmp_path):
+class RepairingTeacherFixture(TeacherFixture):
+    def __init__(self):
+        self.review_count = 0
+        self.feedback_seen = []
+
+    def generate(self, prompt, schema):
+        if MARKER in prompt:
+            data = json.loads(prompt.split(MARKER, 1)[1])
+            if "content" in schema.model_fields:
+                self.feedback_seen.append(data.get("previous_attempt_feedback", []))
+            result = super().generate(prompt, schema)
+            if "content" in schema.model_fields and data.get("previous_attempt_feedback"):
+                result.content += "可以先列个清单。"
+            if "turns" in schema.model_fields:
+                self.review_count += 1
+                if self.review_count == 1:
+                    result.turns[0].customization = False
+                    result.turns[0].reasons = ["The reply missed the user's concrete request."]
+            return result
+        return super().generate(prompt, schema)
+
+
+class MalformedReviewFixture(TeacherFixture):
+    def __init__(self):
+        self.review_count = 0
+
+    def generate(self, prompt, schema):
+        result = super().generate(prompt, schema)
+        if MARKER in prompt and "turns" in schema.model_fields:
+            self.review_count += 1
+            if self.review_count == 1:
+                result.turns[0].style_comparison.reply_quote = "This quote is absent from the reply."
+        return result
+
+
+def test_protocol_retry_limit_survives_resume(tmp_path, monkeypatch):
+    from persona_loom.dataflow import REVIEW_PROTOCOL_VERSION, review_with_protocol_retries
+    calls = []
+
+    def invalid(store, teacher, record):
+        calls.append(record.id)
+        store.put("review_protocol_failure", str(len(calls)), {
+            "record_id": record.id, "protocol_version": REVIEW_PROTOCOL_VERSION})
+        raise AdapterError("review_protocol", "invalid history index", retryable=True)
+
+    monkeypatch.setattr("persona_loom.dataflow.review_dialogue", invalid)
+    for _ in range(2):
+        with Store(tmp_path / "corpus") as store:
+            with pytest.raises(AdapterError) as caught:
+                review_with_protocol_retries(store, None, SimpleNamespace(id="candidate"))
+            assert caught.value.code == "review_protocol_exhausted"
+    assert len(calls) == 3
+
+
+@pytest.mark.parametrize("teacher_type", [TeacherFixture, RepairingTeacherFixture, MalformedReviewFixture])
+def test_source_to_pilot_expansion_resume_and_no_identity(tmp_path, teacher_type):
     source = tmp_path / "input"
     source.mkdir()
     for i in range(3):
@@ -60,7 +118,7 @@ def test_source_to_pilot_expansion_resume_and_no_identity(tmp_path):
     write_json(root/"identity.json",{"candidates":[{"name":"星灯","world":"原创","aliases":[]}],"selected":0})
     spec = RunSpec(character="星灯",world="原创",model="base",teacher_model="fixture",search_model="fixture",
                    sources=[str(source)],supplement_web=False,train_count=1,validation_count=1,pilot_count=1,eval_cases_per_split=2)
-    backend = TeacherFixture()
+    backend = teacher_type()
     collect(root,spec,backend,NoSearch())
     assert generate_dataset(root,spec,backend,pilot=True)["accepted"] == 1
     assert generate_dataset(root,spec,backend,pilot=False)["accepted"] == 2
@@ -69,3 +127,24 @@ def test_source_to_pilot_expansion_resume_and_no_identity(tmp_path):
     assert {r["split"] for r in rows} == {"train","validation"}
     assert all([m["role"] for m in r["messages"]] == ["user","assistant"] for r in rows)
     verify_corpus(root)
+    if isinstance(backend, RepairingTeacherFixture):
+        assert backend.feedback_seen[0] == []
+        assert backend.feedback_seen[1][0]["failed_turns"][0]["reasons"] == [
+            "The reply missed the user's concrete request."]
+        from persona_data.loom.store import Store
+        with Store(root / "corpus", read_only=True) as store:
+            outcomes = store.objects("attempt_outcome")
+        assert sum(o["status"] == "rejected" for o in outcomes) == 1
+        assert sum(o["status"] == "accepted" for o in outcomes) == 2
+        summary = review_summary(root)
+        assert summary["accepted"] == 2 and summary["rejected"] == 1
+        assert summary["reasons"] == [["训练", "候选拒收", "The reply missed the user's concrete request.", 1]]
+    if isinstance(backend, MalformedReviewFixture):
+        from persona_data.loom.store import Store
+        with Store(root / "corpus", read_only=True) as store:
+            assert len(store.objects("review_protocol_failure")) == 1
+            assert len(store.objects("generated")) == 2
+        assert backend.review_count == 3
+        summary = review_summary(root)
+        assert summary["rejected"] == 0 and summary["protocol_failures"] == 1
+        assert summary["reasons"] == [["训练", "回执校验失败", "invalid or missing source/body style comparison", 1]]

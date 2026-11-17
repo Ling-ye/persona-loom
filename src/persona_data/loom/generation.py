@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Union, get_args
 
 from pydantic import Field, create_model, model_serializer
 
@@ -32,6 +32,8 @@ from .contracts import (
     TurnAnnotation,
 )
 from .store import file_hash, write_rows
+
+REVIEW_PROTOCOL_VERSION = "structured-history-v3"
 
 
 class UserReply(StrictModel):
@@ -145,6 +147,32 @@ class TurnVerdict(Verdict):
 
 class TurnVerdicts(StrictModel):
     turns: list[TurnVerdict]
+
+
+def complete_review_schema(base, count, offset=0, *, strict_history=False):
+    turns_type = base.model_fields["turns"].annotation
+    if strict_history:
+        turn_type = get_args(turns_type)[0]
+        variants = []
+        for i in range(count):
+            current_user = offset + 2 * i
+            shared = {"assistant_index": (Literal[i], Field(description="本条所审核的固定助手回合编号"))}
+            if i == 0:
+                variants.append(create_model("FirstTurnVerdict", __base__=turn_type, **shared,
+                    history_used=(list[Literal[current_user]], Field(max_length=1))))
+                continue
+            variants.append(create_model(f"ContinuousTurn{i}", __base__=turn_type, **shared,
+                continuity=(Literal[True], ...),
+                history_used=(list[Literal[tuple(range(offset, current_user))]],
+                    Field(min_length=1, description="支持连续性判断的此前回合索引；当前用户消息不能代替此前历史。"))))
+            variants.append(create_model(f"DiscontinuousTurn{i}", __base__=turn_type, **shared,
+                continuity=(Literal[False], ...),
+                history_used=(list[Literal[tuple(range(offset, current_user + 1))]],
+                    Field(description="无法确认历史连续性时可为空，不得编造依赖。"))))
+        turns_type = list[Union[tuple(variants)]]
+    return create_model("CompleteTurnVerdicts", __base__=base,
+        turns=(turns_type, Field(min_length=count, max_length=count,
+            description=f"完整审核全部{count}个assistant回合，按assistant_index从0到{count - 1}排列。不能只返回最后一轮或只返回之前失败的回合。")))
 
 
 class VoiceCue(StrictModel):
@@ -567,7 +595,13 @@ def review_dialogue(store, teacher, record: DialogueRecord):
     per_turn = bool(record.plan.run_fingerprint)
     references = style_references(store, record.plan, pack)
     guidance = voice_guidance(store, character, references)
-    protocol_failures = [f for f in store.objects("review_protocol_failure") if f["record_id"] == record.id]
+    protocol_failures = [f for f in store.objects("review_protocol_failure") if f["record_id"] == record.id
+                         and f.get("protocol_version") == REVIEW_PROTOCOL_VERSION]
+    review_schema = ((CharacterTurnVerdicts if guidance else StyledTurnVerdicts if pack.user_style else TurnVerdicts)
+                     if per_turn else Verdict)
+    if per_turn and getattr(teacher, "strict_turn_review", False):
+        review_schema = complete_review_schema(review_schema, record.plan.turns,
+            int(record.messages[0].role == "system"), strict_history=True)
     verdict, call_id, prompt_hash = call_reviewer(store, teacher, record, (
         contextual_prompt(pack, "review", (character_instruction(character, "review") if character else (
         "独立审核角色对话。不要依据昵称和歌词判断人物相似度；body_without_markers 用于正文风格审核。"
@@ -611,6 +645,12 @@ def review_dialogue(store, teacher, record: DialogueRecord):
            "只在计划中提及、实际对话未发生不算完成，应判 customization=false。"
            if record.plan.input_policy else ""))))),
         {"messages": [m.model_dump() for m in record.messages], "body_without_markers": bodies,
+         "history_index_guide": [{"assistant_index": i,
+             "current_user_message_index": int(record.messages[0].role == "system") + 2 * i,
+             "earlier_turn_message_indices": list(range(int(record.messages[0].role == "system"),
+                 int(record.messages[0].role == "system") + 2 * i)),
+             "requirement": "第二轮起若continuity=true，history_used须至少选一条earlier_turn_message_indices中的实际依赖；仅当前user索引不算此前回合。"}
+             for i in range(len(bodies))] if per_turn else [],
          **({"boundary_focus": record.plan.boundary_focus} if character else {}),
          **({"identity_focus": record.plan.identity_focus, "input_policy": record.plan.input_policy}
             if record.plan.input_policy else {}),
@@ -625,8 +665,7 @@ def review_dialogue(store, teacher, record: DialogueRecord):
          "history_skill": record.plan.history_skill,
          "review_protocol_retry": len(protocol_failures),
          "previous_protocol_errors": protocol_failures[-1]["errors"] if protocol_failures else []},
-         (CharacterTurnVerdicts if guidance else StyledTurnVerdicts if pack.user_style else TurnVerdicts)
-         if per_turn else Verdict)
+         review_schema)
     if per_turn:
         protocol_errors = []
         if [v.assistant_index for v in verdict.turns] != list(range(record.plan.turns)):
@@ -651,7 +690,8 @@ def review_dialogue(store, teacher, record: DialogueRecord):
             protocol_errors.extend(voice_assessment_errors(assessment, guidance, references, bodies, record.plan.category))
         if protocol_errors:
             failure = {"record_id": record.id, "call_id": call_id, "errors": protocol_errors,
-                       "retry": len(protocol_failures), "same_source_judge": True}
+                       "retry": len(protocol_failures), "same_source_judge": True,
+                       "protocol_version": REVIEW_PROTOCOL_VERSION}
             store.put("review_protocol_failure", digest(failure), failure)
             raise AdapterError("review_protocol", "; ".join(protocol_errors), retryable=True)
         store.put("turn_review", record.id, {"record_sha256": digest(record.model_dump(mode="json")),

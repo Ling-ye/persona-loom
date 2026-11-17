@@ -72,6 +72,23 @@ def test_missing_terms_do_not_change_legacy_canonical_bytes(tmp_path):
     assert "没有逐轮固定称呼要求" in teacher_context(pack)
 
 
+def test_unrelated_character_does_not_inherit_doctor_relationship(tmp_path):
+    _, cfg = fixture_config(tmp_path)
+    pack = CharacterPack.model_validate(cfg["character"]).model_copy(update={
+        "name": "ヰ世界情緒", "world": "公开艺术活动", "canon_cutoff": "已确认访谈",
+        "default_interlocutor": "新认识的聊天对象", "expression_rules": ["仅参考本人访谈表达"],
+        "boundaries": ["不编造既有共同经历"], "required_reply_terms": [],
+    })
+    for kind in ("plan", "actor", "review"):
+        prompt = instruction(pack, kind)
+        assert "ヰ世界情緒" in prompt
+        assert "新认识的聊天对象" in prompt
+        assert "博士" not in prompt
+        assert "感染者" not in prompt
+    configured = pack.model_copy(update={"default_interlocutor": "博士", "required_reply_terms": ["博士"]})
+    assert "每条 assistant 回复的实际正文必须包含‘博士’" in instruction(configured, "actor")
+
+
 @pytest.mark.parametrize("terms", [[""], [" "], [" 博士"], ["博士 "], ["博士", "博士"]])
 def test_invalid_required_terms_are_rejected(tmp_path, terms):
     _, cfg = fixture_config(tmp_path)

@@ -8,25 +8,42 @@ import subprocess
 import sys
 import uuid
 from pathlib import Path
+from threading import Lock
 
 from persona_data.loom.store import write_json
 from .contracts import RunSpec, StageResult, PublishSpec, project_root, assets_root
+from .local_settings import KEYS, LocalSettings
 from .state import RunStore, process_identity
 
 
 class Workbench:
     def __init__(self, home):
         self.store = RunStore(home)
-        self.api_key = None
-        self.hf_token = None
+        self.settings = LocalSettings(self.store.home)
+        self._settings_lock = Lock()
         self.store.recover()
 
     def credentials(self, api_key="", hf_token=""):
-        if api_key.strip():
-            self.api_key = api_key.strip()
-        if hf_token.strip():
-            self.hf_token = hf_token.strip()
-        return "凭证仅保存在当前服务进程内存中；重启后请重新填写。"
+        with self._settings_lock:
+            self.settings.save(openai_api_key=api_key, hf_token=hf_token)
+        return "已保存。 " + self.settings.status()
+
+    def credential_status(self):
+        try:
+            return self.settings.status()
+        except (ValueError, OSError) as exc:
+            return str(exc) if isinstance(exc, ValueError) else "无法读取本地 API 配置。"
+
+    def redact(self, text):
+        secrets = [self.settings.from_environment(key) for key in KEYS]
+        try:
+            secrets.extend(self.settings.read().values())
+        except (ValueError, OSError):
+            pass
+        for secret in secrets:
+            if secret:
+                text = text.replace(secret, "[redacted]")
+        return text
 
     def create(self, spec, parent_id=None):
         spec = RunSpec.model_validate(spec)
@@ -34,10 +51,13 @@ class Workbench:
 
     def start(self, run_id):
         row = self.store.get(run_id)
-        if row["stage_name"] in {"identify", "research", "pilot", "dataset", "evaluate"}:
-            if not (self.api_key or os.environ.get("OPENAI_API_KEY")):
-                raise ValueError("请先在本地设置页填写 API 密钥。")
-        if row["stage_name"] == "publish" and not (self.store.directory(run_id) / "publish-target.json").exists():
+        stage = row["stage_name"]
+        needs_openai = stage in {"identify", "research", "pilot", "dataset", "evaluate"}
+        needs_hf = stage in {"research", "publish"}
+        credentials = self.settings.effective() if needs_openai or needs_hf else {}
+        if needs_openai and not credentials["openai_api_key"]:
+            raise ValueError("请先在本地设置页或 api.local.json 填写 OpenAI API Key。")
+        if stage == "publish" and not (self.store.directory(run_id) / "publish-target.json").exists():
             raise ValueError("发布前必须确认目标、版本和文件清单。")
         lease = self.store.claim(run_id)
         root = self.store.directory(run_id)
@@ -45,10 +65,12 @@ class Workbench:
         env = os.environ.copy()
         env["PYTHONPATH"] = os.pathsep.join([str(project_root() / "src"), str(project_root() / "tool/src")])
         env.update(PYTHONUNBUFFERED="1", PERSONA_LOOM_PROCESS_GROUP="1")
-        if self.api_key:
-            env["OPENAI_API_KEY"] = self.api_key
-        if self.hf_token:
-            env["HF_TOKEN"] = self.hf_token
+        for name in (*KEYS.values(), "HUGGING_FACE_HUB_TOKEN"):
+            env.pop(name, None)
+        if needs_openai:
+            env["OPENAI_API_KEY"] = credentials["openai_api_key"]
+        if needs_hf and credentials["hf_token"]:
+            env["HF_TOKEN"] = credentials["hf_token"]
         try:
             with (root / "worker.log").open("a") as log:
                 subprocess.Popen([sys.executable, "-m", "persona_loom.worker", str(self.store.home), run_id, lease],
@@ -125,17 +147,9 @@ class Workbench:
         return self.store.approve(run_id, fingerprint)
 
     def revise(self, run_id, updates):
-        row = self.store.get(run_id)
-        if row["status"] == "running":
-            raise ValueError("请先等待或取消当前运行。")
-        ident = self.create({**row["spec"], **updates}, parent_id=run_id)
-        # Reuse only content-addressed API answers. Changed prompts/schemas/models miss the cache.
-        import shutil
-        for kind in ("cache", "search"):
-            old = self.store.directory(run_id) / "api" / kind
-            if old.exists():
-                shutil.copytree(old, self.store.directory(ident) / "api" / kind)
-        return ident
+        from .revision import revise_run
+
+        return revise_run(self.store, run_id, updates)
 
     def accept_quality(self, run_id, accepted):
         row = self.store.get(run_id)
@@ -188,15 +202,17 @@ class Workbench:
         from lf_tools.artifacts import gpu_lock
         from .training import resolve_factory, environment
         root = self.store.directory(run_id)
-        selected = json.loads((root / "selected-model.json").read_text())
-        row = self.store.get(run_id)
+        row = self.store.verify(run_id)
+        trained = self.store.artifact_directory(row, "train")
+        prepared = self.store.artifact_directory(row, "prepare")
+        selected = json.loads((trained / "selected-model.json").read_text())
         factory, python = resolve_factory(RunSpec.model_validate(row["spec"]))
         if not messages or any(m.get("role") != ("user" if i % 2 == 0 else "assistant")
                                or not isinstance(m.get("content"), str) for i,m in enumerate(messages)) or len(messages) % 2 != 1:
             raise ValueError("聊天只接受交替的 user/assistant 历史，以 user 结束。")
         directory = root / "chats" / uuid.uuid4().hex
         directory.mkdir(parents=True)
-        preparation = json.loads((root / "preparation.json").read_text())
+        preparation = json.loads((prepared / "preparation.json").read_text())
         write_json(directory / "request.json", {"model": selected, "messages": messages,
                     "quantization_bit": 4 if preparation["method"] == "qlora" else None})
         with gpu_lock(assets_root() / "artifacts/gpu.lock"), (directory / "chat.log").open("w") as log:

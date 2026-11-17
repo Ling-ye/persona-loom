@@ -194,8 +194,8 @@ def prepare(root, spec):
     raise ValueError("LoRA 与 QLoRA 均未通过预检。")
 
 
-def train(root, spec):
-    selection = json.loads((root / "preparation.json").read_text())
+def train(root, spec, *, prepared_root=None):
+    selection = json.loads(((prepared_root or root) / "preparation.json").read_text())
     bundle = Bundle(selection["bundle"])
     prepared, checked, run = Path(selection["prepared"]), Path(selection["checked"]), root / "training"
     artifacts.verify(prepared)
@@ -203,18 +203,23 @@ def train(root, spec):
     if (root / "selected-model.json").exists():
         artifacts.verify(run)
         return json.loads((root / "selected-model.json").read_text())
-    command = [str(bundle.runtime.training_python.parent / "llamafactory-cli"), "train", str(prepared / "train.yaml")]
+    resume_override = None
     if not run.exists():
-        native.start_receipt(prepared, checked)
+        native.start_receipt(prepared, checked, output=run)
     elif not (run / "manifest.json").exists():
         checkpoints = sorted((run / "adapter").glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1]), reverse=True)
         complete = [p for p in checkpoints if all((p / n).exists() for n in ("trainer_state.json", "optimizer.pt", "scheduler.pt"))
                     and list(p.glob("rng_state*.pth"))]
         if not complete:
             raise ValueError("未找到完整断点。请从此配置创建新运行重新训练；不会覆盖已有产物。")
-        resume = native.check_resume(run, complete[0])
-        command.append(resume["native_override"])
+        resume_override = native.check_resume(run, complete[0])["native_override"]
     if not (run / "manifest.json").exists():
+        command = [str(bundle.runtime.training_python.parent / "llamafactory-cli"), "train", str(prepared / "train.yaml")]
+        recorded_output = artifacts.read_json(prepared / "request.json")["config"]["output_dir"]
+        if Path(recorded_output) != run / "adapter":
+            command.append("output_dir=" + str(run / "adapter"))
+        if resume_override:
+            command.append(resume_override)
         with artifacts.gpu_lock(bundle.runtime.gpu_lock), (root / "training.log").open("a") as log:
             process = subprocess.Popen(command, cwd=bundle.runtime.factory_root,
                 env=environment(bundle.runtime.factory_root), stdout=log, stderr=subprocess.STDOUT,

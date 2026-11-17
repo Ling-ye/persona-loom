@@ -8,6 +8,7 @@ from pathlib import Path
 
 from persona_data.loom.store import file_hash, read_rows
 from .contracts import STAGE_NAMES, STAGES, default_home
+from .review_summary import review_summary
 from .service import Workbench
 
 
@@ -21,10 +22,7 @@ def build(home=None):
                 return fn(*args)
             except Exception as exc:
                 message = str(exc) if isinstance(exc, (ValueError, RuntimeError)) else type(exc).__name__
-                for secret in (work.api_key, work.hf_token):
-                    if secret:
-                        message = message.replace(secret, "[redacted]")
-                raise gr.Error(message) from None
+                raise gr.Error(work.redact(message)) from None
         return call
 
     def choices():
@@ -32,7 +30,7 @@ def build(home=None):
 
     def inspect(run_id):
         if not run_id:
-            return "选择或创建一个任务。", {}, "", [], "", "", "", "", {}, ""
+            return "选择或创建一个任务。", {}, "", [], "", "", "", "", {}, "", "尚无审核记录。", []
         work.store.recover()
         row = work.store.get(run_id)
         root = work.store.directory(run_id)
@@ -44,8 +42,11 @@ def build(home=None):
             labels.append(f'<span style="display:inline-block;margin:4px 6px 4px 0;padding:7px 10px;border-radius:8px;background:{color};color:white">{i+1}. {STAGE_NAMES[stage]}</span>')
         header = "".join(labels) + f"<p>状态：{html.escape(row['status'])} · {html.escape(run_id[:8])}</p>"
         header += "<p>" + html.escape(work.estimate(run_id)) + "</p>"
+        if row["reused_stages"]:
+            reused = "、".join(STAGE_NAMES[s] for s in STAGES if s in row["reused_stages"])
+            header += "<p>已复用产物：" + html.escape(reused) + "</p>"
         if row["error"]:
-            header += "<p>" + html.escape(row["error"]) + "</p>"
+            header += "<p>" + html.escape(work.redact(row["error"])) + "</p>"
         documents, research = [], {}
         if (root / "research.json").exists():
             research = json.loads((root / "research.json").read_text())
@@ -58,17 +59,17 @@ def build(home=None):
                 samples += "\n".join(m["role"] + ": " + m["content"] for m in record["messages"]) + "\n"
                 samples += "审核：" + json.dumps(record.get("reviews", []), ensure_ascii=False) + "\n"
         logs = ""
-        for path in (root / "worker.log", root / "training.log"):
+        trained = work.store.artifact_directory(row, "train")
+        for path in (root / "worker.log", trained / "training.log"):
             if path.exists():
                 with path.open("rb") as stream:
                     stream.seek(max(0,path.stat().st_size-12000))
                     logs += stream.read().decode("utf-8",errors="replace")
-        for secret in (work.api_key, work.hf_token):
-            if secret:
-                logs = logs.replace(secret,"[redacted]")
+        logs = work.redact(logs)
         native = ""
-        if (root / "preparation.json").exists():
-            config = json.loads((root / "preparation.json").read_text())
+        prepared = work.store.artifact_directory(row, "prepare")
+        if (prepared / "preparation.json").exists():
+            config = json.loads((prepared / "preparation.json").read_text())
             native = Path(config["native_yaml"]).read_text()
         identity = (root / "identity.json").read_text() if (root / "identity.json").exists() else ""
         answers = ""
@@ -76,7 +77,12 @@ def build(home=None):
             path = root / f"result-{split}/responses.jsonl"
             if path.exists():
                 answers += f"\n【{split}】\n" + path.read_text()
-        return header, current.get("result", {}).get("summary", {}), fingerprint, documents, samples, logs, native, identity, research, answers
+        audit = review_summary(root)
+        audit_text = (f"已接纳 **{audit['accepted']}** 段 · 候选拒收 **{audit['rejected']}** 次 · "
+                      f"审核回执校验失败 **{audit['protocol_failures']}** 次（含重试）")
+        rows = [[split, kind, work.redact(reason), count] for split, kind, reason, count in audit["reasons"]]
+        return (header, current.get("result", {}).get("summary", {}), fingerprint, documents, samples,
+                logs, native, identity, research, answers, audit_text, rows)
 
     css = ".gradio-container {max-width:1180px!important} .loom-hero{padding:22px 26px;background:#102c36;color:#f2faf8;border-radius:16px;margin-bottom:16px}.loom-hero h1{color:#f2faf8;margin:0 0 8px}.loom-hero p{color:#c4dddb;margin:0}.primary{font-weight:600}"
     with gr.Blocks(title="PersonaLoom · 织语", css=css, analytics_enabled=False) as demo:
@@ -130,6 +136,9 @@ def build(home=None):
                 choose = gr.Button("选择角色并更新确认内容")
             with gr.Accordion("来源与样本审阅", open=True):
                 documents = gr.Dataframe(headers=["标题","来源","内容指纹"], interactive=False, wrap=True)
+                audit_totals = gr.Markdown("尚无审核记录。")
+                audit_reasons = gr.Dataframe(headers=["数据分区", "记录类型", "原因", "次数"],
+                                             datatype=["str", "str", "str", "number"], interactive=False, wrap=True)
                 samples = gr.Textbox(label="完整试样／训练对话", lines=15, interactive=False)
             with gr.Accordion("证据跨度、冲突与资料缺口", open=False):
                 evidence = gr.JSON(label="冻结的证据包")
@@ -140,7 +149,7 @@ def build(home=None):
                 logs = gr.Textbox(label="最近日志", lines=12, interactive=False)
             with gr.Accordion("修改输入并创建新版本", open=False):
                 updates = gr.Code(label='修改字段 JSON，例如 {"sources": ["/path/to/new-material"], "max_pages": 60}', language="json", value="{}")
-                revise = gr.Button("保留本轮并新建修订任务")
+                revise = gr.Button("创建修订任务")
             timer = gr.Timer(3)
         with gr.Tab("聊天试用"):
             gr.Markdown("使用“当前任务”选中的已训练模型。空 system、无预设历史；训练占用显卡时请稍后再试。")
@@ -165,11 +174,16 @@ def build(home=None):
         with gr.Tab("本地设置"):
             key = gr.Textbox(label="OpenAI API Key", type="password")
             hf = gr.Textbox(label="Hugging Face 写入 Token（发布时需要）", type="password")
-            save = gr.Button("保存到本次服务内存", variant="primary")
-            saved = gr.Textbox(label="凭证状态", interactive=False)
-            gr.Markdown("凭证不会写入任务、配置、日志或发布包。服务重启后重新填写，也可通过环境变量提供。")
+            gr.Markdown(f"本地配置文件：\n\n`{work.settings.path}`")
+            with gr.Row():
+                save = gr.Button("保存到本地配置", variant="primary")
+                reload_settings = gr.Button("刷新配置状态")
+            saved = gr.Textbox(value=work.credential_status, label="凭证状态", interactive=False)
+            gr.Markdown("网页保存后会更新本地文件；留空保留原值。启动和运行任务时优先读文件，"
+                        "文件中留空的项使用环境变量。已保存的密钥不会回填到网页。")
 
-        outputs = [header,summary,fingerprint,documents,samples,logs,yaml_view,identities,evidence,raw_answers]
+        outputs = [header, summary, fingerprint, documents, samples, logs, yaml_view, identities,
+                   evidence, raw_answers, audit_totals, audit_reasons]
         def create_run(*values):
             (name, setting, base, refs, files, web, teacher_model, search_model, ntrain, nval, npilot,
              nrounds, npages, ncutoff, nrequests, ntokens, templ, timeline, factory_path, python_path) = values
@@ -197,10 +211,19 @@ def build(home=None):
         cancel.click(guarded(work.cancel),run,notice)
         approval.click(guarded(lambda ident,fp: (work.approve(ident,fp), "已确认。查看下一阶段后点击开始。")[-1]),[run,fingerprint],notice)
         choose.click(guarded(lambda ident,index: (work.choose_character(ident,index), "角色已选择，请刷新查看。")[-1]),[run,candidate_index],notice)
-        revise.click(guarded(lambda ident,raw: "新任务：" + work.revise(ident,json.loads(raw))),[run,updates],notice)
+        def revise_task(ident, raw):
+            child = work.revise(ident, json.loads(raw))
+            row = work.store.get(child)
+            stage_name = STAGE_NAMES[row["stage_name"]]
+            action = f"等待确认「{stage_name}」" if row["status"] == "awaiting_approval" else f"从「{stage_name}」开始"
+            return f"已创建修订任务 {child[:8]}，{action}。", gr.update(choices=choices(), value=child)
+
+        revise.click(guarded(revise_task), [run, updates], [notice, run])
         publication.click(guarded(lambda ident,repo_id,ver,visibility: (work.set_publication(ident,{"repo_id":repo_id,"version":ver,"private":visibility}),
             "发布目标已加入确认内容。请在当前任务查看并确认，再启动上传。")[-1]),[run,repo,version,private],publication_notice)
-        save.click(guarded(lambda api_key,token: (work.credentials(api_key,token),"", "")),[key,hf],[saved,key,hf])
+        save.click(guarded(lambda api_key,token: (work.credentials(api_key,token),"", "")),[key,hf],[saved,key,hf],
+                   api_name=False)
+        reload_settings.click(work.credential_status, outputs=saved, api_name=False)
         reload_history.click(work.history,outputs=history)
         def chat(text,history,ident):
             if not ident or not text.strip():

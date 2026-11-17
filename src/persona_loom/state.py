@@ -38,6 +38,9 @@ class RunStore:
                   PRIMARY KEY(run_id,stage));
                 CREATE TABLE IF NOT EXISTS approvals (
                   run_id TEXT, stage TEXT, payload TEXT NOT NULL, PRIMARY KEY(run_id,stage));
+                CREATE TABLE IF NOT EXISTS reused_stages (
+                  run_id TEXT, stage TEXT, source_run_id TEXT NOT NULL, source_fingerprint TEXT NOT NULL,
+                  artifact_run_id TEXT, PRIMARY KEY(run_id,stage));
                 CREATE TABLE IF NOT EXISTS events (
                   seq INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, at TEXT, kind TEXT, payload TEXT);
             """)
@@ -77,6 +80,10 @@ class RunStore:
                 for r in db.execute("SELECT * FROM results WHERE run_id=?", (run_id,))}
             result["approvals"] = {r["stage"]: json.loads(r["payload"])
                 for r in db.execute("SELECT * FROM approvals WHERE run_id=?", (run_id,))}
+            result["reused_stages"] = {r["stage"]: {
+                "source_run_id": r["source_run_id"], "source_fingerprint": r["source_fingerprint"],
+                "artifact_run_id": r["artifact_run_id"],
+            } for r in db.execute("SELECT * FROM reused_stages WHERE run_id=?", (run_id,))}
         return result
 
     def list(self):
@@ -88,19 +95,14 @@ class RunStore:
             db.execute("INSERT INTO events(run_id,at,kind,payload) VALUES(?,?,?,?)",
                        (run_id, now(), kind, json.dumps(payload, ensure_ascii=False)))
 
+    def artifact_directory(self, row, stage):
+        origin = row.get("reused_stages", {}).get(stage, {}).get("artifact_run_id")
+        return self.directory(origin or row["id"])
+
     def fingerprint(self, run_id, result):
-        root = self.directory(run_id)
-        hashes = {}
-        for name, relative in result.artifacts.items():
-            path = (root / relative).resolve()
-            if not path.is_relative_to(root) or not path.is_file():
-                raise ValueError(f"Missing or invalid artifact: {name}")
-            hashes[name] = file_hash(path)
-            if path.name == "manifest.json":
-                # The manifest itself alone does not prove its referenced bytes still exist.
-                from lf_tools.artifacts import verify
-                verify(path.parent)
-        return digest({"spec": self.get(run_id)["spec"], "result": result.model_dump(mode="json"), "files": hashes})
+        row = self.get(run_id)
+        hashes = artifact_hashes(self.artifact_directory(row, result.stage), result)
+        return result_fingerprint(row["spec"], result, hashes)
 
     def verify(self, run_id):
         row = self.get(run_id)
@@ -181,3 +183,23 @@ class RunStore:
                     continue
                 db.execute("UPDATE runs SET status='interrupted',error='Worker exited; explicit resume required' WHERE id=?",
                            (row["id"],))
+
+
+def artifact_hashes(root, result):
+    hashes = {}
+    for name, relative in result.artifacts.items():
+        relative = Path(relative)
+        path = (root / relative).resolve()
+        if relative.is_absolute() or ".." in relative.parts or not path.is_relative_to(root) or not path.is_file():
+            raise ValueError(f"Missing or invalid artifact: {name}")
+        if path.name == "manifest.json":
+            # Verify the files referenced by the manifest as well as the manifest itself.
+            from lf_tools.artifacts import verify
+
+            verify(path.parent)
+        hashes[name] = file_hash(path)
+    return hashes
+
+
+def result_fingerprint(spec, result, hashes):
+    return digest({"spec": spec, "result": result.model_dump(mode="json"), "files": hashes})

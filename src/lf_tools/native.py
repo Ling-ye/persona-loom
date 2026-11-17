@@ -120,7 +120,7 @@ def preflight(bundle, prepared, output):
     return output
 
 
-def start_receipt(prepared, checked):
+def start_receipt(prepared, checked, *, output=None):
     prepared, checked = Path(prepared).resolve(), Path(checked).resolve()
     manifest, check = verify(prepared), verify(checked)
     if check.get("preparation_sha256") != digest(manifest):
@@ -131,7 +131,14 @@ def start_receipt(prepared, checked):
     adapter = Path(request["config"]["output_dir"])
     if adapter.name != "adapter":
         raise ValueError("Project native output_dir must end with RUN/adapter")
-    run = new_directory(adapter.parent)
+    run = new_directory(Path(output).resolve() if output is not None else adapter.parent)
+    command = ["llamafactory-cli", "train", str(prepared / "train.yaml")]
+    if run != adapter.parent:
+        # Tokenization and preflight still refer to the sealed preparation. Only the training
+        # output changes when another workbench run consumes this preparation.
+        adapter = run / "adapter"
+        request["config"]["output_dir"] = str(adapter)
+        command.append("output_dir=" + str(adapter))
     binding = read_json(prepared / "binding.json")
     write_json(run / "binding.json", binding)
     write_json(run / "request.json", {**request, "output": str(run)})
@@ -142,7 +149,7 @@ def start_receipt(prepared, checked):
             "prepared": str(prepared),
             "preparation_sha256": digest(manifest),
             "preflight": str(checked),
-            "official_command": ["llamafactory-cli", "train", str(prepared / "train.yaml")],
+            "official_command": command,
         },
     )
     write_json(run / "status.json", {"status": "awaiting_official_cli"})

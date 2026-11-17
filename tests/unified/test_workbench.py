@@ -77,17 +77,38 @@ def test_restart_and_pid_reuse(tmp_path):
     assert other.get(ident)["status"] == "interrupted"
 
 
-def test_credentials_only_memory_and_new_revision(tmp_path):
+def test_local_credentials_survive_restart_but_do_not_enter_run_artifacts(tmp_path, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "env-api-secret")
     work = Workbench(tmp_path)
+    assert work.settings.effective()["openai_api_key"] == "env-api-secret"
     work.credentials("test-api-secret","test-hf-secret")
+    restarted = Workbench(tmp_path)
+    assert restarted.settings.effective() == {"openai_api_key":"test-api-secret", "hf_token":"test-hf-secret"}
+    assert restarted.settings.path.stat().st_mode & 0o777 == 0o600
+    assert "test-api-secret" not in restarted.credential_status()
+    restarted.credentials("", "replacement-hf-secret")
+    assert Workbench(tmp_path).settings.effective()["openai_api_key"] == "test-api-secret"
     ident = work.create(spec().model_dump())
     new = work.revise(ident,{"train_count":300})
     assert work.store.get(new)["parent_id"] == ident
     assert work.store.get(ident)["spec"]["train_count"] == 200
     for path in tmp_path.rglob("*"):
-        if path.is_file():
+        if path.is_file() and path != work.settings.path:
             assert b"test-api-secret" not in path.read_bytes()
             assert b"test-hf-secret" not in path.read_bytes()
+
+
+def test_manual_file_edit_is_used_on_the_next_stage_launch(tmp_path, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "env-test-key")
+    work = Workbench(tmp_path)
+    ident = work.create(spec().model_dump())
+    work.credentials("initial-test-key")
+    work.settings.path.write_text('{"openai_api_key":"edited-test-key"}', encoding="utf-8")
+    received = {}
+    monkeypatch.setattr("persona_loom.service.subprocess.Popen",
+                        lambda *args, **kwargs: received.update(kwargs["env"]))
+    work.start(ident)
+    assert received["OPENAI_API_KEY"] == "edited-test-key"
 
 
 class Answer(BaseModel):

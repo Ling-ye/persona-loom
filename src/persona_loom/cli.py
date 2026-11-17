@@ -17,8 +17,10 @@ def serve(host: str = "127.0.0.1", port: int = 7860, home: Path = typer.Option(d
     if host not in {"127.0.0.1", "localhost", "::1"}:
         raise typer.BadParameter("首版仅支持本机访问。")
     from .ui import build
+    from .local_settings import settings_path
     build(home).queue(default_concurrency_limit=4).launch(server_name=host, server_port=port,
-        share=False, inbrowser=False, show_error=False, allowed_paths=[str(home.resolve())])
+        share=False, inbrowser=False, show_error=False, allowed_paths=[str(home.resolve())],
+        blocked_paths=[str(settings_path(home).parent)])
 
 
 @workflow.command("create")

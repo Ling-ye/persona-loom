@@ -12,8 +12,8 @@ TOKENIZER_FILES = {"tokenizer.json", "tokenizer_config.json", "special_tokens_ma
                    "merges.txt", "tokenizer.model", "added_tokens.json", "chat_template.jinja"}
 
 
-def package(root):
-    selected = json.loads((root / "selected-model.json").read_text())
+def package(root, *, prepared_root=None, trained_root=None):
+    selected = json.loads(((trained_root or root) / "selected-model.json").read_text())
     report = json.loads((root / "evaluation-report.json").read_text())
     acceptance = json.loads((root / "user-acceptance.json").read_text()) if (root / "user-acceptance.json").exists() else {"accepted": False}
     destination = root / "release"
@@ -54,7 +54,7 @@ def package(root):
             "semantic_passed": d["semantic"]["passed"], "cases": d["semantic"]["cases"]} for s,d in report["results"].items()}})
     spec = json.loads((root / "spec.json").read_text())
     write_json(stage / "training-summary.json", {k: spec[k] for k in ("character", "world", "language", "cutoff_len", "epochs", "seed", "train_count", "validation_count")})
-    preparation = json.loads((root / "preparation.json").read_text())
+    preparation = json.loads(((prepared_root or root) / "preparation.json").read_text())
     import yaml
     native = yaml.safe_load(Path(preparation["native_yaml"]).read_text())
     write_json(stage / "recipe-summary.json", {k: native.get(k) for k in (
