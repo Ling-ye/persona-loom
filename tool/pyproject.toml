@@ -26,6 +26,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 persona_data = ["catalog.json"]
+"persona_data.loom.vendor" = ["ASTR-LICENSE"]
 
 [tool.setuptools.data-files]
 "share/persona-data/configs" = ["configs/*.yaml", "configs/*.json", "configs/*.jsonl"]

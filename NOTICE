@@ -1,0 +1,8 @@
+PersonaLoom application and persona_data: MIT, Copyright 2026 Lingye.
+lf_tools: imported from Ling-ye/LlamaFactory project/src/lf_tools at
+c5a02ea28435d9bb7105f6df69900270231df526; Apache-2.0, see src/lf_tools/LICENSE.
+The external LLaMA-Factory engine is not vendored here. Its source, license and
+contributors are at https://github.com/hiyouga/LLaMA-Factory.
+ASTR-derived prompt resources retain src/persona_data/loom/vendor/ASTR-LICENSE.
+Role source materials, base models and historical datasets retain their own
+provenance and licensing; the tool's MIT license does not relicense them.

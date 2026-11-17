@@ -59,6 +59,7 @@ cover/
 # Django stuff:
 *.log
 local_settings.py
+!src/persona_loom/local_settings.py
 db.sqlite3
 db.sqlite3-journal
 
@@ -256,6 +257,11 @@ rng_state*.pth
 
 # Local environments and credentials
 .venv-*/
+
+# Local experiment outputs; preserve already tracked historical data and fixtures.
+/data/Isekaijoucho/no-identity-100-30-v1/
+/data/Isekaijoucho/no-identity-contextual-200-40-v1/
+/data/Isekaijoucho/evaluation/no-identity-heldout-v1/
 
 # Selected dataset build receipts are provenance, not Python build products.
 !data/*/datasets/**/build/

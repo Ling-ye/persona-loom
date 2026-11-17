@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/hiyouga/LLaMA-Factory.git",
+  "commit": "100e9a42c6c09f8f7849b70d60f3da445fb2024b",
+  "python": "3.12",
+  "training_lock": "training.lock.txt",
+  "first_validated_base": "Qwen3.5-4B",
+  "first_validated_gpu": "NVIDIA GeForce RTX 5070 Ti 16GB",
+  "runtime_note": "Existing forks may retain project helpers only if their engine tree matches this commit."
+}

@@ -1,0 +1,13 @@
+{
+  "kind": "character_data_authorization_v1",
+  "origin": "current_conversation_user_message",
+  "user_statement": "保留v13的进度，继续优化逐轮调用延迟和失败请求记账，实施v14。先跑12段校准，确认阿米娅风格、通过率和效率达标后，再扩量到100段训练和20段验证数据。",
+  "reviewer": "agent",
+  "scopes": [
+    "data_calibration",
+    "data_admission"
+  ],
+  "model_human_review_authorized": false,
+  "recipe_sha256": "6752ead739bbdd6cff21c0eb31992f9b45eab87f4d8b2036bc888a060563cea9",
+  "character_sha256": "4f5359b217a7a8726bfb74bbabdc189ff21a03938d8c0ab95d86c519f73b171c"
+}

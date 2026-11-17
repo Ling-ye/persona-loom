@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "persona-loom"
+version = "0.2.0"
+description = "Source-grounded character training with a local approval-driven workbench"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "httpx>=0.27,<1", "beautifulsoup4>=4.12,<5", "trafilatura>=2,<3",
+  "feedparser>=6,<7", "pypdf>=5,<7", "fonttools>=4.50,<5", "PyYAML>=6,<7",
+  "pydantic>=2.10,<3", "youtube-transcript-api>=1.2,<2", "typer>=0.15,<1",
+  "openai>=2,<3", "huggingface-hub>=0.30,<2"
+]
+
+[project.optional-dependencies]
+web = ["gradio==5.50.0"]
+test = ["pytest>=8,<10", "ruff>=0.11,<1"]
+tracking = ["mlflow-skinny>=3,<4", "sqlalchemy>=2,<3", "alembic>=1.14,<2"]
+
+[project.scripts]
+persona-loom = "persona_loom.cli:app"
+persona-data = "persona_data.cli:app"
+lf-tools = "lf_tools.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+persona_data = ["catalog.json"]
+"persona_data.loom.vendor" = ["ASTR-LICENSE"]
+lf_tools = ["LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unified", "tests/lf_tools", "tool/tests"]
+addopts = "--import-mode=importlib"
+pythonpath = ["tool/tests"]
+
+[tool.ruff]
+line-length = 110

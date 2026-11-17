@@ -177,6 +177,7 @@ def test_plan_review_serializes_dates_and_repairs_invalid_user_setup(store, reci
     slot = {"id": recipe.id + ":train:0000", "split": "train", "category": "memory",
             "family": "TEST dated context", "turns": 12, "history_skill": "记忆更新", "natural": True,
             "primary": evidence, "fact_pool": facts, "interaction": {"id": "i1"}}
+    slot["primary_fact_id"] = facts[0]["id"]
     monkeypatch.setattr(pilot, "preflight", lambda *a: {"ready": True})
     monkeypatch.setattr(pilot, "run_binding", lambda *a: {"id": "test-run"})
     monkeypatch.setattr(pilot, "evidence_slots", lambda *a: ([slot], [], []))
@@ -226,6 +227,8 @@ def test_plan_review_serializes_dates_and_repairs_invalid_user_setup(store, reci
             assert context["memories"][0]["observed_at"] == "2026-10-18T18:00:00+08:00"
             assert "evidence_fit" not in data["candidate"]
             assert [e["id"] for e in data["facts"]] == selected
+            assert data["primary_fact_selection"] == "F01"
+            assert data["fact_selection"]["F01"] == slot["primary_fact_id"]
             self.reviews += 1
             checks = dict.fromkeys(("evidence_fit", "distinct_situation", "user_role_integrity",
                                     "category_fit", "history_skill_fit"), True)

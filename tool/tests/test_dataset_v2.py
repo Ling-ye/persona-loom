@@ -389,8 +389,9 @@ def test_snapshot_is_derived_and_restorable(tmp_path):
 
 
 def test_cli_build_recipe_and_offline_validation(tmp_path):
+    from click import unstyle
     runner = CliRunner()
-    assert "--recipe" in runner.invoke(app, ["build", "--help"]).stdout
+    assert "--recipe" in unstyle(runner.invoke(app, ["build", "--help"]).stdout)
     cfg = fixture_config(tmp_path)
     seed_corpus(cfg).close()
     result = build_dataset(

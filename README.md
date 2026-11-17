@@ -1,113 +1,230 @@
 # PersonaLoom · 织语
 
-从所选公开渠道或本地资料建立证据数据库，再生成可追溯的角色 SFT 数据集。独立 Python 工具，采用 CLI、YAML 配置、SQLite 和原文缓存。
-新入口 `persona-loom` 将证据、情境、逐轮生成、独立审核、发布和训练评测接入统一起来。训练由相邻 LLaMA-Factory 工程执行；旧 `persona-data` 入口保留兼容。
+通过本地网页，把角色资料整理成可追溯的训练对话，再使用 **LLaMA-Factory** 训练角色 LoRA，
+完成评测、聊天试用和可选的 Hugging Face 发布。用户输入角色、底座和参考来源，逐阶段审阅与确认。
+默认学生输入没有角色卡、身份 system 或隐藏对话前缀。
 
-新增 [无身份提示训练方案与流程](tool/docs/no-identity-training.md)：教师生成保留完整角色资料，学生训练输入不包含角色身份指令；无情境时完全没有 system，必要记忆使用纯情境 system。首轮 300/60 数据，两路比较底座新训与 v9 续训，并以全新无身份提示会话作为主要验收条件。当前交付是管线实现与工程验证，尚未生成该批数据或训练、验收新模型。
+当前支持 **Linux／WSL2、Python 3.12、本机 NVIDIA GPU**。教师接入 OpenAI 官方 Responses API，
+检索模型与生成／审核模型分别配置。已在本机完成异世界情绪 + Qwen3.5-4B 的真实小规模闭环，
+角色质量尚未达标；完整默认规模及其他待验收项见[验证范围](#验证范围与文档)。
 
-安装、分阶段命令、数据契约和交付边界见 [新流水线操作说明](tool/docs/loom-v1.md)。首版配方为 `custom_strict_v1`；自然版单独生成和训练。当前模型指针仍为 v9。
+## 当前架构
 
-120 段新试样的操作见 [pilot v2](tool/docs/loom-pilot-v2.md)。[R14 完整试样](data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r14/) 已完成 100/20 划分、逐轮自动审核和真实 Factory 标签检查，包含 96 段多轮对话、541 个监督回复。24 段自然素材来自 6 个官方视频并获人工确认。用户已完成 40 组选择和 8 段抽查，又补充了“具体歌曲作品”“优美、有文学性”两项审美理由；[R15 偏好档案](data/Isekaijoucho/pilot-v2/user-style-artistic-v1/profile.json) 将它们作为独立的软定制要求。
+```mermaid
+flowchart TD
+    UI[Gradio 本地工作台] --> Service[Workbench 统一服务层]
+    CLI[persona-loom workflow CLI] --> Service
+    Service <--> State[(SQLite 任务、事件与阶段确认)]
+    Service --> Worker[独立后台工作进程]
+    Worker <--> State
+    Worker --> Research[角色确认、资料检索与模型准备]
+    Sources[用户链接、本地目录与上传文件] --> Research
+    Research --> Evidence[冻结证据包与评测题]
+    Evidence --> Data[persona_data 试样、扩量、独立审核与导出]
+    Research -->|来源发现与证据整理| API[OpenAI Responses API]
+    Data -->|生成与审核，关闭联网| API
+    Data --> Prepare[lf_tools 编码、监督标签与真实训练步预检]
+    subgraph GPU[独立训练环境 · GPU 锁串行执行]
+        Factory[外部 LLaMA-Factory 原生 YAML 与 CLI]
+        Inference[模型重载、行为推理与聊天]
+        Factory -->|最低验证损失检查点| Inference
+    end
+    Prepare -->|LoRA 或 4-bit QLoRA| Factory
+    Inference --> Eval[分项评测、原始回答与历史对比]
+    Eval -->|语义评分| API
+    Assets[(共享底座、历史 LoRA 与报告)] --> Research
+    Assets -->|相同协议重跑历史模型| Inference
+    Eval --> Package[LoRA 发布包与模型卡]
+    Package -->|用户确认目标、版本与清单| HF[Hugging Face 版本分支]
+    Service -->|输入变更| Revision[创建修订任务，校验并复用前序产物]
+    Revision --> State
+```
 
-R15 已完成 [120 段修复版发布](data/Isekaijoucho/datasets/custom-strict-v1-pilot-v2-r15-repair-v1/)：训练 100 段、开发 20 段，含 96 段多轮、541 个监督回复、421 个后续轮回复；最长 2,504 token，真实 Factory 标签检查通过、无跨划分冲突。119 段合格正文及审核原样保留，包括[原有 12 段](data/Isekaijoucho/pilot-v2/user-style-delivery-r15-v1.json)。一个耗尽槽位按用户授权修改日记字数的作用范围，在独立版本重新生成并通过审核；原版全部失败记录保留。教师为 `gpt-6.1-sol / high`、Codex CLI `0.163.0`。详见[质量报告](data/Isekaijoucho/pilot-v2/r15-repair-v1/quality-report.md)、[修复说明](tool/docs/r15-scenario-repair.md)和[交付进度](data/Isekaijoucho/pilot-v2/r15-repair-v1/progress.json)。
+自有代码统一放在 `src/`。`persona_loom` 负责网页、编排和状态，`persona_data` 复用资料与数据流程，
+`lf_tools` 复用编码审计、显存预检和评测工具。正式训练执行外部 `llamafactory-cli train`，使用原生 YAML。
+应用在 `.venv-app` 中运行，训练和推理在 Factory 的 `.venv` 中运行。
 
-已新增 [R15 小规模多轮 SFT 诊断入口](tool/docs/r15-pilot-diagnostic.md)。按[最新交付要求](data/Isekaijoucho/pilot-v2/r15-completion-v1/delivery-boundary.json)，本轮 120 段数据已完成检查、保存和远端上传（[上传回执](data/Isekaijoucho/pilot-v2/r15-repair-v1/upload-receipt.json)），SFT 未启动。两组适配器训练、开发诊断和训练后的集中人工查看留待后续；原 200 个冻结情境继续保留。
+任务由后台进程执行，关闭浏览器不会停止已启动的阶段。SQLite 保存状态、事件和确认记录，
+确认绑定输入与产物指纹。同一 GPU 上的训练、评测推理和聊天共用锁，避免同时占用。
 
+## 安装与启动
 
-源码工作区包含本仓库、LLaMA-Factory 和 `llm-training-assets/`；共享模型、产物和归档位于资产目录中。双工程目录、离线快照导出和训练桥接见 [工作区说明](tool/docs/workspace-layout.md)。
+推荐 Ubuntu 24.04 或其 WSL2 发行版。先准备 Python 3.12、`venv`、Git 和可用的 NVIDIA 驱动，
+在 Linux／WSL 内确认 `nvidia-smi` 可以识别显卡，然后运行
 
-## 目录
+```bash
+git clone https://github.com/Ling-ye/persona-loom.git
+cd persona-loom
+bash scripts/install.sh --training
+bash scripts/start.sh
+```
 
-| 目录 | 内容 |
+打开 [本地工作台](http://127.0.0.1:7860)。更换端口可用 `bash scripts/start.sh --port 7861`。
+已有兼容 Factory 环境时，运行 `bash scripts/install.sh` 只安装应用，再在网页高级设置填写引擎和训练 Python 路径。
+
+安装脚本使用 [`environments/`](environments) 中的依赖锁，固定 Factory 引擎提交
+`100e9a42c6c09f8f7849b70d60f3da445fb2024b`。已有引擎会进行源码一致性检查，不会自动切换其提交。
+首次安装可能下载 CUDA 版 PyTorch，底座模型也需要独立的磁盘空间。
+
+Windows 可在 WSL 项目的 PowerShell 目录中运行
+
+```powershell
+powershell -File .\scripts\start-windows.ps1
+# 首次安装应用及训练环境
+powershell -File .\scripts\start-windows.ps1 -Install
+```
+
+脚本在 WSL 内执行安装与启动。网页目前只绑定本机地址，Windows 原生训练不在首版范围。
+如果 Windows 打不开页面，先在 WSL 中运行 `curl --noproxy '*' http://127.0.0.1:7860/`。
+若 WSL 能访问而 Windows 不能，检查 WSL 与 Windows 的本机网络连通性和代理例外。
+
+## 配置本地 API
+
+首次启动会自动创建 `workspace/app/settings/api.local.json`。可以在“本地设置”保存凭证，
+也可以直接编辑这个文件。网页和文件使用同一份配置，文件内容格式如下
+
+```json
+{
+  "openai_api_key": "",
+  "hf_token": ""
+}
+```
+
+将 OpenAI Key 填入本地文件的 `openai_api_key`。`hf_token` 仅在发布时需要。
+启动及运行下一阶段时优先读取本地文件，空字段回退到 `OPENAI_API_KEY`、`HF_TOKEN` 环境变量。
+网页保存时，留空会保留已有值；已保存的密钥不会回填到网页。
+如需清除本地凭证，在文件中将对应值改为空字符串，并同时检查环境变量。
+
+API 模型名在“新建任务”中填写，凭证文件只保存上述两个字段。
+检索模型需要支持 `web_search`，生成与审核模型需要支持结构化输出。
+API 配置、运行目录和密钥均已排除在 Git 与模型发布包之外。
+
+## 第一次训练
+
+在“新建任务”填写目标角色、作品／所属世界、底座 HF ID 或 **Linux／WSL 内的模型路径**，
+然后填写资料链接／目录，每行一个，也可以上传文件。首个已验证底座是 Qwen3.5-4B。
+其他底座无法自动匹配时，需要在高级设置中指定兼容的 Factory 模板。
+
+默认勾选联网补充，关闭后必须提供参考资料。默认先生成 12 段试样，再扩展到总计 200 段训练、
+40 段验证；已接纳的试样计入训练总量。数量、检索限额和 API 预算可在高级设置修改。
+
+创建后到“当前任务”，按下表推进。每个阶段分别点击 **“开始／恢复当前阶段”** 和 **“确认当前阶段”**，
+确认后查看下一阶段，再手动开始。
+
+| 阶段 | 查看与确认的内容 |
 | --- | --- |
-| [`tool/`](tool/) | 源代码、渠道适配器目录、配置、测试和开发说明 |
-| [`data/Isekaijoucho/`](data/Isekaijoucho/) | ヰ世界情緒资料库、原文、用户提供的歌词及当前 500 条数据集 |
+| 角色与检索计划 | 角色候选、作品、别名及检索范围；重名时先选择正确候选 |
+| 资料与模型 | 下载或登记底座；审阅来源、原文证据、重复、冲突、知识边界和缺口 |
+| 试样校准 | 完整试样对话、引用证据与独立审核结果 |
+| 完整数据 | 训练／验证数量、覆盖情况、拒收原因和导出结果 |
+| 训练预检 | 硬件、完整编码与监督标签、最长样本的真实训练步、最终原生 YAML |
+| 训练 | 损失、检查点和按最低验证损失选出的模型 |
+| 行为评测 | 训练前冻结的题目、实际回答、分项评分和历史同题对照 |
+| 发布包 | LoRA、必要 tokenizer／模板、底座信息、配置摘要和模型卡 |
+| 上传 | 在“发布 LoRA”生成目标预览，核对仓库、版本、可见性和清单，确认后启动上传 |
 
-数据库为 [`Isekaijoucho.sqlite`](data/Isekaijoucho/Isekaijoucho.sqlite)。本仓库保存代码和明确选定的数据快照；日常采集与生成写入 Git 忽略的 `workspace/`。
+训练优先使用非量化 LoRA，资源不足时尝试 4-bit QLoRA。默认参数为 rank 8、alpha 16、
+学习率 `5e-5`、2 epochs、有效 batch 8、seed 42，上下文上限 4096。
+过长样本会阻止开训，不会静默截断或丢弃监督目标。
 
-## 安装工具
+训练后在“聊天试用”体验选中的模型，点击“新会话”从空 system、无历史开始。
+“执行完成”“自动质量门槛通过”“用户接受”分别记录，可以单独记录试用结论。
+无需发布时，停在评测阶段即可。发布默认私有，每版使用独立 `release-版本` 分支，
+上传后校验远端文件并保存 commit 回执。
 
-Python 3.11+，推荐 WSL/Linux。在仓库根目录执行：
+### 修改任务与查看拒收
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e './tool[test]'
-persona-data channels list
+在“当前任务 → 修改输入并创建新版本”输入需要修改的字段 JSON，然后点击“创建修订任务”。
+例如修改训练轮数
+
+```json
+{"epochs": 3}
 ```
 
-完整命令与配置见 [工具说明](tool/README.md)，适配器契约见 [适配器开发说明](tool/docs/adapters.md)。生成依赖自行登录、可用的 Codex CLI；采集和读取数据库不要求生成后端。CLI 路径和模型名按本机账号配置；tokenizer 与训练框架检查是可选项。
+工作台会自动选中新任务，展示已复用的阶段与下一步。原任务及其记录保留。
 
-## 通用流程
+| 修改内容 | 最早重新执行的阶段 |
+| --- | --- |
+| 角色、生成／审核模型、联网开关或检索轮数／页面上限 | 角色与检索计划 |
+| 参考来源、排除来源、底座／revision／模板 | 资料与模型 |
+| 试样数量或随机种子 | 试样校准 |
+| 训练／验证数量 | 完整数据；若同时改变有效试样数，则提前到试样阶段 |
+| 训练轮数、上下文长度或训练环境 | 训练预检 |
+| API 请求／token／输出上限 | 保留已完成产物，继续当前阶段；原待确认结果仍需确认 |
 
-```bash
-cd tool
-persona-data collect --config configs/person-demo.yaml --no-search
-persona-data build --config configs/person-demo.yaml --recipe configs/public-style.recipe.yaml --target 12
-persona-data validate BUILD_ID --config configs/person-demo.yaml
-```
+只有输入一致且产物指纹校验通过的前序阶段可以复用。新训练使用独立输出目录，
+新的发布目标仍需单独确认。原任务中断时可使用“开始／恢复当前阶段”；训练状态不完整时需要新建运行重新训练。
 
-`person-demo` 是原创虚构人物示例，`BUILD_ID` 使用构建返回值。
-人物、输出语言和渠道独立配置；配方控制主题、轮数及可选唱词。
-原始资料 → 带上下文的证据 → 有来源支持的风格画像 → 自动生成与审核 → 统一导出。
-输出包括 train/validation/test、来源追溯、自动检查结果、覆盖报告和缺口。
+“当前任务 → 来源与样本审阅”按训练／验证分区展示接纳数、候选拒收原因及次数，
+并将审核回执校验失败单独统计。运行中、失败和旧任务均可查看已有记录。
 
-数据库记录持久的来源组归属，新增资料不会打乱旧划分；证据和画像版本不会覆盖旧记录。
-继续ヰ世界情緒实例请使用 [通用配置](tool/configs/isekaijoucho-general.yaml)，
-按 [工具说明](tool/README.md) 先恢复到新的运行时目录。
+## 资料与资产布局
 
-## 公开经历与角色表达
+本地资料支持 TXT、Markdown、PDF、JSONL、SRT、VTT。JSONL 必须是带来源与正文的资料记录，
+训练用 `messages` 对话文件不能直接作为原文资料。搜索摘要只作线索，生成事实必须来自取得的原文。
 
-新增[经历对话配方](tool/configs/isekaijoucho-experience.recipe.yaml)，结合 [Character-LLM](https://github.com/choosewhatulike/trainable-agents) 的经历重建思路和 [RoleLLM](https://github.com/InteractiveNLP-Team/RoleLLM-public) 的知识、表达分工：公开演出、创作、合作先形成有原文依据的经历卡，再进入自然的 2–4 轮聊天。部分日常对话保留为普通交流，避免每次回复都报履历。
+来源按独立组划分训练／验证／测试，各分区都需要事实与明确归属的表达证据。
+一个独立来源通常不足以开训；资料不足时会展示缺口。确认后冻结证据，后续生成与审核关闭联网。
+角色资料只供教师使用，学生数据保留实际 user／assistant 对话。
 
-事实和表达由两次独立审核分别检查，任一失败即拒收；表达审核检查去掉昵称、唱词后的正文，百科腔和装饰口癖不能代替角色风格。导出保存逐轮证据与两项分数，`evaluate-role` 可对训练后模型的实际回答进行同样的分项审核。使用方式、数据分区与限制见[重构说明](tool/docs/experience-role-refactor.md)。旧配方和下述已发布数据继续保留。
+| 路径 | 用途 |
+| --- | --- |
+| `src/persona_loom/` | 网页、CLI、任务服务、API 教师、检索、训练与发布编排 |
+| `src/persona_data/` | 原有采集、证据库、多轮生成、审核、划分与导出 |
+| `src/lf_tools/` | 原有编码审计、显存预检、模型登记与评测工具 |
+| `presets/` | 角色预设、历史 Factory 配方与状态快照 |
+| `environments/` | 应用与训练依赖锁、Factory 引擎版本 |
+| `tests/`、`tool/tests/` | 整合层与原有流程的回归测试 |
+| `tool/`、`data/`、`docs/history/` | 兼容入口、已登记的历史数据与实验文档 |
+| `workspace/app/` | 本机配置、SQLite、API 缓存和阶段产物，不提交 |
+| 同级 `llama-factory/` | 外部训练引擎及其 GPU 虚拟环境 |
+| 同级 `llm-training-assets/` | 共享底座、LoRA、历史报告，保留原件 |
 
-需要固定角色行为时，使用[沉浸身份与每回合演唱配方](tool/configs/isekaijoucho-experience-immersive-singing.recipe.yaml)：每次正文自称ヰヰ、保持ヰ世界情緒身份，末尾演唱一行原歌词；空与短系统提示按分区固定分配，分别统计昵称、身份和演唱表现。产物为合成角色对话，先生成12条审阅，再准备正式SFT数据。
+可通过 `PERSONA_LOOM_HOME` 指定任务根、`LLM_TRAINING_ASSETS` 指定共享资产根、
+`LLAMA_FACTORY_ROOT` 指定引擎目录。修改任务根后，凭证文件随之位于新根的 `settings/api.local.json`。
+旧路径通过兼容解析访问，异世界情绪 v9、无身份提示预览和诊断版本保留各自原始验收结论。
 
-## 历史数据发布（500 条）
+`.gitignore` 排除运行目录、虚拟环境、密钥、本地配置、权重与训练状态，以及本机未发布的实验数据目录。
+已登记的历史数据和必要测试样例仍保留版本控制。提交前可用 `python scripts/check_staged.py` 检查暂存区。
 
-更新日期：2026-10-07，最新构建 `f24fcb33ecf7896c4982bac4`。
+## 命令行使用
 
-[该历史数据集](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/)为 500 条角色与文字唱歌对话：
-训练 400、验证 50、测试 50，共 997 次 assistant 回复。
-原 200 条完整继承；新增 300 条的每个回复至少体现两种角色特征，其中一处有明确辨识度，允许高频、鲜明地放大本人公开表达。
-每回合正文以“ヰヰ”自称、呈现有公开依据的角色特征，结尾附 `♪` 与一行真实日语歌词；三项覆盖率均为 100%。
-
-- [数据库与发布摘要](data/Isekaijoucho/README.md)：138 份文档、247 个版本、503 条历史及当前证据。
-- [全部对话审阅页](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/review.html)、[6 条实际测试样例](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/test_examples.md)。
-- [逐首覆盖、特征频次与唱词复用](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/behavior_report.json)、[来源和逐回合审核](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/provenance.json)。
-- [数据检查](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/validation.json)、[LLaMA-Factory 加载检查](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/llamafactory_validation.json)：实际 tokenizer 最大 1046 tokens，低于 2048 上限。
-- [训练后评测提示](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/evaluation_prompts.jsonl)、[建议推理 system](data/Isekaijoucho/exports/f24fcb33ecf7896c4982bac4/inference_system.txt)。
-- [38 首完整歌词](data/Isekaijoucho/songs/catalog.json)及原件继续保留，全部曲目已有唱词进入训练文本。
-- 历史 [原200条角色唱歌数据](data/Isekaijoucho/exports/143bfe8953a06f927a882fbf/)、[普通风格数据](data/Isekaijoucho/exports/5912ce003ed30d42b8056f1c/) 和 [200 条唱词数据](data/Isekaijoucho/reviews/93162d94e197506450e99a19/) 保持原样。
-
-本实例使用 [专用配方](tool/configs/isekaijoucho-persona-strong-expansion.recipe.yaml)；通用配方保持默认可选行为。
-昵称是用户指定的角色规则；特征池只来自训练分区的本人原话。歌词明确共享，事实和风格证据保持原有分区约束。
-验证、测试使用训练出现过的唱词和接唱组合，评估新的对话情境；不能用于声称未见歌曲泛化或完整歌词记忆。
-
-该历史发布没有待补样本，`human_verified` 为 false；机器审核不能证明合成内容由本人说过。
-本次已完成数据库与文本数据集更新，尚未训练模型权重；实际行为保持率须在训练后另测。
-
-## 恢复数据库
-
-可以直接用 SQLite 以只读方式查看 `data/Isekaijoucho/Isekaijoucho.sqlite`。需要通过 CLI 继续处理时，先恢复到工作目录：
+网页和 CLI 使用同一服务层。旧 `persona-data`、`persona-loom` 领域命令和 `lf-tools` 入口继续可用。
+以下命令在 Linux／WSL 的项目根目录运行
 
 ```bash
-python tool/scripts/restore_snapshot.py --destination tool/workspace/isekaijoucho-general
-persona-data status --workspace tool/workspace/isekaijoucho-general
+.venv-app/bin/persona-loom workflow --help
+.venv-app/bin/persona-loom workflow status
+.venv-app/bin/persona-loom workflow history
+.venv-app/bin/persona-loom workflow create run-spec.json
+.venv-app/bin/persona-loom workflow resume RUN_ID
+.venv-app/bin/persona-loom workflow status RUN_ID
+.venv-app/bin/persona-loom workflow approve RUN_ID FINGERPRINT
+.venv-app/bin/persona-loom workflow cancel RUN_ID
 ```
 
-脚本会校验快照哈希和数据库完整性，将数据库恢复为运行时文件名 `corpus.sqlite`，并复制关联原文及资产。目标目录必须不存在或为空；已提交的 `Isekaijoucho.sqlite` 不会被修改。恢复后可使用 `tool/configs/isekaijoucho-general.yaml`，生成前需设置本账号可用的 CLI 与模型。
+`run-spec.json` 遵循 [`RunSpec`](src/persona_loom/contracts.py)，不包含密钥。
+`resume` 启动或恢复当前阶段，`approve` 的指纹取自 `status` 返回的当前阶段结果。
 
-## 当前边界
+## 验证范围与文档
 
-默认 build/run 已使用人物无关的配方流程，覆盖中文、日文、英文的离线测试；
-新通用流程已通过 GPT-6.1-Sol 真实生成与审核产出上述生产数据。部分历史试样脚本仍针对该角色和固定的 100/200 条配方。公开网页、Wiki、字幕和本地导入已有实际成功记录；RSS 尚未完成真实渠道验证，X 公开适配器未取得成功帖文。X API、Bilibili、微博仍为计划项。
+已验证离线资料→试样→扩量→审核→导出、阶段确认与恢复、修订复用、拒收统计、API 故障与发布版本保护。
+在 RTX 5070 Ti 16GB 上完成了 Qwen3.5-4B 的真实 Factory SFT、重载、推理和历史模型对照。
+2026-11-16 完成真实 OpenAI 生成的 2 段训练、2 段验证数据闭环，以及本轮与历史模型共 24 场语义评分。
 
-现有唱词样本保留在 `reviews/<build_id>/dataset/`。通用 `export` 现可兼容旧唱词构建并保持消息内容，
-导出后可统一 `validate`。发布新数据用 `snapshot` 写入新目录，歌曲目录和正文由数据库派生。
-历史构建保留在数据库，不等于当前训练集；机器审核不等于人工确认。
+这些结果证明小规模工程闭环可运行，**本轮角色质量未达标**。完整 12 段试样及 200/40 多轮扩量、
+真实联网发现、实际 QLoRA 回退、新机器完整 CUDA 安装和真实 HF 上传仍需验收。
+远程 GPU、Windows 原生训练、DPO 网页流程、旧 LoRA 续训和自动反复重训不在首版范围。
 
-## 许可与数据来源
+- [验证记录](docs/validation.md)与[真实小规模验证报告](docs/history/2026-11-15-real-smoke.md)
+- [工作台运行协议](docs/workbench.md)与[迁移说明](docs/migration.md)
+- [历史实验说明](docs/history/README-before-unification.md)、[旧 CLI 使用](tool/README.md)与[角色包](tool/docs/character-packs.md)
 
-本仓库原有 [MIT 许可证](LICENSE)适用于工具代码及项目自有说明。`data/` 下采集原文、歌词和包含第三方内容的衍生样本不因此获得 MIT 授权，其权利与使用条件以原始来源为准；详见[数据说明](data/Isekaijoucho/README.md)。本项目与角色本人及所属机构无隶属关系。
+开发验证使用同一套测试入口，GPU、外部依赖与本地历史数据相关测试按可用条件执行
+
+```bash
+.venv-app/bin/python -m pip install -c environments/app.lock.txt -e ".[web,test,tracking]"
+.venv-app/bin/python -m pytest -q
+```
+
+代码及引用部分的许可证与来源见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。
