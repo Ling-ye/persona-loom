@@ -1,51 +1,45 @@
 # PersonaLoom · 织语
 
-通过本地网页，把角色资料整理成可追溯的训练对话，再使用 **LLaMA-Factory** 训练角色 LoRA，
-完成评测、聊天试用和可选的 Hugging Face 发布。用户输入角色、底座和参考来源，逐阶段审阅与确认。
-默认学生输入没有角色卡、身份 system 或隐藏对话前缀。
-
-当前支持 **Linux／WSL2、Python 3.12、本机 NVIDIA GPU**。教师接入 OpenAI 官方 Responses API，
-检索模型与生成／审核模型分别配置。已在本机完成异世界情绪 + Qwen3.5-4B 的真实小规模闭环，
-角色质量尚未达标；完整默认规模及其他待验收项见[验证范围](#验证范围与文档)。
+PersonaLoom 是本地角色模型工作台。打开角色页签，选择底座、新资料或已审核数据集，逐步确认后由 LLaMA-Factory 训练 LoRA。每个模型版本可以单独续训、测评、聊天和导出。默认学生输入仅包含实际用户和助手消息。
 
 ## 当前架构
 
 ```mermaid
 flowchart TD
-    UI[Gradio 本地工作台] --> Service[Workbench 统一服务层]
-    CLI[persona-loom workflow CLI] --> Service
-    Service <--> State[(SQLite 任务、事件与阶段确认)]
-    Service --> Worker[独立后台工作进程]
-    Worker <--> State
-    Worker --> Research[角色确认、资料检索与模型准备]
-    Sources[用户链接、本地目录与上传文件] --> Research
-    Research --> Evidence[冻结证据包与评测题]
-    Evidence --> Data[persona_data 试样、扩量、独立审核与导出]
-    Research -->|来源发现与证据整理| API[OpenAI Responses API]
-    Data -->|生成与审核，关闭联网| API
-    Data --> Prepare[lf_tools 编码、监督标签与真实训练步预检]
-    subgraph GPU[独立训练环境 · GPU 锁串行执行]
-        Factory[外部 LLaMA-Factory 原生 YAML 与 CLI]
-        Inference[模型重载、行为推理与聊天]
-        Factory -->|最低验证损失检查点| Inference
-    end
-    Prepare -->|LoRA 或 4-bit QLoRA| Factory
-    Inference --> Eval[分项评测、原始回答与历史对比]
-    Eval -->|语义评分| API
-    Assets[(共享底座、历史 LoRA 与报告)] --> Research
-    Assets -->|相同协议重跑历史模型| Inference
-    Eval --> Package[LoRA 发布包与模型卡]
-    Package -->|用户确认目标、版本与清单| HF[Hugging Face 版本分支]
-    Service -->|输入变更| Revision[创建修订任务，校验并复用前序产物]
-    Revision --> State
+    UI[Gradio 角色页签] --> Service[Workbench]
+    CLI[Codex 或命令行] --> Service
+    Service <--> Index[(SQLite 任务、确认、角色与模型索引)]
+    Service --> Input[信息配置输入层]
+    Input --> Data[数据库生成层]
+    Pack[通用资料或角色包] --> Data
+    Data -->|整理、生成、独立审核| Teacher[Codex CLI 或 OpenAI API]
+    Reviewed[已审核数据集版本] -->|显式选用| Data
+    Data -->|分区对话和冻结题集| Train[后训练层 · LLaMA-Factory]
+    Parent[同底座父 LoRA] -->|可选续训| Train
+    Train -->|重载和用户确认| Version[角色 → 底座指纹 → 分支 → 版本]
+    Version --> Eval[测评层 · 实际回答与同协议对照]
+    Version --> Chat[空 system 聊天]
+    Eval --> Output[最终结论和资源输出层]
+    Version --> Output
+    Output --> Local[本地 LoRA 包与模型卡]
+    Output -->|单独确认| Hub[Hugging Face]
 ```
 
-自有代码统一放在 `src/`。`persona_loom` 负责网页、编排和状态，`persona_data` 复用资料与数据流程，
-`lf_tools` 复用编码审计、显存预检和评测工具。正式训练执行外部 `llamafactory-cli train`，使用原生 YAML。
-应用在 `.venv-app` 中运行，训练和推理在 Factory 的 `.venv` 中运行。
+| 对外接口 | 内部阶段 | 可复用产物 |
+| --- | --- | --- |
+| 信息配置输入 | `identify` | 任务配置、角色候选、资料范围、底座和预算 |
+| 数据库生成 | `research`、`pilot`、`dataset` | 证据跨度、来源分区、冻结题、审核回执、试样、带指纹的数据集及两份分区 JSONL |
+| 后训练 | `prepare`、`train` | 原生 YAML、监督标签检查、最长样本真实训练步、验证损失、重载后的 LoRA |
+| 测评 | `evaluate` | 开发／留出逐题回答、失败引文、语义评分及同协议对照 |
+| 最终结论和资源输出 | `package`、`publish` | 执行结果、质量判定、用户试用结论、加载说明和文件清单 |
 
-任务由后台进程执行，关闭浏览器不会停止已启动的阶段。SQLite 保存状态、事件和确认记录，
-确认绑定输入与产物指纹。同一 GPU 上的训练、评测推理和聊天共用锁，避免同时占用。
+Gradio 和 CLI 共用服务与 SQLite 工作区。长任务在后台子进程运行，窗口关闭后可重新进入同一确认点。证据、数据和开训确认继续绑定既有阶段 ID 与产物指纹。GPU 锁协调训练和推理。
+
+## 设计训练数据集
+
+角色页的「出题设计与待补语料」显示各分区的来源、可出的题型及补料要求。资料阶段冻结设计，试样阶段可查看每道题考察的能力、独立审题结果和实际回答。历史任务可点「查看出题设计与补料清单」做只读预览。还没有任务时，同一个按钮会列出该角色起步所需的原文。命令行使用 `persona-loom workflow design <任务ID>`，加 `--json` 可查看完整设计。尚未创建任务时可用 `persona-loom workflow design --role amiya` 单独查看补料清单。
+
+调研依据、两位角色的出题示例与补料建议见[角色数据集设计](docs/dataset-design.md)。
 
 ## 安装与启动
 
@@ -60,7 +54,7 @@ bash scripts/start.sh
 ```
 
 打开 [本地工作台](http://127.0.0.1:7860)。更换端口可用 `bash scripts/start.sh --port 7861`。
-已有兼容 Factory 环境时，运行 `bash scripts/install.sh` 只安装应用，再在网页高级设置填写引擎和训练 Python 路径。
+已有兼容 Factory 环境时，运行 `bash scripts/install.sh` 只安装应用，再通过任务 JSON 的 `factory_root` 和 `training_python` 指定路径。
 
 安装脚本使用 [`environments/`](environments) 中的依赖锁，固定 Factory 引擎提交
 `100e9a42c6c09f8f7849b70d60f3da445fb2024b`。已有引擎会进行源码一致性检查，不会自动切换其提交。
@@ -76,87 +70,40 @@ powershell -File .\scripts\start-windows.ps1 -Install
 
 脚本在 WSL 内执行安装与启动。网页目前只绑定本机地址，Windows 原生训练不在首版范围。
 如果 Windows 打不开页面，先在 WSL 中运行 `curl --noproxy '*' http://127.0.0.1:7860/`。
-若 WSL 能访问而 Windows 不能，检查 WSL 与 Windows 的本机网络连通性和代理例外。
+若 WSL 能访问而 Windows 回环连接超时，已安装 Windows Node.js 的机器可运行 `powershell -File .\scripts\start-windows.ps1 -Bridge`。此模式只监听 Windows 回环地址，将连接送至 WSL 内部端口。
 
-## 配置本地 API
 
-首次启动会自动创建 `workspace/app/settings/api.local.json`。可以在“本地设置”保存凭证，
-也可以直接编辑这个文件。网页和文件使用同一份配置，文件内容格式如下
+## 教师与底座配置
+
+新任务默认使用已登录的 Codex CLI。运行 `codex login status` 检查账户。本地资料模式可以关闭联网补充，这时资料整理、生成、独立审核及语义评分均使用 Codex 登录。WSL 可使用原生 CLI 或已登录的 Windows `codex.exe`，也可通过 `PERSONA_LOOM_CODEX_COMMAND` 指定可执行文件。仓库技能随请求写入版本指纹。已有任务按创建时的教师恢复。
+
+联网补充使用独立的 OpenAI 检索模型。要使用该功能或选择 OpenAI API 教师，在本地设置中保存 API Key，或编辑 `workspace/app/settings/api.local.json`。网页重新启动时优先读取该文件，空值回退至环境变量。HF 凭证只在选择发布时需要。
 
 ```json
-{
-  "openai_api_key": "",
-  "hf_token": ""
-}
+{"openai_api_key": "", "hf_token": ""}
 ```
 
-将 OpenAI Key 填入本地文件的 `openai_api_key`。`hf_token` 仅在发布时需要。
-启动及运行下一阶段时优先读取本地文件，空字段回退到 `OPENAI_API_KEY`、`HF_TOKEN` 环境变量。
-网页保存时，留空会保留已有值；已保存的密钥不会回填到网页。
-如需清除本地凭证，在文件中将对应值改为空字符串，并同时检查环境变量。
+新训练默认使用共享资产目录下的 `models/Qwen3.5-9B`。在角色页签可以选择其他底座，也可在 `workspace/app/settings/training.local.json` 设置本机默认目录。
 
-API 模型名在“新建任务”中填写，凭证文件只保存上述两个字段。
-检索模型需要支持 `web_search`，生成与审核模型需要支持结构化输出。
-API 配置、运行目录和密钥均已排除在 Git 与模型发布包之外。
+```json
+{"model": "/absolute/path/to/Qwen3.5-9B"}
+```
 
 ## 第一次训练
 
-在“新建任务”填写目标角色、作品／所属世界、底座 HF ID 或 **Linux／WSL 内的模型路径**，
-然后填写资料链接／目录，每行一个，也可以上传文件。首个已验证底座是 Qwen3.5-4B。
-其他底座无法自动匹配时，需要在高级设置中指定兼容的 Factory 模板。
+1. 打开对应角色页签，在「版本与试聊」选择底座。在「设置 → 角色与历史资产」可以登记新角色。
+2. 进入「任务 → 从底座新建训练」。训练底座默认沿用当前选择，可以填写其他 HF ID 或本地模型目录。选择已审核数据集，或从参考资料生成。可以填写本地路径、链接或选用角色资料包。阿米娅的第 8 章范围和默认对话对象「博士」来自角色包。
+3. 点击「创建任务」，在每个确认点审阅阶段产物。「试样逐题审阅」展示题目、回答和审核依据，更多信息在「任务详情与高级操作」。默认生成 12 段试样，再达到总计 200 段训练和 40 段验证。导入已审核数据集会沿用其计数。
+4. 核对目标底座的重新编码、监督标签、显存预检和原生 YAML。默认 rank 8、alpha 16、学习率 `5e-5`、2 epochs、有效 batch 8，优先使用 LoRA，显存不足时尝试 4-bit QLoRA。确认开训后按最低验证损失选取检查点并重载。
+5. 确认训练产物后，版本进入该角色和底座的索引。评测和试用分别记录自动判定与用户结论。资源包确认后可在本机结束。如果需要上传，先生成包含 HF 目标、版本和可见性的预览，再确认上传。
 
-默认勾选联网补充，关闭后必须提供参考资料。默认先生成 12 段试样，再扩展到总计 200 段训练、
-40 段验证；已接纳的试样计入训练总量。数量、检索限额和 API 预算可在高级设置修改。
+## 续训、测评和使用已有模型
 
-创建后到“当前任务”，按下表推进。每个阶段分别点击 **“开始／恢复当前阶段”** 和 **“确认当前阶段”**，
-确认后查看下一阶段，再手动开始。
-
-| 阶段 | 查看与确认的内容 |
-| --- | --- |
-| 角色与检索计划 | 角色候选、作品、别名及检索范围；重名时先选择正确候选 |
-| 资料与模型 | 下载或登记底座；审阅来源、原文证据、重复、冲突、知识边界和缺口 |
-| 试样校准 | 完整试样对话、引用证据与独立审核结果 |
-| 完整数据 | 训练／验证数量、覆盖情况、拒收原因和导出结果 |
-| 训练预检 | 硬件、完整编码与监督标签、最长样本的真实训练步、最终原生 YAML |
-| 训练 | 损失、检查点和按最低验证损失选出的模型 |
-| 行为评测 | 训练前冻结的题目、实际回答、分项评分和历史同题对照 |
-| 发布包 | LoRA、必要 tokenizer／模板、底座信息、配置摘要和模型卡 |
-| 上传 | 在“发布 LoRA”生成目标预览，核对仓库、版本、可见性和清单，确认后启动上传 |
-
-训练优先使用非量化 LoRA，资源不足时尝试 4-bit QLoRA。默认参数为 rank 8、alpha 16、
-学习率 `5e-5`、2 epochs、有效 batch 8、seed 42，上下文上限 4096。
-过长样本会阻止开训，不会静默截断或丢弃监督目标。
-
-训练后在“聊天试用”体验选中的模型，点击“新会话”从空 system、无历史开始。
-“执行完成”“自动质量门槛通过”“用户接受”分别记录，可以单独记录试用结论。
-无需发布时，停在评测阶段即可。发布默认私有，每版使用独立 `release-版本` 分支，
-上传后校验远端文件并保存 commit 回执。
-
-### 修改任务与查看拒收
-
-在“当前任务 → 修改输入并创建新版本”输入需要修改的字段 JSON，然后点击“创建修订任务”。
-例如修改训练轮数
-
-```json
-{"epochs": 3}
-```
-
-工作台会自动选中新任务，展示已复用的阶段与下一步。原任务及其记录保留。
-
-| 修改内容 | 最早重新执行的阶段 |
-| --- | --- |
-| 角色、生成／审核模型、联网开关或检索轮数／页面上限 | 角色与检索计划 |
-| 参考来源、排除来源、底座／revision／模板 | 资料与模型 |
-| 试样数量或随机种子 | 试样校准 |
-| 训练／验证数量 | 完整数据；若同时改变有效试样数，则提前到试样阶段 |
-| 训练轮数、上下文长度或训练环境 | 训练预检 |
-| API 请求／token／输出上限 | 保留已完成产物，继续当前阶段；原待确认结果仍需确认 |
-
-只有输入一致且产物指纹校验通过的前序阶段可以复用。新训练使用独立输出目录，
-新的发布目标仍需单独确认。原任务中断时可使用“开始／恢复当前阶段”；训练状态不完整时需要新建运行重新训练。
-
-“当前任务 → 来源与样本审阅”按训练／验证分区展示接纳数、候选拒收原因及次数，
-并将审核回执校验失败单独统计。运行中、失败和旧任务均可查看已有记录。
+- **续训**　在版本树点选任意可用节点，点击「续训」并确认数据。非分支头自动产生新分支。Factory 加载父 LoRA，使用新优化器和独立输出目录。有竞争更新时，各模型版本仍可在树上选择。
+- **恢复中断**　打开原任务并点击「开始或恢复」。训练恢复会检查优化器、调度器、trainer state 和随机状态。
+- **本机试聊**　点选版本后点击「启动试聊」，就绪后可在同一模型进程连续对话。「切换并启动」加载另一个版本，「停止试聊」释放显卡。聊天记录按版本保存。
+- **模型详情与操作**　展开后可测评所选版本、查报告、设为常用版本或导出本地 LoRA。独立测评使用冻结题集，可指定同角色同底座的对照版本。重复或已曝光的题目按回归测评记录。
+- **修订任务**　使用当前角色的修订表单修改参数，例如 `{"epochs": 3}`。后台校验并复用不受变更影响的阶段；模型分支和任务修订各自独立。
 
 ## 资料与资产布局
 
@@ -169,9 +116,10 @@ API 配置、运行目录和密钥均已排除在 Git 与模型发布包之外�
 
 | 路径 | 用途 |
 | --- | --- |
-| `src/persona_loom/` | 网页、CLI、任务服务、API 教师、检索、训练与发布编排 |
+| `src/persona_loom/` | 网页、CLI、任务服务、Codex／OpenAI 教师、检索、训练与发布编排 |
 | `src/persona_data/` | 原有采集、证据库、多轮生成、审核、划分与导出 |
 | `src/lf_tools/` | 原有编码审计、显存预检、模型登记与评测工具 |
+| `.agents/skills/` | 资料整理、对话生成和独立审核的 Codex 技能 |
 | `presets/` | 角色预设、历史 Factory 配方与状态快照 |
 | `environments/` | 应用与训练依赖锁、Factory 引擎版本 |
 | `tests/`、`tool/tests/` | 整合层与原有流程的回归测试 |
@@ -187,40 +135,46 @@ API 配置、运行目录和密钥均已排除在 Git 与模型发布包之外�
 `.gitignore` 排除运行目录、虚拟环境、密钥、本地配置、权重与训练状态，以及本机未发布的实验数据目录。
 已登记的历史数据和必要测试样例仍保留版本控制。提交前可用 `python scripts/check_staged.py` 检查暂存区。
 
+
 ## 命令行使用
 
-网页和 CLI 使用同一服务层。旧 `persona-data`、`persona-loom` 领域命令和 `lf-tools` 入口继续可用。
-以下命令在 Linux／WSL 的项目根目录运行
+在 Linux／WSL 项目根目录运行。Codex 可以直接调用这些入口并把待确认的指纹交给用户。工作台会显示同一任务。
 
 ```bash
-.venv-app/bin/persona-loom workflow --help
-.venv-app/bin/persona-loom workflow status
-.venv-app/bin/persona-loom workflow history
-.venv-app/bin/persona-loom workflow create run-spec.json
-.venv-app/bin/persona-loom workflow resume RUN_ID
-.venv-app/bin/persona-loom workflow status RUN_ID
-.venv-app/bin/persona-loom workflow approve RUN_ID FINGERPRINT
-.venv-app/bin/persona-loom workflow cancel RUN_ID
+source .venv-app/bin/activate
+persona-loom roles import-history
+persona-loom roles list
+persona-loom roles datasets amiya
+persona-loom models list isekaijoucho
+persona-loom workflow create run-spec.json --start
+persona-loom workflow status RUN_ID
+persona-loom workflow approve RUN_ID FINGERPRINT --advance
+persona-loom workflow resume RUN_ID
+persona-loom models continue amiya VERSION_ID DATASET_ID --branch test-r1
+persona-loom models evaluate amiya VERSION_ID DATASET_ID
+persona-loom models assessments amiya VERSION_ID
+persona-loom models export amiya VERSION_ID
 ```
 
-`run-spec.json` 遵循 [`RunSpec`](src/persona_loom/contracts.py)，不包含密钥。
-`resume` 启动或恢复当前阶段，`approve` 的指纹取自 `status` 返回的当前阶段结果。
+本地生成任务示例，路径应指向实际原文资料。其余选项见 [RunSpec](src/persona_loom/contracts.py)。
 
-## 验证范围与文档
+```json
+{
+  "role_id": "isekaijoucho",
+  "character": "异世界情绪",
+  "teacher_backend": "codex",
+  "supplement_web": false,
+  "sources": ["/absolute/path/to/interviews"]
+}
+```
 
-已验证离线资料→试样→扩量→审核→导出、阶段确认与恢复、修订复用、拒收统计、API 故障与发布版本保护。
-在 RTX 5070 Ti 16GB 上完成了 Qwen3.5-4B 的真实 Factory SFT、重载、推理和历史模型对照。
-2026-11-16 完成真实 OpenAI 生成的 2 段训练、2 段验证数据闭环，以及本轮与历史模型共 24 场语义评分。
+## 验证与历史
 
-这些结果证明小规模工程闭环可运行，**本轮角色质量未达标**。完整 12 段试样及 200/40 多轮扩量、
-真实联网发现、实际 QLoRA 回退、新机器完整 CUDA 安装和真实 HF 上传仍需验收。
-远程 GPU、Windows 原生训练、DPO 网页流程、旧 LoRA 续训和自动反复重训不在首版范围。
+本机已验证小规模 Codex 数据生成和审核、9B 重新编码与 QLoRA、从 4B 父 LoRA 续训、重载和同题独立评测。小规模验收用于验证执行路径。角色效果以所选版本的实际报告与试用记录为准。阿米娅 v14-r6 保留「训练完成、评测由用户停止」的历史结论。
 
-- [验证记录](docs/validation.md)与[真实小规模验证报告](docs/history/2026-11-15-real-smoke.md)
-- [工作台运行协议](docs/workbench.md)与[迁移说明](docs/migration.md)
-- [历史实验说明](docs/history/README-before-unification.md)、[旧 CLI 使用](tool/README.md)与[角色包](tool/docs/character-packs.md)
-
-开发验证使用同一套测试入口，GPU、外部依赖与本地历史数据相关测试按可用条件执行
+- [五层工作台验收记录](docs/history/2026-11-18-role-workbench.md)
+- [原有 4B 训练实测](docs/history/2026-11-15-real-smoke.md)
+- [历史迁移说明](docs/migration.md)、[角色包](tool/docs/character-packs.md)及[原有 CLI](tool/README.md)
 
 ```bash
 .venv-app/bin/python -m pip install -c environments/app.lock.txt -e ".[web,test,tracking]"

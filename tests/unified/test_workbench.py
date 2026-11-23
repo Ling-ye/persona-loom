@@ -101,7 +101,7 @@ def test_local_credentials_survive_restart_but_do_not_enter_run_artifacts(tmp_pa
 def test_manual_file_edit_is_used_on_the_next_stage_launch(tmp_path, monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "env-test-key")
     work = Workbench(tmp_path)
-    ident = work.create(spec().model_dump())
+    ident = work.create(spec(teacher_backend="openai").model_dump())
     work.credentials("initial-test-key")
     work.settings.path.write_text('{"openai_api_key":"edited-test-key"}', encoding="utf-8")
     received = {}

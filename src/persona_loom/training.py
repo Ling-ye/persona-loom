@@ -43,6 +43,22 @@ def environment(factory):
     return env
 
 
+def local_origin(identity):
+    """Identify Hub provenance only if the recorded snapshot lists the exact local weight hashes."""
+    from lf_tools.artifacts import file_hash
+    manifest = Path(identity["path"]) / "download-manifest.json"
+    if not manifest.is_file() or file_hash(manifest)!=identity["files"].get(manifest.name):
+        return None,None
+    receipt = json.loads(manifest.read_text())
+    pinned = receipt.get("revision","")
+    weights = {r["rfilename"]:r["lfs"]["sha256"] for r in receipt.get("files",[])
+               if r.get("lfs") and r["rfilename"].endswith((".safetensors",".bin"))}
+    actual = {k:v for k,v in identity["files"].items() if k.endswith((".safetensors",".bin"))}
+    if receipt.get("status")=="complete" and len(pinned)==40 and weights and weights==actual:
+        return receipt.get("repo_id"),pinned
+    return None,None
+
+
 def resolve_model(root, spec):
     destination = root / "model.json"
     if destination.exists():
@@ -59,6 +75,8 @@ def resolve_model(root, spec):
         path = Path(snapshot_download(repo_id=repo_id, revision=revision,
             cache_dir=str(assets_root() / "models/hub")))
     identity = identify(path)
+    if repo_id is None:
+        repo_id, revision = local_origin(identity)
     config = json.loads((path / "config.json").read_text())
     template = spec.template or TEMPLATES.get(config.get("model_type"), "")
     if not template:
@@ -67,7 +85,7 @@ def resolve_model(root, spec):
     if not revision and path.parent.name == "snapshots" and len(path.name) == 40:
         revision = path.name
     result = {**identity, "repo_id": repo_id, "revision": revision, "template": template,
-              "local_origin": repo_id is None, "model_type": config.get("model_type")}
+              "local_origin": local.is_dir(), "model_type": config.get("model_type")}
     write_json(destination, result)
     return result
 
@@ -117,6 +135,15 @@ def bundle_configs(root, spec, model, factory, python, gpu, quantized=False):
         "metric_for_best_model": "eval_loss", "greater_is_better": False,
         "output_dir": str(root / "training/adapter"), "dataloader_num_workers": 0,
         "preprocessing_num_workers": 1, "plot_loss": False}
+    ticket = root / "branch-intent.json"
+    if ticket.is_file() and (parent := json.loads(ticket.read_text()).get("parent")):
+        adapter = Path(parent["adapter"])
+        from .catalog import adapter_files
+        if adapter_files(adapter) != parent["files"]:
+            raise ValueError("父 LoRA 内容已改变。")
+        inherited = json.loads((adapter/"adapter_config.json").read_text())
+        cfg.update(adapter_name_or_path=str(adapter),create_new_adapter=False,
+                   lora_rank=inherited["r"],lora_alpha=inherited["lora_alpha"])
     if model["model_type"] in {"qwen3_5", "qwen3_5_text"}:
         cfg.update(freeze_vision_tower=True, freeze_multi_modal_projector=True)
     if quantized:
@@ -142,6 +169,13 @@ def prepare(root, spec):
     attempts = []
     for quantized in (False, True):
         name = "qlora" if quantized else "lora"
+        if not quantized:
+            weights = sum((Path(model["path"]) / f).stat().st_size for f in model["files"]
+                          if f.endswith((".safetensors",".bin")))
+            if weights > gpu["gpus"][0]["total"]:
+                attempts.append({"method":name,"passed":False,"reason":"base_weights_exceed_physical_vram",
+                                 "weights_bytes":weights,"vram_bytes":gpu["gpus"][0]["total"]})
+                continue
         bundle = bundle_configs(root, spec, model, factory, python, gpu, quantized)
         dataset = root / "dataset"
         if not dataset.exists():
@@ -161,7 +195,7 @@ def prepare(root, spec):
                 continue
             bundle.evaluation = Evaluation(name=root.name + "-" + split, cases=cases,
                 purpose=split, system_mode="empty", max_new_tokens=384, temperature=0,
-                expected_cases=spec.eval_cases_per_split, seed=spec.seed)
+                expected_cases=sum(1 for line in cases.read_text().splitlines() if line.strip()), seed=spec.seed)
             freeze(bundle, protocol, dataset=dataset)
         # Keep failed attempts; choose a fresh directory when retrying interrupted preparation.
         index = len(list(root.glob(f"prepared-{name}-*")))

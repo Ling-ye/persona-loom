@@ -11,6 +11,14 @@ class Strict(BaseModel):
 
 
 class RunSpec(Strict):
+    role_id: str = ""
+    teacher_backend: Literal["codex", "openai"] = "codex"
+    dataset_id: str = ""
+    use_role_pack: bool = False
+    branch: str = Field(default="main", min_length=1, max_length=80, pattern=r"^[\w.-]+$")
+    parent_version: str = ""
+    evaluation_version: str = ""
+    comparison_version: str = ""
     character: str = Field(min_length=1)
     world: str = ""
     aliases: list[str] = Field(default_factory=list)
@@ -22,8 +30,8 @@ class RunSpec(Strict):
     template: str = ""
     sources: list[str] = Field(default_factory=list)
     supplement_web: bool = True
-    teacher_model: str = Field(min_length=1)
-    search_model: str = Field(min_length=1)
+    teacher_model: str = Field(default="gpt-6.1-sol", min_length=1)
+    search_model: str = Field(default="gpt-4.1", min_length=1)
     search_rounds: int = Field(default=2, ge=1, le=10)
     max_pages: int = Field(default=40, ge=1, le=500)
     train_count: int = Field(default=200, ge=1, le=100000)
@@ -40,10 +48,14 @@ class RunSpec(Strict):
     factory_root: str = ""
     training_python: str = ""
 
+    @classmethod
+    def stored(cls, data):
+        return cls.model_validate({"teacher_backend": "openai", **data})
+
     @model_validator(mode="after")
     def valid(self):
-        if not self.supplement_web and not self.sources:
-            raise ValueError("关闭联网补充时必须提供参考链接或本地资料。")
+        if not self.supplement_web and not self.sources and not self.dataset_id and not self.evaluation_version and not self.use_role_pack:
+            raise ValueError("关闭联网补充时必须提供参考链接或本地资料。请补充可定位的角色设定或经历原文、标明角色说话人的对话，以及可独立留作验证和测评的其他来源。")
         if self.pilot_count > self.train_count:
             self.pilot_count = self.train_count
         return self
@@ -76,7 +88,11 @@ class PublishSpec(Strict):
 
 
 def project_root():
-    return Path(__file__).resolve().parents[2]
+    import sys
+    checkout = Path(__file__).resolve().parents[2]
+    if (checkout/"presets/roles.json").is_file():
+        return checkout
+    return Path(sys.prefix)/"share/persona-loom"
 
 
 def default_home():

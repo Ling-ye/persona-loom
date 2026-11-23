@@ -60,3 +60,19 @@ def test_training_jsonl_cannot_masquerade_as_reference_documents(tmp_path):
             capture(tmp_path/"run",str(path),http)
     finally:
         http.client.close()
+
+
+def test_transcript_speaker_overrides_a_teachers_misattribution(tmp_path):
+    source = tmp_path/"input"
+    source.mkdir()
+    for i in range(3):
+        (source/f"{i}.txt").write_text(f"第{i}场\n旁人：我刚才说的是第{i}个地方。")
+    root = tmp_path/"run"
+    write_json(root/"identity.json",{"candidates":[{"name":"星灯","world":"原创","aliases":[]}],"selected":0})
+    spec = RunSpec(character="星灯",model="base",sources=[str(source)],supplement_web=False)
+    result = collect(root,spec,Extractor(),NoSearch())
+    voices = [r for r in result["evidence"] if "expression" in r["uses"]]
+    assert len(voices)==3
+    assert not result["ready"]
+    assert all(r["status"]=="needs_review" and r["attribution"]=="third_party" for r in voices)
+    assert all("source_speaker_mismatch: 旁人" in r["limitations"] for r in voices)

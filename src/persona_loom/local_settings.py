@@ -38,6 +38,19 @@ class LocalSettings:
             raise ValueError("api.local.json 仅支持字符串字段 openai_api_key 和 hf_token。")
         return {key: value.get(key, "").strip() for key in KEYS}
 
+    def default_model(self):
+        path = self.path.with_name("training.local.json")
+        try:
+            value = json.loads(path.read_text(encoding="utf-8-sig"))
+        except FileNotFoundError:
+            return ""
+        except (UnicodeError, json.JSONDecodeError):
+            raise ValueError("本地训练配置不是有效 JSON，请检查 training.local.json。") from None
+        if (not isinstance(value, dict) or set(value) - {"model"}
+                or not isinstance(value.get("model", ""), str)):
+            raise ValueError("training.local.json 仅支持字符串字段 model。")
+        return value.get("model", "").strip()
+
     def save(self, **updates):
         current = self.read()
         replacement = {key: (updates.get(key) or "").strip() for key in KEYS}

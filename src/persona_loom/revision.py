@@ -13,12 +13,12 @@ from .contracts import STAGES, ApprovalRecord, RunSpec, StageResult
 from .state import artifact_hashes, result_fingerprint
 
 STAGE_INPUTS = {
-    "identify": {"character", "world", "aliases", "teacher_model", "supplement_web", "search_rounds", "max_pages"},
+    "identify": {"character", "role_id", "dataset_id", "use_role_pack", "teacher_backend", "world", "aliases", "teacher_model", "supplement_web", "search_rounds", "max_pages"},
     "research": {"sources", "excluded_sources", "search_model", "canon_cutoff", "language", "interlocutor",
                  "model", "revision", "template", "eval_cases_per_split"},
     "pilot": {"pilot_count", "seed"},
     "dataset": {"train_count", "validation_count"},
-    "prepare": {"cutoff_len", "epochs", "factory_root", "training_python"},
+    "prepare": {"parent_version", "branch", "cutoff_len", "epochs", "factory_root", "training_python"},
 }
 BUDGET_INPUTS = {"request_limit", "token_limit", "output_token_limit"}
 SHARED_ARTIFACT_STAGES = {"prepare", "train"}
@@ -109,7 +109,7 @@ def revise_run(store, run_id, updates):
     parent = store.get(run_id)
     if parent["status"] == "running":
         raise ValueError("请先等待或取消当前运行。")
-    previous_spec = RunSpec.model_validate(parent["spec"]).model_dump(mode="json")
+    previous_spec = RunSpec.stored(parent["spec"]).model_dump(mode="json")
     spec = RunSpec.model_validate({**previous_spec, **updates})
     spec_data = spec.model_dump(mode="json")
     changed = {key for key in spec_data if spec_data[key] != previous_spec[key]}
@@ -118,6 +118,9 @@ def revise_run(store, run_id, updates):
     stop = 0 if changed - assigned else next(
         (STAGES.index(stage) for stage, fields in STAGE_INPUTS.items() if changed & fields), STAGES.index("package")
     )
+    frozen = parent["results"].get("research", {}).get("result", {}).get("artifacts", {})
+    if "blueprint" in frozen and not parent["spec"].get("dataset_id") and changed & {"seed", "train_count", "validation_count", "pilot_count"}:
+        stop = min(stop, STAGES.index("research"))
     prefix = reuse_prefix(store, parent, stop)
     pending_confirmation = bool(prefix and prefix[-1][-1] is None)
     next_stage = len(prefix) - int(pending_confirmation)

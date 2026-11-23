@@ -104,6 +104,19 @@ def new_directory(path):
     return path
 
 
+def gpu_lock_owner(path):
+    """Read the PID from a held GPU lock, without relying on a stale pidfile."""
+    import fcntl
+
+    with contextlib.suppress(FileNotFoundError), Path(path).open(encoding="utf-8") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            pid = handle.read().strip()
+            return int(pid) if pid.isdecimal() else 0
+    return None
+
+
 @contextlib.contextmanager
 def gpu_lock(path):
     global _GPU_LOCK_FD

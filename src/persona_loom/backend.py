@@ -18,20 +18,10 @@ class TeacherBackend(Protocol):
     def generate(self, prompt, schema, *, search=False): ...
 
 
-class OpenAIBackend:
-    def __init__(self, root, spec, *, api_key=None, client=None, model=None):
+class MeteredBackend:
+    def init_budget(self, root, spec):
         self.root, self.spec = Path(root), spec
         self.root.mkdir(parents=True, exist_ok=True)
-        if client is None:
-            from openai import OpenAI
-            key = api_key or os.environ.get("OPENAI_API_KEY")
-            if not key:
-                raise ValueError("请在本地设置页填写 OpenAI API 密钥。")
-            client = OpenAI(api_key=key, max_retries=0, timeout=180)
-        self.client = client
-        self.config = SimpleNamespace(model=model or spec.teacher_model, reasoning_effort=None, service_tier=None)
-        self.identity = {"backend": "openai_responses", "model": self.config.model, "external_tools": False}
-        self.last_receipt = None
         with self._db() as db:
             db.execute("CREATE TABLE IF NOT EXISTS calls(id INTEGER PRIMARY KEY, request TEXT, reserved INTEGER, actual INTEGER, status TEXT, receipt TEXT)")
 
@@ -59,6 +49,21 @@ class OpenAIBackend:
             count, measured, reserved = db.execute("SELECT count(*),coalesce(sum(actual),0),coalesce(sum(CASE WHEN actual IS NULL THEN reserved ELSE 0 END),0) FROM calls").fetchone()
         return {"requests": count, "measured_tokens": measured, "unsettled_reserved_tokens": reserved}
 
+
+
+class OpenAIBackend(MeteredBackend):
+    def __init__(self, root, spec, *, api_key=None, client=None, model=None):
+        self.init_budget(root, spec)
+        if client is None:
+            from openai import OpenAI
+            key = api_key or os.environ.get("OPENAI_API_KEY")
+            if not key:
+                raise ValueError("请在本地设置页填写 OpenAI API 密钥。")
+            client = OpenAI(api_key=key, max_retries=0, timeout=180)
+        self.client = client
+        self.config = SimpleNamespace(model=model or spec.teacher_model, reasoning_effort=None, service_tier=None)
+        self.identity = {"backend": "openai_responses", "model": self.config.model, "external_tools": False}
+        self.last_receipt = None
     def _call(self, key, prompt, invoke):
         for attempt in range(3):
             ident = self._reserve(key, prompt)

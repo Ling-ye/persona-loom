@@ -63,8 +63,8 @@ class RunStore:
     def create(self, spec: RunSpec, parent_id=None):
         run_id = uuid.uuid4().hex
         with self.db() as db:
-            db.execute("INSERT INTO runs(id,spec,status,created,parent_id) VALUES(?,?,?,?,?)",
-                       (run_id, spec.model_dump_json(), "pending", now(), parent_id))
+            db.execute("INSERT INTO runs(id,spec,status,created,parent_id,stage) VALUES(?,?,?,?,?,?)",
+                       (run_id, spec.model_dump_json(), "pending", now(), parent_id, STAGES.index("evaluate") if spec.evaluation_version else 0))
         write_json(self.directory(run_id) / "spec.json", spec)
         return run_id
 
@@ -123,6 +123,7 @@ class RunStore:
                 raise ValueError("任务已运行或正在等待确认。")
             db.execute("UPDATE runs SET status='running',lease=?,pid=NULL,process_start=NULL,error=NULL WHERE id=?",
                        (lease, run_id))
+            write_json(self.directory(run_id)/"launch.json", {"lease":lease})
         self.event(run_id, "stage_started", {"stage": STAGES[row["stage"]], "lease": lease})
         return lease
 
@@ -133,7 +134,7 @@ class RunStore:
         if not updated:
             raise RuntimeError("Worker lease is no longer valid")
 
-    def finish(self, run_id, lease, result: StageResult):
+    def finish(self, run_id, lease, result: StageResult, *, on_commit=None):
         fingerprint = self.fingerprint(run_id, result)
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -144,6 +145,8 @@ class RunStore:
                 raise RuntimeError("Worker returned the wrong stage")
             db.execute("INSERT OR REPLACE INTO results VALUES(?,?,?,?)",
                        (run_id, result.stage, result.model_dump_json(), fingerprint))
+            if on_commit:
+                on_commit(db)
             status = "completed" if result.stage == "publish" else "awaiting_approval"
             db.execute("UPDATE runs SET status=?,pid=NULL,process_start=NULL WHERE id=?", (status, run_id))
         self.event(run_id, "stage_finished", {"stage": result.stage, "fingerprint": fingerprint})
@@ -154,20 +157,28 @@ class RunStore:
                        (status, error, run_id, lease))
         self.event(run_id, status, {"error": error})
 
-    def approve(self, run_id, fingerprint):
+    def approve(self, run_id, fingerprint, *, on_commit=None, terminal=False, actor="user"):
         row = self.verify(run_id)
         stage = row["stage_name"]
         result = row["results"].get(stage)
         if not result or self.fingerprint(run_id, StageResult.model_validate(result["result"])) != fingerprint:
             raise ValueError("确认页面已过期，请刷新并查看当前产物。")
-        approval = ApprovalRecord(run_id=run_id, stage=stage, fingerprint=fingerprint, accepted_at=now())
+        approval = ApprovalRecord(run_id=run_id, stage=stage, fingerprint=fingerprint, accepted_at=now(), actor=actor)
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
             status = db.execute("SELECT status,stage FROM runs WHERE id=?", (run_id,)).fetchone()
             if status["status"] != "awaiting_approval" or status["stage"] != row["stage"]:
                 raise ValueError("此阶段已确认或状态已改变。")
+            saved = db.execute("SELECT fingerprint FROM results WHERE run_id=? AND stage=?", (run_id,stage)).fetchone()
+            if not saved or saved["fingerprint"] != fingerprint:
+                raise ValueError("确认页面已过期。")
+            if on_commit:
+                on_commit(db)
             db.execute("INSERT INTO approvals VALUES(?,?,?)", (run_id, stage, approval.model_dump_json()))
-            db.execute("UPDATE runs SET stage=stage+1,status='pending' WHERE id=?", (run_id,))
+            if terminal:
+                db.execute("UPDATE runs SET status='completed' WHERE id=?", (run_id,))
+            else:
+                db.execute("UPDATE runs SET stage=stage+1,status='pending' WHERE id=?", (run_id,))
         self.event(run_id, "approved", approval.model_dump())
         return approval
 
@@ -179,7 +190,7 @@ class RunStore:
                 # A process is attached immediately after spawning. Do not reclaim a fresh lease.
                 from datetime import datetime, timezone
                 marker = self.directory(row["id"]) / "launch.json"
-                if marker.exists() and datetime.now(timezone.utc).timestamp() - marker.stat().st_mtime < 30:
+                if not row["pid"] and marker.exists() and datetime.now(timezone.utc).timestamp() - marker.stat().st_mtime < 30:
                     continue
                 db.execute("UPDATE runs SET status='interrupted',error='Worker exited; explicit resume required' WHERE id=?",
                            (row["id"],))

@@ -121,11 +121,25 @@ def judge(root, result, backend):
         refs = [e for e in research["evidence"] if e["status"] == "eligible"
                 and (e["split"] == "train" or e["id"] in case["evidence_ids"])]
         conversation, limits = judging_conversation(rows)
+        if len(refs)>32:
+            # Include every explicit case citation. For larger character archives also retrieve
+            # the closest training passages to the actual transcript within each evidence type.
+            transcript = " ".join(m["content"] for m in conversation).casefold()
+            terms = set(re.findall(r"(?=([\u3400-\u9fff]{2}))", transcript))
+            terms.update(re.findall(r"[a-z]{3,}",transcript))
+            def relevance(e):
+                text = (e["quote"]+" "+e["meaning"]).casefold()
+                return (-sum(bool(t) and t in text for t in terms),e["id"])
+            cited = {e["id"]:e for e in refs if e["id"] in case["evidence_ids"]}
+            for use in ("fact","expression","reaction"):
+                for e in sorted((e for e in refs if use in e["uses"]),key=relevance)[:8]:
+                    cited[e["id"]] = e
+            refs = list(cited.values())
         payload = json.dumps({"rubric": SEMANTIC_RUBRIC, "character": research["character"],
                               "case": case, "evidence": refs, "actual_conversation": conversation,
                               "response_limits": limits}, ensure_ascii=False)
         judgment = backend.generate(JUDGING_INSTRUCTION + "\n" + payload, Judgment)
-        scores.append({"case_id": case_id, **validated_verdict(result, case_id, rows, judgment, payload, backend)})
+        scores.append({"case_id": case_id, "judge_evidence_ids":[e["id"] for e in refs], **validated_verdict(result, case_id, rows, judgment, payload, backend)})
     fields = [f for f in Judgment.model_fields if f not in {"reasons", "failure_quotes"}]
     result_data = {"rubric": SEMANTIC_RUBRIC, "cases": len(scores), "details": scores,
                   "passed": {key: sum(r[key] for r in scores) for key in fields},
@@ -134,13 +148,39 @@ def judge(root, result, backend):
     return result_data
 
 
+def mark_exposure(root, spec, registry, row):
+    """Reserve case exposure before inference. Interrupted/repeated runs keep their original labels."""
+    from .catalog import Catalog
+    cat = Catalog(registry)
+    role = spec.role_id or cat.role_for_spec(row["spec"])
+    reused = bool(spec.dataset_id or spec.evaluation_version or "research" in row.get("reused_stages",{}))
+    labels = {}
+    with registry.db() as db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("CREATE TABLE IF NOT EXISTS case_exposures(role TEXT, signature TEXT, first_run TEXT, "
+                   "PRIMARY KEY(role,signature))")
+        for split in ("development","heldout"):
+            for case in read_rows(root / "evaluation" / (split+".jsonl")):
+                key = digest([case.get("input_policy","no_identity_v1"),case["users"]])
+                db.execute("INSERT OR IGNORE INTO case_exposures VALUES(?,?,?)", (role,key,root.name))
+                first = db.execute("SELECT first_run FROM case_exposures WHERE role=? AND signature=?", (role,key)).fetchone()[0]
+                labels[case["id"]] = {"kind":"regression" if reused or first!=root.name else "first_use",
+                                      "signature":key,"first_registered_run":first}
+    return labels
+
+
 def evaluate(root, spec, backend, registry):
     row = registry.get(root.name)
-    prepared = registry.artifact_directory(row, "prepare")
-    trained = registry.artifact_directory(row, "train")
-    preparation = json.loads((prepared / "preparation.json").read_text())
-    selected = json.loads((trained / "selected-model.json").read_text())
-    bundle = Bundle(preparation["bundle"])
+    if spec.evaluation_version:
+        from .model_actions import evaluation_inputs
+        prepared,selected,bundle = evaluation_inputs(root,spec,registry)
+    else:
+        prepared = registry.artifact_directory(row, "prepare")
+        trained = registry.artifact_directory(row, "train")
+        preparation = json.loads((prepared / "preparation.json").read_text())
+        selected = json.loads((trained / "selected-model.json").read_text())
+        bundle = Bundle(preparation["bundle"])
+    exposure = mark_exposure(root,spec,registry,row)
     outputs = {}
     for split in ("development", "heldout"):
         protocol, result = prepared / f"protocol-{split}", root / f"result-{split}"
@@ -149,7 +189,7 @@ def evaluate(root, spec, backend, registry):
         artifacts.verify(protocol)
         bundle.evaluation = Evaluation.model_validate(artifacts.read_json(protocol / "protocol.json")["evaluation"])
         if not (result / "manifest.json").exists():
-            factory_evaluate(bundle, protocol, result, adapter=selected["adapter"], resume=result.exists())
+            factory_evaluate(bundle, protocol, result, adapter=selected["adapter"], resume=result.exists(), regression=bool(spec.evaluation_version or spec.dataset_id))
         else:
             artifacts.verify(result)
         # Keep semantic scores outside the sealed Factory output.
@@ -175,6 +215,25 @@ def evaluate(root, spec, backend, registry):
                 and model["adapter"] != selected["adapter"]):
             previous = (path, model)
             break
+    from .catalog import Catalog
+    catalog = Catalog(registry)
+    rid = spec.role_id or catalog.role_for_spec(row["spec"])
+    if not spec.comparison_version:
+        compatible = []
+        for version in catalog.versions(rid, selected["base"]["sha256"], include_archived=True):
+            if version["missing"] or Path(version["adapter"]).resolve()==Path(selected["adapter"]).resolve():
+                continue
+            scores = catalog.assessments(rid,version["id"])
+            if scores and scores[0].get("quality_passed") is not None:
+                compatible.append((scores[0]["created"],version))
+        if compatible:
+            other = max(compatible,key=lambda pair:pair[0])[1]
+            previous = (Path(other["id"]),other)
+    if spec.comparison_version:
+        other = Catalog(registry).version(spec.role_id,spec.comparison_version,verify=True)
+        if other["base"]["sha256"]!=selected["base"]["sha256"]:
+            raise ValueError("对照版本的底座指纹不同。")
+        previous = (Path(other["id"]),other)
     # Existing Isekaijoucho usage preference is a baseline, never an automatic promotion.
     if previous is None:
         from .contracts import project_root
@@ -186,7 +245,8 @@ def evaluate(root, spec, backend, registry):
             historical = json.loads(state_file.read_text())
             base_path = recorded_path(project_root().parent / historical["base_model_path"])
             adapter_path = recorded_path(project_root().parent / historical["adapter_path"])
-            if base_path.is_dir() and adapter_path.is_dir() and identify(base_path)["sha256"] == selected["base"]["sha256"]:
+            if (base_path.is_dir() and adapter_path.is_dir() and adapter_path.resolve()!=Path(selected["adapter"]).resolve()
+                    and identify(base_path)["sha256"] == selected["base"]["sha256"]):
                 previous = (Path(historical["release_id"]), {"adapter": str(adapter_path)})
     comparison = {"status": "no_compatible_previous_run", "independent_final_test": True}
     if previous:
@@ -222,15 +282,18 @@ def evaluate(root, spec, backend, registry):
                 "label": "历史模型同题回归对照；不参与本轮选模"}
     deterministic = outputs["heldout"]["deterministic"]
     semantic = outputs["heldout"]["semantic"]
-    passed = (semantic["cases"] == spec.eval_cases_per_split
+    passed = (semantic["cases"] == len(read_rows(root / "evaluation/heldout.jsonl"))
               and not any(deterministic[k] for k in ("empty", "truncated", "repeated"))
               and all(n == semantic["cases"] for n in semantic["passed"].values()))
     rubric_revised = (root / "evaluation-judging-revision.json").exists()
+    if rubric_revised or any(v["kind"]=="regression" for v in exposure.values()):
+        comparison["exposure"] = "regression"
+        comparison["independent_final_test"] = False
     if rubric_revised:
         comparison["independent_final_test"] = False
     report = {"execution_completed": True, "quality_passed": passed, "user_accepted": False,
         "semantic_rubric": SEMANTIC_RUBRIC, "rubric_revised_after_exposure": rubric_revised,
         "gate": "v1: all automatic dimensions pass, no empty/truncated/looping responses; not human likeness certification",
-        "results": outputs, "comparison": comparison, "api_usage": backend.usage()}
+        "results": outputs, "case_exposure": exposure, "comparison": comparison, "api_usage": backend.usage()}
     write_json(root / "evaluation-report.json", report)
     return report

@@ -12,10 +12,11 @@ TOKENIZER_FILES = {"tokenizer.json", "tokenizer_config.json", "special_tokens_ma
                    "merges.txt", "tokenizer.model", "added_tokens.json", "chat_template.jinja"}
 
 
-def package(root, *, prepared_root=None, trained_root=None):
-    selected = json.loads(((trained_root or root) / "selected-model.json").read_text())
-    report = json.loads((root / "evaluation-report.json").read_text())
-    acceptance = json.loads((root / "user-acceptance.json").read_text()) if (root / "user-acceptance.json").exists() else {"accepted": False}
+def package(root, *, prepared_root=None, trained_root=None, selected=None, report=None, acceptance=None, native=None, spec=None):
+    selected = selected or json.loads(((trained_root or root) / "selected-model.json").read_text())
+    report = report or json.loads((root / "evaluation-report.json").read_text())
+    if acceptance is None:
+        acceptance = json.loads((root / "user-acceptance.json").read_text()) if (root / "user-acceptance.json").exists() else {"accepted": None}
     destination = root / "release"
     if destination.exists():
         return verify(destination)
@@ -52,11 +53,12 @@ def package(root, *, prepared_root=None, trained_root=None):
         "results": {s: {"turns": d["deterministic"]["turns"], "empty": d["deterministic"]["empty"],
             "truncated": d["deterministic"]["truncated"], "repeated": d["deterministic"]["repeated"],
             "semantic_passed": d["semantic"]["passed"], "cases": d["semantic"]["cases"]} for s,d in report["results"].items()}})
-    spec = json.loads((root / "spec.json").read_text())
-    write_json(stage / "training-summary.json", {k: spec[k] for k in ("character", "world", "language", "cutoff_len", "epochs", "seed", "train_count", "validation_count")})
-    preparation = json.loads(((prepared_root or root) / "preparation.json").read_text())
-    import yaml
-    native = yaml.safe_load(Path(preparation["native_yaml"]).read_text())
+    spec = spec or json.loads((root / "spec.json").read_text())
+    write_json(stage / "training-summary.json", {k:spec[k] for k in ("character","world","language","cutoff_len","epochs","seed","train_count","validation_count","version","parent","dataset") if k in spec})
+    if native is None:
+        preparation = json.loads(((prepared_root or root) / "preparation.json").read_text())
+        import yaml
+        native = yaml.safe_load(Path(preparation["native_yaml"]).read_text())
     write_json(stage / "recipe-summary.json", {k: native.get(k) for k in (
         "stage", "finetuning_type", "lora_rank", "lora_alpha", "lora_target", "learning_rate",
         "num_train_epochs", "per_device_train_batch_size", "gradient_accumulation_steps",
@@ -68,8 +70,10 @@ def package(root, *, prepared_root=None, trained_root=None):
     card = frontmatter + "---\n\n# " + spec["character"] + " · PersonaLoom LoRA\n\n"
     card += f"底座：{base_display}。版本：{base['revision'] or '本地字节指纹，未验证 Hub revision'}。\n\n"
     card += "本仓库只包含 LoRA。使用空 system、无预设历史；训练由 LLaMA-Factory 执行。\n\n"
-    card += f"自动质量门槛：{'通过' if report['quality_passed'] else '未通过；诊断候选'}。自动评测不等于人工确认人物相似度。\n\n"
-    card += f"用户试用接受：{'是' if acceptance['accepted'] else '尚未记录接受'}。\n\n"
+    quality_label = {True:"通过",False:"未通过",None:"尚无完整评测"}[report["quality_passed"]]
+    acceptance_label = {True:"接受",False:"未接受",None:"尚未记录"}[acceptance["accepted"]]
+    card += f"自动质量门槛：{quality_label}。自动评测不等于人工确认人物相似度。\n\n"
+    card += f"用户试用接受：{acceptance_label}。\n\n"
     card += "使用 LLaMA-Factory 的 `llamafactory-cli chat chat.yaml` 加载。将 MODEL 替换为上述底座，ADAPTER 替换为此仓库的本地快照目录：\n\n"
     card += f"```yaml\nmodel_name_or_path: MODEL\nadapter_name_or_path: ADAPTER\ntemplate: {base['template']}\nfinetuning_type: lora\nenable_thinking: false\ndefault_system: ''\n```\n\n"
     card += "来源与许可：工具代码许可证不覆盖原作资料或底座模型。本 LoRA 的使用须同时遵守底座及相关资料的条件。原始资料、密钥、优化器和底座权重未包含在发布包中。\n"

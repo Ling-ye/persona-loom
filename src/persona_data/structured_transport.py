@@ -1,5 +1,6 @@
 """One physical, tool-disabled structured request with a receipt even on failure."""
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -51,6 +52,17 @@ def generate(backend, prompt, schema, schema_json, request_hash, *, search):
             "-C", backend._native(stage), "--output-schema", backend._native(schema_path),
             "-o", backend._native(output), "-",
         ]
+        use_sse = os.environ.get("PERSONA_LOOM_CODEX_SSE") == "1"
+        if use_sse:
+            # Same ChatGPT login and official inference endpoint, using HTTP streaming.
+            command[2:2] = [
+                "-c", 'model_provider="persona_http"',
+                "-c", 'model_providers.persona_http.name="OpenAI"',
+                "-c", 'model_providers.persona_http.base_url="https://chatgpt.com/backend-api/codex"',
+                "-c", 'model_providers.persona_http.wire_api="responses"',
+                "-c", 'model_providers.persona_http.requires_openai_auth=true',
+                "-c", 'model_providers.persona_http.supports_websockets=false',
+            ]
         staging_seconds = time.monotonic() - start
         request_start = time.monotonic()
         timed_out = False
@@ -83,6 +95,8 @@ def generate(backend, prompt, schema, schema_json, request_hash, *, search):
             "stdout_sha256": digest(stdout), "stderr_sha256": digest(stderr),
             "staging_seconds": staging_seconds, "subprocess_seconds": request_seconds,
             "requested_service_tier": config.service_tier, "effective_service_tier": None}
+        if use_sse:
+            receipt["transport"] = "http_sse"
         backend._local.receipt = receipt
         with backend._guard:
             with (backend.workspace / "teacher_transport.jsonl").open("a", encoding="utf-8") as log:

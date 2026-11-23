@@ -1,0 +1,4 @@
+[
+  {"id":"isekaijoucho","name":"异世界情绪","world":"KAMITSUBAKI / 公开艺术活动","aliases":["ヰ世界情緒","ヰヰ","Isekaijoucho"],"world_aliases":["KAMITSUBAKI","KAMITSUBAKI STUDIO","神椿","KAMITSUBAKI STUDIO 旗下虚拟歌手的公开艺术活动"],"preset":"presets/isekaijoucho.json"},
+  {"id":"amiya","name":"阿米娅","world":"泰拉","aliases":["Amiya"],"world_aliases":["明日方舟","Arknights"],"source_registry":"workspace/amiya-production-current.json","pack":"tool/configs/amiya-ep08-prod-v14-r6.character.yaml","canon_cutoff":"主线第8章结束","interlocutor":"博士"}
+]

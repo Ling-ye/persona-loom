@@ -13,6 +13,13 @@ def review_summary(root):
     result = {"accepted": 0, "rejected": 0, "protocol_failures": 0, "reasons": []}
     corpus = root / "corpus"
     if not (corpus / "loom.sqlite").is_file():
+        if (root/"dataset-origin.json").is_file():
+            path = root/"dialogues.jsonl"
+            if not path.is_file():
+                path = root/"pilot.jsonl"
+            if path.is_file():
+                with path.open(encoding="utf-8") as stream:
+                    result["accepted"] = sum(1 for line in stream if line.strip())
         return result
 
     reasons = Counter()

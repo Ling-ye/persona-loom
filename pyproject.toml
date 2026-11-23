@@ -33,6 +33,14 @@ persona_data = ["catalog.json"]
 "persona_data.loom.vendor" = ["ASTR-LICENSE"]
 lf_tools = ["LICENSE"]
 
+[tool.setuptools.data-files]
+"share/persona-loom/presets" = ["presets/roles.json", "presets/isekaijoucho.json"]
+"share/persona-loom/presets/legacy-factory/state" = ["presets/legacy-factory/state/current-model.json"]
+"share/persona-loom/tool/configs" = ["tool/configs/amiya-ep08-prod-v14-r6.character.yaml"]
+"share/persona-loom/skills/persona-evidence" = [".agents/skills/persona-evidence/SKILL.md"]
+"share/persona-loom/skills/persona-dialogue" = [".agents/skills/persona-dialogue/SKILL.md"]
+"share/persona-loom/skills/persona-review" = [".agents/skills/persona-review/SKILL.md"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests/unified", "tests/lf_tools", "tool/tests"]
 addopts = "--import-mode=importlib"
