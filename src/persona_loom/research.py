@@ -7,12 +7,13 @@ from collections import Counter
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
+from urllib.parse import unquote
 
 from pydantic import Field
 
 from persona_data.adapters import LocalImport, WebPublic, MediaWiki, YouTube
 from persona_data.http_client import Http
-from persona_data.models import Source, Reference, canonical, digest
+from persona_data.models import AdapterError, Source, Reference, canonical, digest
 from persona_data.loom.contracts import EvidenceItem, CanonEvidence, Transform
 from persona_data.loom.ingest import SourcePackage, ingest
 from persona_data.loom.store import Store, write_json, file_hash
@@ -156,26 +157,116 @@ def speaker_label(text, start):
     return next((v.strip() for v in match.groups() if v),None) if match else None
 
 
-def collect(root, spec, backend, search_backend):
+def source_shingles(text):
+    normalized = " ".join(text.split())
+    return {normalized[i:i+8] for i in range(len(normalized)-7)} if len(normalized) >= 500 else set()
+
+
+def inherit_partitions(root, docs, fixed, partitions):
+    context = root / "parent-context.json"
+    if not context.exists():
+        return
+    originals = json.loads(context.read_text()).get("documents", [])
+    candidates = {d["group"]: source_shingles((root/d["text_file"]).read_text()) for d in docs
+                  if d["group"] not in partitions}
+    for original in originals:
+        split = partitions.get(original["group"])
+        if split is None:
+            continue
+        prior = set()
+        if any(candidates.values()) and original.get("text_file"):
+            path = Path(original["text_file"])
+            if path.is_file() and file_hash(path) == original["text_sha256"]:
+                prior = source_shingles(path.read_text())
+        for doc in docs:
+            shingles = candidates.get(doc["group"])
+            same = (doc["url"] == original["url"] or doc["text_sha256"] == original["text_sha256"])
+            if same or (prior and shingles and len(prior & shingles) / min(len(prior),len(shingles)) >= .9):
+                if fixed.setdefault(doc["group"], split) != split:
+                    raise ValueError("同一原文或近重复来源与父版本的冻结分区冲突。")
+
+
+def collect_with_gaps(root, spec, backend, search_backend):
+    from .curriculum import build_blueprint
+
+    class EvidenceCache:
+        def generate(self, prompt, schema):
+            path = root / "extractions" / (digest([schema.__name__, prompt]) + ".json")
+            if path.exists():
+                return schema.model_validate_json(path.read_bytes())
+            result = backend.generate(prompt, schema)
+            write_json(path, result)
+            return result
+
+    cached = EvidenceCache()
+    discoveries = []
+    guides = [e for e in spec.source_entries if e["kind"] == "guidance"]
+    for index in range(spec.search_rounds):
+        report = collect(root, spec, cached, None, found=discoveries, preview=True)
+        gaps = list(report["gaps"])
+        if report["documents"]:
+            blueprint = build_blueprint(report, spec)
+            gaps.extend(g["needed_source"] for g in blueprint["gaps"] if g["blocking"])
+        if not gaps or report["deferred"] or len(report["attempted"]) >= spec.max_pages:
+            break
+        query = json.dumps({"角色":spec.character, "世界":spec.world, "范围":spec.canon_cutoff,
+                            "缺口":gaps, "检索指引":[e["value"] for e in guides],
+                            "已查网址":[u for d in discoveries for u in d["urls"]]}, ensure_ascii=False)
+        path = root / "discovery" / (digest([index,query])+".json")
+        if path.exists():
+            result = json.loads(path.read_text())
+        else:
+            search = search_backend() if callable(search_backend) else search_backend
+            result = {**search.discover("查找能补足缺口的可追溯原文链接，优先官方出处。"+query),
+                      "source_ids":[e["id"] for e in guides]}
+            write_json(path,result)
+        discoveries.append(result)
+    return collect(root, spec, cached, None, found=discoveries)
+
+
+def collect(root, spec, backend, search_backend, *, found=None, preview=False):
     report_file = root / "research.json"
     if report_file.exists():
         return json.loads(report_file.read_text())
+    if found is None and spec.search_policy == "gaps" and spec.supplement_web:
+        return collect_with_gaps(root, spec, backend, search_backend)
     identity = json.loads((root / "identity.json").read_text())
     if identity["selected"] is None:
         raise ValueError("请先选择一个角色候选。")
     character = identity["candidates"][identity["selected"]]
     locations, failures, snapshots = references(spec)
-    discoveries = []
-    if spec.supplement_web:
+    discoveries = list(found or [])
+    for item in discoveries:
+        locations.extend(item["urls"])
+    failed_guides = set()
+    if found is None and spec.supplement_web:
         for index in range(spec.search_rounds):
             query = ("查找角色资料的原始链接，优先官方剧情、设定和角色台词，其次有原文引用的Wiki。"
                 "社区二创仅作寻找原文的线索。覆盖以下主题；不要把搜索摘要当证据。\n"
                 + json.dumps({"character": character, "cutoff": spec.canon_cutoff, "topics": TOPICS,
                               "round": index + 1, "already_found": locations[-40:]}, ensure_ascii=False))
-            discovery = search_backend.discover(query)
-            discoveries.append(discovery)
-            locations.extend(discovery["urls"])
+            guides = [e for e in spec.source_entries if e["kind"] == "guidance"]
+            for guide in guides or [None]:
+                if guide and guide["id"] in failed_guides:
+                    continue
+                prompt = query if guide is None else query + "\n用户的检索方向：" + guide["value"]
+                try:
+                    discovery = search_backend.discover(prompt)
+                except AdapterError as exc:
+                    if not guide:
+                        raise
+                    failures.append({"source_id":guide["id"],"location":guide["value"],"error":exc.code,
+                                     "reason":str(exc)})
+                    failed_guides.add(guide["id"])
+                    continue
+                if guide:
+                    discovery = {**discovery, "source_ids": [guide["id"]]}
+                discoveries.append(discovery)
+                locations.extend(discovery["urls"])
+            if len(set(locations)) >= spec.max_pages:
+                break
     excluded = set(spec.excluded_sources) | {canonical(x) for x in spec.excluded_sources if x.startswith(("http://", "https://"))}
+    excluded.update(unquote(urlparse(x).path) for x in spec.excluded_sources if x.startswith("file:"))
     locations = [canonical(x) if x.startswith(("http://", "https://")) and canonical(x) in snapshots else x
                  for x in locations]
     locations = list(dict.fromkeys(x for x in locations if x not in excluded))
@@ -192,8 +283,8 @@ def collect(root, spec, backend, search_backend):
                 if not captured["documents"]:
                     raise ValueError("Source has no extractable text")
                 for doc in captured["documents"]:
-                    normalized = " ".join((root / doc["text_file"]).read_text().split())
-                    shingles = {normalized[i:i+8] for i in range(len(normalized)-7)} if len(normalized) >= 500 else set()
+                    doc["input_location"] = location
+                    shingles = source_shingles((root / doc["text_file"]).read_text())
                     near = next((group for group, other in fingerprints
                         if shingles and other and len(shingles & other) / min(len(shingles),len(other)) >= .90), None)
                     if doc["group"] in seen or near:
@@ -217,14 +308,16 @@ def collect(root, spec, backend, search_backend):
             if group in fixed and fixed[group] != duplicate["source_split"]:
                 raise ValueError("同一原文或近重复来源被指定了不同分区，请修订来源清单。")
             fixed[group] = duplicate["source_split"]
+    inherit_partitions(root, docs, fixed, partitions)
     for group, split in fixed.items():
         if partitions.get(group, split) != split:
             raise ValueError("来源清单分区与本次已冻结分区冲突。")
         partitions[group] = split
+    represented = {partitions[d["group"]] for d in docs if d["group"] in partitions}
+    missing = [s for s in ("train", "validation", "test") if s not in represented]
     for doc in docs:
         if doc["group"] not in partitions:
-            n = len(partitions)
-            partitions[doc["group"]] = ["train", "validation", "test"][n] if n < 3 else (
+            partitions[doc["group"]] = missing.pop(0) if missing else (
                 "train" if int(doc["group"][:8], 16) % 100 < 75 else
                 "validation" if int(doc["group"][:8], 16) % 100 < 90 else "test")
     write_json(partition_path, partitions)
@@ -305,14 +398,15 @@ def collect(root, spec, backend, search_backend):
     for e in evidence:
         if e.id in conflict_ids:
             e.status = "needs_review"
-    with Store(root / "corpus") as store:
-        for doc in docs:
-            package = SourcePackage(version_id=doc["group"], document_id=doc["id"],
-                text=(root / doc["text_file"]).read_text(), source_path=str((root / doc["text_file"]).resolve()),
-                source_sha256=doc["text_sha256"], evidence=[e for e in evidence if e.document_id == doc["id"]], interactions=[])
-            package_path = root / "evidence" / (doc["id"] + ".json")
-            write_json(package_path, package)
-            ingest(store, package_path)
+    if not preview:
+        with Store(root / "corpus") as store:
+            for doc in docs:
+                package = SourcePackage(version_id=doc["group"], document_id=doc["id"],
+                    text=(root / doc["text_file"]).read_text(), source_path=str((root / doc["text_file"]).resolve()),
+                    source_sha256=doc["text_sha256"], evidence=[e for e in evidence if e.document_id == doc["id"]], interactions=[])
+                package_path = root / "evidence" / (doc["id"] + ".json")
+                write_json(package_path, package)
+                ingest(store, package_path)
     coverage = {s: dict(Counter(use for e in evidence if e.split == s and e.status == "eligible" for use in e.uses))
                 for s in ("train", "validation", "test")}
     gaps = [f"{s}:缺少{kind}证据" for s in ("train", "validation", "test")
@@ -323,5 +417,7 @@ def collect(root, spec, backend, search_backend):
         "topic_coverage": {topic:sum(e.fact_topic == topic and e.status == "eligible" for e in evidence) for topic in TOPICS},
         "gaps": gaps, "ready": not gaps, "deferred": deferred,
         "discoveries": discoveries, "evidence": [e.model_dump(mode="json") for e in evidence]}
-    write_json(report_file, report)
+    report["attempted"] = selected
+    if not preview:
+        write_json(report_file, report)
     return report

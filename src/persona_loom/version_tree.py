@@ -92,9 +92,10 @@ TREE_JS = """
 WORKBENCH_CSS = """
 .gradio-container { width: 100%; max-width: 1240px !important; margin: auto; box-sizing: border-box; }
 .gradio-container h1 { font-size: 1.7rem; }
+gradio-app footer { display: none !important; }
 .pl-model-layout { align-items: flex-start; gap: 24px; }
 .pl-version-picker { padding: 4px 0; }
-.pl-version-input { display: none !important; }
+.pl-version-input, .pl-hidden-model-details { display: none !important; }
 .pl-version-tree, .pl-version-tree ul { list-style: none; margin: 0; padding: 0; }
 .pl-version-scroll { max-height: 411px; overflow: auto; }
 .pl-version-tree { padding: 8px 5px 12px; }
@@ -129,6 +130,19 @@ WORKBENCH_CSS = """
 .pl-chat-composer button { white-space: nowrap; }
 .pl-task-summary p { margin-bottom: 4px; }
 .pl-task-summary .pl-task-stage { font-weight: 650; }
+.pl-task-phases {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px; margin: 0 0 12px; padding: 0; list-style: none;
+}
+.pl-task-phases li {
+    display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; margin: 0;
+    border: 1px solid var(--border-color-primary); border-radius: 6px;
+}
+.pl-task-phases li[aria-current="step"] {
+    border-color: var(--primary-500); background: var(--background-fill-secondary);
+    box-shadow: inset 0 3px var(--primary-500);
+}
+.pl-task-phases li span { color: var(--body-text-color-subdued); font-size: var(--text-sm); }
 @media (max-width: 700px) {
     .pl-model-layout { gap: 12px; }
     .pl-version-scroll { max-height: 245px; }

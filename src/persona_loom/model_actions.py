@@ -24,6 +24,12 @@ def assessment(catalog, row):
         "version": version,
         "role": catalog.role_for_spec(row["spec"]),
         "created": row["created"],
+        "completed_at": report.get("completed_at"),
+        "suite_id": report.get("suite_id", ""),
+        "split": report.get("split", ""),
+        "response_hashes": {s: file_hash(p) for s in report.get("results", {})
+                            if (p := root / ("cross-inference" if s in {"A", "B"} else f"result-{s}") /
+                                "responses.jsonl").is_file()},
         "dataset": row["spec"].get("dataset_id", ""),
         "report": str(path),
         "report_sha256": file_hash(path),
@@ -36,7 +42,8 @@ def assessment(catalog, row):
             for s in EVAL_SPLITS
             if (root / f"protocol-{s}/cases.jsonl").exists()
         },
-        "responses": {s: str(root / f"result-{s}/responses.jsonl") for s in EVAL_SPLITS},
+        "responses": {s: str(root / ("cross-inference" if s in {"A", "B"} else f"result-{s}") / "responses.jsonl")
+                      for s in report.get("results", EVAL_SPLITS)},
     }
 
 
@@ -144,11 +151,12 @@ def assessment_details(catalog, rid, ident):
         return result
     result["自动评测通过"] = report["quality_passed"]
     result["同协议对照"] = {k: v for k, v in report["comparison"].items() if k != "previous_semantic"}
-    heldout = report["results"]["heldout"]["semantic"]
+    split = report.get("split") or "heldout"
+    heldout = report["results"][split]["semantic"]
     result["分项通过数"] = heldout["passed"]
     failed = [c for c in heldout["details"] if any(c.get(k) is False for k in heldout["passed"])]
     result["失败样例"] = failed[:5]
-    path = Path(latest.get("responses", {}).get("heldout", ""))
+    path = Path(latest.get("responses", {}).get(split, ""))
     if path.is_file():
         ids = {c["case_id"] for c in (failed or heldout["details"])[:3]}
         result["实际回答"] = [

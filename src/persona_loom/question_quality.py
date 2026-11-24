@@ -12,6 +12,10 @@ from .contracts import Strict
 from .question_overlap import PROTOCOL, REPLAN, gate, lexical_duplicate, normalized
 
 
+class QuestionAttemptsExhausted(ValueError):
+    pass
+
+
 class PremiseCitation(Strict):
     evidence_id: str
     quote: str = Field(min_length=1, description="给定事实证据中的逐字连续片段。")
@@ -142,9 +146,9 @@ def screen_question(store, teacher, *, plan_id, run_key, card, character, eviden
             return draft
         prior.append({"opening": draft.opening, "issues": issues})
     if REPLAN in issues:
-        raise ValueError(f"题目 {plan_id} 三次审题均未通过。现有问法与已有任务重复。请补充同一事件的独立原文或前后文，"
+        raise QuestionAttemptsExhausted(f"题目 {plan_id} 三次审题均未通过。现有问法与已有任务重复。请补充同一事件的独立原文或前后文，"
                          "例如角色当时的选择、条件和结果，以便考察新的作答任务；复用旧数据时可另建修订任务。")
-    raise ValueError(f"题目 {plan_id} 三次审题均未通过。{'；'.join(issues)}")
+    raise QuestionAttemptsExhausted(f"题目 {plan_id} 三次审题均未通过。{'；'.join(issues)}")
 
 
 class CurriculumTeacher(Teacher):

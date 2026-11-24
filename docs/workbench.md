@@ -13,14 +13,36 @@ src/lf_tools 是迁入的编码审计、显存预检、模型登记及评测工�
 旧 CLI 和 tool/src/persona_data 相对符号链接保留。Windows 原生 Python 不承担训练。
 
 应用在 .venv-app，GPU 运行于 Factory 的 .venv。GPU 子进程不接收 OpenAI / HF 密钥。
-网页只监听本机。第一次启动会在任务主目录下创建 settings/api.local.json；
-可直接编辑，也可在“本地设置”保存。两种方式写同一份配置。
-本机文件中的非空值优先于 OPENAI_API_KEY / HF_TOKEN 环境变量。
-文件修改在下一阶段启动时生效；网页不会显示已保存的值。
-凭证文件不入 Git、不随导出发布，整个 settings 目录禁止由网页下载。
-关闭网页不结束工作进程；重启服务也会沿用已保存配置。
+网页只监听本机。首次启动在任务根的 settings 目录创建 api.local.json。
+后台在相关阶段启动时读取本地文件，空值回退到 OPENAI_API_KEY 和 HF_TOKEN 环境变量。
+在 WSL 中，若已配置的 HTTP 代理只在 Windows 回环地址监听，联网工作进程可借用 Windows 的 Node.js 连接该代理。转发端口仅监听本机，随本次工作进程释放。
+整个 settings 目录禁止通过网页下载。凭证保留在本机。关闭网页后，阶段工作进程继续运行。
+
+新建角色后在「数据集构建」登记来源。来源保存与采集分别提交，AI 搜索指引由专用检索管线执行。
+默认工作区首次初始化时自动登记本机可识别的历史资产。需要重新扫描时运行 persona-loom roles import-history。
+
+## 角色接口
+
+网页和 CLI 共用 `Workbench.workspace`。HTTP API 和 Gradio 监听相同的本机端口，角色资源前缀为 `/api/v1/roles/{role_id}`。用 `GET /api/v1/roles` 获取角色 ID。
+
+| 方法和路径 | 请求或结果 |
+| --- | --- |
+| `GET /sources`、`POST /sources`、`PUT /sources/{id}` | 单条输入含 `kind` 和 `value`。类型为 `url`、`guidance`、`file`、`directory`。本机文件上传使用 `POST /sources/upload` 的 `file` 表单字段 |
+| `GET /sources/{id}` | 快照及子文档。用 `snapshot` 指定历史采集，`document` 读取指定文档及引用 |
+| `POST /dataset-runs`、`GET /datasets` | 提交 `source_ids`、可选 `excluded_sources` 和预算。采集成功后确认生成试样，完整数据经确认登记版本 |
+| `GET /versions`、`POST /training-runs` | 提交 `dataset_id`，以及 `base` 或 `parent_version`。调整 `epochs`、`learning_rate`、`effective_batch`、`lora_rank`、`lora_alpha` 和 `cutoff_len` 后先执行真实预检 |
+| `GET /eval-suites`、`POST /eval-suites/import` | 导入请求含 `name`、`jsonl` 和可选 `evidence_dataset`。第一次返回预览与错误行，第二次将预览 ID 填入 `confirm` 后冻结 |
+| `POST /eval-runs` | 提交 `version_id`、`suite_id` 和 `split`。模型调用选项与网页共用 |
+| `GET /assessments`、`GET /assessments/{id}` | 测评记录、实际回答、逐题判断及原始依据 |
+| `GET /assessment-series` | 指定 `version`、`suite_id`、`split`、`metric` 和 `mode=versions` 或 `time`。每个分组返回点、报告 ID、分子分母及可连线关系 |
+| `GET /runs`、`GET /runs/{id}` | 角色任务列表与阶段详情。对 `/runs/{id}/approve` 提交当前 `fingerprint`，用 `resume`、`cancel` 恢复或取消 |
+
+三个运行入口接受可选 `request_id`。网络重试时复用同一标识即可找回本次任务。CLI 的 `persona-loom roles run ROLE dataset|training|evaluation REQUEST.json` 接受与网页相同的输入字段。
 
 ## 检索和确认
+
+每个角色有数据集构建、后训练和测评三个页面。页签展示当前阶段所属的待办和历史记录。
+原作范围和默认对话对象是数据准备的可选项，分别限定剧情知识与默认称呼关系。
 
 角色候选仅用于消歧，不作为训练事实。角色确认后才进行搜索和原文采集。
 关闭联网补充时不会执行搜索，只读取明确提供的链接和文件。
@@ -34,7 +56,7 @@ TXT、Markdown、PDF、JSONL、SRT、VTT 可作为本地参考；JSONL 必须是
 通过“修改输入并创建新版本”调整来源、排除项或检索上限；原版本保留。
 修订按变更字段定位第一个受影响阶段，复用前面已校验的产物与确认记录。
 修改参考来源从资料阶段开始，调整训练／验证数量从数据阶段开始，调整训练轮数或上下文长度从预检开始。
-底座与资料在同一准备阶段登记，修改底座、版本或模板从该阶段开始。
+独立数据任务在资料阶段冻结证据，底座解析和重新编码由后训练任务执行。旧一体化任务仍按其既有阶段恢复。
 API 预算变更沿用已经完成的产物并继续当前阶段，待确认的阶段仍由用户确认。
 新任务会自动选中，并显示复用阶段及下一步；相同的 API 请求可以命中缓存。
 
@@ -42,8 +64,7 @@ API 预算变更沿用已经完成的产物并继续当前阶段，待确认的�
 表达证据，因此一个独立来源通常不足以开训。宁可展示缺口，也不让教师补写原作资料。
 角色配置仅从训练分区总结；生成和审核不提供联网工具。
 试样通过后计入训练总数；审核失败最多生成 3 次，保留失败回执后停下。
-角色页签的「角色候选、来源与审核」按数据分区汇总接纳样本、候选拒收和回执校验失败，
-同一个候选的重复原因只计一次。运行中、失败和历史任务都能查看已有记录。
+逐题审阅可以打开问题、对话、独立审核结论及其引用的原文。
 新工作台对逐轮审核使用严格结构约束。审核回执协议最多尝试 3 次，次数随运行和协议版本持久保存；
 重启不会清零。旧 CLI 继续保留原有结构化接口。
 

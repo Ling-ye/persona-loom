@@ -16,7 +16,7 @@ from persona_data.loom.store import Store, read_rows, write_json, write_rows
 from persona_data.loom.teacher import Teacher
 
 from .contracts import Strict
-from .question_quality import CurriculumTeacher, screen_question, write_question_audit
+from .question_quality import CurriculumTeacher, QuestionAttemptsExhausted, screen_question, write_question_audit
 
 
 class RoleDraft(Strict):
@@ -248,12 +248,29 @@ def generate_dataset(root, spec, backend, *, pilot):
     eval_cases = [case for split in ("development", "heldout")
                   for case in read_rows(root / "evaluation" / f"{split}.jsonl")]
     required = required_training_facts(eval_cases, spec.train_count)
+    if (root/"parent-context.json").is_file():
+        parent = json.loads((root/"parent-context.json").read_text())
+        eval_cases += parent["cases"] + [{"id":"ancestor-"+str(i), "group_id":"ancestor:"+str(i),
+            "users":[q], "evidence_ids":[]} for i,q in enumerate(parent["openings"])]
     rng = random.Random(spec.seed)
     wanted = [("train", i) for i in range(spec.pilot_count if pilot else spec.train_count)]
     if not pilot:
         wanted += [("validation", i) for i in range(spec.validation_count)]
     records = []
-    run_key = digest([spec.model_dump(), binding])
+    saved_spec = spec.model_dump()
+    original = root / "spec.json"
+    if original.is_file() and "kind" not in json.loads(original.read_text()):
+        for field in ("kind", "source_entries", "suite_id", "suite_split", "learning_rate",
+                      "effective_batch", "lora_rank", "lora_alpha"):
+            saved_spec.pop(field, None)
+    if original.is_file():
+        historical = json.loads(original.read_text())
+        for key in ("build_mode", "parent_dataset_id", "search_policy"):
+            if key not in historical:
+                saved_spec.pop(key, None)
+    run_key = digest([saved_spec, binding])
+    stopped = ""
+    rejected_slots = []
     with audited_design(root, binding, wanted=wanted, pilot=pilot, run_key=run_key) as blueprint, Store(root / "corpus") as store:
         character = CharacterPack.model_validate(store.get("character", binding["character_id"]))
         pack = BehaviorPack.model_validate(store.get("behavior", binding["behavior_id"]))
@@ -266,7 +283,7 @@ def generate_dataset(root, spec, backend, *, pilot):
         if blueprint is not None:
             evidence = approved_evidence(evidence, blueprint)
         by_id = {e["id"]: e for e in evidence}
-        for split, index in wanted:
+        def generate_slot(split, index):
             plan_id = f"unified:{split}:{index:05d}"
             # Stable per-slot randomness makes pilot and full-generation resumes identical.
             rng.seed(f"{spec.seed}:{split}:{index}")
@@ -292,8 +309,7 @@ def generate_dataset(root, spec, backend, *, pilot):
                 record = DialogueRecord.model_validate(existing[plan_id])
                 if card:
                     teacher.bind_screening(record.plan, all_plans, eval_cases)
-                records.append(record)
-                continue
+                return record
             if plan_id in all_plans:
                 plan = ScenarioPlan.model_validate(all_plans[plan_id])
             else:
@@ -368,21 +384,50 @@ def generate_dataset(root, spec, backend, *, pilot):
                     accepted = candidate
                     break
             if accepted is None:
-                raise ValueError(f"样本 {plan_id} 三次尝试均未通过审核；失败记录已保留。")
+                raise QuestionAttemptsExhausted(f"样本 {plan_id} 三次尝试均未通过审核；失败记录已保留。")
+            return accepted
+
+        ordering = wanted
+        if spec.build_mode == "auto" and not pilot:
+            ordering = sorted(wanted, key=lambda slot: (slot[1], slot[0] == "train"))
+        for split, index in ordering:
+            try:
+                accepted = generate_slot(split, index)
+            except (QuestionAttemptsExhausted, AdapterError) as exc:
+                if spec.build_mode != "auto":
+                    raise
+                slot_failures = {"review_protocol_exhausted", "api_refusal", "api_invalid_output",
+                                 "api_incomplete", "output_budget"}
+                if isinstance(exc, AdapterError) and exc.code not in slot_failures:
+                    if exc.code != "budget_exhausted" and not exc.retryable:
+                        raise
+                    stopped = str(exc)
+                    break
+                rejected_slots.append({"split":split,"index":index,"reason":str(exc)})
+                continue
             records.append(accepted)
             write_rows(root / ("pilot.jsonl" if pilot else "dialogues.jsonl"), records)
-        isolation = assert_isolation(records, store)
+        if stopped:
+            # A budget stop can precede slots already accepted in the pilot.
+            by_plan = {r["plan"]["id"]:r for r in store.objects("accepted")}
+            records = [DialogueRecord.model_validate(by_plan[key]) for split,i in wanted
+                       if (key := f"unified:{split}:{i:05d}") in by_plan]
+        # Automatic builds check each candidate against the full parent and frozen suites at merge time.
+        automatic = spec.build_mode == "auto"
+        isolation = {"pending_merge": True} if automatic else assert_isolation(records, store)
     exported = [row for record in records for row in factory_rows(record)]
     from lf_tools.data import overlap_report
-    overlap_report([{**r, "id": r["sample_id"]} for r in exported])
+    if not automatic:
+        overlap_report([{**r, "id": r["sample_id"]} for r in exported])
     output = root / ("pilot.jsonl" if pilot else "dialogues.jsonl")
     write_rows(output, records)
     if not pilot:
         # Reject overlap with frozen evaluation openings before any GPU work.
-        eval_rows = [{"id": c["id"], "split": "test", "group_id": c["group_id"],
-                      "messages": [{"role":"user", "content":u} for u in c["users"]]} for c in eval_cases]
-        overlap_report([{**r,"id":r["sample_id"]} for r in exported] + eval_rows)
+        eval_rows = [{"id": str(i)+":"+c["id"], "split": "test", "group_id": c["group_id"],
+                      "messages": [{"role":"user", "content":u} for u in c["users"]]} for i,c in enumerate(eval_cases)]
+        if not automatic:
+            overlap_report([{**r,"id":r["sample_id"]} for r in exported] + eval_rows)
         write_rows(root / "records.jsonl", exported)
-    return {"accepted": len(records), "split_counts": {s: sum(r.plan.split == s for r in records) for s in ("train", "validation")},
+    return {"accepted": len(records), "stopped":stopped, "rejected_slots":rejected_slots, "split_counts": {s: sum(r.plan.split == s for r in records) for s in ("train", "validation")},
             "isolation": isolation, "supervised_replies": sum(len(r.supervised_assistant_indices) for r in records),
-            "api_usage": backend.usage(), "quality": "automatic_review_passed; human stage acceptance is separate"}
+            "api_usage": backend.usage(), "quality": "independently_reviewed" if automatic else "automatic_review_passed; human stage acceptance is separate"}

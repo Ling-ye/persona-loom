@@ -45,31 +45,50 @@ def _ngrams(text):
     return {text[i : i + 3] for i in range(max(1, len(text) - 2))}
 
 
-def overlap_report(records, threshold=0.9):
-    groups, ids, signatures, seen = {}, set(), {}, []
-    overlaps = []
-    for row in records:
-        if row["id"] in ids:
+class OverlapIndex:
+    """Check a prospective export against the same rules used by the final audit."""
+    def __init__(self, threshold=0.9):
+        self.threshold = threshold
+        self.groups = {}
+        self.ids = set()
+        self.signatures = {}
+        self.seen = []
+
+    def check(self, row):
+        if row["id"] in self.ids:
             raise ValueError(f"Duplicate sample ID: {row['id']}")
-        ids.add(row["id"])
-        group = row["group_id"]
-        if group in groups and groups[group] != row["split"]:
+        group, split = row["group_id"], row["split"]
+        if self.groups.get(group, split) != split:
             raise ValueError(f"Source/scenario group crosses splits: {group}")
-        groups[group] = row["split"]
         sig = user_signature(row.get("messages", row.get("prompt")))
-        if sig in signatures and signatures[sig]["split"] != row["split"]:
+        previous = self.signatures.get(sig)
+        if previous and previous["split"] != split:
             raise ValueError(f"Identical user scenario crosses splits: {row['id']}")
         tokens = _ngrams(sig)
-        for previous, other_sig, other_tokens in seen:
-            if previous["split"] == row["split"] or len(sig) < 16 or len(other_sig) < 16:
+        for other, other_length, other_tokens in self.seen:
+            if other["split"] == split or len(sig) < 16 or other_length < 16:
                 continue
-            similarity = len(tokens & other_tokens) / max(1, len(tokens | other_tokens))
-            if similarity >= threshold:
-                raise ValueError(f"Near-duplicate scenario crosses splits: {previous['id']} / {row['id']}")
-        if sig in signatures:
-            overlaps.append({"left": signatures[sig]["id"], "right": row["id"], "kind": "same_split_context"})
-        signatures[sig] = row
-        seen.append((row, sig, tokens))
+            if len(tokens & other_tokens) / max(1, len(tokens | other_tokens)) >= self.threshold:
+                raise ValueError(f"Near-duplicate scenario crosses splits: {other['id']} / {row['id']}")
+        return sig, tokens
+
+    def add(self, row):
+        sig, tokens = self.check(row)
+        previous = self.signatures.get(sig)
+        self.ids.add(row["id"])
+        self.groups[row["group_id"]] = row["split"]
+        self.signatures[sig] = row
+        self.seen.append((row, len(sig), tokens))
+        return previous
+
+
+def overlap_report(records, threshold=0.9):
+    index = OverlapIndex(threshold)
+    overlaps = []
+    for row in records:
+        previous = index.add(row)
+        if previous:
+            overlaps.append({"left": previous["id"], "right": row["id"], "kind": "same_split_context"})
     return {"cross_split_overlap": 0, "within_split_variants": overlaps}
 
 

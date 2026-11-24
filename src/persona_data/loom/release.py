@@ -14,16 +14,21 @@ from .generation import deterministic_checks
 from .store import file_hash, read_rows, write_json, write_rows
 
 
+def isolation_keys(record):
+    keys = set(record.plan.group_ids) | {"scenario:" + record.plan.family}
+    keys.update("failure:" + key for key in record.failure_case_ids)
+    for transform in record.lineage:
+        keys.update("parent:" + p for p in transform.parent_ids)
+    return keys
+
+
 def assert_isolation(records, store=None):
     groups, signatures, ids = {}, {}, set()
     for record in records:
         if record.id in ids:
             raise ValueError("Duplicate record: " + record.id)
         ids.add(record.id)
-        keys = set(record.plan.group_ids) | {"scenario:" + record.plan.family}
-        keys.update("failure:" + key for key in record.failure_case_ids)
-        for transform in record.lineage:
-            keys.update("parent:" + p for p in transform.parent_ids)
+        keys = isolation_keys(record)
         if store:
             for ref in record.plan.evidence_ids:
                 evidence = store.get("evidence", ref)

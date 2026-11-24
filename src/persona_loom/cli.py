@@ -31,13 +31,11 @@ def serve(host: str = "127.0.0.1", port: int = 7860, home: Path = typer.Option(d
     for key in ("no_proxy","NO_PROXY"):
         bypass = [s for s in os.environ.get(key,"").split(",") if s]
         os.environ[key] = ",".join(dict.fromkeys([*bypass,*local]))
-    from .ui import build
-    from .local_settings import settings_path
+    import uvicorn
+    from .http_api import build_app
     work = Workbench(home)
     try:
-        build(work=work).queue(default_concurrency_limit=4).launch(server_name=host, server_port=port,
-            share=False, inbrowser=False, show_error=False, show_api=False, allowed_paths=[str(home.resolve())],
-            blocked_paths=[str(settings_path(home).parent)])
+        uvicorn.run(build_app(work),host=host,port=port,access_log=False)
     finally:
         work.close()
 
@@ -129,6 +127,46 @@ def import_runs(source: Path,home: Path = typer.Option(default_home())):
 @roles.command("datasets")
 def datasets(role: str, home: Path = typer.Option(default_home())):
     output(Workbench(home).catalog.datasets(role))
+
+
+@roles.command("dataset-samples")
+def dataset_samples(role: str, version: str, split: str = "", offset: int = 0, limit: int = 25,
+                    home: Path = typer.Option(default_home())):
+    from .dataset_versions import samples
+    output(samples(Workbench(home).catalog, role, version, split, offset, limit))
+
+
+@roles.command("edit-dataset")
+def edit_dataset(role: str, version: str, request: Path, home: Path = typer.Option(default_home())):
+    from .dataset_versions import EditBatch, revise
+    output(revise(Workbench(home).catalog, role, version, EditBatch.model_validate_json(request.read_bytes())))
+
+
+@roles.command("sources")
+def role_sources(role: str, home: Path = typer.Option(default_home())):
+    output(Workbench(home).workspace.sources.list(role))
+
+
+@roles.command("add-source")
+def role_add_source(role: str, kind: str, value: str, home: Path = typer.Option(default_home())):
+    from .source_library import SourceInput
+    entry = SourceInput(kind=kind, value=value)
+    output(Workbench(home).workspace.sources.register(role, entry.kind, entry.value))
+
+
+@roles.command("eval-suites")
+def role_suites(role: str, home: Path = typer.Option(default_home())):
+    output(Workbench(home).workspace.suites.list(role))
+
+
+@roles.command("run")
+def role_job(role: str, kind: str, request: Path, home: Path = typer.Option(default_home())):
+    """用与网页相同的 JSON 请求启动 dataset、training 或 evaluation 任务。"""
+    from .role_workspace import DatasetJob, TrainingJob, EvaluationJob
+    schema = {"dataset": DatasetJob, "training": TrainingJob, "evaluation": EvaluationJob}.get(kind)
+    if not schema:
+        raise typer.BadParameter("任务种类应为 dataset、training 或 evaluation。")
+    output(Workbench(home).workspace.create(role,schema.model_validate_json(request.read_bytes())))
 
 
 @models.command("list")

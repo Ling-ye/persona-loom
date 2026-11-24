@@ -13,7 +13,7 @@ from threading import Lock
 
 from persona_data.loom.store import write_json
 from .contracts import RunSpec, StageResult, PublishSpec, STAGES, STAGE_NAMES, project_root, assets_root
-from .local_settings import KEYS, LocalSettings
+from .local_settings import KEYS, OPENAI_CREDENTIAL_REQUIRED, LocalSettings
 from .state import RunStore, process_identity
 
 
@@ -30,10 +30,28 @@ class Workbench:
         self.store.recover()
 
     @cached_property
+    def workspace(self):
+        from .role_workspace import RoleWorkspace
+        return RoleWorkspace(self)
+
+    @cached_property
     def preview(self):
         from .model_preview import ModelPreview
 
         return ModelPreview(self)
+
+    def recover_builds(self):
+        self.store.recover()
+        with self.store.db() as db:
+            ids = [r[0] for r in db.execute("""SELECT id FROM runs WHERE status IN ('pending','interrupted')
+                AND json_extract(spec,'$.kind')='dataset' AND json_extract(spec,'$.build_mode')='auto'""")]
+        for rid in ids:
+            try:
+                self.start(rid, recover_only=True)
+            except (ValueError, RuntimeError, OSError) as exc:
+                with self.store.db() as db:
+                    db.execute("UPDATE runs SET status='failed',error=? WHERE id=? AND status IN ('pending','interrupted')",
+                               (self.redact(str(exc)),rid))
 
     def close(self):
         if "preview" in vars(self):
@@ -88,8 +106,28 @@ class Workbench:
                 text = text.replace(secret, "[redacted]")
         return text
 
-    def create(self, spec, parent_id=None):
-        if isinstance(spec, dict) and spec.get("model", "") == "":
+    def create_submission(self, spec, key, request_hash):
+        import sqlite3
+        if not key:
+            return self.create(spec), True
+        def existing():
+            with self.store.db() as db:
+                row = db.execute("SELECT request_hash,run FROM run_submissions WHERE role=? AND key=?",
+                                 (spec["role_id"],key)).fetchone()
+            if row and row[0] != request_hash:
+                raise ValueError("提交标识已用于另一项操作。")
+            return row[1] if row else None
+        if previous := existing():
+            return previous, False
+        try:
+            return self.create(spec, submission=(spec["role_id"],key,request_hash)), True
+        except sqlite3.IntegrityError:
+            if previous := existing():
+                return previous, False
+            raise
+
+    def create(self, spec, parent_id=None, *, submission=None):
+        if isinstance(spec, dict) and spec.get("kind") != "dataset" and spec.get("model", "") == "":
             model = self.settings.default_model()
             if model:
                 spec = {**spec, "model": model}
@@ -100,22 +138,26 @@ class Workbench:
         for field in ("aliases","canon_cutoff","interlocutor"):
             if field in role:
                 inputs.setdefault(field, role[field])
-        if not inputs.get("model"):
+        if not inputs.get("model") and inputs.get("kind") != "dataset":
             inputs["model"] = self.settings.default_model() or str(assets_root() / "models/Qwen3.5-9B")
         from pathlib import PurePosixPath
-        alias = PurePosixPath(inputs["model"])
+        alias = PurePosixPath(inputs.get("model", ""))
         if alias.parts[:1]==("models",) and ".." not in alias.parts and (assets_root()/alias).is_dir():
             inputs["model"] = str((assets_root()/alias).resolve())
         if inputs.get("use_role_pack"):
             if not role.get("source_registry") or inputs.get("sources") or inputs.get("dataset_id"):
                 raise ValueError("请选择带冻结资料包的角色，并单独使用该资料包。")
             inputs["supplement_web"] = False
+        if "sources" not in inputs and "source_entries" not in inputs and not any(
+            inputs.get(key) for key in ("dataset_id", "use_role_pack", "evaluation_version")
+        ):
+            inputs["sources"] = self.catalog.reference_sources(role["id"])
         if inputs.get("dataset_id"):
             dataset = self.catalog.dataset(role["id"],inputs["dataset_id"])
             inputs.update(train_count=dataset["counts"]["train"],validation_count=dataset["counts"]["validation"],supplement_web=False)
         if inputs.get("evaluation_version"):
             v = self.catalog.version(role["id"],inputs["evaluation_version"],verify=True)
-            if not inputs.get("dataset_id") or inputs.get("parent_version"):
+            if not (inputs.get("dataset_id") or inputs.get("suite_id")) or inputs.get("parent_version"):
                 raise ValueError("独立测评需选择冻结题集。")
             inputs.update(model=v["base"]["path"],template=v["base"]["template"])
             if inputs.get("comparison_version"):
@@ -128,8 +170,14 @@ class Workbench:
                 from lf_tools.models import identify
                 if identify(inputs["model"])["sha256"] != v["base"]["sha256"]:
                     raise ValueError("父 LoRA 与目标底座指纹不同。")
+        if inputs.get("kind") == "training" and not inputs.get("dataset_id"):
+            raise ValueError("后训练需要已审核的数据集。")
+        if inputs.get("kind") == "evaluation":
+            if not inputs.get("evaluation_version") or not inputs.get("suite_id"):
+                raise ValueError("请选择模型版本和测评集。")
+            self.workspace.suites.check_split(role["id"], inputs["suite_id"], inputs.get("suite_split"))
         spec = RunSpec.model_validate(inputs)
-        run_id = self.store.create(spec, parent_id)
+        run_id = self.store.create(spec, parent_id, submission=submission)
         if spec.parent_version:
             base_key = v["base"]["sha256"]
             current_head = self.catalog.branches(spec.role_id,base_key).get(spec.branch)
@@ -138,7 +186,7 @@ class Workbench:
                 "parent":{k:v[k] for k in ("id","adapter","files")}})
         return run_id
 
-    def start(self, run_id):
+    def start(self, run_id, *, recover_only=False):
         row = self.store.get(run_id)
         stage = row["stage_name"]
         self.check_gpu(stage)
@@ -146,14 +194,15 @@ class Workbench:
         needs_generation = stage == "evaluate" or (not spec.dataset_id and stage in {"identify", "research", "pilot", "dataset"})
         needs_openai = (needs_generation and spec.teacher_backend == "openai") or (
             stage == "research" and spec.supplement_web and not spec.dataset_id)
-        needs_hf = stage in {"research", "publish"}
+        needs_hf = stage == "publish" or (spec.kind != "dataset" and stage in {"research", "prepare"})
         credentials = self.settings.effective() if needs_openai or needs_hf else {}
-        if needs_openai and not credentials["openai_api_key"]:
-            raise ValueError("请先在本地设置页或 api.local.json 填写 OpenAI API Key。")
+        discovery_optional = (spec.build_mode == "auto" and spec.search_policy == "gaps" and spec.teacher_backend == "codex")
+        if needs_openai and not discovery_optional and not credentials["openai_api_key"]:
+            raise ValueError(OPENAI_CREDENTIAL_REQUIRED)
         if stage == "publish" and ("publication" not in row["results"].get("package",{}).get("result",{}).get("artifacts",{})
                                    or not (self.store.directory(run_id)/"publish-target.json").is_file()):
             raise ValueError("发布前必须确认目标、版本和文件清单。")
-        lease = self.store.claim(run_id)
+        lease = self.store.claim(run_id, recover_only=True) if recover_only else self.store.claim(run_id)
         root = self.store.directory(run_id)
         env = os.environ.copy()
         env["PYTHONPATH"] = os.pathsep.join([str(project_root() / "src"), str(project_root() / "tool/src")])
@@ -265,8 +314,9 @@ class Workbench:
             value = assessment(self.catalog,row)
             commit = lambda db: put_assessment(db,value)
         local_end = stage == "package" and "publication" not in row["results"][stage]["result"]["artifacts"]
+        terminal = {"dataset": "dataset", "training": "train", "evaluation": "evaluate"}.get(spec.get("kind"))
         return self.store.approve(run_id,fingerprint,on_commit=commit,actor=actor,
-                                  terminal=local_end or bool(stage=="evaluate" and spec.get("evaluation_version")))
+                                  terminal=stage == terminal or local_end or bool(stage=="evaluate" and spec.get("evaluation_version")))
 
     def revise(self, run_id, updates):
         from .revision import revise_run
@@ -360,7 +410,11 @@ class Workbench:
             if spec.dataset_id:
                 message = "本阶段读取已审核数据集和已有回执，无需重新生成。"
         elif stage == "evaluate":
-            message = f"本轮 {2*spec.eval_cases_per_split} 场行为评测；如有历史模型，追加 {spec.eval_cases_per_split} 场同题对照。每场一次语义审核，传输最多重试 3 次。"
+            if spec.suite_id:
+                suite = self.workspace.suites.check_split(spec.role_id,spec.suite_id,spec.suite_split)
+                message = f"本轮评测《{suite['name']}》{spec.suite_split} 分区，共 {suite['counts'][spec.suite_split]} 题。"
+            else:
+                message = f"本轮 {2*spec.eval_cases_per_split} 场行为评测；如有历史模型，追加 {spec.eval_cases_per_split} 场同题对照。每场一次语义审核，传输最多重试 3 次。"
         elif stage == "research":
             message = f"最多 {spec.search_rounds if spec.supplement_web else 0} 轮搜索、读取 {spec.max_pages} 个来源。按原文长度分块提取，费用取决于取得的文本。"
         else:

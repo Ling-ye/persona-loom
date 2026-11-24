@@ -7,6 +7,7 @@ from persona_data.loom.store import write_json
 from persona_loom.catalog import Catalog, adapter_files, approve_version, put_version
 from persona_loom.contracts import STAGES, RunSpec, StageResult
 from persona_loom.layers import LAYERS
+from persona_loom.reference_inputs import parse_reference_inputs
 from persona_loom.service import Workbench
 from persona_loom.state import RunStore
 
@@ -123,6 +124,30 @@ def test_roles_and_chats_survive_reopening_without_cross_role_access(tmp_path):
         restored.conversation(different["id"], "a1")
     with pytest.raises(ValueError, match="更新"):
         restored.save_chat("amiya", "a1", [], [])
+
+
+def test_role_references_are_stored_as_distinct_sources_and_used_by_new_runs(tmp_path):
+    work = Workbench(tmp_path / "state")
+    first = "https://example.com/character"
+    second = str(tmp_path / "带 空格,标点.txt")
+    refs = parse_reference_inputs(json.dumps([f" {first} ", second, "", first]))
+    with pytest.raises(ValueError, match="每行只填写一条参考资料"):
+        parse_reference_inputs(json.dumps([first + "\n" + second]))
+    profile = work.catalog.resolve_role("资料测试角色", create=True, references=refs)
+    assert profile["world"] == ""
+    rid = profile["id"]
+    work = Workbench(tmp_path / "state")
+    assert work.catalog.reference_sources(rid) == [first, second]
+    assert work.catalog.reference_sources("amiya") == []
+    inputs = {"role_id": rid, "character": profile["name"], "model": "base", "supplement_web": False}
+    ident = work.create(inputs)
+    assert work.store.get(ident)["spec"]["sources"] == [first, second]
+
+    work.catalog.resolve_role(profile["name"], create=True, references=[second, "https://example.com/new"])
+    assert work.catalog.reference_sources(rid) == [first, second, "https://example.com/new"]
+    assert work.store.get(ident)["spec"]["sources"] == [first, second]
+    override = work.create({**inputs, "sources": ["https://example.com/override"]})
+    assert work.store.get(override)["spec"]["sources"] == ["https://example.com/override"]
 
 
 def test_backend_defaults_and_existing_run_fingerprints(tmp_path, monkeypatch):

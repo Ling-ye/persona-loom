@@ -61,7 +61,27 @@ def research_stage(task):
     from .research import collect
     from .training import resolve_model
 
-    search = OpenAIBackend(root / "api", spec, model=spec.search_model) if spec.supplement_web else None
+    if spec.kind == "dataset" and (spec.world or spec.build_mode == "auto") and not (root / "identity.json").exists():
+        write_json(root / "identity.json", {"candidates": [{"name": spec.character, "world": spec.world,
+                   "aliases": spec.aliases, "description": "当前角色页登记的身份"}], "selected": 0})
+    if spec.kind == "dataset" and spec.build_mode == "auto":
+        from .catalog import Catalog, load_json
+        from .dataset_versions import parent_context
+
+        snapshot = root / "parent-context.json"
+        if snapshot.exists():
+            context = load_json(snapshot)
+        else:
+            context = parent_context(Catalog(task.registry), spec)
+            write_json(snapshot, context)
+        if not (root/"source-splits.json").exists():
+            write_json(root/"source-splits.json", context["groups"])
+    search = None
+    if spec.supplement_web:
+        def search():
+            return OpenAIBackend(root / "api", spec, model=spec.search_model)
+        if spec.search_policy != "gaps":
+            search = search()
     if spec.use_role_pack:
         from .roles import collect_pack
 
@@ -72,8 +92,12 @@ def research_stage(task):
     write_json(root / "dataset-blueprint.json", blueprint)
     ready = value["ready"] and blueprint["ready"]
     artifacts = {"research": "research.json", "splits": "source-splits.json", "blueprint": "dataset-blueprint.json"}
+    if spec.kind == "dataset":
+        artifacts["identity"] = "identity.json"
+    if spec.kind == "dataset" and spec.build_mode == "auto":
+        artifacts["parent_context"] = "parent-context.json"
     model = {}
-    if ready:
+    if ready and spec.kind != "dataset":
         model = resolve_model(root, spec)
         artifacts["model"] = "model.json"
         bootstrap(root, spec, task.teacher)
@@ -109,7 +133,15 @@ def research_stage(task):
 
 def dialogues_stage(task):
     root, stage, spec = task.root, task.stage, task.spec
-    from .dataflow import generate_dataset
+    from .dataflow import bootstrap, generate_dataset
+
+    extra = {}
+    if spec.kind == "dataset" and stage == "pilot":
+        bootstrap(root, spec, task.teacher)
+        extra = {key: path for key, path in (
+            ("corpus", "corpus-ready.json"), ("corpus_inputs", "corpus-inputs.json"),
+            ("development", "evaluation/development.jsonl"), ("heldout", "evaluation/heldout.jsonl")
+        )}
 
     value = generate_dataset(root, spec, task.teacher, pilot=stage == "pilot")
     if stage == "dataset":
@@ -121,6 +153,7 @@ def dialogues_stage(task):
         summary=value,
         artifacts={
             "dialogues": "pilot.jsonl" if stage == "pilot" else "dialogues.jsonl",
+            **extra,
             **({"question_audit": f"{stage}-question-audit.json"} if (root / f"{stage}-question-audit.json").is_file() else {}),
             **(
                 {"records": "records.jsonl", "train": "train.jsonl", "validation": "validation.jsonl"}
@@ -139,6 +172,14 @@ def prepare_stage(task):
     from .training import prepare
 
     catalog = Catalog(task.registry)
+    if spec.kind == "training":
+        from .datasets import checked_paths, materialize_protocol, materialize_records
+        from .training import resolve_model
+        data = catalog.dataset(spec.role_id, spec.dataset_id)
+        paths = checked_paths(data)
+        materialize_protocol(root, data, paths)
+        materialize_records(root, paths)
+        resolve_model(root,spec)
     base = load_json(root / "model.json")
     intent = root / "branch-intent.json"
     parent = catalog.version(spec.role_id, spec.parent_version, verify=True) if spec.parent_version else None
@@ -160,6 +201,7 @@ def prepare_stage(task):
         summary=value,
         artifacts={
             "branch_intent": "branch-intent.json",
+            **({"base":"model.json","dataset_origin":"dataset-origin.json"} if spec.kind=="training" else {}),
             "preparation": "preparation.json",
             "native_yaml": str(Path(value["native_yaml"]).relative_to(root)),
             "dataset": "dataset/manifest.json",
@@ -199,11 +241,19 @@ def evaluate_stage(task):
     root, stage, spec, registry = task.root, task.stage, task.spec, task.registry
     from .evaluation import evaluate
 
-    value = evaluate(root, spec, task.teacher, registry)
+    if spec.suite_id:
+        from .suite_runner import evaluate_suite
+        value = evaluate_suite(task)
+    else:
+        value = evaluate(root, spec, task.teacher, registry)
     return StageResult(
         stage=stage,
         summary=value,
-        artifacts={"evaluation": "evaluation-report.json"},
+        artifacts={"evaluation": "evaluation-report.json", **(
+            {"protocol": f"protocol-{spec.suite_split}/manifest.json", "responses": f"result-{spec.suite_split}/manifest.json"}
+            if spec.suite_id and spec.suite_split not in {"A","B"} else
+            {"responses": "cross-inference/responses.jsonl", "reviews":"cross-reviews.jsonl","score":"cross-score.json"}
+            if spec.suite_id else {})},
         quality_passed=value["quality_passed"],
     )
 

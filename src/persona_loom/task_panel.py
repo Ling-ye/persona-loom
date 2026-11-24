@@ -22,12 +22,42 @@ STATUS = {
 }
 
 
+PHASES = (
+    ("准备数据集", ("identify", "research", "pilot", "dataset")),
+    ("训练", ("prepare", "train")),
+    ("测评", ("evaluate",)),
+)
+PHASE_INDEX = {stage: index for index, (_, stages) in enumerate(PHASES) for stage in stages}
+
+
 def task_choices(catalog, role):
-    return [
-        (f"{row['id'][:8]} · {STAGE_NAMES[STAGES[row['stage']]]} · {STATUS.get(row['status'], row['status'])}",
-         row["id"])
-        for row in catalog.runs(role)
-    ]
+    choices = []
+    for row in catalog.runs(role):
+        index = PHASE_INDEX.get(STAGES[row["stage"]])
+        phase = PHASES[index][0] if index is not None else "导出与发布"
+        status = STATUS.get(row["status"], row["status"])
+        choices.append((f"{row['id'][:8]} · {phase} · {status}", row["id"]))
+    return choices
+
+
+def render_phases(row=None):
+    current = PHASE_INDEX.get(row["stage_name"], len(PHASES)) if row else None
+    evaluation_only = bool(row and row.get("spec", {}).get("evaluation_version"))
+    items = []
+    for index, (label, _) in enumerate(PHASES):
+        if evaluation_only and index < PHASE_INDEX["evaluate"]:
+            state = "已跳过"
+        elif current is not None and index < current:
+            state = "已完成"
+        elif index == current:
+            state = STATUS.get(row["status"], row["status"])
+        else:
+            state = "未开始"
+        active = ' aria-current="step"' if index == current else ""
+        items.append(
+            f'<li{active}><strong>{label}</strong><span>{html.escape(state)}</span></li>'
+        )
+    return '<ol class="pl-task-phases" aria-label="任务阶段">' + "".join(items) + "</ol>"
 
 
 def load_json(path):
@@ -38,7 +68,7 @@ def inspect_overview(work, row):
     root = work.store.directory(row["id"])
     stage = row["stage_name"]
     label = f"{STAGE_NAMES[stage]} · {STATUS.get(row['status'], row['status'])}"
-    header = f'<p class="pl-task-stage">{html.escape(label)}</p>'
+    header = render_phases(row) + f'<p class="pl-task-stage">{html.escape(label)}</p>'
     if row["error"]:
         header += f"<p>{html.escape(work.redact(row['error']))}</p>"
     with work.store.db() as db:
@@ -115,7 +145,8 @@ def render_tasks(gr, work, role, guarded, graph_revision):
     run = gr.Dropdown(label="当前角色的任务", choices=options, value=chosen, key=(role, "run"))
     initial = catalog.check_run(role, chosen) if chosen else None
     state = initial["status"] if initial else ""
-    header, has_pilot, preview = inspect_overview(work, initial) if initial else ("<p>暂无任务。</p>", False, "")
+    empty_header = render_phases() + "<p>暂无任务。</p>"
+    header, has_pilot, preview = inspect_overview(work, initial) if initial else (empty_header, False, "")
     progress = gr.HTML(header, elem_classes=["pl-task-summary"])
     fingerprint = gr.State(initial["results"].get(initial["stage_name"], {}).get("fingerprint", "") if initial else "")
     with gr.Row():
@@ -165,7 +196,7 @@ def render_tasks(gr, work, role, guarded, graph_revision):
     def snapshot(ident, is_expanded, *, reset_panel=False):
         row = catalog.check_run(role, ident) if ident else None
         if not row:
-            return ["<p>暂无任务。</p>", "", *[gr.update(visible=False)] * 4, "",
+            return [empty_header, "", *[gr.update(visible=False)] * 4, "",
                     *(role_design() if is_expanded else EMPTY_DETAILS)]
         header, has_pilot, preview = inspect_overview(work, row)
         status = row["status"]
@@ -195,7 +226,7 @@ def render_tasks(gr, work, role, guarded, graph_revision):
 
     def poll(ident, is_expanded, previous):
         if not ident:
-            return [gr.skip()] * (len(main) + len(details) + 1)
+            return [gr.skip()] * (len(main) + len(details) + 2)
         row = catalog.check_run(role, ident)
         if row["status"] == "running":
             work.store.recover()
@@ -206,10 +237,11 @@ def render_tasks(gr, work, role, guarded, graph_revision):
                  row["results"].get(row["stage_name"], {}).get("fingerprint"),
                  *(p.stat().st_mtime_ns if p.is_file() else None for p in (root / name for name in files))]
         if previous == stamp and not (is_expanded and row["status"] == "running"):
-            return [gr.skip()] * (len(main) + len(details) + 1)
-        return [*snapshot(ident, is_expanded), stamp]
+            return [gr.skip()] * (len(main) + len(details) + 2)
+        choices = gr.update(choices=task_choices(catalog, role)) if previous and previous[:3] != stamp[:3] else gr.skip()
+        return [*snapshot(ident, is_expanded), stamp, choices]
 
-    gr.Timer(4).tick(guarded(poll), [run, expanded, last], [*main, *details, last], show_progress="hidden")
+    gr.Timer(4).tick(guarded(poll), [run, expanded, last], [*main, *details, last, run], show_progress="hidden")
     refresh.click(lambda ident: (gr.update(choices=task_choices(catalog, role), value=ident), None),
                   run, [run, last], show_progress="hidden")
 

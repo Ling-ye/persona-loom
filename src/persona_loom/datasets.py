@@ -31,6 +31,10 @@ def validate_question_audit(paths, dialogues):
     if len(keys) != 2:
         raise ValueError("新版数据集缺少冻结设计或独立审题回执。")
     blueprint, audit = load_json(paths["blueprint"]), load_json(paths["question_audit"])
+    validate_slots(blueprint, audit, dialogues)
+
+
+def validate_slots(blueprint, audit, dialogues):
     slots = {s["slot"]: s for s in audit["slots"]}
     if (not blueprint["ready"] or audit["target"] != len(dialogues) or audit["accepted"] != len(dialogues)
             or len(slots) != len(dialogues) or len(slots) != len(audit["slots"])):
@@ -59,6 +63,15 @@ def validate_question_audit(paths, dialogues):
                 raise ValueError(f"评分引文与实际对话不符 {record.id}")
 
 
+def export_sample(record, receipt=None):
+    rows = factory_rows(record)
+    if receipt and receipt["kind"] == "human":
+        for row in rows:
+            row.update(human_reviewed=True, review={"accepted": True, "reason": "用户保存的人工修改",
+                                                    "source_version": receipt["source_version"]})
+    return rows
+
+
 def validate_rows(paths, role_ids):
     rows = read_rows(paths["records"])
     dialogues = [DialogueRecord.model_validate(r) for r in read_rows(paths["dialogues"])]
@@ -77,11 +90,18 @@ def validate_rows(paths, role_ids):
     external_reviews = (
         {r["record_id"]: r for r in read_rows(paths["reviews"])} if "reviews" in paths else None
     )
+    receipts = load_json(paths["receipts"])["samples"] if "receipts" in paths else None
+    if receipts is not None and set(receipts) != {r.id for r in dialogues}:
+        raise ValueError("版本回执与样本清单不一致。")
     exports = {}
     for r in dialogues:
+        receipt = receipts[r.id] if receipts is not None else None
+        if receipt and receipt["digest"] != digest(r.model_dump(mode="json")):
+            raise ValueError("样本内容与版本回执不符。")
+        human = bool(receipt and receipt["kind"] == "human" and receipt.get("source_version"))
         if (
             r.plan.character_id not in role_ids
-            or not r.reviews
+            or (not human and not r.reviews)
             or not all(review.accepted for review in r.reviews)
             or r.plan.input_policy != "no_identity_v1"
             or any(m.role not in {"user", "assistant"} for m in r.messages)
@@ -98,10 +118,10 @@ def validate_rows(paths, role_ids):
         for group in r.plan.group_ids:
             if groups.setdefault(group, r.plan.split) != r.plan.split:
                 raise ValueError(f"来源跨分区 {group}")
-        for exported in factory_rows(r):
+        for exported in export_sample(r, receipt):
             exports[exported["sample_id"]] = exported
     # Compare against the audited dialogue, including the supervision mask and the review.
-    if len(rows) != len(exports) or any(exports.get(r["sample_id"]) != r for r in rows):
+    if len(rows) != len(exports) or len({r["sample_id"] for r in rows}) != len(rows) or any(exports.get(r["sample_id"]) != r for r in rows):
         raise ValueError("训练记录与已审核对话、监督目标或审核回执不一致。")
     cases = [c for split in EVAL_SPLITS for c in read_rows(paths[split])]
     validate_cases(cases)
@@ -139,18 +159,19 @@ def describe(role, name, paths, role_ids, approval):
 def run_dataset(catalog, row, fingerprint):
     root = catalog.store.artifact_directory(row, "dataset")
     research = catalog.store.artifact_directory(row, "research")
+    protocol = catalog.store.artifact_directory(row, "pilot") if row["spec"].get("kind") == "dataset" else research
     paths = {
         "records": root / "records.jsonl",
         "dialogues": root / "dialogues.jsonl",
         "research": research / "research.json",
         "splits": research / "source-splits.json",
-        **{s: research / "evaluation" / (s + ".jsonl") for s in EVAL_SPLITS},
+        **{s: protocol / "evaluation" / (s + ".jsonl") for s in EVAL_SPLITS},
     }
     for stage, key, location in (("research", "blueprint", research), ("dataset", "question_audit", root)):
         artifact = row["results"][stage]["result"]["artifacts"].get(key)
         if artifact:
             paths[key] = location / artifact
-    character_id = load_json(research / "corpus-ready.json")["character_id"]
+    character_id = load_json(protocol / "corpus-ready.json")["character_id"]
     return describe(
         catalog.role_for_spec(row["spec"]), "工作台 " + root.name[:8], paths, [character_id], fingerprint
     )
@@ -169,8 +190,8 @@ def checked_paths(value):
     return paths
 
 
-def materialize_protocol(root, value):
-    paths = checked_paths(value)
+def materialize_protocol(root, value, paths=None):
+    paths = paths if paths is not None else checked_paths(value)
     if "research" in paths:
         research = load_json(paths["research"])
     else:
@@ -192,6 +213,16 @@ def materialize_protocol(root, value):
         shutil.copyfile(paths["blueprint"], root / "dataset-blueprint.json")
     write_json(root / "dataset-origin.json", value)
     return research
+
+
+def materialize_records(root, paths):
+    for key in ("records", "dialogues"):
+        shutil.copyfile(paths[key], root / (key + ".jsonl"))
+    split_records(root)
+    if "question_audit" in paths:
+        shutil.copyfile(paths["question_audit"], root / "dataset-question-audit.json")
+        return {"question_audit": "dataset-question-audit.json"}
+    return {}
 
 
 def imported_stage(task):
@@ -243,13 +274,7 @@ def imported_stage(task):
         return StageResult(
             stage=stage, summary={**summary, "accepted": len(samples)}, artifacts={"dialogues": "pilot.jsonl"}
         )
-    for k in ("records", "dialogues"):
-        shutil.copyfile(paths[k], root / (k + ".jsonl"))
-    split_records(root)
-    audit = {}
-    if "question_audit" in paths:
-        shutil.copyfile(paths["question_audit"], root / "dataset-question-audit.json")
-        audit = {"question_audit": "dataset-question-audit.json"}
+    audit = materialize_records(root, paths)
     return StageResult(
         stage=stage, summary=summary, artifacts={**{k: k + ".jsonl" for k in ("records", "dialogues", *SPLITS)}, **audit}
     )

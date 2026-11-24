@@ -7,6 +7,10 @@ import tempfile
 from pathlib import Path
 
 KEYS = {"openai_api_key": "OPENAI_API_KEY", "hf_token": "HF_TOKEN"}
+OPENAI_CREDENTIAL_REQUIRED = (
+    "缺少 OpenAI API Key。请填写任务目录下 settings/api.local.json 的 openai_api_key，"
+    "或设置环境变量 OPENAI_API_KEY。"
+)
 
 
 def settings_path(home):

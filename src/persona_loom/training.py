@@ -123,12 +123,12 @@ def bundle_configs(root, spec, model, factory, python, gpu, quantized=False):
         "purpose": "heldout", "system_mode": "empty", "temperature": 0, "max_new_tokens": 384,
         "expected_cases": spec.eval_cases_per_split})
     cfg = {"model_name_or_path": model["path"], "template": model["template"], "stage": "sft",
-        "do_train": True, "do_eval": True, "finetuning_type": "lora", "lora_rank": 8, "lora_alpha": 16,
+        "do_train": True, "do_eval": True, "finetuning_type": "lora", "lora_rank": spec.lora_rank, "lora_alpha": spec.lora_alpha,
         "lora_dropout": 0.05, "lora_target": "all", "enable_thinking": False, "cutoff_len": spec.cutoff_len,
         "dataset": "train", "eval_dataset": "validation", "train_on_prompt": False, "packing": False,
         "bf16": gpu["bf16"], "fp16": not gpu["bf16"], "flash_attn": "sdpa", "gradient_checkpointing": True,
-        "per_device_train_batch_size": 1, "per_device_eval_batch_size": 1, "gradient_accumulation_steps": 8,
-        "learning_rate": 5e-5, "num_train_epochs": spec.epochs, "lr_scheduler_type": "cosine",
+        "per_device_train_batch_size": 1, "per_device_eval_batch_size": 1, "gradient_accumulation_steps": spec.effective_batch,
+        "learning_rate": spec.learning_rate, "num_train_epochs": spec.epochs, "lr_scheduler_type": "cosine",
         "warmup_ratio": 0.05, "optim": "adamw_torch", "seed": spec.seed, "data_seed": spec.seed,
         "logging_steps": 1, "logging_nan_inf_filter": False, "report_to": "none", "save_strategy": "epoch",
         "eval_strategy": "epoch", "save_total_limit": 2, "load_best_model_at_end": True,
@@ -287,7 +287,7 @@ def train(root, spec, *, prepared_root=None):
         artifacts.verify(reload_path)
     value = {"adapter": str(best), "best_eval_loss": state.get("best_metric"),
         "global_step": state["global_step"], "selection": "minimum_validation_loss",
-        "base": json.loads((root / "model.json").read_text()), "execution_completed": True,
+        "base": json.loads(((prepared_root or root) / "model.json").read_text()), "execution_completed": True,
         "quality_passed": None, "user_accepted": False}
     write_json(root / "selected-model.json", value)
     return value

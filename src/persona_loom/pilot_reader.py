@@ -7,12 +7,15 @@ from urllib.parse import urlsplit
 from persona_data.loom.store import read_rows
 
 
-def pilot_cards(root, research, blueprint):
-    pilot = root / "pilot.jsonl"
+def pilot_cards(root, research, blueprint, *, full=False):
+    pilot = root / ("dialogues.jsonl" if full else "pilot.jsonl")
     if not pilot.is_file():
         return "<p>试样生成后，可在这里逐段查看对话和依据。</p>"
     records = read_rows(pilot)
-    audit_file = root / "pilot-question-audit.json"
+    if full:
+        records = [r for split in ("train", "validation")
+                   for r in [r for r in records if r["plan"]["split"] == split][:2]]
+    audit_file = root / ("dataset-question-audit.json" if full else "pilot-question-audit.json")
     slots = {}
     if audit_file.is_file():
         slots = {s["record_id"]: s for s in json.loads(audit_file.read_text())["slots"] if s.get("record_id")}
@@ -24,6 +27,8 @@ def pilot_cards(root, research, blueprint):
         slot = slots.get(record["id"], {})
         plan = record["plan"]
         label = definitions.get(slot.get("competency"), {}).get("label") or plan["category"]
+        if full:
+            label = ("训练" if plan["split"] == "train" else "验证") + " · " + label
         opening = record["messages"][0]["content"]
         body = [f"<details><summary><strong>{n:02} · {html.escape(label)}</strong>　{html.escape(opening[:65])}</summary>"]
         for m in record["messages"]:
@@ -37,7 +42,8 @@ def pilot_cards(root, research, blueprint):
                             f"（消息 {f['message_index'] + 1}「{html.escape(f['quote'])}」）</li>")
             body.append("</ul>")
         else:
-            body.append("<p>详细出题审核见本任务的审核回执。</p>")
+            for review in record.get("reviews", []):
+                body.append("<p><b>独立审核依据</b>　" + html.escape("、".join(review.get("reasons", [])) or review.get("reviewer", "")) + "</p>")
         body.append("<p><b>引用原文</b></p><ul>")
         for eid in plan["evidence_ids"]:
             evidence = spans.get(eid)
@@ -53,4 +59,5 @@ def pilot_cards(root, research, blueprint):
                         f"<br>「{html.escape(evidence['quote'])}」</li>")
         body.append("</ul></details>")
         cards.append("".join(body))
-    return f"<p>共 {len(records)} 段。展开题目可查看全部轮次、审核理由和原文位置。</p>" + "".join(cards)
+    title = f"抽查 {len(records)} 段" if full else f"共 {len(records)} 段"
+    return f"<p>{title}。展开题目可查看全部轮次、审核理由和原文位置。</p>" + "".join(cards)

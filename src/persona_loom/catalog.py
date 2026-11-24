@@ -7,7 +7,7 @@ from pathlib import Path
 from persona_data.loom.store import file_hash
 from persona_data.models import digest, now
 
-from .contracts import project_root
+from .contracts import normalize_reference_sources, project_root
 
 
 def load_json(path):
@@ -41,6 +41,8 @@ class Catalog:
                 CREATE TABLE IF NOT EXISTS role_views (role TEXT, field TEXT, value TEXT NOT NULL, PRIMARY KEY(role,field));
                 CREATE TABLE IF NOT EXISTS chats (role TEXT, version TEXT, messages TEXT NOT NULL, PRIMARY KEY(role,version));
                 CREATE TABLE IF NOT EXISTS roles (id TEXT PRIMARY KEY, payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS role_reference_sources (
+                    role TEXT NOT NULL REFERENCES roles(id), source TEXT NOT NULL, PRIMARY KEY(role,source));
                 CREATE TABLE IF NOT EXISTS datasets (id TEXT PRIMARY KEY, role TEXT NOT NULL, payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS versions (id TEXT PRIMARY KEY, role TEXT NOT NULL, base TEXT NOT NULL,
                     payload TEXT NOT NULL, created TEXT NOT NULL);
@@ -68,7 +70,8 @@ class Catalog:
         with self.store.db() as db:
             return [json.loads(r[0]) for r in db.execute("SELECT payload FROM roles ORDER BY rowid")]
 
-    def resolve_role(self, name, world="", *, role_id="", create=False):
+    def resolve_role(self, name, world="", *, role_id="", create=False, references=()):
+        sources = normalize_reference_sources(references)
         roles = self.roles()
         matches = []
         for role in roles:
@@ -82,17 +85,28 @@ class Catalog:
                 continue
             matches.append(role)
         if len(matches) == 1:
-            return matches[0]
-        if matches or role_id or not create:
-            raise ValueError("请按角色 ID 和作品选择唯一角色。")
-        name, world = name.strip(), world.strip()
-        if not name:
-            raise ValueError("请输入角色名。")
-        rid = digest([normalized(name), normalized(world)])[:20]
-        role = {"id": rid, "name": name, "world": world, "aliases": []}
+            role = matches[0]
+            if not create or not sources:
+                return role
+        else:
+            if matches or role_id or not create:
+                raise ValueError("请按角色 ID 和作品选择唯一角色。")
+            name, world = name.strip(), world.strip()
+            if not name:
+                raise ValueError("请输入角色名。")
+            rid = digest([normalized(name), normalized(world)])[:20]
+            role = {"id": rid, "name": name, "world": world, "aliases": []}
         with self.store.db() as db:
-            db.execute("INSERT OR IGNORE INTO roles VALUES(?,?)", (rid, packed(role)))
+            db.execute("INSERT OR IGNORE INTO roles VALUES(?,?)", (role["id"], packed(role)))
+            db.executemany("INSERT OR IGNORE INTO role_reference_sources VALUES(?,?)",
+                           ((role["id"], source) for source in sources))
         return role
+
+    def reference_sources(self, rid):
+        with self.store.db() as db:
+            return [row[0] for row in db.execute(
+                "SELECT source FROM role_reference_sources WHERE role=? ORDER BY rowid", (rid,),
+            )]
 
     def role(self, rid):
         for p in self.roles():
@@ -101,6 +115,8 @@ class Catalog:
         raise ValueError("未知角色 ID。")
 
     def role_for_spec(self, spec):
+        if spec.get("role_id"):
+            return self.role(spec["role_id"])["id"]
         return self.resolve_role(
             spec["character"], spec.get("world", ""), role_id=spec.get("role_id", ""), create=True
         )["id"]
@@ -114,7 +130,7 @@ class Catalog:
         return [
             {k: row[k] for k in ("id", "stage", "status", "created")}
             for row in rows
-            if self.role_for_spec(json.loads(row["spec"])) == rid
+            if ((spec := json.loads(row["spec"])).get("role_id") or self.role_for_spec(spec)) == rid
         ]
 
     def check_run(self, rid, run_id):
@@ -238,18 +254,25 @@ class Catalog:
         return name
 
     def remember(self, rid, field, value):
-        if field not in {"base", "branch", "version", "run"}:
+        if field not in {"base", "branch", "version", "run", "page", "dataset", "suite", "source_ids", "excluded_sources"}:
             raise ValueError("未知工作台字段。")
+        if field == "page" and value not in {"dataset", "training", "evaluation"}:
+            raise ValueError("未知角色页面。")
+        if value and field == "dataset":
+            self.dataset(rid, value)
         if value and field == "version":
             self.version(rid, value)
         if value and field == "run":
             self.check_run(rid, value)
+        if field in {"source_ids", "excluded_sources"}:
+            value = packed(value)
         with self.store.db() as db:
             db.execute("INSERT OR REPLACE INTO role_views VALUES(?,?,?)", (rid, field, value or ""))
 
     def view(self, rid):
         with self.store.db() as db:
-            return {r[0]: r[1] for r in db.execute("SELECT field,value FROM role_views WHERE role=?", (rid,))}
+            return {key: (json.loads(value) if key in {"source_ids", "excluded_sources"} else value)
+                    for key, value in db.execute("SELECT field,value FROM role_views WHERE role=?", (rid,))}
 
     def conversation(self, rid, version):
         self.version(rid, version)

@@ -11,6 +11,7 @@ from persona_loom.backend import OpenAIBackend
 from persona_loom.contracts import RunSpec, StageResult
 from persona_loom.state import RunStore, process_identity
 from persona_loom.service import Workbench
+from persona_loom.task_panel import render_phases
 
 
 def spec(**updates):
@@ -29,6 +30,29 @@ def test_offline_requires_explicit_sources():
     with pytest.raises(ValidationError):
         spec(supplement_web=False)
     assert not spec(supplement_web=False,sources=["/tmp/source.txt"]).supplement_web
+
+
+@pytest.mark.parametrize(("stage", "status", "phase", "marker"), [
+    ("pilot", "awaiting_approval", "准备数据集", "待确认"),
+    ("prepare", "pending", "训练", "待开始"),
+    ("train", "running", "训练", "进行中"),
+    ("evaluate", "failed", "测评", "失败"),
+])
+def test_workbench_highlights_the_current_phase(stage, status, phase, marker):
+    rendered = render_phases({"stage_name": stage, "status": status})
+    assert rendered.count('aria-current="step"') == 1
+    assert f'<li aria-current="step"><strong>{phase}</strong><span>{marker}</span>' in rendered
+
+
+def test_independent_evaluation_skips_data_and_training_and_export_follows_evaluation():
+    row = {"stage_name": "evaluate", "status": "running", "spec": {"evaluation_version": "version"}}
+    during = render_phases(row)
+    assert during.count("<span>已跳过</span>") == 2
+    assert '<li aria-current="step"><strong>测评</strong><span>进行中</span>' in during
+    after = render_phases({**row, "stage_name": "package", "status": "completed"})
+    assert after.count("<span>已跳过</span>") == 2
+    assert "<li><strong>测评</strong><span>已完成</span>" in after
+    assert 'aria-current="step"' not in after
 
 
 def test_secret_cannot_enter_run_spec():
@@ -109,6 +133,15 @@ def test_manual_file_edit_is_used_on_the_next_stage_launch(tmp_path, monkeypatch
                         lambda *args, **kwargs: received.update(kwargs["env"]))
     work.start(ident)
     assert received["OPENAI_API_KEY"] == "edited-test-key"
+
+
+def test_missing_openai_credentials_points_to_local_settings(tmp_path, monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    work = Workbench(tmp_path)
+    ident = work.create(spec(teacher_backend="openai").model_dump())
+    with pytest.raises(ValueError, match=r"settings/api\.local\.json.*OPENAI_API_KEY"):
+        work.start(ident)
+    assert work.store.get(ident)["status"] == "pending"
 
 
 class Answer(BaseModel):

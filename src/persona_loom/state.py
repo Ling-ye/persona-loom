@@ -43,6 +43,8 @@ class RunStore:
                   artifact_run_id TEXT, PRIMARY KEY(run_id,stage));
                 CREATE TABLE IF NOT EXISTS events (
                   seq INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, at TEXT, kind TEXT, payload TEXT);
+                CREATE TABLE IF NOT EXISTS run_submissions(
+                  role TEXT, key TEXT, request_hash TEXT NOT NULL, run TEXT NOT NULL, PRIMARY KEY(role,key));
             """)
 
     @contextmanager
@@ -60,11 +62,16 @@ class RunStore:
             raise ValueError("Invalid run ID")
         return self.home / "runs" / run_id
 
-    def create(self, spec: RunSpec, parent_id=None):
+    def create(self, spec: RunSpec, parent_id=None, *, submission=None):
         run_id = uuid.uuid4().hex
         with self.db() as db:
             db.execute("INSERT INTO runs(id,spec,status,created,parent_id,stage) VALUES(?,?,?,?,?,?)",
-                       (run_id, spec.model_dump_json(), "pending", now(), parent_id, STAGES.index("evaluate") if spec.evaluation_version else 0))
+                       (run_id, spec.model_dump_json(), "pending", now(), parent_id,
+                        STAGES.index("evaluate") if spec.evaluation_version else
+                        STAGES.index("prepare") if spec.kind == "training" else
+                        STAGES.index("research") if spec.kind == "dataset" and (spec.world or spec.build_mode == "auto") else 0))
+            if submission:
+                db.execute("INSERT INTO run_submissions VALUES(?,?,?,?)", (*submission,run_id))
         write_json(self.directory(run_id) / "spec.json", spec)
         return run_id
 
@@ -106,20 +113,25 @@ class RunStore:
 
     def verify(self, run_id):
         row = self.get(run_id)
-        for stage, approval in row["approvals"].items():
-            result = row["results"][stage]
-            actual = self.fingerprint(run_id, StageResult.model_validate(result["result"]))
-            if actual != approval["fingerprint"]:
-                raise ValueError(f"已确认的 {stage} 产物发生改变，请创建新版本。")
+        for stage in row["approvals"]:
+            self.verify_stage(row, stage)
         return row
 
-    def claim(self, run_id):
+    def verify_stage(self, row, stage):
+        result = StageResult.model_validate(row["results"][stage]["result"])
+        hashes = artifact_hashes(self.artifact_directory(row, stage),result)
+        actual = result_fingerprint(row["spec"],result,hashes)
+        if actual != row["approvals"][stage]["fingerprint"]:
+            raise ValueError(f"已确认的 {stage} 产物发生改变，请创建新版本。")
+
+    def claim(self, run_id, *, recover_only=False):
         self.verify(run_id)
         lease = uuid.uuid4().hex
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
-            if row["status"] not in {"pending", "failed", "interrupted", "cancelled"}:
+            allowed = {"pending","interrupted"} if recover_only else {"pending","failed","interrupted","cancelled"}
+            if row["status"] not in allowed:
                 raise ValueError("任务已运行或正在等待确认。")
             db.execute("UPDATE runs SET status='running',lease=?,pid=NULL,process_start=NULL,error=NULL WHERE id=?",
                        (lease, run_id))
@@ -134,7 +146,7 @@ class RunStore:
         if not updated:
             raise RuntimeError("Worker lease is no longer valid")
 
-    def finish(self, run_id, lease, result: StageResult, *, on_commit=None):
+    def finish(self, run_id, lease, result: StageResult, *, on_commit=None, automatic=False):
         fingerprint = self.fingerprint(run_id, result)
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -147,15 +159,32 @@ class RunStore:
                        (run_id, result.stage, result.model_dump_json(), fingerprint))
             if on_commit:
                 on_commit(db)
-            status = "completed" if result.stage == "publish" else "awaiting_approval"
-            db.execute("UPDATE runs SET status=?,pid=NULL,process_start=NULL WHERE id=?", (status, run_id))
+            if automatic:
+                if result.stage not in {"research","pilot","dataset"} or json.loads(row["spec"]).get("build_mode") != "auto":
+                    raise ValueError("自动确认仅适用于自动数据集任务。")
+                approval = ApprovalRecord(run_id=run_id,stage=result.stage,fingerprint=fingerprint,
+                                          accepted_at=now(),actor="automatic")
+                db.execute("INSERT INTO approvals VALUES(?,?,?)",(run_id,result.stage,approval.model_dump_json()))
+                if result.stage == "dataset":
+                    db.execute("UPDATE runs SET status='completed',pid=NULL,process_start=NULL WHERE id=?",(run_id,))
+                else:
+                    db.execute("UPDATE runs SET stage=stage+1 WHERE id=?",(run_id,))
+            else:
+                status = "completed" if result.stage == "publish" else "awaiting_approval"
+                db.execute("UPDATE runs SET status=?,pid=NULL,process_start=NULL WHERE id=?", (status, run_id))
         self.event(run_id, "stage_finished", {"stage": result.stage, "fingerprint": fingerprint})
 
-    def fail(self, run_id, lease, error, status="failed"):
+    def fail(self, run_id, lease, error, status="failed", result=None):
+        fingerprint = self.fingerprint(run_id, result) if result else None
         with self.db() as db:
-            db.execute("UPDATE runs SET status=?,error=?,pid=NULL,process_start=NULL WHERE id=? AND lease=?",
-                       (status, error, run_id, lease))
-        self.event(run_id, status, {"error": error})
+            updated = db.execute(
+                "UPDATE runs SET status=?,error=?,pid=NULL,process_start=NULL WHERE id=? AND lease=? AND status='running'",
+                (status, error, run_id, lease)).rowcount
+            if updated and result:
+                db.execute("INSERT OR REPLACE INTO results VALUES(?,?,?,?)",
+                           (run_id, result.stage, result.model_dump_json(), fingerprint))
+        if updated:
+            self.event(run_id, status, {"error": error})
 
     def approve(self, run_id, fingerprint, *, on_commit=None, terminal=False, actor="user"):
         row = self.verify(run_id)

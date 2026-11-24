@@ -13,6 +13,8 @@ from contextlib import contextmanager
 from persona_data.models import AdapterError, digest
 from persona_data.loom.store import write_json
 
+from .local_settings import OPENAI_CREDENTIAL_REQUIRED
+
 
 class TeacherBackend(Protocol):
     def generate(self, prompt, schema, *, search=False): ...
@@ -58,7 +60,7 @@ class OpenAIBackend(MeteredBackend):
             from openai import OpenAI
             key = api_key or os.environ.get("OPENAI_API_KEY")
             if not key:
-                raise ValueError("请在本地设置页填写 OpenAI API 密钥。")
+                raise ValueError(OPENAI_CREDENTIAL_REQUIRED)
             client = OpenAI(api_key=key, max_retries=0, timeout=180)
         self.client = client
         self.config = SimpleNamespace(model=model or spec.teacher_model, reasoning_effort=None, service_tier=None)

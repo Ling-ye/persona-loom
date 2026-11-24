@@ -50,8 +50,7 @@ def package(root, *, prepared_root=None, trained_root=None, selected=None, repor
     write_json(stage / "posttrain-binding.json", {"base_sha256": base["sha256"], "base_revision": base["revision"]})
     write_json(stage / "evaluation-summary.json", {"quality_passed": report["quality_passed"],
         "user_accepted": acceptance["accepted"], "gate": report["gate"],
-        "results": {s: {"turns": d["deterministic"]["turns"], "empty": d["deterministic"]["empty"],
-            "truncated": d["deterministic"]["truncated"], "repeated": d["deterministic"]["repeated"],
+        "results": {s: {**{key:d["deterministic"].get(key) for key in ("turns","empty","truncated","repeated")},
             "semantic_passed": d["semantic"]["passed"], "cases": d["semantic"]["cases"]} for s,d in report["results"].items()}})
     spec = spec or json.loads((root / "spec.json").read_text())
     write_json(stage / "training-summary.json", {k:spec[k] for k in ("character","world","language","cutoff_len","epochs","seed","train_count","validation_count","version","parent","dataset") if k in spec})

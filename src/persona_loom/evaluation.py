@@ -111,8 +111,7 @@ def judge(root, result, backend):
     grouped = defaultdict(list)
     for row in read_rows(result / "responses.jsonl"):
         grouped[row["case_id"]].append(row)
-    cases = {c["id"]: c for split in ("development", "heldout")
-             for c in read_rows(root / "evaluation" / f"{split}.jsonl")}
+    cases = {c["id"]: c for path in (root / "evaluation").glob("*.jsonl") for c in read_rows(path)}
     scores = []
     for case_id, rows in grouped.items():
         case = cases[case_id]
@@ -159,8 +158,8 @@ def mark_exposure(root, spec, registry, row):
         db.execute("BEGIN IMMEDIATE")
         db.execute("CREATE TABLE IF NOT EXISTS case_exposures(role TEXT, signature TEXT, first_run TEXT, "
                    "PRIMARY KEY(role,signature))")
-        for split in ("development","heldout"):
-            for case in read_rows(root / "evaluation" / (split+".jsonl")):
+        for path in sorted((root / "evaluation").glob("*.jsonl")):
+            for case in read_rows(path):
                 key = digest([case.get("input_policy","no_identity_v1"),case["users"]])
                 db.execute("INSERT OR IGNORE INTO case_exposures VALUES(?,?,?)", (role,key,root.name))
                 first = db.execute("SELECT first_run FROM case_exposures WHERE role=? AND signature=?", (role,key)).fetchone()[0]

@@ -90,6 +90,8 @@ def collect_pack(root, spec):
             }
             rows.update({e["id"]: e for e in by_version.pop(binding["version_id"], [])})
             rows = list(rows.values())
+            if item["source"]["url"] in spec.excluded_sources:
+                continue
             if not rows:
                 continue
             for row in rows:
@@ -128,6 +130,7 @@ def collect_pack(root, spec):
             docs.append(
                 {
                     "id": ident,
+                    "evidence_version": binding["version_id"],
                     "title": item["source"]["scene_id"],
                     "url": item["source"]["url"],
                     "group": item["source"]["group_id"],

@@ -14,20 +14,21 @@ from .state import artifact_hashes, result_fingerprint
 
 STAGE_INPUTS = {
     "identify": {"character", "role_id", "dataset_id", "use_role_pack", "teacher_backend", "world", "aliases", "teacher_model", "supplement_web", "search_rounds", "max_pages"},
-    "research": {"sources", "excluded_sources", "search_model", "canon_cutoff", "language", "interlocutor",
-                 "model", "revision", "template", "eval_cases_per_split"},
+    "research": {"sources", "source_entries", "excluded_sources", "search_model", "canon_cutoff", "language", "interlocutor",
+                 "model", "revision", "template", "eval_cases_per_split", "parent_dataset_id", "build_mode", "search_policy"},
     "pilot": {"pilot_count", "seed"},
     "dataset": {"train_count", "validation_count"},
-    "prepare": {"parent_version", "branch", "cutoff_len", "epochs", "factory_root", "training_python"},
+    "prepare": {"parent_version", "branch", "cutoff_len", "epochs", "learning_rate", "effective_batch",
+                "lora_rank", "lora_alpha", "factory_root", "training_python"},
 }
 BUDGET_INPUTS = {"request_limit", "token_limit", "output_token_limit"}
 SHARED_ARTIFACT_STAGES = {"prepare", "train"}
 CORPUS_INPUT_KINDS = {"source_package", "source", "evidence", "character", "behavior", "persona"}
 
 
-def reuse_prefix(store, parent, stop):
+def reuse_prefix(store, parent, stop, first=0):
     reused = []
-    for i, stage in enumerate(STAGES[:stop]):
+    for i, stage in enumerate(STAGES[first:stop],start=first):
         saved = parent["results"].get(stage)
         approval = parent["approvals"].get(stage)
         if not saved or (not approval and not (i == parent["stage"] and parent["status"] == "awaiting_approval")):
@@ -110,6 +111,8 @@ def revise_run(store, run_id, updates):
     if parent["status"] == "running":
         raise ValueError("请先等待或取消当前运行。")
     previous_spec = RunSpec.stored(parent["spec"]).model_dump(mode="json")
+    if "kind" in updates and updates["kind"] != previous_spec["kind"]:
+        raise ValueError("修订任务需保留原任务种类。")
     spec = RunSpec.model_validate({**previous_spec, **updates})
     spec_data = spec.model_dump(mode="json")
     changed = {key for key in spec_data if spec_data[key] != previous_spec[key]}
@@ -121,9 +124,15 @@ def revise_run(store, run_id, updates):
     frozen = parent["results"].get("research", {}).get("result", {}).get("artifacts", {})
     if "blueprint" in frozen and not parent["spec"].get("dataset_id") and changed & {"seed", "train_count", "validation_count", "pilot_count"}:
         stop = min(stop, STAGES.index("research"))
-    prefix = reuse_prefix(store, parent, stop)
+    first = (STAGES.index("prepare") if spec.kind == "training" else
+             STAGES.index("research") if spec.kind == "dataset" and (spec.world or spec.build_mode == "auto")
+             and "identify" not in parent["results"] else 0)
+    terminal = {"dataset":"dataset","training":"train"}.get(spec.kind)
+    if terminal:
+        stop = min(stop,STAGES.index(terminal))
+    prefix = reuse_prefix(store, parent, max(first,stop), first)
     pending_confirmation = bool(prefix and prefix[-1][-1] is None)
-    next_stage = len(prefix) - int(pending_confirmation)
+    next_stage = first + len(prefix) - int(pending_confirmation)
     status = "awaiting_approval" if pending_confirmation else "pending"
     stages = {result.stage for result, *_ in prefix}
     unchanged_active = next_stage == parent["stage"] < stop and not pending_confirmation
