@@ -30,7 +30,8 @@ class CodexBackend(MeteredBackend):
         config = Generation(
             command=os.environ.get("PERSONA_LOOM_CODEX_COMMAND"),
             model=spec.teacher_model,
-            reasoning_effort="medium",
+            reasoning_effort=spec.codex_reasoning_effort,
+            service_tier=spec.codex_service_tier,
             worker_profile="structured_v1",
             capacity_retries=0,
         )
@@ -45,6 +46,7 @@ class CodexBackend(MeteredBackend):
             "backend": "codex_cli",
             "model": config.model,
             "effort": config.reasoning_effort,
+            **({"requested_service_tier": config.service_tier} if config.service_tier else {}),
             "external_tools": False,
             "worker_profile": config.worker_profile,
             "skills": {n: digest(t) for n, t in self.guides.items()},

@@ -37,13 +37,26 @@ def eligible_for_character(item, character, *, use=None):
             or canon.get("known_at_chapter") is None
             or canon["known_at_chapter"] > character.canon_cutoff_chapter):
         return False
-    if not canon.get("event_time") or not canon.get("access_reason"):
+    # A reviewed recording has an identified scene and a time range inside that
+    # scene. These are the time coordinates carried by existing media receipts.
+    recorded_reply = (
+        item.get("source_type") == "reviewed_clip"
+        and item.get("attribution") == "first_person"
+        and item.get("time_locator")
+        and canon.get("scene_id") == item.get("document_id")
+        and item.get("speaker") in [character.name, *character.aliases]
+        and (item.get("agent_verification") or item.get("human_verification"))
+        and any(t.get("operation") == "original" and t.get("actor") == "verified_media"
+                for t in item.get("lineage", ()))
+        and set(item.get("uses", ())) <= {"expression", "reaction"}
+    )
+    if not (canon.get("event_time") or recorded_reply) or not canon.get("access_reason"):
         return False
     if not canon.get("known_from") or canon["knowledge_status"] in {"inferred", "unknown"}:
         return False
     if use in {"expression", "reaction"}:
         return (item.get("speaker") in [character.name, *character.aliases]
-                and item.get("attribution") == "character_dialogue")
+                and (item.get("attribution") == "character_dialogue" or bool(recorded_reply)))
     return True
 
 

@@ -16,6 +16,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+media = ["av>=16,<20", "numpy>=1.26,<3", "sherpa-onnx>=1.12,<3", "Pillow>=10"]
+media-ocr = ["rapidocr-onnxruntime>=1.4.4,<2"]
 web = ["gradio==5.50.0"]
 test = ["pytest>=8,<10", "ruff>=0.11,<1"]
 tracking = ["mlflow-skinny>=3,<4", "sqlalchemy>=2,<3", "alembic>=1.14,<2"]

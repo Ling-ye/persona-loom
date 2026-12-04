@@ -9,6 +9,7 @@ from persona_data.loom.store import file_hash, write_json
 from persona_data.models import canonical, digest
 
 from .contracts import Strict
+from .media_review import MediaFiles, bind_snapshot
 
 
 class Excerpt(Strict):
@@ -33,11 +34,13 @@ class Snapshot(Strict):
     raw_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     published_at: str | None = None
     license: str | None = None
+    media: MediaFiles | None = None
 
     @model_validator(mode="after")
     def checked(self):
         url = urlsplit(self.url)
-        if url.scheme not in {"http", "https"} or not url.hostname or url.username or url.password:
+        local_media = self.media and url.scheme == "file" and not url.netloc and url.path.startswith("/")
+        if not local_media and (url.scheme not in {"http", "https"} or not url.hostname or url.username or url.password):
             raise ValueError("来源清单需要原文的公开 URL。")
         if bool(self.raw_file) != bool(self.raw_sha256):
             raise ValueError("原始下载文件与指纹必须配对。")
@@ -73,8 +76,12 @@ def capture_snapshot(root, manifest, snap):
     windows = sorted({(w.start, w.end) for w in snap.windows})
     if any(end > len(text) for _, end in windows):
         raise ValueError("提取窗口超出原文范围。")
+    media = bind_snapshot(manifest, snap, text) if snap.media else {}
     url = canonical(snap.url)
-    folder = root / "sources" / digest(["local-snapshot", url])[:24]
+    binding = ["local-snapshot", url]
+    if snap.media:
+        binding.append(snap.media.review.sha256)
+    folder = root / "sources" / digest(binding)[:24]
     raw = verified_bytes(manifest, snap.raw_file, snap.raw_sha256) if snap.raw_file else text_bytes
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / "document.txt"
@@ -87,6 +94,7 @@ def capture_snapshot(root, manifest, snap):
         "published_at": snap.published_at, "license": snap.license, "local": True,
         "source_split": snap.split, "windows": [{"start": start, "end": end} for start, end in windows],
         "source_manifest": manifest.name, "source_manifest_sha256": file_hash(manifest),
+        **media,
     }
     result = {"location": str(manifest), "raw_sha256": digest(raw), "documents": [doc]}
     write_json(folder / "capture.json", result)

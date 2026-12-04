@@ -9,6 +9,7 @@ from persona_data.loom.teacher import Teacher
 from persona_data.models import digest
 
 from .contracts import Strict
+from .live_response import LIVE_GENERATION, LIVE_REVIEW, LiveFinding, live_anchors, live_errors
 from .question_overlap import PROTOCOL, REPLAN, gate, lexical_duplicate, normalized
 
 
@@ -174,6 +175,9 @@ class CurriculumTeacher(Teacher):
     def call(self, purpose, instruction, data, schema):
         if "evidence" in data:
             data = {**data, "evidence": [self.evidence[e["id"]] for e in data["evidence"]]}
+        anchors = live_anchors(data.get("evidence", ()))
+        if purpose == "character_turn" and anchors:
+            instruction += LIVE_GENERATION
         if purpose == "character_turn" and self.card["competency"] == "grounded_knowledge":
             instruction += ("这是有原文支持的知识示范。在当前用户确实问到主事实的回合直接作答，"
                             "把实际事实断言的原话及 primary_fact_id 记入 public_claims；其他回合不要重复插入。")
@@ -184,7 +188,8 @@ class CurriculumTeacher(Teacher):
         if purpose != "independent_review":
             return super().call(purpose, instruction, data, schema)
         criteria = self.card["success_criteria"]
-        extended = create_model("CurriculumTurnVerdicts", __base__=schema, criterion_findings=(
+        live_fields = {"live_findings": (list[LiveFinding], ...)} if anchors else {}
+        extended = create_model("CurriculumTurnVerdicts", __base__=schema, **live_fields, criterion_findings=(
             list[CriterionFinding], Field(min_length=len(criteria), max_length=len(criteria))))
         review_instruction = instruction + (
             "另外逐项核验 numbered_criteria 的判据，criterion_findings 中每个 criterion_index 恰好出现一次。"
@@ -194,6 +199,8 @@ class CurriculumTeacher(Teacher):
             "未发生的更正、泛化套话、用户替助手说出的答案、缺乏事实依据的具体回答均不能算已展示。"
             "按用户当时可见的信息评价，不根据拟定情节或生成器声明推断能力。"
             "independent_scoring_key 是审题人事先写下的判分依据；核对题面与实际回复，尤其独立复算封闭任务。")
+        if anchors:
+            review_instruction += LIVE_REVIEW
         expected = list(range(len(criteria)))
         review_input = {**data, "question_design": self.card, "independent_scoring_key": self.scoring_key,
                         "numbered_criteria": [{"criterion_index": i, "criterion": text}
@@ -208,7 +215,7 @@ class CurriculumTeacher(Teacher):
         findings = verdict.criterion_findings
         messages = data["messages"]
         cited_assistant = False
-        errors = []
+        errors = live_errors(messages, data["supervised_assistant_indices"], verdict.live_findings, anchors) if anchors else []
         if sorted(f.criterion_index for f in findings) != expected:
             errors.append("评分遗漏或重复了题卡判据。")
         for finding in findings:
@@ -272,6 +279,8 @@ def write_question_audit(root, *, pilot, wanted, run_key):
                 review = store.get("teacher_call", review_call)
                 output.update(result="accepted", review_call=review_call,
                     criterion_findings=review["result"]["criterion_findings"], record_id=record["id"])
+                if "live_findings" in review["result"]:
+                    output["live_findings"] = review["result"]["live_findings"]
             slots.append(output)
     counts = Counter(s["competency"] for s in slots if s["result"] == "accepted")
     write_json(root / ("pilot-question-audit.json" if pilot else "dataset-question-audit.json"), {

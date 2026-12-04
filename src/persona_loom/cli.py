@@ -6,11 +6,13 @@ import typer
 from persona_data.loom.cli import app
 from .contracts import default_home
 from .service import Workbench
+from .media_cli import app as media
 
 roles = typer.Typer(help="角色、已审核数据集与历史资产")
 models = typer.Typer(help="模型版本、独立测评、分支与本地使用")
 app.add_typer(roles,name="roles")
 app.add_typer(models,name="models")
+app.add_typer(media,name="media")
 
 
 def output(value):

@@ -21,6 +21,7 @@ from persona_data.loom.store import Store, write_json, file_hash
 from .backend import OpenAIBackend
 from .contracts import Strict
 from .source_manifest import capture_snapshot, load_snapshots
+from .media_review import media_evidence, verify_media_partitions
 
 TOPICS = ["身份与设定", "经历与剧情", "人物关系", "知识边界", "原作台词", "表达方式", "情境反应"]
 EXTENSIONS = {".txt", ".md", ".pdf", ".jsonl", ".srt", ".vtt"}
@@ -48,11 +49,19 @@ class Extracted(Strict):
     suspected_conflict: bool
 
 
+class DialogueExcerpt(Extracted):
+    addressee_quote: str | None = Field(description="能识别这句原话的听者或对话对象的逐字原文片段。没有明确依据时填 null。")
+
+
 class Extraction(Strict):
     source_class: Literal["official", "traceable_wiki", "community", "unknown", "user_reference"]
     source_reason: str
     items: list[Extracted]
     gaps: list[str]
+
+
+class DialogueExtraction(Extraction):
+    items: list[DialogueExcerpt]
 
 
 class Conflict(Strict):
@@ -93,9 +102,10 @@ def references(spec):
                     continue
                 for item in load_snapshots(path):
                     key = canonical(item.url)
-                    if key in snapshots:
+                    entries = snapshots.setdefault(key, [])
+                    if entries and (not item.media or not entries[0][1].media):
                         raise ValueError(f"同一原文 URL 重复出现在清单中，请合并其提取窗口：{key}")
-                    snapshots[key] = (path, item)
+                    entries.append((path, item))
                     result.append(key)
                 continue
             files = sorted(path.rglob("*")) if path.is_dir() else [path]
@@ -143,7 +153,7 @@ def capture(root, location, http):
         path.write_text(doc.text, encoding="utf-8")
         documents.append({"id": digest([location, i])[:24], "url": doc.url, "title": doc.title,
             "text_file": str(path.relative_to(root)), "text_sha256": file_hash(path),
-            "group": digest(" ".join(doc.text.split())), "revision": doc.revision,
+            "group": digest(" ".join(doc.text.split())), "revision": doc.revision, "author": doc.author,
             "published_at": doc.published_at, "license": doc.license, "local": local})
     saved = {"location": location, "raw_sha256": digest(raw.data), "documents": documents}
     write_json(folder / "capture.json", saved)
@@ -276,15 +286,17 @@ def collect(root, spec, backend, search_backend, *, found=None, preview=False):
     try:
         seen = set()
         fingerprints = []
-        for location in selected:
+        targets = ((location, snapshot) for location in selected for snapshot in snapshots.get(location, [None]))
+        for location, snapshot in targets:
             try:
-                captured = (capture_snapshot(root, *snapshots[location]) if location in snapshots
+                captured = (capture_snapshot(root, *snapshot) if snapshot is not None
                             else capture(root, location, http))
                 if not captured["documents"]:
                     raise ValueError("Source has no extractable text")
                 for doc in captured["documents"]:
                     doc["input_location"] = location
-                    shingles = source_shingles((root / doc["text_file"]).read_text())
+                    # Overlapping reviews of a recording can contain additional, independently timed answers.
+                    shingles = set() if doc.get("media_review") else source_shingles((root / doc["text_file"]).read_text())
                     near = next((group for group, other in fingerprints
                         if shingles and other and len(shingles & other) / min(len(shingles),len(other)) >= .90), None)
                     if doc["group"] in seen or near:
@@ -302,6 +314,11 @@ def collect(root, spec, backend, search_backend, *, found=None, preview=False):
     partition_path = root / "source-splits.json"
     partitions = json.loads(partition_path.read_text()) if partition_path.exists() else {}
     fixed = {doc["group"]: doc["source_split"] for doc in docs if "source_split" in doc}
+    # Retain distinct excerpts from the same broadcast, but never split that broadcast
+    # or identical recordings across train/validation/test, including parent versions.
+    parent = root / "parent-context.json"
+    prior = json.loads(parent.read_text()).get("documents", []) if parent.is_file() else []
+    verify_media_partitions([*prior, *docs, *duplicates], partitions)
     for duplicate in duplicates:
         if "source_split" in duplicate:
             group = duplicate["duplicate_of_group"]
@@ -322,8 +339,16 @@ def collect(root, spec, backend, search_backend, *, found=None, preview=False):
                 "validation" if int(doc["group"][:8], 16) % 100 < 90 else "test")
     write_json(partition_path, partitions)
     evidence, invalid, classifications = [], [], []
+    media_interactions = {}
     for doc in docs:
         text = (root / doc["text_file"]).read_text(encoding="utf-8")
+        if doc.get("media_review"):
+            items, pairs = media_evidence(doc, text, character, partitions[doc["group"]])
+            evidence.extend(items)
+            media_interactions[doc["id"]] = pairs
+            classifications.append({"document":doc["id"],"classification":"reviewed_clip",
+                "reason":doc["media_review"]["speaker_basis"],"gaps":[]})
+            continue
         windows = doc.get("windows") or [
             {"start": start, "end": min(start + 5200, len(text))} for start in range(0, len(text), 5000)
         ]
@@ -331,7 +356,9 @@ def collect(root, spec, backend, search_backend, *, found=None, preview=False):
             offset = window["start"]
             chunk = text[offset:window["end"]]
             scope_note = ("优先选择能覆盖新能力的约 4–8 个短证据项，若原文不足可少提或返回空集。"
-                          "标记报道转述与本人自述的区别；多人场景必须分清谁在说话。\n"
+                          "快照的本地存储方式不决定公开来源类型。标记报道转述与本人自述的区别；多人场景必须分清谁在说话。"
+                          "署名短文若明确说出本人做过的事、已达成的里程碑或个人偏好，可将该陈述单独提为 fact；"
+                          "只说明本次具体语境，不从表情、疑问、祝词、标题或一次行为推断长期偏好及未明说的经历。\n"
                           if "windows" in doc else "")
             letter_context = (
                 "信件体须区分发信人与收件人：标题中的‘A から B へ’意为A写给B，"
@@ -346,7 +373,9 @@ def collect(root, spec, backend, search_backend, *, found=None, preview=False):
                 "如同一原文也展示语气或对提问的反应，可分别提取expression、reaction。不得从标题或署名虚构自述。"
                 "引用语段应包含足够上下文，发现冲突标记suspected_conflict。用户提供的资料可分类user_reference。\n"
                 + scope_note + letter_context + json.dumps({"character": character, "cutoff": spec.canon_cutoff, "topics": TOPICS, "url": doc["url"],
-                    "local": doc["local"], "text": chunk}, ensure_ascii=False), Extraction)
+                    **({"document_author": doc["author"]} if doc.get("author") else {}),
+                    "local": doc["local"], "text": chunk}, ensure_ascii=False),
+                    DialogueExtraction if getattr(spec, "generation_template", "") else Extraction)
             classifications.append({"document": doc["id"], "classification": extracted.source_class,
                                     "reason": extracted.source_reason, "gaps": extracted.gaps})
             for item in extracted.items:
@@ -367,6 +396,8 @@ def collect(root, spec, backend, search_backend, *, found=None, preview=False):
                 evidence.append(EvidenceItem(id=eid, document_id=doc["id"], version_id=doc["group"],
                     source_sha256=doc["text_sha256"], url=doc["url"], source_type=extracted.source_class,
                     source_ids=[doc["id"]], quote=item.quote, meaning=item.meaning, language="unknown",
+                    addressee_quote=(item.addressee_quote if isinstance(item, DialogueExcerpt) and item.addressee_quote
+                        and item.addressee_quote in text[max(0,start-200):start+len(item.quote)+200] else None),
                     speaker=item.speaker, attribution="character_dialogue" if is_voice and speaker_ok else "third_party",
                     start=start, end=start + len(item.quote), context_before=text[max(0,start-200):start],
                     context_after=text[start+len(item.quote):start+len(item.quote)+200],
@@ -403,17 +434,23 @@ def collect(root, spec, backend, search_backend, *, found=None, preview=False):
             for doc in docs:
                 package = SourcePackage(version_id=doc["group"], document_id=doc["id"],
                     text=(root / doc["text_file"]).read_text(), source_path=str((root / doc["text_file"]).resolve()),
-                    source_sha256=doc["text_sha256"], evidence=[e for e in evidence if e.document_id == doc["id"]], interactions=[])
+                    source_sha256=doc["text_sha256"], evidence=[e for e in evidence if e.document_id == doc["id"]],
+                    interactions=media_interactions.get(doc["id"], []))
                 package_path = root / "evidence" / (doc["id"] + ".json")
                 write_json(package_path, package)
                 ingest(store, package_path)
+                if doc.get("media_review"):
+                    store.put("reviewed_media",doc["id"],{
+                        "manifest":doc["media_origin"],"manifest_sha256":doc["source_manifest_sha256"],
+                        "url":doc["url"],"document":doc["id"],"version":doc["group"],"character":character,
+                        "review_sha256":doc["media_files"]["review"]["sha256"]})
     coverage = {s: dict(Counter(use for e in evidence if e.split == s and e.status == "eligible" for use in e.uses))
                 for s in ("train", "validation", "test")}
     gaps = [f"{s}:缺少{kind}证据" for s in ("train", "validation", "test")
             for kind in ("fact", "expression") if not coverage[s].get(kind)]
     report = {"character": character, "documents": docs, "failures": failures, "duplicates": duplicates,
         "classifications": classifications, "conflicts": conflicts, "invalid_extractions": invalid,
-        "coverage": coverage, "snapshot_manifest_count": len({str(path) for path, _ in snapshots.values()}),
+        "coverage": coverage, "snapshot_manifest_count": len({path for entries in snapshots.values() for path, _ in entries}),
         "topic_coverage": {topic:sum(e.fact_topic == topic and e.status == "eligible" for e in evidence) for topic in TOPICS},
         "gaps": gaps, "ready": not gaps, "deferred": deferred,
         "discoveries": discoveries, "evidence": [e.model_dump(mode="json") for e in evidence]}

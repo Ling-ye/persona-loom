@@ -105,6 +105,9 @@ def samples(catalog, role, ident, split="", offset=0, limit=25):
 
 
 def freeze(catalog, role, parent, approval, rows, research, groups, cases, ledger, role_ids, changes):
+    from .media_review import verify_media_partitions
+
+    verify_media_partitions(research.get("documents", []), groups)
     root = catalog.store.home / "datasets"
     root.mkdir(exist_ok=True)
     key = digest([role, parent, approval])
@@ -262,7 +265,7 @@ def parent_context(catalog, spec):
     )
     return {
         "groups": load_json(paths["splits"]),
-        "documents": [{k: d.get(k) for k in ("url", "group", "text_sha256", "text_file")} for d in documents],
+        "documents": [{k: d.get(k) for k in ("url", "group", "text_sha256", "text_file", "media_event", "media_audio_sha256", "source_split") if k in d} for d in documents],
         "openings": [r.messages[0].content for r in rows] + ledger["removed_openings"],
         "cases": case_union(
             *(read_rows(paths[s]) for s in EVAL_SPLITS), ledger.get("protected_cases", []), frozen

@@ -56,6 +56,8 @@ class RunSpec(Strict):
     sources: list[str] = Field(default_factory=list)
     supplement_web: bool = True
     teacher_model: str = Field(default="gpt-6.1-sol", min_length=1)
+    codex_reasoning_effort: Literal["low", "medium", "high", "xhigh", "max", "ultra"] = "medium"
+    codex_service_tier: Literal["fast"] | None = None
     search_model: str = Field(default=DEFAULT_SEARCH_MODEL, min_length=1)
     search_rounds: int = Field(default=2, ge=1, le=10)
     max_pages: int = Field(default=40, ge=1, le=500)

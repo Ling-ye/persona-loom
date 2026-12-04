@@ -132,6 +132,7 @@ class EvidenceItem(StrictModel):
     context_before: str = ""
     context_after: str = ""
     preceding_question: str | None = None
+    addressee_quote: str | None = None
     published_at: str | None = None
     time_locator: str | None = None
     auto_captions: bool = False
@@ -141,6 +142,7 @@ class EvidenceItem(StrictModel):
     agent_verification: str | None = None
     canon: CanonEvidence | None = None
     fact_topic: str | None = None
+    response_topics: list[str] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
     group_ids: list[str]
     split: Split
@@ -149,6 +151,8 @@ class EvidenceItem(StrictModel):
     @model_serializer(mode="wrap")
     def canonical_optional_fields(self, handler):
         data = handler(self)
+        if self.addressee_quote is None:
+            data.pop("addressee_quote", None)
         if self.human_verification is None:
             data.pop("human_verification", None)
         if self.agent_verification is None:
@@ -157,6 +161,8 @@ class EvidenceItem(StrictModel):
             data.pop("canon", None)
         if self.fact_topic is None:
             data.pop("fact_topic", None)
+        if not self.response_topics:
+            data.pop("response_topics", None)
         return data
 
     @model_validator(mode="after")

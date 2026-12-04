@@ -46,6 +46,9 @@ def natural_evidence(store):
         result[e.id] = e
     from .delegated_sources import verify_delegated_interviews
     interviews = verify_delegated_interviews(store)
+    if store.objects("reviewed_media"):
+        from persona_loom.media_review import verify_stored_media
+        result.update(verify_stored_media(store))
     for e in store.objects("evidence"):
         if e.get("agent_verification") and e["id"] not in result and e["id"] not in interviews:
             raise ValueError("Delegated evidence has no verified source receipt")

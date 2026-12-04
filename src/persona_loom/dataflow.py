@@ -282,6 +282,11 @@ def generate_dataset(root, spec, backend, *, pilot):
         evidence = store.objects("evidence")
         if blueprint is not None:
             evidence = approved_evidence(evidence, blueprint)
+        if any(e.get("source_type") == "reviewed_clip" for e in evidence):
+            from .live_response import observed_context
+            from .media_dataset import readback_receipts
+            spoken = readback_receipts(evidence, store.objects("reviewed_media"))
+            evidence = observed_context(evidence, store.objects("interaction"), readbacks=spoken)
         by_id = {e["id"]: e for e in evidence}
         def generate_slot(split, index):
             plan_id = f"unified:{split}:{index:05d}"
@@ -292,6 +297,12 @@ def generate_dataset(root, spec, backend, *, pilot):
                 from .curriculum import design_slot
 
                 card = {**design_slot(blueprint, split, index, required_facts=required), "split": split}
+                if card["competency"] in {"voice_transfer", "situated_reaction"}:
+                    from .live_response import live_anchors
+                    anchors = live_anchors(e for e in evidence if e["split"] == split)
+                    if anchors and not anchors.keys() & set(card["evidence_ids"]):
+                        ids = sorted(anchors)
+                        card["evidence_ids"] = [*card["evidence_ids"], ids[index % len(ids)]]
                 selected = [by_id[eid] for eid in card["evidence_ids"]]
                 category, turns = card["category"], card["turns"]
                 teacher = CurriculumTeacher(store, backend, card, selected)
