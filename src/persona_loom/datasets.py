@@ -2,7 +2,9 @@
 
 import shutil
 from collections import Counter
+from contextlib import contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from lf_tools.data import overlap_report
 from lf_tools.evaluation import validate_cases
@@ -12,6 +14,7 @@ from persona_data.loom.store import file_hash, read_rows, write_json, write_rows
 from persona_data.models import digest
 
 from .catalog import Catalog, load_json, packed
+from .dataset_storage import open_files
 from .contracts import StageResult
 
 SPLITS = ("train", "validation")
@@ -181,17 +184,17 @@ def put_dataset(db, value):
     db.execute("INSERT OR IGNORE INTO datasets VALUES(?,?,?)", (value["id"], value["role"], packed(value)))
 
 
+@contextmanager
 def checked_paths(value):
-    paths = {k: Path(p) for k, p in value["paths"].items()}
-    for k, p in paths.items():
-        if not p.is_file() or file_hash(p) != value["hashes"][k]:
-            raise ValueError(f"已审核数据集文件缺失或改变 {k}")
-    validate_rows(paths, set(value["character_ids"]))
-    return paths
+    with open_files(value["paths"], value["hashes"]) as paths:
+        validate_rows(paths, set(value["character_ids"]))
+        yield paths
 
 
 def materialize_protocol(root, value, paths=None):
-    paths = paths if paths is not None else checked_paths(value)
+    if paths is None:
+        with checked_paths(value) as paths:
+            return materialize_protocol(root, value, paths)
     if "research" in paths:
         research = load_json(paths["research"])
     else:
@@ -213,6 +216,24 @@ def materialize_protocol(root, value, paths=None):
         shutil.copyfile(paths["blueprint"], root / "dataset-blueprint.json")
     write_json(root / "dataset-origin.json", value)
     return research
+
+
+def checkout_version(value, directory):
+    """Export a complete verified version to a fresh directory."""
+    directory = Path(directory)
+    if directory.exists():
+        raise ValueError(f"导出目录已存在 {directory}")
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=directory.parent) as tmp, checked_paths(value) as paths:
+        staging = Path(tmp) / "files"
+        staging.mkdir()
+        for key, path in paths.items():
+            target = staging / Path(value["paths"][key]).name
+            if target.exists():
+                raise ValueError(f"导出文件重名 {target.name}")
+            shutil.copyfile(path, target)
+        staging.rename(directory)
+    return directory
 
 
 def materialize_records(root, paths):
@@ -266,15 +287,15 @@ def imported_stage(task):
             },
             quality_passed=True,
         )
-    paths = checked_paths(value)
-    dialogues = read_rows(paths["dialogues"])
-    if stage == "pilot":
-        samples = [r for r in dialogues if r["plan"]["split"] == "train"][: spec.pilot_count]
-        write_rows(root / "pilot.jsonl", samples)
-        return StageResult(
-            stage=stage, summary={**summary, "accepted": len(samples)}, artifacts={"dialogues": "pilot.jsonl"}
-        )
-    audit = materialize_records(root, paths)
+    with checked_paths(value) as paths:
+        dialogues = read_rows(paths["dialogues"])
+        if stage == "pilot":
+            samples = [r for r in dialogues if r["plan"]["split"] == "train"][: spec.pilot_count]
+            write_rows(root / "pilot.jsonl", samples)
+            return StageResult(
+                stage=stage, summary={**summary, "accepted": len(samples)}, artifacts={"dialogues": "pilot.jsonl"}
+            )
+        audit = materialize_records(root, paths)
     return StageResult(
         stage=stage, summary=summary, artifacts={**{k: k + ".jsonl" for k in ("records", "dialogues", *SPLITS)}, **audit}
     )

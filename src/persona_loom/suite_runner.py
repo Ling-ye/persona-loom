@@ -212,8 +212,8 @@ def evaluate_suite(task):
         checked = None
         if version.get("dataset"):
             dataset = catalog.dataset(spec.role_id, version["dataset"])
-            paths = checked_paths(dataset)
-            shutil.copyfile(paths["records"], root / "records.jsonl")
+            with checked_paths(dataset) as paths:
+                shutil.copyfile(paths["records"], root / "records.jsonl")
             bundle.data.targets = dataset["counts"]
             checked = root / "dataset"
             if not checked.exists():

@@ -14,6 +14,7 @@ from persona_data.models import digest
 from .catalog import load_json, packed
 from .contracts import Strict, project_root
 from .datasets import EVAL_SPLITS
+from .dataset_storage import open_files
 from .evaluation import SEMANTIC_RUBRIC
 
 
@@ -63,17 +64,12 @@ def context_paths(ds):
 
 
 def read_context(refs, profile):
-    for item in refs.values():
-        if not Path(item["path"]).is_file() or file_hash(item["path"]) != item["hash"]:
-            raise ValueError("冻结的测评依据缺失或已改变。")
-    if "research" in refs:
-        source = load_json(refs["research"]["path"])
-        return {"character": source["character"], "evidence": source["evidence"]}
-    if "evidence" in refs:
-        return {
-            "character": load_json(refs["character"]["path"]),
-            "evidence": read_rows(refs["evidence"]["path"]),
-        }
+    with open_files({k: v["path"] for k, v in refs.items()}, {k: v["hash"] for k, v in refs.items()}) as paths:
+        if "research" in paths:
+            source = load_json(paths["research"])
+            return {"character": source["character"], "evidence": source["evidence"]}
+        if "evidence" in paths:
+            return {"character": load_json(paths["character"]), "evidence": read_rows(paths["evidence"])}
     return {"character": {k: profile[k] for k in ("name", "world", "aliases")}, "evidence": []}
 
 
@@ -125,8 +121,12 @@ class Suites:
             parts = {}
             for s, p in paths.items():
                 p = Path(p)
-                if p.is_file() and file_hash(p) == hashes[s]:
-                    parts[s] = {"path": str(p), "hash": hashes[s], "count": len(read_rows(p))}
+                try:
+                    with open_files({s: p}, hashes) as files:
+                        count = len(read_rows(files[s]))
+                except ValueError:
+                    continue
+                parts[s] = {"path": str(p), "hash": hashes[s], "count": count}
             if parts:
                 self.save(self.standard(role, name, parts, context))
                 known_paths.update(p["path"] for p in parts.values())
@@ -218,9 +218,8 @@ class Suites:
                 raise ValueError("专项测评协议已改变。")
             return load_suite(suite["folder"], split)[1]
         if "path" in part:
-            if file_hash(part["path"]) != part["hash"]:
-                raise ValueError("冻结题目已改变。")
-            return read_rows(part["path"])
+            with open_files({split: part["path"]}, {split: part["hash"]}) as paths:
+                return read_rows(paths[split])
         if digest(part["cases"]) != part["hash"]:
             raise ValueError("题集指纹校验失败。")
         return part["cases"]

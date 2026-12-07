@@ -190,8 +190,10 @@ def recorded_followup_targets(parent, receipt, binding, messages, research):
 def inspect_recordings(work, role, version, *, balance=False):
     """Preview recording coverage or freeze a balanced child without editing the parent."""
     parent = work.catalog.dataset(role, version)
-    paths = checked_paths(parent)
-    rows, research, ledger = load_content(paths)
+    with checked_paths(parent) as paths:
+        rows, research, ledger = load_content(paths)
+        groups = load_json(paths["splits"])
+        cases = {key: read_rows(paths[key]) for key in ("development", "heldout")}
     report = recording_coverage(rows, research, ledger)
     if not balance or not report["redundant_simulated_pairs"]:
         return {"dataset": public_version(parent), "coverage": report, "removed": 0}
@@ -202,8 +204,7 @@ def inspect_recordings(work, role, version, *, balance=False):
     ledger["samples"] = {rid: entry for rid, entry in ledger["samples"].items() if rid not in removed}
     approval = digest(["recording-balance/1", version, sorted(removed)])
     changes = {"recording_balance": report["balance_decisions"]}
-    cases = {key: read_rows(paths[key]) for key in ("development", "heldout")}
-    child = freeze(work.catalog, role, version, approval, kept, research, load_json(paths["splits"]),
+    child = freeze(work.catalog, role, version, approval, kept, research, groups,
                    cases, ledger, parent["character_ids"], changes)
     with work.store.db() as db:
         put_dataset(db, child)
@@ -220,8 +221,10 @@ def import_pairs(work, role, version, manifest, pairs):
     reply_windows = {}
     turns = source_turns(manifest, packet.get("use_readback", False), reply_windows=reply_windows)
     parent = work.catalog.dataset(role, version)
-    paths = checked_paths(parent)
-    rows, research, ledger = load_content(paths)
+    with checked_paths(parent) as paths:
+        rows, research, ledger = load_content(paths)
+        groups = load_json(paths["splits"])
+        partitions = {key: read_rows(paths[key]) for key in ("development", "heldout")}
     plans_by_role = {row.plan.character_id: row.plan for row in rows}
     plans_by_source = {eid: row.plan for row in rows for eid in row.plan.evidence_ids}
     docs = {d["id"]: d for d in research["documents"]}
@@ -230,7 +233,6 @@ def import_pairs(work, role, version, manifest, pairs):
         if e.get("source_type") == "reviewed_clip" and e.get("status") == "eligible":
             doc = docs[e["document_id"]]
             evidence[(doc["media_files"]["review"]["sha256"], e["time_locator"], e["quote"])] = e
-    partitions = {key: read_rows(paths[key]) for key in ("development", "heldout")}
     protected = [q for c in [*role_cases(work.catalog, role), *ledger.get("protected_cases", []),
                              *partitions["development"], *partitions["heldout"]]
                  for q in c["users"]]
@@ -318,7 +320,7 @@ def import_pairs(work, role, version, manifest, pairs):
         changes["extended_readbacks"] = replacements
     if confirmed:
         changes["confirmed_cues"] = confirmed
-    child = freeze(work.catalog, role, version, approval, rows, research, load_json(paths["splits"]),
+    child = freeze(work.catalog, role, version, approval, rows, research, groups,
                    partitions, ledger, parent["character_ids"], changes)
     with work.store.db() as db:
         put_dataset(db, child)

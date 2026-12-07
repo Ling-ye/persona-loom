@@ -9,7 +9,7 @@ from lf_tools.evaluation import freeze
 from persona_data.loom.store import file_hash, read_rows
 
 from .catalog import Catalog, load_json
-from .datasets import EVAL_SPLITS, materialize_protocol
+from .datasets import EVAL_SPLITS, checked_paths, materialize_protocol
 from .training import bundle_configs, resolve_factory, resolve_model
 
 
@@ -51,7 +51,11 @@ def evaluation_inputs(root, spec, registry):
     catalog = Catalog(registry)
     version = catalog.version(spec.role_id, spec.evaluation_version, verify=True)
     dataset = catalog.dataset(spec.role_id, spec.dataset_id)
-    materialize_protocol(root, dataset)
+    from shutil import copyfile
+
+    with checked_paths(dataset) as paths:
+        materialize_protocol(root, dataset, paths)
+        copyfile(paths["records"], root / "records.jsonl")
     base = resolve_model(root, spec)
     if base["sha256"] != version["base"]["sha256"]:
         raise ValueError("独立评测底座指纹发生改变。")
@@ -59,12 +63,8 @@ def evaluation_inputs(root, spec, registry):
     bundle = bundle_configs(
         root, spec, base, factory, python, {"bf16": True}, version.get("method") == "qlora"
     )
-    from shutil import copyfile
-
     from lf_tools import data
 
-    path = Path(dataset["paths"]["records"])
-    copyfile(path, root / "records.jsonl")
     checked = root / "dataset"
     if checked.exists():
         artifacts.verify(checked)

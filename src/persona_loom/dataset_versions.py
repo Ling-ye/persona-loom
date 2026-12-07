@@ -9,9 +9,10 @@ from lf_tools.data import OverlapIndex
 from persona_data.loom.release import isolation_keys
 from persona_data.models import digest, now
 from persona_data.loom.contracts import DialogueRecord
-from persona_data.loom.store import file_hash, read_rows, write_json, write_rows
+from persona_data.loom.store import read_rows, write_json, write_rows
 
 from .catalog import load_json
+from .dataset_storage import MANIFEST, open_files, publish_new
 from .contracts import Strict
 from .datasets import (
     EVAL_SPLITS,
@@ -37,6 +38,8 @@ def public_version(data):
         from datetime import datetime, timezone
 
         path = Path(data["paths"]["dialogues"])
+        if not path.is_file():
+            path = path.parent / MANIFEST
         if path.is_file():
             created = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat()
     return {
@@ -78,11 +81,9 @@ def samples(catalog, role, ident, split="", offset=0, limit=25):
     if split not in ("", *SPLITS) or offset < 0 or not 1 <= limit <= 100:
         raise ValueError("样本分页或分区参数无效。")
     data = catalog.dataset(role, ident)
-    paths = {k: Path(p) for k, p in data["paths"].items()}
-    for key in ("dialogues", "research", "evidence", "receipts", "reviews", "question_audit"):
-        if key in paths and file_hash(paths[key]) != data["hashes"][key]:
-            raise ValueError("样本或审核文件的指纹已改变。")
-    rows, research, ledger = load_content(paths)
+    keys = ("dialogues", "research", "character", "evidence", "receipts", "reviews", "question_audit")
+    with open_files({k: data["paths"][k] for k in keys if k in data["paths"]}, data["hashes"]) as paths:
+        rows, research, ledger = load_content(paths)
     evidence = {e["id"]: e for e in research["evidence"]}
     ordered = [r for r in rows if not split or r.plan.split == split]
     items = []
@@ -128,26 +129,22 @@ def freeze(catalog, role, parent, approval, rows, research, groups, cases, ledge
             write_rows(stage / (split + ".jsonl"), cases[split])
         paths = {p.stem: p for p in stage.iterdir()}
         value = describe(role, "数据集 " + key[:8], paths, sorted(role_ids), approval)
-        try:
-            stage.rename(final)
-        except OSError:
-            if not final.is_dir() or any(
-                file_hash(final / p.name) != value["hashes"][k] for k, p in paths.items()
-            ):
-                raise
         value.update(
             parent=parent,
             created=now(),
             changes=changes,
             paths={k: str(final / p.name) for k, p in paths.items()},
         )
+        publish_new(final, paths, value, Path(tmp))
     return value
 
 
 def revise(catalog, role, ident, batch):
     parent = catalog.dataset(role, ident)
-    paths = checked_paths(parent)
-    rows, research, ledger = load_content(paths)
+    with checked_paths(parent) as paths:
+        rows, research, ledger = load_content(paths)
+        groups = load_json(paths["splits"])
+        cases = {s: read_rows(paths[s]) for s in EVAL_SPLITS}
     deleted = set(batch.deletions)
     ids = {r.id for r in rows}
     if (
@@ -191,7 +188,6 @@ def revise(catalog, role, ident, batch):
     for version in catalog.datasets(role):
         if version.get("parent") == ident and version["approval"] == approval:
             return public_version(version)
-    cases = {s: read_rows(paths[s]) for s in EVAL_SPLITS}
     protected_cases = case_union(
         *cases.values(), ledger.get("protected_cases", []), role_cases(catalog, role)
     )
@@ -212,7 +208,7 @@ def revise(catalog, role, ident, batch):
         approval,
         result,
         research,
-        load_json(paths["splits"]),
+        groups,
         cases,
         ledger,
         parent["character_ids"],
@@ -258,17 +254,19 @@ def parent_context(catalog, spec):
     if not spec.parent_dataset_id:
         return {"openings": [], "cases": case_union(frozen), "groups": {}}
     data = catalog.dataset(spec.role_id, spec.parent_dataset_id)
-    paths = checked_paths(data)
-    rows, research, ledger = load_content(paths)
+    with checked_paths(data) as paths:
+        rows, research, ledger = load_content(paths)
+        groups = load_json(paths["splits"])
+        partitions = [read_rows(paths[s]) for s in EVAL_SPLITS]
     documents = version_documents(
-        research.get("documents", []), paths.get("research", paths["dialogues"]).parent
+        research.get("documents", []), Path(data["paths"].get("research", data["paths"]["dialogues"])).parent
     )
     return {
-        "groups": load_json(paths["splits"]),
+        "groups": groups,
         "documents": [{k: d.get(k) for k in ("url", "group", "text_sha256", "text_file", "media_event", "media_audio_sha256", "source_split") if k in d} for d in documents],
         "openings": [r.messages[0].content for r in rows] + ledger["removed_openings"],
         "cases": case_union(
-            *(read_rows(paths[s]) for s in EVAL_SPLITS), ledger.get("protected_cases", []), frozen
+            *partitions, ledger.get("protected_cases", []), frozen
         ),
     }
 
@@ -307,14 +305,16 @@ def merged_version(catalog, row, approval):
     role_ids = {load_json(root / "corpus-ready.json")["character_id"]}
     if parent:
         base = catalog.dataset(role, parent)
-        paths = checked_paths(base)
-        rows, previous, ledger = load_content(paths)
+        with checked_paths(base) as paths:
+            rows, previous, ledger = load_content(paths)
+            previous_groups = load_json(paths["splits"])
+            historical = {s: read_rows(paths[s]) for s in EVAL_SPLITS}
         role_ids.update(base["character_ids"])
-        for group, split in load_json(paths["splits"]).items():
+        for group, split in previous_groups.items():
             if groups.setdefault(group, split) != split:
                 groups[group] = split
         # Preserve the parent's frozen assessment protocol for all its descendants.
-        cases = {s: read_rows(paths[s]) for s in EVAL_SPLITS}
+        cases = historical
         evidence = {e["id"]: e for e in previous["evidence"]}
         for e in current["evidence"]:
             old = evidence.setdefault(e["id"], e)
@@ -323,7 +323,7 @@ def merged_version(catalog, row, approval):
             ):
                 conflicts.add(e["id"])
         documents = version_documents(
-            previous.get("documents", []), paths.get("research", paths["dialogues"]).parent
+            previous.get("documents", []), Path(base["paths"].get("research", base["paths"]["dialogues"])).parent
         )
         current["documents"] = list(
             {(d["id"], d.get("text_sha256")): d for d in documents + current["documents"]}.values()

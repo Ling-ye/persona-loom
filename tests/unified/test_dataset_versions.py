@@ -9,7 +9,7 @@ from persona_data.loom.store import file_hash, read_rows
 from persona_data.models import AdapterError
 from persona_loom import worker
 from persona_loom.dataflow import ScenarioDraft
-from persona_loom.datasets import checked_paths, materialize_records
+from persona_loom.datasets import checked_paths, checkout_version, materialize_records
 from persona_loom.http_api import build_app
 from persona_loom.service import Workbench
 from tests.unified.test_question_quality import QuestionTeacher
@@ -107,11 +107,19 @@ def test_automatic_build_resume_edit_merge_and_budget(tmp_path, monkeypatch):
     parent = work.catalog.dataset(role, new["id"])
     export = tmp_path / "export"
     export.mkdir()
-    materialize_records(export, checked_paths(parent))
+    with checked_paths(parent) as paths:
+        materialize_records(export, paths)
+    restored = checkout_version(parent, tmp_path / "checkout")
+    assert {p.stem: file_hash(p) for p in restored.iterdir()} == parent["hashes"]
+    with pytest.raises(ValueError, match="已存在"):
+        checkout_version(parent, restored)
+    download = api.get(path + f"/datasets/{parent['id']}/export/train", headers={"Range": "bytes=0-15"})
+    assert download.status_code == 206 and download.content == (restored / "train.jsonl").read_bytes()[:16]
     (saved,) = read_rows(export / "train.jsonl")
     assert saved["human_reviewed"] and saved["review"]["accepted"] and saved["supervision"] == "all_assistant"
     assert saved["messages"][1]["content"] == edit["edits"][sample["id"]][1]
-    assert {k: file_hash(p) for k, p in origin["paths"].items()} == origin["hashes"]
+    with checked_paths(origin) as paths:
+        assert {k: file_hash(p) for k, p in paths.items()} == origin["hashes"]
 
     agent.mode = "budget"
     second = api.post(path + "/dataset-runs", json={**job, "request_id": "second"}).json()

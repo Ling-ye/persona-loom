@@ -114,6 +114,27 @@ def add_role(name: str, world: str, home: Path = typer.Option(default_home())):
     output(Workbench(home).catalog.resolve_role(name,world,create=True))
 
 
+@roles.command("checkout-dataset")
+def checkout_dataset(role: str, version: str, directory: Path, home: Path = typer.Option(default_home())):
+    """将任一版本的全部已审核文件还原到新目录。"""
+    from .catalog import Catalog
+    from .datasets import checkout_version
+    from .state import RunStore
+    value = Catalog(RunStore(home)).dataset(role, version)
+    typer.echo(str(checkout_version(value, directory)))
+
+
+@roles.command("compact-datasets")
+def compact_datasets(home: Path = typer.Option(default_home()),
+                     dry_run: bool = typer.Option(False, "--dry-run", help="在临时目录试算占用并校验，保留原版本文件。")):
+    """将本工作区的完整数据集快照迁入共享增量存储，并逐文件校验。"""
+    from .catalog import Catalog
+    from .dataset_storage import compact, preview_compaction
+    from .state import RunStore
+    catalog = Catalog(RunStore(home))
+    output(preview_compaction(catalog) if dry_run else compact(catalog))
+
+
 @roles.command("import-history")
 def import_roles(home: Path = typer.Option(default_home())):
     from .history import import_history

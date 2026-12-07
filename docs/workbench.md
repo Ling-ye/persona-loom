@@ -19,6 +19,19 @@ src/lf_tools 是迁入的编码审计、显存预检、模型登记及评测工�
 整个 settings 目录禁止通过网页下载。凭证保留在本机。关闭网页后，阶段工作进程继续运行。
 
 新建角色后在「数据集构建」登记来源。来源保存与采集分别提交，AI 搜索指引由专用检索管线执行。
+
+工作台在 `datasets/dataset-objects.sqlite` 里共享保存各版本的内容。每个版本目录里的 `dataset-snapshot.json` 记录父版本和各文件的 SHA-256。JSONL 按原始行去重，资料和审核回执按内容分块去重。修改一条样本时，其他样本可以在父版、分支和训练分区之间复用。
+
+新建版本自动使用增量存储。旧工作区可以先用 `--dry-run` 在临时目录实测压缩后的大小。正式迁移前，关闭工作台和后台任务，备份工作区。迁移会逐版校验并回收对应的完整副本，中断后可重复执行。外部训练运行引用的原文件继续由该运行管理。需要还原某一版的全部文件时，可用 `checkout-dataset` 导出到新目录。
+
+```sh
+persona-loom roles compact-datasets --home workspace/app --dry-run
+persona-loom roles compact-datasets --home workspace/app
+persona-loom roles checkout-dataset ROLE_ID VERSION_ID ./dataset-export --home workspace/app
+```
+
+备份工作台管理的版本历史时，请先关闭工作台和后台任务，再一起保存工作区的 `runs.sqlite` 和整个 `datasets/` 目录。
+
 默认工作区首次初始化时自动登记本机可识别的历史资产。需要重新扫描时运行 persona-loom roles import-history。
 
 ## 角色接口

@@ -315,8 +315,8 @@ def import_workspace(catalog, home):
     referenced.update((s["role"], s["dataset"]) for s in scores if s.get("dataset"))
     for role, ident in referenced:
         ds = origin.dataset(role, ident)
-        checked_paths(ds)
-        datasets.append(ds)
+        with checked_paths(ds):
+            datasets.append(ds)
     branches = {}
     for v in versions:
         profile = origin.role(v["role"])

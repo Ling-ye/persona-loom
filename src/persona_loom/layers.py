@@ -176,9 +176,9 @@ def prepare_stage(task):
         from .datasets import checked_paths, materialize_protocol, materialize_records
         from .training import resolve_model
         data = catalog.dataset(spec.role_id, spec.dataset_id)
-        paths = checked_paths(data)
-        materialize_protocol(root, data, paths)
-        materialize_records(root, paths)
+        with checked_paths(data) as paths:
+            materialize_protocol(root, data, paths)
+            materialize_records(root, paths)
         resolve_model(root,spec)
     base = load_json(root / "model.json")
     intent = root / "branch-intent.json"

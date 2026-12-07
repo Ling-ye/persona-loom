@@ -3,6 +3,7 @@
 import json
 import os
 import shutil
+from contextlib import ExitStack
 from dataclasses import asdict
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -10,7 +11,7 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, FastAPI, File, Request, UploadFile
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import Field
 
@@ -22,6 +23,14 @@ from .dataset_versions import EditBatch, public_version, revise, samples
 from .role_ui import SEARCH_MODELS, TEACHER_MODELS
 from .role_workspace import DatasetJob, EvaluationJob, TrainingJob
 from .source_library import SourceInput, supported
+
+
+class DatasetFileResponse(FileResponse):
+    """Keep the verified checkout alive until the final byte or a disconnected client."""
+
+    async def __call__(self, scope, receive, send):
+        with self.checkout:
+            await super().__call__(scope, receive, send)
 
 
 class RoleName(Strict):
@@ -186,6 +195,23 @@ def build_app(work):
     @role_api.get("/datasets/{ident}/samples")
     def dataset_samples(role: str, ident: str, split: str = "", offset: int = 0, limit: int = 25):
         return samples(cat, role, ident, split, offset, limit)
+
+    @role_api.get("/datasets/{ident}/export/{split}")
+    def download_dataset(role: str, ident: str, split: Literal["train", "validation"]):
+        from .datasets import checked_paths
+        from persona_data.loom.store import read_rows
+
+        with ExitStack() as checkout:
+            paths = checkout.enter_context(checked_paths(cat.dataset(role, ident)))
+            if split in paths:
+                response = DatasetFileResponse(paths[split], filename=f"{ident[:8]}-{split}.jsonl",
+                                               media_type="application/x-ndjson")
+                response.checkout = checkout.pop_all()
+                return response
+            records = (r for r in read_rows(paths["records"]) if r["split"] == split)
+            content = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
+        return Response(content, media_type="application/x-ndjson",
+                        headers={"Content-Disposition": f'attachment; filename="{ident[:8]}-{split}.jsonl"'})
 
     @role_api.post("/datasets/{ident}/revisions")
     def dataset_revision(role: str, ident: str, body: EditBatch):
