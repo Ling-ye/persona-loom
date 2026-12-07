@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "releases": [
+    {
+      "model_version": "7225880c1f994b199c8cf536552925a5",
+      "parent_version": "d75299deadaa4911b622dbe10bbf81e7",
+      "base": {
+        "repo_id": "Qwen/Qwen3-14B",
+        "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+        "sha256": "d375d73cbd21d4208f4524ad836154f78d742a6e14d9f5e88e3fd073abcb5c8e"
+      },
+      "model": {
+        "repo": "LingyeLingye/haizeman-qwen3-14b-lora",
+        "type": "model",
+        "tag": "v29",
+        "commit": "d3853e15351edfd13e20127eb2d6f0fcc09146f2",
+        "content_sha256": "602483064b01ffe817ea3cd4f427eb76f6cef6560b0487838b6898a9863d4677"
+      },
+      "weights_sha256": "2279d797fcbb83fde540c1124ee419c611fe8cad4487a9bd100f6a990cd4d357",
+      "dataset": {
+        "repo": "LingyeLingye/haizeman-sft",
+        "type": "dataset",
+        "tag": "v29",
+        "commit": "7496c0e1c75f0d23b3721faa9d151b6d343b0ea8",
+        "content_sha256": "4a3d28f4349704217fd6912d351731767e7be319d8570d626480a7a3990fa590"
+      },
+      "dataset_id": "80bc0e2d55c3357b733b68e84894854fb19482c9efabc9d253fea31212087f1b",
+      "counts": {
+        "validation": 58,
+        "train": 359
+      },
+      "training_files": {
+        "train.jsonl": "8ec0b917a4790ce5692d962525f3cf7d700d2e7b90d2e993510154a7ce44c25c",
+        "validation.jsonl": "67357f5952af6d6097253d37b7d0602cd9d832808908b3de3738765aa15bc31d",
+        "reviewed/train.jsonl": "32677bbce5b93610f4b79fce924fbf08ad6e6f706ebf8c3879e6d7d38672171d",
+        "reviewed/validation.jsonl": "cb460eb4048e358f6bbf61307403d63a69f9c636010c0ed12f0a31cbab93cc67"
+      },
+      "assessments": [
+        {
+          "quality_passed": false,
+          "user_accepted": null,
+          "report_sha256": "f60fe957a01cb040692ffcc319de73c2688244e967643f313378abead2957103"
+        }
+      ]
+    },
+    {
+      "model_version": "6a2ab797aaf748c388edd4dfe6d2586d",
+      "parent_version": "7225880c1f994b199c8cf536552925a5",
+      "base": {
+        "repo_id": "Qwen/Qwen3-14B",
+        "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+        "sha256": "d375d73cbd21d4208f4524ad836154f78d742a6e14d9f5e88e3fd073abcb5c8e"
+      },
+      "model": {
+        "repo": "LingyeLingye/haizeman-qwen3-14b-lora",
+        "type": "model",
+        "tag": "v30",
+        "commit": "7fd4448b4ca9be047cc14b8283f45444368fb316",
+        "content_sha256": "661981833362d934e8f9e4141d8b0eca9b5504b38b4b38ce79556cd41791b1e3"
+      },
+      "weights_sha256": "4e5b873cb19493d5832af04f4bd2fb08cb0640fa765e83dea35725ed2e176a8d",
+      "dataset": {
+        "repo": "LingyeLingye/haizeman-sft",
+        "type": "dataset",
+        "tag": "v30",
+        "commit": "2eb4e7c0c8766c8c33dbb0c6239ed747c0983265",
+        "content_sha256": "88bf78c43756ab92e210e77f363ea4497f9c6a11e19201112954783f311a68de"
+      },
+      "dataset_id": "a50022d89720315b759d1d028be86e8329c69c7b0cca0a9b3c365cca1b984149",
+      "counts": {
+        "validation": 58,
+        "train": 383
+      },
+      "training_files": {
+        "train.jsonl": "7fdac664da5c4bb6d3c1e08eae02b82a62ea940d902c95be23fd82811bf96696",
+        "validation.jsonl": "67357f5952af6d6097253d37b7d0602cd9d832808908b3de3738765aa15bc31d",
+        "reviewed/train.jsonl": "92b3c91b1939a649c99431bb714ba56355fc0bc15cf4914cf66039db4e468057",
+        "reviewed/validation.jsonl": "cb460eb4048e358f6bbf61307403d63a69f9c636010c0ed12f0a31cbab93cc67"
+      },
+      "assessments": [
+        {
+          "quality_passed": false,
+          "user_accepted": null,
+          "report_sha256": "ace9617f0daecabbe1a3933539cf2c361dd7121676a37d571bdcac17974ab679"
+        }
+      ]
+    },
+    {
+      "backup": {
+        "repo": "LingyeLingye/personaloom-workbench-backups",
+        "type": "dataset",
+        "tag": "datasets-20261207",
+        "commit": "aa6f3d4bb21a6766ea4aab186f43774d58a7c1a0",
+        "content_sha256": "b559e6a50911ba8ae2d24caf917bd963ed705b3baceccb4f9aaf744f728950cb"
+      },
+      "ciphertext_sha256": "cf424820ef1cf677a9c04229d92f0ba3821571472f177cd04006c9dd5d0a838a"
+    }
+  ]
+}
