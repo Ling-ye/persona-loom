@@ -47,6 +47,17 @@ export function datasetEditor(ctx, node, onVersions){
         if(!selected)return;
         const data=await ctx.req(`/datasets/${version}/samples?`+new URLSearchParams({split,offset,limit}));
         if(token!==seq||!ctx.alive())return;
+        if(data.clip_style_available){
+            info.insertAdjacentHTML("beforeend", `<div class="actions">${btn("clip-style","从直播原答生成风格样本")}<span class="clip-style-status" role="status"></span></div>`);
+            listen(ctx,act("clip-style"),"click",async()=>{
+                const button=act("clip-style"), id=version;
+                if(button.dataset.child){await refresh(button.dataset.child);return;}
+                button.disabled=true;
+                try{await showStyleJob(id,token,await ctx.req(`/datasets/${id}/clip-style`,"POST",{}));}
+                catch(e){button.disabled=false;throw e;}
+            });
+            showStyleJob(version,token).catch(e=>ctx.note(e.message,true));
+        }
         total=data.total;
         page.innerHTML=data.items.map(sample).join("")||empty("此分区没有样本。");
         node.querySelector(".range").textContent=total?`${offset+1}–${offset+data.items.length} / ${total} 段`:"0 段";
@@ -69,6 +80,21 @@ export function datasetEditor(ctx, node, onVersions){
                 el.querySelector("summary").textContent=(deleted?"待删除 · ":"")+(item.split==="train"?"训练":"验证")+" · "+inputs[0].value;
                 remove.textContent=deleted?"撤销删除":"删除这段对话";saveDraft();
             });
+        }
+    }
+    async function showStyleJob(id,token,submitted){
+        const status=submitted || await ctx.req(`/datasets/${id}/clip-style`);
+        if(!ctx.alive() || version!==id || seq!==token)return;
+        const line=node.querySelector(".clip-style-status"),button=node.querySelector('[data-action="clip-style"]');
+        if(!line || !button)return;
+        button.disabled=status.status==="running";
+        const progress=status.cards ? `已审核 ${Number(status.reviewed)}/${Number(status.cards)} 种接话方式。` : "正在核验录音并提炼接话方式。";
+        line.textContent=({idle:"",running:progress,interrupted:"任务已中断，可从已完成的调用继续。",
+            failed:status.error,complete:`已收录 ${status.added || 0} 段；审核剔除 ${status.rejected || 0} 段。`})[status.status]||"";
+        if(status.status==="running"){
+            setTimeout(()=>{if(ctx.alive() && version===id && seq===token)showStyleJob(id,token).catch(e=>ctx.note(e.message,true));},4000);
+        }else if(status.status==="complete" && status.dataset!==id){
+            button.textContent="查看生成的子版本";button.dataset.child=status.dataset;
         }
     }
     function selectVersion(id){

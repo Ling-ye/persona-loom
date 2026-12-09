@@ -17,6 +17,7 @@ from pydantic import Field
 
 from persona_data.loom.store import file_hash
 
+from . import clip_style_jobs
 from .contracts import Strict, default_home
 from .eval_suites import TEMPLATE, ImportSuite
 from .dataset_versions import EditBatch, public_version, revise, samples
@@ -191,6 +192,14 @@ def build_app(work):
     def datasets(role: str):
         cat.role(role)
         return [public_version(d) for d in cat.datasets(role)]
+
+    @role_api.post("/datasets/{ident}/clip-style", status_code=202)
+    def start_style(role: str, ident: str, body: clip_style_jobs.StyleJob):
+        return clip_style_jobs.submit(work, role, ident, body)
+
+    @role_api.get("/datasets/{ident}/clip-style")
+    def style_status(role: str, ident: str):
+        return clip_style_jobs.state(work, role, ident)
 
     @role_api.get("/datasets/{ident}/samples")
     def dataset_samples(role: str, ident: str, split: str = "", offset: int = 0, limit: int = 25):

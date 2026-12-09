@@ -102,7 +102,11 @@ def samples(catalog, role, ident, split="", offset=0, limit=25):
                 ],
             }
         )
-    return {"version": ident, "total": len(ordered), "offset": offset, "items": items}
+    events = {d["media_event"] for d in research.get("documents", [])
+              if d.get("source_split") == "train" and d.get("media_event")
+              and (d.get("media_review") or {}).get("cross_transcript")}
+    return {"version": ident, "total": len(ordered), "offset": offset, "items": items,
+            "clip_style_available": len(events) >= 2}
 
 
 def freeze(catalog, role, parent, approval, rows, research, groups, cases, ledger, role_ids, changes):

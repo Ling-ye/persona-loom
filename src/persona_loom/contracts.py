@@ -6,6 +6,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
+CodexEffort = Literal["low", "medium", "high", "xhigh", "max", "ultra"]
+
 DEFAULT_SEARCH_MODEL = "gpt-6.1-sol"
 
 
@@ -56,7 +58,7 @@ class RunSpec(Strict):
     sources: list[str] = Field(default_factory=list)
     supplement_web: bool = True
     teacher_model: str = Field(default="gpt-6.1-sol", min_length=1)
-    codex_reasoning_effort: Literal["low", "medium", "high", "xhigh", "max", "ultra"] = "medium"
+    codex_reasoning_effort: CodexEffort = "medium"
     codex_service_tier: Literal["fast"] | None = None
     search_model: str = Field(default=DEFAULT_SEARCH_MODEL, min_length=1)
     search_rounds: int = Field(default=2, ge=1, le=10)

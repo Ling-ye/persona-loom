@@ -248,3 +248,29 @@ def coverage(role: str, dataset: str, balance: bool = False, home: Path | None =
         typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
     finally:
         work.close()
+
+
+@app.command("style-build")
+def style_build(role: str, dataset: str, directory: Path, home: Path | None = None,
+                teacher_model: str = "gpt-6.1-sol", effort: str = "high", fast: bool = False,
+                reserved_cases: Path | None = None, workers: int = typer.Option(1, min=1, max=8),
+                delayed_recall: bool = True,
+                pattern_limit: Annotated[int | None, typer.Option(min=1, help="试样只使用前几张来源卡。")] = None):
+    """从不同场次的主播原答提炼接话规律，独立审核模拟对话，保存可训练子版本。"""
+    import json
+
+    from .clip_style_dataset import build_style_dataset
+    from .contracts import RunSpec
+    from .service import Workbench
+
+    work = Workbench(home or default_home())
+    try:
+        actor = work.catalog.role(role)
+        spec = RunSpec(kind="dataset", character=actor["name"], teacher_model=teacher_model,
+                       codex_reasoning_effort=effort, codex_service_tier="fast" if fast else None)
+        reserved = json.loads(reserved_cases.read_text(encoding="utf-8")) if reserved_cases else []
+        result = build_style_dataset(work, role, dataset, directory, spec, reserved_cases=reserved,
+                                     workers=workers, delayed_recall=delayed_recall, pattern_limit=pattern_limit)
+        typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
+    finally:
+        work.close()
