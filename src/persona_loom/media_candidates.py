@@ -3,6 +3,7 @@
 import json
 import re
 from itertools import product
+from math import ceil
 from pathlib import Path
 
 from pydantic import Field
@@ -72,7 +73,7 @@ def locate_reply(pair, chunk):
     return None
 
 
-def inspect_frame(video, seconds, destination, region=BOTTOM_BAND):
+def inspect_frame(video, seconds, destination, region=BOTTOM_BAND, *, audience=False):
     import av
 
     with av.open(str(video)) as container:
@@ -81,7 +82,14 @@ def inspect_frame(video, seconds, destination, region=BOTTOM_BAND):
         container.seek(int(target * av.time_base), backward=True)
         for frame in container.decode(video=0):
             if frame.time is not None and float(frame.time) >= target:
-                subtitle_band(frame.to_image(), region).save(destination, quality=92)
+                picture = frame.to_image()
+                if audience:
+                    width, height = picture.size
+                    x1, y1, x2, y2 = region
+                    box = (int(x1 * width), int(y1 * height), ceil(x2 * width), ceil(y2 * height))
+                    picture.crop(box).save(destination)
+                else:
+                    subtitle_band(picture, region).save(destination, quality=92)
                 return True
     return False
 

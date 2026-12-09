@@ -18,6 +18,28 @@ from .media_subtitles import CHAT_MASK, audio_at, audio_support, caption_role, n
 from .media_transcript import Draft, Interval, load_cross_draft
 
 
+class AudienceAttribution(Strict):
+    decision: Literal["confirmed", "inferred", "not_audience"]
+    channel: Literal["danmaku", "marshmallow", "sc", "unknown"]
+    intent: str = Field(min_length=1, description="用自己的话简述观众想表达什么；存疑时写可能解释。")
+    basis: str = Field(min_length=1, description="说明归属、对应的回应和替代解释；已知渠道须给出依据。")
+    criterion: str = Field(default="", description="确认后填写能观察到的合格接法，允许多种措辞。")
+    frame_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    region: tuple[float, float, float, float] | None = Field(default=None, description="观众消息区域的归一化左上、右下坐标。")
+
+    @model_validator(mode="after")
+    def check_evidence(self):
+        if self.decision == "confirmed" and not self.criterion.strip():
+            raise ValueError("已确认配对须提供可核对的接话标准。")
+        if (self.frame_seconds is None) != (self.region is None):
+            raise ValueError("原文画面须同时给出时刻与位置。")
+        if self.region is not None:
+            x1, y1, x2, y2 = self.region
+            if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
+                raise ValueError("观众原文区域须位于画面内。")
+        return self
+
+
 class Exchange(Strict):
     cue_kind: Literal["screen_chat", "host_readback", "context"]
     cue: str = Field(min_length=1)
@@ -26,10 +48,13 @@ class Exchange(Strict):
     reply_time: Interval
     observation: str = Field(min_length=1)
     response_topics: list[str] = Field(default_factory=list, max_length=6)
+    audience: AudienceAttribution | None = None
 
     @model_serializer(mode="wrap")
     def preserve_original_review(self, handler):
         data = handler(self)
+        if self.audience is None:
+            data.pop("audience", None)
         if not self.response_topics:
             data.pop("response_topics", None)
         return data
@@ -38,6 +63,15 @@ class Exchange(Strict):
     def check_turn(self):
         if self.cue_time.start > self.reply_time.start or self.cue_time.end > self.reply_time.end:
             raise ValueError("触发语必须先于回答或与回答起点重叠。")
+        if self.audience:
+            frame = self.audience.frame_seconds
+            if frame is not None and not self.cue_time.start <= frame <= self.cue_time.end:
+                raise ValueError("观众原文帧须落在触发语时间窗。")
+            if self.audience.decision == "confirmed":
+                if self.cue_kind == "context":
+                    raise ValueError("场景描述不能确认为观众原话。")
+                if self.cue_kind == "screen_chat" and frame is None:
+                    raise ValueError("屏上来话须标记可回放的原文时刻与区域。")
         topics = [normalized(t) for t in self.response_topics]
         if (len(set(topics)) != len(topics)
                 or any(len(t) < 2 or (t not in normalized(self.reply) and t not in normalized(self.cue)) for t in topics)):
@@ -170,7 +204,11 @@ def render_review(review):
     labels = {"screen_chat": "屏上原弹幕", "host_readback": "主播读出", "context": "场景描述"}
     end = 0
     for item in review.exchanges:
-        head = f"[{item.cue_time.start:.2f}–{item.cue_time.end:.2f}s] {labels[item.cue_kind]}：{item.cue}\n"
+        label = labels[item.cue_kind]
+        if item.cue_kind == "screen_chat" and item.audience:
+            label = {"marshmallow": "屏上棉花糖原文", "sc": "屏上SC原文",
+                     "danmaku": "屏上弹幕原文", "unknown": "屏上消息原文"}[item.audience.channel]
+        head = f"[{item.cue_time.start:.2f}–{item.cue_time.end:.2f}s] {label}：{item.cue}\n"
         head += f"[{item.reply_time.start:.2f}–{item.reply_time.end:.2f}s] {review.speaker}："
         parts.append(head + item.reply + "\n")
         start = end + len(head)
@@ -261,6 +299,8 @@ def media_evidence(doc, text, character, split):
         raise ValueError("核验记录的说话人与当前角色不匹配。")
     evidence, interactions = [], []
     for start, item in render_review(review)[1]:
+        if item.audience and item.audience.decision != "confirmed":
+            continue
         end = start + len(item.reply)
         uid = digest([doc["id"], start, end, item.cue_kind])
         time = f"{item.reply_time.start:.2f}–{item.reply_time.end:.2f}s"

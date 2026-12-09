@@ -19,7 +19,7 @@ from .recording_coverage import recording_coverage
 from .source_manifest import load_snapshots, verified_bytes
 
 
-def source_turns(manifest, use_readback, *, contexts=None, reply_windows=None):
+def source_turns(manifest, use_readback, *, contexts=None, reply_windows=None, transcripts=None):
     turns = {}
     for snap in load_snapshots(manifest):
         if not snap.media:
@@ -31,6 +31,9 @@ def source_turns(manifest, use_readback, *, contexts=None, reply_windows=None):
         if use_readback and review.cross_transcript:
             primary = Draft.model_validate_json(snap.media.draft.resolve(manifest.parent).read_bytes())
             second = load_cross_draft(review.cross_transcript.resolve(manifest.parent), primary, snap.media.draft.sha256)
+        if transcripts is not None:
+            draft = primary or Draft.model_validate_json(snap.media.draft.resolve(manifest.parent).read_bytes())
+            transcripts[bound["media_audio_sha256"]] = (review.split, draft)
         for turn in review.exchanges:
             key = (snap.media.review.sha256, turn.reply_time.start, turn.reply_time.end, turn.reply)
             origin = cue_origin(turn, primary, second)
@@ -73,6 +76,8 @@ def readback_receipts(evidence, sources):
 
 def dialogue(item, source, info, template, reviewer, author):
     turn, review, url, audio, origin = info
+    if turn.audience and turn.audience.decision != "confirmed":
+        raise ValueError("该来源已标记为推测来意或非观众来话。")
     if "cue_variant" in item:
         if review.split != "train" or type(item["cue_variant"]) is not int or item["cue_variant"] < 1:
             raise ValueError("额外拟写的来话仅能用于训练分区。")

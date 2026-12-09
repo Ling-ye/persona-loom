@@ -156,6 +156,96 @@ def test_only_visible_live_chat_can_be_an_original_question(tmp_path, kind, exac
     assert not eligible_for_character({**e, "lineage": []}, character, use="expression")
 
 
+def test_audience_export_preserves_original_and_keeps_unknowns_in_audit(tmp_path):
+    from persona_loom.audience_dataset import collect_audience
+    from persona_loom.media_review import AudienceAttribution
+
+    folder, review = fixture(tmp_path)
+    turn = review.exchanges[0]
+    base = {"decision": "confirmed", "channel": "marshmallow", "intent": "预测点心变化",
+            "basis": "中央卡片有原句，主播接同一个词，排除侧栏另一个问题。", "criterion": "追问点心种类",
+            "frame_seconds": 3, "region": (.3, .2, .7, .6)}
+    turn.audience = AudienceAttribution(**base)
+    write_json(folder / "review.json", review)
+    manifest = seal(folder, folder / "review.json")
+    train, prompts, audit = collect_audience([manifest], {"小雨"}, {}, [])
+    assert train == [{"messages": [{"role": "user", "content": turn.cue},
+                                   {"role": "assistant", "content": turn.reply}]}]
+    assert prompts == {"validation": [], "test": []}
+    assert audit[0]["origin"] == "screen_chat"
+    assert audit[0]["attribution"]["frame_seconds"] == 3
+
+    for decision in ("inferred", "not_audience"):
+        turn.audience = AudienceAttribution(**{**base, "decision": decision})
+        write_json(folder / "review.json", review)
+        manifest = seal(folder, folder / "review.json")
+        train, prompts, audit = collect_audience([manifest], {"小雨"}, {}, [])
+        assert not train and not prompts["test"] and audit[0]["status"] == decision
+        assert collect_media(tmp_path, [manifest])["evidence"] == []
+
+
+def test_audience_test_shows_only_viewer_text_and_refuses_overlap(tmp_path):
+    from persona_data.models import digest
+    from persona_loom.audience_dataset import collect_audience
+    from persona_loom.media_review import AudienceAttribution
+
+    folder, review = fixture(tmp_path, split="test")
+    turn = review.exchanges[0]
+    turn.audience = AudienceAttribution(decision="confirmed", channel="danmaku", intent="聊变化",
+            basis="聊天框出现同一句，主播接话。", criterion="承接想象", frame_seconds=3, region=(0, 0, .4, .5))
+    write_json(folder / "review.json", review)
+    manifest = seal(folder, folder / "review.json")
+    train, prompts, audit = collect_audience([manifest], {"小雨"}, {}, [])
+    assert not train and prompts["test"] == [{"id": audit[0]["id"], "users": [turn.cue]}]
+    with pytest.raises(ValueError, match="跨分区"):
+        collect_audience([manifest], {"小雨"}, {("event", digest(["broadcast", review.event])): "train"}, [])
+    with pytest.raises(ValueError, match="重叠"):
+        collect_audience([manifest], {"小雨"}, {}, [("train", "user", turn.cue + "！")])
+    with pytest.raises(ValueError, match="重复"):
+        collect_audience([manifest, manifest], {"小雨"}, {}, [])
+
+
+def test_audience_review_requires_located_screen_and_spoken_support(tmp_path):
+    from persona_loom.audience_dataset import collect_audience
+    from persona_loom.media_review import Exchange
+
+    folder, review = fixture(tmp_path)
+    raw = review.exchanges[0].model_dump()
+    attribution = dict(decision="confirmed", channel="unknown", intent="调侃", basis="复核上下文", criterion="追问")
+    for change in ({}, {"frame_seconds": 10, "region": [0, 0, .5, .5]},
+                   {"frame_seconds": 3, "region": [0, .7, .5, .5]}):
+        with pytest.raises(ValueError):
+            Exchange(**raw, audience={**attribution, **change})
+    with pytest.raises(ValueError, match="场景描述"):
+        Exchange(**{**raw, "cue_kind": "context"}, audience=attribution)
+    review.exchanges = [Exchange(**{**raw, "cue_kind": "host_readback"}, audience=attribution)]
+    write_json(folder / "review.json", review)
+    manifest = seal(folder, folder / "review.json")
+    train, _, audit = collect_audience([manifest], {"小雨"}, {}, [])
+    assert not train and audit[0]["status"] == "unverified_readback"
+    (folder / "track").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="指纹"):
+        collect_audience([manifest], {"小雨"}, {}, [])
+
+
+def test_audience_detects_reposted_clips_from_transcripts():
+    from persona_loom.audience_dataset import index_speech, partition_keys
+
+    phrase = "昨天下午我从门口的小书店买了一本天文学入门读物准备带给明天来吃饭的朋友"
+    def draft(text):
+        return Draft(capture_sha256="a", model_sha256="b", tokens_sha256="c", language="zh",
+                     segments=[Segment(start=0, end=20, text=text)])
+
+    index = {}
+    index_speech(index, draft("直播已经开始。" + phrase + "。"), "train", check=False)
+    index_speech(index, draft(phrase), "train", check=True)
+    with pytest.raises(ValueError, match="转写重合"):
+        index_speech(index, draft(phrase + "，接下来读另一条。"), "test", check=True)
+    index_speech(index, draft("哈哈" * 30), "test", check=True)
+    assert (partition_keys("a", "b", "https://www.bilibili.com/video/BV1234567890/?p=1")[-1]
+            == partition_keys("c", "d", "https://m.bilibili.com/video/BV1234567890?share_source=x")[-1])
+
+
 def test_split_and_tamper_and_speaker_checks(tmp_path):
     d, _ = fixture(tmp_path)
     e, _ = fixture(tmp_path, "two", "test", "context")

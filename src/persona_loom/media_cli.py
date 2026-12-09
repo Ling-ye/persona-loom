@@ -188,7 +188,7 @@ def verify(directory: Path, review: Path, role: str = "", home: Path | None = No
 
 @app.command("pairs")
 def pairs(manifest: Path, directory: Path, speaker: str, alias: list[str] | None = None,
-          local_bundle: Path | None = None, use_readback: bool = False, cue_variants: int = 0,
+          local_bundle: Path | None = None, use_readback: bool = True, cue_variants: int = 0,
           only_readbacks: Annotated[bool, typer.Option(help="仅评审主播实际读出并回应的来话，无法验证的片段记入排除清单。")] = False,
           teacher_model: str = DEFAULT_SEARCH_MODEL, effort: str = "medium", fast: bool = False,
           local_author_bundle: Annotated[Path | None, typer.Option(help="在本机拟写观众来话，使用配置的 Codex 模型独立审核。")] = None):
@@ -217,6 +217,42 @@ def pairs(manifest: Path, directory: Path, speaker: str, alias: list[str] | None
     reviewer = teacher(directory / "review", spec, "evaluate")
     typer.echo(prepare_pairs(manifest, directory, speaker, author, reviewer, aliases=alias or [], use_readback=use_readback,
                              cue_variants=cue_variants, only_readbacks=only_readbacks))
+
+
+@app.command("audience-frame")
+def audience_frame(directory: Path, seconds: float = typer.Argument(min=0), region: str = "0,0,1,1"):
+    """回放观众消息所在的画面；区域顺序是左、上、右、下，坐标为 0 至 1。"""
+    from persona_data.models import digest
+    from .media_candidates import inspect_frame
+
+    record = Capture.model_validate_json((directory / "capture.json").read_bytes())
+    box = tuple(float(v) for v in region.split(","))
+    if len(box) != 4 or not (0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= 1):
+        raise typer.BadParameter("请给出画面内的四个归一化坐标。")
+    if record.video is None:
+        raise typer.BadParameter("该录音没有视频轨。")
+    video = record.video.resolve(directory)
+    path = directory / "audience-frames" / (digest([record.video.sha256, seconds, box])[:24] + ".png")
+    path.parent.mkdir(exist_ok=True)
+    if not inspect_frame(video, seconds, path, box, audience=True):
+        raise typer.BadParameter("该时刻没有可解码的视频帧。")
+    typer.echo(path)
+
+
+@app.command("audience-build")
+def audience_build(role: str, dataset: str, directory: Path, manifests: list[Path], home: Path | None = None):
+    """从已归因的直播核验清单导出实录训练集与独立分区的观众来话。"""
+    import json
+
+    from .audience_dataset import build_audience
+    from .service import Workbench
+
+    work = Workbench(home or default_home())
+    try:
+        result = build_audience(work, role, dataset, manifests, directory)
+        typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
+    finally:
+        work.close()
 
 
 @app.command("import-pairs")

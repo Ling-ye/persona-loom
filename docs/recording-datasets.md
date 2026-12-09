@@ -16,6 +16,49 @@ persona-loom media verify "$CLIP_DIR" "$REVIEW_JSON" --role "$ROLE_ID"
 
 审核时分别标记屏上可确认的原弹幕、主播读出的内容、仅知现场背景三类来话。底部字幕能支持主播的回复，不能单凭回复反推谁提了什么问题。同一视频可提交多个已核验的时间窗。音轨、场次和资料分区一起核对，同场或同音轨不能横跨训练、验证和测试。
 
+## 从观众来话建立训练和测试集
+
+先给原场直播定分区。完整回放、重传和同场不同切片使用同一个 `event`。出题时对照观众消息和主播回复，先回答两个问题：观众具体说了什么？主播哪句话接住了它？
+
+1. **看消息所在的位置。** 播放回应前后的完整片段。普通聊天框、棉花糖卡、付费留言卡和剪辑字幕可能同时出现。用下列命令查看指定时刻；`--region` 支持只取消息正文，避免保留昵称。
+2. **判断回应对象。** 找主播念出的词、回答的对象或纠正的预设，再回看相邻消息。主播可能先谢礼、喝水、回答别人，再接回原问题。只听到主播时，用两套转写核对读句，还须从上下文分清她是在读消息、反问自己，还是转述他人。
+3. **把结论写入核验文件。** 每个 `exchange` 可以加 `audience`。填入渠道、来意、归因依据和能观察到的合格接法。屏上读得到的原文沿用既有枚举 `screen_chat`，必须记录原文帧时刻和位置。只有读句就用 `host_readback`。渠道看不出来就填 `unknown`。
+4. **一起导出所有分区。** 训练用完整可核实来话和主播原答。验证和测试只把观众消息交给模型，评分者按样本 ID 查看本机审核记录里的参考原答和标准。训练前冻结测试文件；按渠道和直播场次报告结果。
+
+```sh
+persona-loom media audience-frame "$CLIP_DIR" 12.5 --region 0.2,0.2,0.7,0.7
+persona-loom media review-schema
+persona-loom media verify "$CLIP_DIR" "$REVIEW_JSON"
+persona-loom media audience-build "$ROLE_ID" "$PARENT_DATASET_ID" "$NEW_OUTPUT" "$TRAIN_MANIFEST" "$TEST_MANIFEST"
+```
+
+本轮抽样的数量、跨切片污染实例和同条件对照方案见[灰泽满 v32 复盘](history/2026-12-09-audience-cues.md)。
+
+<details>
+<summary>核验字段与导出文件</summary>
+
+下面是一条虚构的字段示例。实际记录应写出能回放的证据。
+
+```json
+"audience": {
+  "decision": "confirmed",
+  "channel": "marshmallow",
+  "intent": "想知道主播在两本书之间会怎样选。",
+  "basis": "中央投稿卡同时列出两本书。主播念出两本书名并说明自己的选择，左侧弹幕在讨论背景音乐。",
+  "criterion": "对给出的两本书作出选择，给出与提问有关的理由。",
+  "frame_seconds": 12.5,
+  "region": [0.2, 0.2, 0.7, 0.7]
+}
+```
+
+渠道可选 `danmaku`、`marshmallow`、`sc`、`unknown`。归属明确填 `confirmed`。只有合理猜测填 `inferred`，在 `intent` 和 `basis` 中写出可能来意和歧义。独白、自问或节目对白填 `not_audience`。保留旧清单时，无归因字段的条目在这个导出中记为 `unreviewed`。
+
+`train.jsonl` 和 `dataset_info.json` 可作为 LLaMA-Factory 的 `audience_train` 数据源。`validation-prompts.json` 与 `test-prompts.json` 使用项目对照推理的 `id`、`users` 格式。`audit.jsonl` 包含逐条出处、时间段、审核者、准入结论及评分依据。`summary.json` 保存准入数量和渠道分布。
+
+导出时会核对原媒体、冻结父数据集及已登记评测题，拦截已知同场、同音轨、同来源跨区和来话文字近重。另比对转写全文，连续 32 个归一化字符相同且至少含 10 个不同字符时，暂停导出并核对是否重剪。此项也比较未选进样本的录音片段。换个标题重传的视频仍需核实原场次，语义相同但换词的题需在封测前复核。已有训练配对可以在这个独立子集中再次选中，合入大数据集时按出处去重。后续重建时一起提供先前封存的清单。原文、截图、逐条审核和留出题保存在本机。
+
+</details>
+
 ## 从资料入库到监督样本
 
 将 `verify` 输出的 `.sources.json` 用作工作台数据集任务的来源。采集阶段写入可回放的证据与互动记录；已有数据集要先包含对应来源，才能导入原答配对。受证据约束的情境出题和审核可直接使用这些材料。

@@ -103,6 +103,10 @@ def prepare_pairs(manifest, directory, speaker, author, reviewer, aliases=(), *,
             primary = Draft.model_validate_json(snap.media.draft.resolve(manifest.parent).read_bytes())
             second = load_cross_draft(review.cross_transcript.resolve(manifest.parent), primary, snap.media.draft.sha256)
         for turn in review.exchanges:
+            if turn.audience and turn.audience.decision != "confirmed":
+                excluded.append({"review_sha256": snap.media.review.sha256, "reply_time": turn.reply_time.model_dump(),
+                                 "reason": turn.audience.decision})
+                continue
             packet = {
                 "speaker": review.speaker,
                 "cue_kind": turn.cue_kind,
@@ -226,7 +230,9 @@ def prepare_pairs(manifest, directory, speaker, author, reviewer, aliases=(), *,
     binding = {"manifest_sha256": file_hash(manifest), "author": author_identity, "reviewer": reviewer.identity,
                "input_policy": "no_identity_v1", "aliases": list(aliases), "use_readback": use_readback}
     if only_readbacks:
-        binding.update(only_readbacks=True, excluded=excluded)
+        binding["only_readbacks"] = True
+    if excluded or only_readbacks:
+        binding["excluded"] = excluded
     if cue_variants:
         binding["cue_variants"] = cue_variants
     content = {"format": "reviewed-media-pairs/1", **binding, "rows": rows}
