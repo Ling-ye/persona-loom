@@ -128,11 +128,13 @@ class ChatModel:
             (4, "bnb") if args["adapter_name_or_path"].endswith("preview-a") else (None, None)
         )
         self.engine = SimpleNamespace(template=SimpleNamespace(default_system=""))
-    def chat(self, messages, *, system, max_new_tokens, do_sample):
+    def chat(self, messages, *, system, max_new_tokens, do_sample, repetition_penalty=None):
         assert system == "" and max_new_tokens == 384 and not do_sample
+        if messages[-1]["content"] == "repeat":
+            return [SimpleNamespace(response_text="我" * 384, response_length=384, finish_reason="length")]
         if messages[-1]["content"] == "fail":
             raise RuntimeError("simulated inference failure")
-        return [SimpleNamespace(response_text=f"turn-{len(messages)}")]
+        return [SimpleNamespace(response_text=f"turn-{len(messages)}", response_length=4, finish_reason="stop")]
 ''', encoding="utf-8")
     work = Workbench(tmp_path / "state")
     first = version(tmp_path, "preview-a", base="9b")
@@ -145,6 +147,7 @@ class ChatModel:
         with work.store.db() as db:
             put_version(db, item)
     monkeypatch.setattr(model_preview, "resolve_factory", lambda spec: (factory, Path(sys.executable)))
+    monkeypatch.setattr("persona_loom.training.resolve_factory", lambda spec: (factory, Path(sys.executable)))
     monkeypatch.setattr(lf_tools.models, "identify", lambda path: {"sha256": bases[path]})
     monkeypatch.setattr(model_preview, "assets_root", lambda: tmp_path)
     monkeypatch.setattr(service, "assets_root", lambda: tmp_path)
@@ -175,6 +178,10 @@ def test_preview_reuses_process_isolates_histories_and_releases_gpu(preview_work
     assert pid
     preview.start("amiya", "preview-a")
     assert preview.chat("amiya", "preview-a", "first")[-1]["content"] == "turn-1"
+    with pytest.raises(ValueError, match="复读"):
+        preview.chat("amiya", "preview-a", "repeat")
+    assert len(work.catalog.conversation("amiya", "preview-a")) == 2
+    assert preview.status().phase == "ready"
     assert preview.chat("amiya", "preview-a", "second")[-1]["content"] == "turn-3"
     assert gpu_lock_owner(lock) == pid
     assert len(list((work.store.home / "model-previews").glob("*.log"))) == 1
@@ -205,3 +212,15 @@ def test_preview_reports_gpu_contention_and_can_stop_after_retry(preview_workspa
     assert work.preview.status().phase == "stopped"
     with gpu_lock(lock):
         assert gpu_lock_owner(lock)
+
+
+def test_one_shot_surfaces_recovery_failure_and_can_chat_again(preview_workspace, tmp_path):
+    work, _ = preview_workspace
+    selected = work.catalog.version("amiya", "preview-b")
+
+    def chat(content):
+        return work.chat_selected(tmp_path, selected, {}, "lora", [{"role": "user", "content": content}])
+
+    with pytest.raises(ValueError, match="复读"):
+        chat("repeat")
+    assert chat("first") == "turn-1"

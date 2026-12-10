@@ -13,6 +13,8 @@ from threading import Thread
 from lf_tools.input_policy import assert_inference_input
 from persona_data.loom.store import write_json
 
+from .recording_selection import has_runaway_repetition
+
 
 def validate_history(messages):
     if not isinstance(messages, list) or len(messages) % 2 != 1 or any(
@@ -57,10 +59,19 @@ def load_model(request):
 def answer(model, messages):
     validate_history(messages)
     assert_inference_input("empty", messages, "", model.engine.template.default_system)
-    text = model.chat(messages, system="", max_new_tokens=384, do_sample=False)[0].response_text
-    if not isinstance(text, str) or not text.strip():
-        raise ValueError("模型返回了空回复，可重试。")
-    return text
+    limit = 384
+    for recovery in (False, True):
+        options = {"repetition_penalty": 1.18} if recovery else {}
+        reply = model.chat(messages, system="", max_new_tokens=limit, do_sample=False, **options)[0]
+        text = reply.response_text
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError("模型返回了空回复，可重试。")
+        if has_runaway_repetition(text, reply.finish_reason, reply.response_length, limit):
+            continue
+        if recovery and reply.finish_reason != "stop" and reply.response_length >= limit:
+            raise ValueError("重新生成的回复仍未说完，本轮未保存。")
+        return text
+    raise ValueError("模型重新生成后仍在复读，本轮未保存。")
 
 
 def watch_parent(channel):
@@ -115,8 +126,14 @@ def main():
     root = Path(sys.argv[1])
     request = json.loads((root / "request.json").read_text())
     messages = request["messages"]
-    text = answer(load_model(request), messages)
-    write_json(root / "response.json", {"text": text, "system": "", "messages": messages})
+    model = load_model(request)
+    try:
+        text = answer(model, messages)
+    except ValueError as exc:
+        response = {"invalid": str(exc)}
+    else:
+        response = {"text": text, "system": "", "messages": messages}
+    write_json(root / "response.json", response)
 
 
 if __name__ == "__main__":

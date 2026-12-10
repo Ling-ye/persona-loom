@@ -462,4 +462,7 @@ class Workbench:
             subprocess.run([str(python), "-m", "persona_loom.chat_worker", str(directory)],
                            env=environment(factory), stdout=log, stderr=subprocess.STDOUT, check=True,
                            pass_fds=(artifacts._GPU_LOCK_FD,))
-        return json.loads((directory / "response.json").read_text())["text"]
+        response = json.loads((directory / "response.json").read_text())
+        if "invalid" in response:
+            raise ValueError(response["invalid"])
+        return response["text"]
