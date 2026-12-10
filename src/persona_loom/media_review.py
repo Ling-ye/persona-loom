@@ -21,8 +21,8 @@ from .media_transcript import Draft, Interval, load_cross_draft
 class AudienceAttribution(Strict):
     decision: Literal["confirmed", "inferred", "not_audience"]
     channel: Literal["danmaku", "marshmallow", "sc", "unknown"]
-    intent: str = Field(min_length=1, description="用自己的话简述观众想表达什么；存疑时写可能解释。")
-    basis: str = Field(min_length=1, description="说明归属、对应的回应和替代解释；已知渠道须给出依据。")
+    intent: str = Field(min_length=1, description="简述消息表达的内容或请求。仅能推测来话时写明不确定处。")
+    basis: str = Field(min_length=1, description="指出来话来源和哪句原答接住了它，记录渠道依据或配对歧义。")
     criterion: str = Field(default="", description="确认后填写能观察到的合格接法，允许多种措辞。")
     frame_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     region: tuple[float, float, float, float] | None = Field(default=None, description="观众消息区域的归一化左上、右下坐标。")
