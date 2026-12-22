@@ -39,22 +39,22 @@ Gradio 和 CLI 共用服务与 SQLite 工作区。长任务在后台子进程运
 
 已指定正式训练集的角色，从底座训练和从旧模型续训都默认读取同一版。训练默认一轮，每个监督目标读取一次。扩充时默认从正式版开始，保存的新版本供审核，暂不替换正式版。其他角色沿用原来的选择方式。
 
-本机灰泽满使用 **V9**，包含核心 280 段、带背景 9 段。共 289 段对话、301 个回答目标。多轮按原有目标展开，前文只作上下文。验证数据单独读取。新增实录请以本机 `workspace/hazel-official/current.json` 记录的版本为起点，保留原始封存目录。
+本机灰泽满使用 **V10**，包含 288 段日常核心对话和 12 段带背景的对话。两组各读一次，共 300 段、321 个回答目标。26 段为多轮，历史仅供理解，只有指定的回答计入损失。后续扩充以 `workspace/hazel-official/current.json` 中的正式版本为起点。
 
-- 用 `persona-loom roles datasets <角色ID>` 查看当前可见版本。加 `--include-archived` 可查历史版本。
-- 旧版按编号归档，文件保留原路径，旧模型的来源和测评可回查。旧训练任务不能直接恢复到训练阶段。
-- 审核通过后再单独指定下一版。不要把多个历史训练集叠加到正式版中。
+- 用 `persona-loom roles datasets <角色ID>` 查看当前可见版本。加 `--include-archived` 可查看 V9 和历史版本。
+- 默认训练和继续训练使用同一份正式快照。V9 已包含在 V10 中，不要再叠加读取。旧版本按编号归档，原文件和模型来源保留。
+- [查看 V10 的数据变化、审核范围和验收结果](docs/hazel-v10.md)。
 
 <details>
-<summary>在保留本地资料的工作台核验和登记 V9</summary>
+<summary>从本机已启用的 V9 升级到 V10</summary>
 
-仓库只提供代码。登记需要本机已有的 `workspace/app/runs.sqlite`、灰泽满角色及其历史数据集、封存的 V9 和历史分区校验文件。复制项目代码不会自动创建这些资料。
+仅支持从已安装且设为正式版的 V9 升级。仓库只提供代码、测试和说明。须在本机保留工作台数据库、V9 快照、封存的 V9 和 V10 目录及关联录播转写和历史分区核验文件。
 
-在已安装 PersonaLoom 的环境中运行 `python scripts/install_hazel_v9.py workspace`，默认只在临时数据库中验证。脚本检查封存文件、来源、分区和逐条监督位置，不创建训练任务。
+在已安装 PersonaLoom 的环境中，先运行 `python scripts/upgrade_hazel_v10.py workspace`。默认只验证临时副本。缺少正式 V9、封存内容变化、历史目标或评测分区不一致时会拒绝升级。
 
-首次正式切换时加 `--activate`。通过验证后，脚本会备份工作台索引，登记 V9，并在 `workspace/hazel-official/archive/` 生成归档清单。已经切换的工作台无需重复操作。
+加 `--activate` 才会备份索引、登记 V10、归档 V9，并更新本机版本清单。已启用 V10 时可重复核验。整个过程不创建训练任务。
 
-如需复核编码，用 `persona-loom roles checkout-dataset <角色ID> <版本ID> <本机新目录>` 还原工作台快照。在安装了 LLaMA-Factory 的环境中使用 `PYTHONPATH=src python scripts/check_hazel_v9_tokens.py workspace <本机新目录>/records.jsonl <本机原分词器目录>`。导出目录、原始记录和权重都应保留在本机。
+复核分词时，使用 `persona-loom roles checkout-dataset <角色ID> <版本ID> <本机新目录>` 导出快照。在安装 LLaMA-Factory 的环境中运行 `PYTHONPATH=src python scripts/check_hazel_v9_tokens.py workspace <本机新目录>/records.jsonl <本机原分词器目录> --version v10`。核验历史 V9 时用 `--version v9`。原始记录、逐条审核、导出目录和模型权重均留在本机。
 
 </details>
 

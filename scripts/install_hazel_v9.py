@@ -44,12 +44,17 @@ def verify(ws):
 
 def collect(ws, character_id):
     src = verify(ws)
+    deleted = [x["id"] for x in read(src / "review.json") if x["destination"] == "deleted"]
+    return collect_release(ws, character_id, src, PARTS, SEAL, deleted)
+
+
+def collect_release(ws, character_id, src, parts, seal, deleted):
     evidence, groups, rows, original = {}, {}, [], []
     ledger = {
         "samples": {},
         "removed_openings": [],
-        "source_version": SEAL,
-        "deleted_ids": [x["id"] for x in read(src / "review.json") if x["destination"] == "deleted"],
+        "source_version": seal,
+        "deleted_ids": deleted,
     }
 
     def add(target, source, sequence, reason, part, split, conversation):
@@ -112,8 +117,8 @@ def collect(ws, character_id):
                 "context": {},
                 "evidence_ids": refs,
                 "group_ids": sorted(set(group_ids)),
-                "behavior_id": "hazel-curated-v9",
-                "behavior_sha256": SEAL,
+                "behavior_id": src.name,
+                "behavior_sha256": seal,
                 "song_ids": [],
                 "input_policy": "no_identity_v1",
                 "student_system_mode": "empty",
@@ -137,12 +142,17 @@ def collect(ws, character_id):
         )
         rows.append(row)
         ledger["samples"][ident] = record_receipt(
-            row, "sealed_recording", source_version=SEAL, target_sha256=digest(target), part=part, reason=reason
+            row,
+            "sealed_recording",
+            source_version=seal,
+            target_sha256=digest(target),
+            part=part,
+            reason=reason,
         )
         if split == "train":
             original.append(target)
 
-    for part, (dialogues, targets) in PARTS.items():
+    for part, (dialogues, targets) in parts.items():
         root = src / part
         sources, origins = read(root / "sources.json"), read(root / "origins.json")
         train = read_rows(root / "train.jsonl")
@@ -155,8 +165,12 @@ def collect(ws, character_id):
             seq = meta["sequence"]
             conversation = by_first[seq[0]]
             check(conversation["messages"][: len(target["messages"])] == target["messages"], target["id"])
-            check(all(sources[k]["status"] == "exported" and sources[k]["split"] == "train" for k in seq), part)
-            check(target["messages"][0]["content"].startswith("【直播背景】") == (part == "scene-v9"), part)
+            check(
+                all(sources[k]["status"] == "exported" and sources[k]["split"] == "train" for k in seq), part
+            )
+            check(
+                target["messages"][0]["content"].startswith("【直播背景】") == part.startswith("scene-"), part
+            )
             add(target, sources, seq, meta["reason"], part, "train", conversation["id"])
 
     v2 = ws / "hazel-curated-v2"
@@ -244,7 +258,10 @@ def install(ws, home):
         materialize_records(Path(tmp), paths)
         train = read_rows(Path(tmp) / "train.jsonl")
         check(
-            [{"id": x["sample_id"], "messages": x["messages"], "supervision": x["supervision"]} for x in train]
+            [
+                {"id": x["sample_id"], "messages": x["messages"], "supervision": x["supervision"]}
+                for x in train
+            ]
             == original,
             "训练内容或顺序变化",
         )
@@ -262,6 +279,11 @@ def install(ws, home):
     if home != ws / "app":
         print("仅验证副本，未修改工作台。")
         return
+    write_inventory(ws, rid, ident, data, "V9", PARTS, SEAL)
+
+
+def write_inventory(ws, rid, ident, data, version, parts, seal):
+    src = "hazel-curated-" + version.lower()
     out = ws / "hazel-official"
     out.mkdir(mode=0o700, exist_ok=True)
     archive = out / "archive"
@@ -271,9 +293,7 @@ def install(ws, home):
         archive / "workbench.json",
         [{k: d.get(k) for k in ("id", "name", "parent", "counts", "dataset_status")} for d in older],
     )
-    history = [
-        p for p in sorted(ws.glob("hazel-*")) if p.is_dir() and p.name not in ("hazel-curated-v9", "hazel-official")
-    ]
+    history = [p for p in sorted(ws.glob("hazel-*")) if p.is_dir() and p.name not in (src, "hazel-official")]
     write_json(
         archive / "sources.json",
         [
@@ -286,16 +306,16 @@ def install(ws, home):
         {
             "role": rid,
             "name": NAME,
-            "version": "V9",
+            "version": version,
             "dataset_id": ident,
-            "source": "hazel-curated-v9",
-            "seal_sha256": SEAL,
+            "source": src,
+            "seal_sha256": seal,
             "train": [
-                {"path": "hazel-curated-v9/" + k + "/train.jsonl", "dialogues": v[0], "targets": v[1], "passes": 1}
-                for k, v in PARTS.items()
+                {"path": f"{src}/{k}/train.jsonl", "dialogues": v[0], "targets": v[1], "passes": 1}
+                for k, v in parts.items()
             ],
-            "dialogues": 289,
-            "targets": 301,
+            "dialogues": sum(n for n, _ in parts.values()),
+            "targets": sum(n for _, n in parts.values()),
             "supervision": "last_assistant",
             "extension_parent": ident,
             "archived": len(older),
@@ -311,9 +331,9 @@ def backup(source, dest):
     dest.chmod(0o600)
 
 
-def main():
-    ap = argparse.ArgumentParser(description="验证本机 V9，默认只在临时副本试运行。")
-    ap.add_argument("workspace", type=Path, help="含 app 和 hazel-curated-v9 的工作区")
+def run_installer(version, install):
+    ap = argparse.ArgumentParser(description=f"验证本机 {version}，默认只在临时副本试运行。")
+    ap.add_argument("workspace", type=Path, help="含 app 与封存训练集的工作区")
     ap.add_argument("--activate", action="store_true", help="备份并登记唯一正式版，归档历史版本")
     args = ap.parse_args()
     ws = args.workspace.resolve()
@@ -326,13 +346,17 @@ def main():
     if args.activate:
         out = ws / "hazel-official"
         out.mkdir(mode=0o700, exist_ok=True)
-        dest = out / "before-v9.sqlite"
+        dest = out / f"before-{version.lower()}.sqlite"
         if not dest.exists():
             with TemporaryDirectory(dir=out) as temp:
                 saved = Path(temp) / dest.name
                 backup(db, saved)
                 dest.hardlink_to(saved)
         install(ws, home)
+
+
+def main():
+    run_installer("V9", install)
 
 
 if __name__ == "__main__":

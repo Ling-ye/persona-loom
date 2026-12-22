@@ -169,10 +169,16 @@ class Catalog:
             raise ValueError("该角色仅允许使用当前正式训练集。历史数据集和候选版本可供查阅。")
         return official or requested
 
-    def set_official_dataset(self, rid, ident, *, snapshot=None):
+    def set_official_dataset(self, rid, ident, *, snapshot=None, expected_parent=None):
         """Pin a reviewed version without changing historical payloads or model references."""
         with self.store.db() as db:
             db.execute("BEGIN IMMEDIATE")
+            if expected_parent is not None:
+                row = db.execute(
+                    "SELECT dataset FROM dataset_status WHERE role=? AND status='official'", (rid,)
+                ).fetchone()
+                if not row or row[0] != expected_parent:
+                    raise ValueError("正式版本已经变化，请重新核验升级起点")
             if snapshot is not None:
                 if (snapshot["role"], snapshot["id"]) != (rid, ident):
                     raise ValueError("正式版本与待登记的数据集不匹配。")
