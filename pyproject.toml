@@ -7,6 +7,7 @@ name = "persona-loom"
 version = "0.2.0"
 description = "Source-grounded character training with a local approval-driven workbench"
 readme = "README.md"
+license = "LicenseRef-MITNC-1.0"
 requires-python = ">=3.11"
 dependencies = [
   "httpx>=0.27,<1", "beautifulsoup4>=4.12,<5", "trafilatura>=2,<3",
