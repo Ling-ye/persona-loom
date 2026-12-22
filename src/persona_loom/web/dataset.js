@@ -195,8 +195,10 @@ export async function datasetPage(ctx){
     let parentChosen=false;
     parent.onchange=()=>{parentChosen=true;};
     const datasets=datasetEditor(ctx,root.querySelector(".datasets"),items=>{
-        const selected=parentChosen?parent.value:items[0]?.id||"";
-        parent.innerHTML=option("","从零构建",selected)+items.map(v=>option(v.id,v.name+" · "+short(v.id),selected)).join("");
+        const official=items.find(v=>v.dataset_status==="official");
+        const selected=parentChosen&&parent.value?parent.value:official?.id||(parentChosen?"":items[0]?.id||"");
+        parent.innerHTML=(official?"":option("","从零构建",selected))+
+            items.map(v=>option(v.id,v.name+" · "+short(v.id),selected)).join("");
     });
     listen(ctx,form,"submit",async e=>{
         e.preventDefault();const submit=form.querySelector('[type="submit"]');if(submit.disabled)return;submit.disabled=true;

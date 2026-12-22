@@ -47,7 +47,7 @@ class DatasetJob(TeacherJob):
 
 
 class TrainingJob(Submission):
-    dataset_id: str = Field(min_length=1)
+    dataset_id: str = ""
     base: str = ""
     parent_version: str = ""
     template: str = ""
@@ -130,6 +130,8 @@ class RoleWorkspace:
         values = job.model_dump(exclude={"request_id"})
         if isinstance(job, DatasetJob):
             parent = job.parent_dataset_id
+            if job.build_mode == "auto" and not parent:
+                parent = self.catalog.official_dataset(role) or parent
             if parent is None and job.build_mode == "auto":
                 versions = self.catalog.datasets(role)
                 parent = versions[0]["id"] if versions else ""
@@ -157,6 +159,11 @@ class RoleWorkspace:
                 if not values[field]:
                     del values[field]
         elif isinstance(job, TrainingJob):
+            values["dataset_id"] = self.catalog.training_dataset(role, job.dataset_id)
+            if "epochs" not in job.model_fields_set and self.catalog.official_dataset(role):
+                values["epochs"] = 1
+            if not values["dataset_id"]:
+                raise ValueError("请选择已审核的数据集。")
             base = values.pop("base")
             models = self.models(role)
             options = {b["id"]: b["path"] for b in models["bases"]}

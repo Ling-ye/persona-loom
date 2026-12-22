@@ -24,12 +24,15 @@ export function datasetEditor(ctx, node, onVersions){
     }
     function sample(item){
         const removed=draft.deletions.includes(item.id), texts=draft.edits[item.id]||item.messages.map(m=>m.content);
-        const proof=item.receipt.kind==="human"?"人工修改": "AI 审核";
+        const sealed=item.receipt.kind==="sealed_recording";
+        const proof=sealed?"封存实录":item.receipt.kind==="human"?"人工修改":"AI 审核";
+        const detail=sealed?{分组:item.receipt.part,审核理由:item.receipt.reason}:
+            item.receipt.kind==="human"?{原版本:item.receipt.source_version}:item.receipt.audit||item.reviews;
         return `<details class="document" data-sample="${esc(item.id)}"><summary>${removed?"待删除 · ":""}${item.split==="train"?"训练":"验证"} · ${esc(texts[0])}</summary>
             <div class="turns">${texts.map((t,i)=>field(`${i%2?"回答":"提问"} · 第 ${1+Math.floor(i/2)} 轮`,
             `<textarea rows="3" data-turn="${i}" ${removed?"disabled":""}>${esc(t)}</textarea>`)).join("")}</div>
             <details><summary>证据与审核依据 · ${proof}</summary>${item.evidence.map(e=>`<blockquote>${esc(e.quote)}<p>${esc(e.url)} · ${esc(e.start)}–${esc(e.end)}</p></blockquote>`).join("")}
-            <pre>${esc(JSON.stringify(item.receipt.kind==="human"?{原版本:item.receipt.source_version}:item.receipt.audit||item.reviews,null,2))}</pre></details>
+            <pre>${esc(JSON.stringify(detail,null,2))}</pre></details>
             ${btn("remove",removed?"撤销删除":"删除这段对话")}</details>`;
     }
     async function render(){
@@ -37,12 +40,17 @@ export function datasetEditor(ctx, node, onVersions){
         const info=node.querySelector(".version-info");
         info.innerHTML=selected?`<p>${esc(fmt(selected.created))} · 训练 ${selected.counts.train} 段 · 验证 ${selected.counts.validation} 段${selected.parent?" · 父版 "+esc(short(selected.parent)):""}</p>`:"";
         const stats=selected?.changes;
-        if(stats?.added){
+        if(selected?.dataset_status==="official"&&stats?.core!=null&&stats?.scene!=null){
+            info.innerHTML=`<p>${esc(selected.name)} · 核心 ${esc(stats.core)} 段，带背景 ${esc(stats.scene)} 段。
+                共 ${esc(selected.counts.train)} 个训练目标，另有 ${esc(selected.counts.validation)} 条验证记录。</p>`;
+        }else if(stats?.added){
             info.innerHTML+=`<p>${stats.status==="partial"?"部分完成":"构建完成"} · 新增训练 ${stats.added.train||0}，验证 ${stats.added.validation||0} · 尚缺训练 ${stats.missing.train}，验证 ${stats.missing.validation}</p>`;
             if(stats.rejected.length||stats.stopped)info.innerHTML+=`<details><summary>拒收和停止原因</summary><pre>${esc(JSON.stringify([stats.stopped,...stats.rejected].filter(Boolean),null,2))}</pre></details>`;
         }else if(stats)info.innerHTML+=`<p>本版修改 ${stats.edited} 段，删除 ${stats.deleted} 段</p>`;
         page.innerHTML=empty(selected?"正在读取样本…":"构建完成后可在这里逐条查看和编辑。");
-        act("train").disabled=!selected;act("prev").disabled=true;act("next").disabled=true;
+        const official=versions.find(v=>v.dataset_status==="official");
+        act("train").disabled=!selected||!!official&&official.id!==version;
+        act("prev").disabled=true;act("next").disabled=true;
         node.querySelector(".range").textContent="";counts();
         if(!selected)return;
         const data=await ctx.req(`/datasets/${version}/samples?`+new URLSearchParams({split,offset,limit}));

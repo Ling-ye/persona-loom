@@ -17,11 +17,14 @@ def recording_coverage(rows, research, ledger):
     clips = {e["id"]: e for e in research.get("evidence", [])
              if e.get("source_type") == "reviewed_clip" and e.get("status") == "eligible"
              and e.get("time_locator") and e["document_id"] in documents}
+    recordings = {e["id"]: e for e in research.get("evidence", [])
+                  if e.get("source_type") == "recording" and e.get("status") == "eligible"}
     splits = {}
     groups = defaultdict(dict)
     for split in ("train", "validation"):
         counts = Counter(conversations=0, supervised_turns=0, verbatim_turns=0, ambiguous_turns=0)
         sources = set()
+        conversations = set()
         origins = Counter()
         cues = Counter()
         available = {(documents[c["document_id"]]["media_audio_sha256"], c["time_locator"], c["quote"])
@@ -29,14 +32,22 @@ def recording_coverage(rows, research, ledger):
         for row in rows:
             if row.plan.split != split:
                 continue
-            counts["conversations"] += 1
             receipt = ledger["samples"][row.id]
-            origin = receipt.get("classification", {}).get("origin", "unclassified")
+            sealed = receipt.get("kind") == "sealed_recording"
+            conversations.add((row.conversation_id or row.id) if sealed else row.id)
+            origin = "sealed_recording" if sealed else receipt.get("classification", {}).get("origin", "unclassified")
             origins[origin] += 1
             replies = [m.content for m in row.messages if m.role == "assistant"]
             for i in row.supervised_assistant_indices:
                 counts["supervised_turns"] += 1
                 matches = set()
+                if sealed:
+                    clip = recordings[row.plan.evidence_ids[i]]
+                    if clip["split"] != split or clip["quote"] != replies[i]:
+                        raise ValueError(f"封存实录与训练目标不符 {row.id}")
+                    available.add((clip["source_sha256"], clip["time_locator"], clip["quote"]))
+                    matches.add(Recording(row.plan.character_id, clip["source_sha256"],
+                                          clip["time_locator"], clip["quote"]))
                 for eid in row.plan.evidence_ids:
                     clip = clips.get(eid)
                     if not clip or clip["quote"] != replies[i]:
@@ -60,6 +71,7 @@ def recording_coverage(rows, research, ledger):
                 if (split == "train" and len(row.messages) == 2 and i == 0
                         and origin in {"verified_source_pair", "source_reply_simulated_cue"}):
                     groups[recording][row.id] = origin
+        counts["conversations"] = len(conversations)
         splits[split] = {**counts, "available_recorded_replies": len(available),
                          "distinct_recorded_replies": len(sources), "unused_recorded_replies": len(available - sources),
                          "audio_tracks": len({audio for audio, _, _ in sources}), "origins": dict(origins),

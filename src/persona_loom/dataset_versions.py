@@ -45,6 +45,7 @@ def public_version(data):
     return {
         **{k: data.get(k) for k in ("id", "role", "name", "counts", "approval", "parent", "changes")},
         "created": created,
+        **({"dataset_status": data["dataset_status"]} if data.get("dataset_status") else {}),
     }
 
 

@@ -4,6 +4,7 @@ import {taskList} from "./tasks.js";
 export async function trainingPage(ctx){
     let models=ctx.models, ds=await ctx.req("/datasets"),preferred=ctx.state.dataset||"";
     if(!ctx.alive())return;
+    const official=ds.find(d=>d.dataset_status==="official");
     const root=ctx.root;
     root.innerHTML=`<section class="card">${section("配置 SFT 训练")}<div class="fields">
         ${field("已审核数据集",'<select name="dataset_id"></select>')}${field("底座模型",'<select name="base"></select>')}
@@ -11,7 +12,7 @@ export async function trainingPage(ctx){
         <div class="custom-base" hidden>${field("底座 HF ID 或本机路径",'<input name="base_path">')}</div>
         <div class="tree-panel" hidden><div class="section-head"><h3>版本树</h3><span class="parent-label"></span></div><div class="version-tree"></div></div>
         <details class="settings"><summary>训练参数</summary><div class="fields params">
-        ${nums("learning_rate","学习率",0.00005,0.000000001,1,"any")}${nums("epochs","训练轮数",2,0.01,20,0.01)}
+        ${nums("learning_rate","学习率",0.00005,0.000000001,1,"any")}${nums("epochs","训练轮数",official?1:2,0.01,20,0.01)}
         ${nums("effective_batch","有效批量",8,1,1024)}${nums("lora_rank","LoRA rank",8,1,256)}${nums("lora_alpha","LoRA alpha",16,1,1024)}
         ${nums("cutoff_len","上下文上限",4096,256,262144)}
         ${field("Factory 模板（可选）",'<input name="template">')}</div></details>
@@ -23,6 +24,8 @@ export async function trainingPage(ctx){
     if(!models.bases.some(b=>b.id===base))base=models.base;
     let parent=ctx.state.version||"", refreshTasks;
     function setDatasets(){
+        const current=ds.find(d=>d.dataset_status==="official");
+        if(current){ds=[current];preferred=current.id;}
         const chosen=ds.some(d=>d.id===preferred)?preferred:ds[0]?.id||"";
         el("dataset_id").innerHTML=ds.length?ds.map(d=>option(d.id,`${d.name} · ${short(d.id)}`,chosen)).join(""):option("","暂无已审核数据集","");
         preferred=chosen;

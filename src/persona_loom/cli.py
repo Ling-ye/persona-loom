@@ -148,8 +148,8 @@ def import_runs(source: Path,home: Path = typer.Option(default_home())):
 
 
 @roles.command("datasets")
-def datasets(role: str, home: Path = typer.Option(default_home())):
-    output(Workbench(home).catalog.datasets(role))
+def datasets(role: str, home: Path = typer.Option(default_home()), include_archived: bool = False):
+    output(Workbench(home).catalog.datasets(role, include_archived=include_archived))
 
 
 @roles.command("dataset-samples")
@@ -198,9 +198,13 @@ def list_versions(role: str, base: str = "", home: Path = typer.Option(default_h
 
 
 @models.command("continue")
-def continue_model(role: str, version: str, dataset: str, branch: str = "main", home: Path = typer.Option(default_home())):
+def continue_model(role: str, version: str, dataset: str = typer.Argument(""), branch: str = "main", home: Path = typer.Option(default_home())):
     from .model_actions import start_version_task
-    typer.echo(start_version_task(Workbench(home),role,version,dataset,branch=branch))
+    work = Workbench(home)
+    dataset = work.catalog.training_dataset(role, dataset)
+    if not dataset:
+        raise typer.BadParameter("请指定训练数据集。")
+    typer.echo(start_version_task(work,role,version,dataset,branch=branch))
 
 
 @models.command("evaluate")

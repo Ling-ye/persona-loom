@@ -35,6 +35,29 @@ flowchart TD
 
 Gradio 和 CLI 共用服务与 SQLite 工作区。长任务在后台子进程运行，窗口关闭后可重新进入同一确认点。证据、数据和开训确认继续绑定既有阶段 ID 与产物指纹。GPU 锁协调训练和推理。
 
+## 正式训练集
+
+已指定正式训练集的角色，从底座训练和从旧模型续训都默认读取同一版。训练默认一轮，每个监督目标读取一次。扩充时默认从正式版开始，保存的新版本供审核，暂不替换正式版。其他角色沿用原来的选择方式。
+
+本机灰泽满使用 **V9**，包含核心 280 段、带背景 9 段。共 289 段对话、301 个回答目标。多轮按原有目标展开，前文只作上下文。验证数据单独读取。新增实录请以本机 `workspace/hazel-official/current.json` 记录的版本为起点，保留原始封存目录。
+
+- 用 `persona-loom roles datasets <角色ID>` 查看当前可见版本。加 `--include-archived` 可查历史版本。
+- 旧版按编号归档，文件保留原路径，旧模型的来源和测评可回查。旧训练任务不能直接恢复到训练阶段。
+- 审核通过后再单独指定下一版。不要把多个历史训练集叠加到正式版中。
+
+<details>
+<summary>在保留本地资料的工作台核验和登记 V9</summary>
+
+仓库只提供代码。登记需要本机已有的 `workspace/app/runs.sqlite`、灰泽满角色及其历史数据集、封存的 V9 和历史分区校验文件。复制项目代码不会自动创建这些资料。
+
+在已安装 PersonaLoom 的环境中运行 `python scripts/install_hazel_v9.py workspace`，默认只在临时数据库中验证。脚本检查封存文件、来源、分区和逐条监督位置，不创建训练任务。
+
+首次正式切换时加 `--activate`。通过验证后，脚本会备份工作台索引，登记 V9，并在 `workspace/hazel-official/archive/` 生成归档清单。已经切换的工作台无需重复操作。
+
+如需复核编码，用 `persona-loom roles checkout-dataset <角色ID> <版本ID> <本机新目录>` 还原工作台快照。在安装了 LLaMA-Factory 的环境中使用 `PYTHONPATH=src python scripts/check_hazel_v9_tokens.py workspace <本机新目录>/records.jsonl <本机原分词器目录>`。导出目录、原始记录和权重都应保留在本机。
+
+</details>
+
 ## 设计训练数据集
 
 角色页的「出题设计与待补语料」显示各分区的来源、可出的题型及补料要求。资料阶段冻结设计，试样阶段可查看每道题考察的能力、独立审题结果和实际回答。历史任务可点「查看出题设计与补料清单」做只读预览。还没有任务时，同一个按钮会列出该角色起步所需的原文。命令行使用 `persona-loom workflow design <任务ID>`，加 `--json` 可查看完整设计。尚未创建任务时可用 `persona-loom workflow design --role amiya` 单独查看补料清单。

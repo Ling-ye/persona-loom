@@ -68,11 +68,33 @@ def validate_slots(blueprint, audit, dialogues):
 
 def export_sample(record, receipt=None):
     rows = factory_rows(record)
+    if receipt and receipt["kind"] == "sealed_recording":
+        for row in rows:
+            row.update(kind="recorded", supervision="last_assistant",
+                       review={"accepted": True, "reason": receipt["reason"],
+                               "source_version": receipt["source_version"]})
     if receipt and receipt["kind"] == "human":
         for row in rows:
             row.update(human_reviewed=True, review={"accepted": True, "reason": "用户保存的人工修改",
                                                     "source_version": receipt["source_version"]})
     return rows
+
+
+def validate_recording(record, receipt, evidence):
+    target = {"id": record.id, "messages": [m.model_dump() for m in record.messages],
+              "supervision": "last_assistant"}
+    if (record.supervised_assistant_indices != [record.plan.turns - 1]
+            or not receipt.get("reason") or not receipt.get("source_version")
+            or receipt["source_version"] != record.plan.behavior_sha256
+            or receipt.get("target_sha256") != digest(target)
+            or len(record.plan.evidence_ids) != record.plan.turns):
+        raise ValueError(f"封存实录的来源或监督目标不符 {record.id}")
+    for i, key in enumerate(record.plan.evidence_ids):
+        item = evidence.get(key, {})
+        if (item.get("source_type") != "recording" or not item.get("source_sha256")
+                or not item.get("version_id") or item.get("quote") != record.messages[2*i+1].content
+                or item.get("preceding_question") != record.messages[2*i].content):
+            raise ValueError(f"封存实录与逐轮证据不符 {key}")
 
 
 def validate_rows(paths, role_ids):
@@ -101,10 +123,13 @@ def validate_rows(paths, role_ids):
         receipt = receipts[r.id] if receipts is not None else None
         if receipt and receipt["digest"] != digest(r.model_dump(mode="json")):
             raise ValueError("样本内容与版本回执不符。")
+        sealed = bool(receipt and receipt["kind"] == "sealed_recording")
+        if sealed:
+            validate_recording(r, receipt, evidence)
         human = bool(receipt and receipt["kind"] == "human" and receipt.get("source_version"))
         if (
             r.plan.character_id not in role_ids
-            or (not human and not r.reviews)
+            or (not human and not sealed and not r.reviews)
             or not all(review.accepted for review in r.reviews)
             or r.plan.input_policy != "no_identity_v1"
             or any(m.role not in {"user", "assistant"} for m in r.messages)

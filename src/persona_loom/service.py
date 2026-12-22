@@ -135,6 +135,15 @@ class Workbench:
         role = self.catalog.resolve_role(inputs["character"], inputs.get("world", ""), role_id=inputs.get("role_id",""), create=True)
         inputs.update(role_id=role["id"])
         inputs.setdefault("world", role["world"])
+        kind = inputs.get("kind", "pipeline")
+        if kind in ("pipeline", "training") and not inputs.get("evaluation_version"):
+            selected = self.catalog.training_dataset(role["id"], inputs.get("dataset_id", ""))
+            if selected:
+                inputs["dataset_id"] = selected
+                if self.catalog.official_dataset(role["id"]):
+                    inputs.setdefault("epochs", 1)
+        if kind == "dataset" and inputs.get("build_mode") == "auto" and not inputs.get("parent_dataset_id"):
+            inputs["parent_dataset_id"] = self.catalog.official_dataset(role["id"])
         for field in ("aliases","canon_cutoff","interlocutor"):
             if field in role:
                 inputs.setdefault(field, role[field])
@@ -189,8 +198,12 @@ class Workbench:
     def start(self, run_id, *, recover_only=False):
         row = self.store.get(run_id)
         stage = row["stage_name"]
-        self.check_gpu(stage)
         spec = RunSpec.stored(row["spec"])
+        if stage in ("prepare", "train") and not spec.evaluation_version:
+            rid = spec.role_id or self.catalog.role_for_spec(row["spec"])
+            if self.catalog.training_dataset(rid, spec.dataset_id) != spec.dataset_id:
+                raise ValueError("旧任务未绑定当前正式训练集，请新建训练任务。")
+        self.check_gpu(stage)
         needs_generation = stage == "evaluate" or (not spec.dataset_id and stage in {"identify", "research", "pilot", "dataset"})
         needs_openai = (needs_generation and spec.teacher_backend == "openai") or (
             stage == "research" and spec.supplement_web and not spec.dataset_id)
@@ -326,6 +339,7 @@ class Workbench:
             raise ValueError("修订内容必须是 JSON 对象。")
         if updates.get("dataset_id"):
             rid = self.catalog.role_for_spec(row["spec"])
+            self.catalog.training_dataset(rid, updates["dataset_id"])
             data = self.catalog.dataset(rid,updates["dataset_id"])
             updates = {**updates,"train_count":data["counts"]["train"],"validation_count":data["counts"]["validation"],
                        "supplement_web":False,"use_role_pack":False}

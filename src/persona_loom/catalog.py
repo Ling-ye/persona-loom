@@ -44,6 +44,11 @@ class Catalog:
                 CREATE TABLE IF NOT EXISTS role_reference_sources (
                     role TEXT NOT NULL REFERENCES roles(id), source TEXT NOT NULL, PRIMARY KEY(role,source));
                 CREATE TABLE IF NOT EXISTS datasets (id TEXT PRIMARY KEY, role TEXT NOT NULL, payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS dataset_status (
+                    role TEXT NOT NULL, dataset TEXT PRIMARY KEY REFERENCES datasets(id),
+                    status TEXT NOT NULL CHECK(status IN ('official','archived')));
+                CREATE UNIQUE INDEX IF NOT EXISTS one_official_dataset
+                    ON dataset_status(role) WHERE status='official';
                 CREATE TABLE IF NOT EXISTS versions (id TEXT PRIMARY KEY, role TEXT NOT NULL, base TEXT NOT NULL,
                     payload TEXT NOT NULL, created TEXT NOT NULL);
                 CREATE INDEX IF NOT EXISTS version_scope ON versions(role,base);
@@ -139,12 +144,51 @@ class Catalog:
             raise ValueError("任务属于其他角色。")
         return row
 
-    def datasets(self, rid):
+    def datasets(self, rid, *, include_archived=False):
         with self.store.db() as db:
-            return [
-                json.loads(r[0])
-                for r in db.execute("SELECT payload FROM datasets WHERE role=? ORDER BY rowid DESC", (rid,))
-            ]
+            rows = db.execute(
+                """SELECT d.payload,s.status FROM datasets d
+                   LEFT JOIN dataset_status s ON s.dataset=d.id AND s.role=d.role
+                   WHERE d.role=? AND (? OR s.status IS NOT 'archived')
+                   ORDER BY (s.status IS 'official') DESC,d.rowid DESC""",
+                (rid, include_archived),
+            )
+            return [dict(json.loads(payload), dataset_status=status) if status else json.loads(payload)
+                    for payload, status in rows]
+
+    def official_dataset(self, rid):
+        with self.store.db() as db:
+            row = db.execute(
+                "SELECT dataset FROM dataset_status WHERE role=? AND status='official'", (rid,)
+            ).fetchone()
+        return row[0] if row else ""
+
+    def training_dataset(self, rid, requested):
+        official = self.official_dataset(rid)
+        if official and requested and official != requested:
+            raise ValueError("该角色仅允许使用当前正式训练集。历史数据集和候选版本可供查阅。")
+        return official or requested
+
+    def set_official_dataset(self, rid, ident, *, snapshot=None):
+        """Pin a reviewed version without changing historical payloads or model references."""
+        with self.store.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if snapshot is not None:
+                if (snapshot["role"], snapshot["id"]) != (rid, ident):
+                    raise ValueError("正式版本与待登记的数据集不匹配。")
+                from .datasets import put_dataset
+                put_dataset(db, snapshot)
+            if not db.execute("SELECT 1 FROM datasets WHERE role=? AND id=?", (rid, ident)).fetchone():
+                raise ValueError("该版本不属于此角色。")
+            if db.execute("SELECT 1 FROM dataset_status WHERE role=? AND dataset=? AND status='official'",
+                          (rid, ident)).fetchone():
+                return
+            db.execute(
+                """INSERT OR REPLACE INTO dataset_status(role,dataset,status)
+                   SELECT role,id,'archived' FROM datasets WHERE role=? AND id<>?""", (rid, ident)
+            )
+            db.execute("INSERT OR REPLACE INTO dataset_status VALUES(?,?,'official')", (rid, ident))
+            db.execute("INSERT OR REPLACE INTO role_views VALUES(?,'dataset',?)", (rid, ident))
 
     def dataset(self, rid, ident):
         with self.store.db() as db:
